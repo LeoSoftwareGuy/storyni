@@ -10,12 +10,14 @@ import { bannedPhraseIn, cleanAiLine } from "./banned_phrases.ts";
 import { tripLogicalDays } from "./logical_day.ts";
 import {
   clausesOf,
+  endsOnNumber,
   excerptScore,
   isDrugReference,
   isGeneric,
   isSensitive,
   type LineTheme,
   MAX_EXCERPT_CHARS,
+  runOnPieces,
   sentencesOf,
   SPECIFIC_SCORE,
 } from "./excerpts.ts";
@@ -231,6 +233,41 @@ export function contentScore(n: Note, p: Photo): number {
   return contentWords(n.content).filter((w) =>
     words.some((x) => sameWord(w, x))
   ).length;
+}
+
+// What [photos] show, as words to check a title against (#469): their
+// captions, places and what the analysis saw. A check only — a title's
+// words always come from the user.
+export interface PhotoWords {
+  words: string[];
+  // Scripts the captions and places are written in (the analysis is
+  // English): a title in another script can't be checked.
+  scripts: Set<"latin" | "cyrillic">;
+}
+
+export function photoWords(photos: readonly Photo[]): PhotoWords {
+  const user = photos.flatMap((p) => [p.caption, p.place_text])
+    .filter((t): t is string => !!t?.trim()).join(" ");
+  const scripts = new Set<"latin" | "cyrillic">(["latin"]);
+  if (/\p{Script=Cyrillic}/u.test(user)) scripts.add("cyrillic");
+  return {
+    words: contentWords(
+      [user, ...photos.map((p) => p.summary ?? "")].join(" "),
+    ),
+    scripts,
+  };
+}
+
+// Whether title [text] names something [seen] shows (#469: "Sky scrapper",
+// from a comparison in the museum note, names nothing on the Nizwa fort
+// photos). True when it can't be checked: a script the photos' words
+// aren't in, or no content word.
+export function matchesPhotos(text: string, seen: PhotoWords): boolean {
+  const script = /\p{Script=Cyrillic}/u.test(text) ? "cyrillic" : "latin";
+  if (!seen.scripts.has(script) || seen.words.length === 0) return true;
+  const words = contentWords(text);
+  if (words.length === 0) return false;
+  return words.some((w) => seen.words.some((x) => sameWord(w, x)));
 }
 
 // The photo among [photos] that shows most of note [n]'s words, the
@@ -470,23 +507,42 @@ export function tierOf(text: string, score: number): Tier {
 // commas still gives a card a piece ("Выезжаем на AMF тусовку за окном
 // ливень" | "но мы готовы дать еще один бой").
 // (Never a bare "so": "I felt so happy" is one phrase.)
+// Never inside a number (#469: "4 1/2 hours" is no "…Oman 4 1"), nor
+// right after one.
 export const BREAKS =
-  /\s*\/\s*|\s+(?=(?:но|а|так что|потом|зато|but|then)\s)/iu;
+  /(?<!\d)\s*\/\s*(?!\d)|(?<!\d)\s+(?=(?:но|а|так что|потом|зато|but|then)\s)/iu;
+
+// The longest piece a run-on is cut into (#469): a card's line.
+export const RUN_ON_CHARS = 72;
 
 // A sentence's pieces: its clauses, then each clause broken at BREAKS —
-// pieces of 2 words or more, the user's exact words.
+// pieces of 2 words or more, the user's exact words — and a piece still
+// too long for a card (a dictated run-on, #469) cut into readable ones.
+// None ends on a bare number.
 export function piecesOf(sentence: string): string[] {
   const clauses = clausesOf(sentence);
   const out = [...clauses];
+  const add = (t: string) => {
+    if (t.split(/\s+/u).length >= 2 && !out.includes(t)) out.push(t);
+  };
   for (const clause of clauses) {
     const parts = clause.split(BREAKS);
-    if (parts.length < 2) continue;
+    if (parts.length >= 2) {
+      for (const part of parts) add(part.trim().replace(/\s*[,;:]$/u, ""));
+    }
     for (const part of parts) {
-      const t = part.trim().replace(/\s*[,;:]$/u, "");
-      if (t.split(/\s+/u).length >= 2 && !out.includes(t)) out.push(t);
+      for (const piece of runOnPieces(part.trim(), RUN_ON_CHARS)) add(piece);
     }
   }
-  return out;
+  return out.filter((t) => !endsOnNumber(t));
+}
+
+// A place or a name alone ("Nizwa", "Wadi Shab"): a headline, never a
+// line (#469). Up to 3 capitalised words, nothing else.
+export function isNameOnly(text: string): boolean {
+  const words = text.trim().replace(/[.!…]+$/u, "").split(/\s+/u);
+  return words.length <= 3 &&
+    words.every((w) => /^\p{Lu}[\p{L}'’-]*$/u.test(w));
 }
 
 // [note]'s lines: each sentence and its pieces — a long sentence only as
@@ -505,7 +561,7 @@ export function linesOf(note: Note, theme: LineTheme | null): Line[] {
     for (const piece of pieces) {
       // A list's bullet isn't the user's words (#468: "• Weight: …").
       const text = piece.replace(/^[•·*–—\s-]+/u, "").trim();
-      if (!text) continue;
+      if (!text || endsOnNumber(text) || isNameOnly(text)) continue;
       if (seen.has(text) || [...text].length > MAX_EXCERPT_CHARS) continue;
       seen.add(text);
       const score = excerptScore(text, theme);
@@ -1310,7 +1366,10 @@ export function distinct(list: SlotCandidate[]): SlotCandidate[] {
   return kept;
 }
 
-export const topDistinct = (list: SlotCandidate[]) => top(distinct(list));
+export const topDistinct = (
+  list: SlotCandidate[],
+  kept: readonly SlotCandidate[] = [],
+) => top(distinct(list), distinct([...kept]));
 
 // The words the director's own text is checked against (#460).
 export interface WordGuard {

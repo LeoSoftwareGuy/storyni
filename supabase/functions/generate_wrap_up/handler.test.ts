@@ -8,6 +8,7 @@ import type { AiGeneratedFields } from "./ai_fields.ts";
 import { validAiFields, validWrapUpContent } from "./test_fixtures.ts";
 import { DIRECTOR_VERSION, type DirectorRecord } from "./director.ts";
 import {
+  analysisFor,
   directorTripData,
   gvPicks,
   neonPicks,
@@ -415,6 +416,14 @@ function directorClient(
     wrap_ups: wrapUps,
     journal_notes: data.notes,
     photos: data.photos,
+    // The director's cached analyses: what the photos show (#469: a
+    // headline must match it).
+    photo_analysis: data.photos.map((p) => ({
+      ...analysisFor(p.id),
+      trip_id: TRIP_ID,
+      storage_path: p.storage_path,
+      model: "claude-sonnet-5",
+    })),
     bonus_task_assignments: [],
     points_ledger: [],
     user_achievements: [],

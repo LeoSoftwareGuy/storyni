@@ -335,6 +335,14 @@ export function skyStoryFilm(
       : SKY_CARD_CHARS;
   // The longest line goes to a shorter clause first, so every line of a
   // grouped page keeps its place (#468); only then the last line goes.
+  // A shorter clause never trades a line down (#469: "It's basically like
+  // a hike around 3 hours." is no "we just walk"): specific stays
+  // specific, plain stays plain or better.
+  const rank = (score: number) => score >= 90 ? 2 : score >= 40 ? 1 : 0;
+  const scoreOf = (l: WorkPage["lines"][number]) =>
+    slots.find((x) => x.slot === l.slot)!.candidates.find((c) =>
+      c.text === l.text
+    )?.score ?? 0;
   work.forEach((w, k) => {
     while (w.lines.length > 0 && chars(w) > room(k)) {
       const others = (l: WorkPage["lines"][number]) =>
@@ -347,7 +355,8 @@ export function skyStoryFilm(
         slots.find((x) => x.slot === l.slot)!.candidates
           .filter((c) =>
             c.note_id === l.note_id &&
-            [...c.text].length < [...l.text].length && !others(l).has(c.text)
+            [...c.text].length < [...l.text].length &&
+            !others(l).has(c.text) && rank(c.score) >= rank(scoreOf(l))
           )
           .sort((a, b) =>
             // The one that fits, then the user's best words.
@@ -434,7 +443,8 @@ export function skyStoryFilm(
           .filter((c) =>
             c.note_id === l.note_id &&
             [...c.text].length < [...l.text].length &&
-            !shown().has(c.text)
+            // For length a plain line beats none; never a generic one.
+            !shown().has(c.text) && rank(c.score) >= 1
           )
           .sort((a, b) => b.score - a.score)[0];
         if (!shorter) break;

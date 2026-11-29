@@ -698,7 +698,7 @@
      "p14"
     ],
     "moment_count": 15,
-    "end_line": "still warm three each"
+    "end_line": "still warm, three each"
    }
   }
  },
@@ -1043,7 +1043,7 @@
      "p17"
     ],
     "moment_count": 25,
-    "end_line": "still warm three each"
+    "end_line": "still warm, three each"
    }
   }
  },
@@ -1425,7 +1425,7 @@
      "p27"
     ],
     "moment_count": 40,
-    "end_line": "still warm three each"
+    "end_line": "still warm, three each"
    }
   }
  },
@@ -2992,7 +2992,7 @@
       "excerpts": [
        {
         "note_id": "3224a4be-3594-48c9-887b-c53053faa01a",
-        "text": "а там толпа людей- даже немного испугался что не успею на самолет."
+        "text": "Прибыл в аэропорт за 10 минут до посадки"
        }
       ],
       "sky_line": null
@@ -3003,7 +3003,7 @@
       "date": "2026-10-23",
       "end_date": null,
       "photo_count": 9,
-      "headline": "На Куко Unreal",
+      "headline": null,
       "hero_photo_id": "2bd9809d-ae25-452e-b250-1c6397d7a674",
       "extra_photo_ids": [
        "6eca4520-d5b4-4e2a-aed2-7760f35a40f5",
@@ -3044,10 +3044,6 @@
        {
         "note_id": "f33b871c-c682-4680-bc74-260c570ad1a3",
         "text": "Идем завтракать в город нашли english breakfast."
-       },
-       {
-        "note_id": "43f91e23-1542-490d-b835-f31dfac55106",
-        "text": "держим кулочки за нашего слона."
        }
       ],
       "sky_line": null
@@ -3071,11 +3067,7 @@
       "excerpts": [
        {
         "note_id": "7b1c21ed-fe19-4c70-a6bd-d85f1c502768",
-        "text": "едем в аэропорт в Брюсель"
-       },
-       {
-        "note_id": "9c2f7347-5352-4a47-8dcf-222090ed53a9",
-        "text": "Брюссель не меняется отличное пиво и вкусная еда."
+        "text": "выпить вкусного бельгийского пиво на дорожку"
        }
       ],
       "sky_line": null
@@ -3483,7 +3475,15 @@
       ],
       "rejected_excerpts": [
        {
+        "text": "выпить вкусного бельгийского пиво на дорожку",
+        "score": 102
+       },
+       {
         "text": "едем в аэропорт в Брюсель",
+        "score": 61
+       },
+       {
+        "text": "но подороге остановимся покушать",
         "score": 61
        },
        {
@@ -3633,7 +3633,7 @@
       "date": "2026-10-23",
       "end_date": null,
       "photo_count": 9,
-      "headline": "На Куко Unreal",
+      "headline": null,
       "hero_photo_id": "2bd9809d-ae25-452e-b250-1c6397d7a674",
       "extra_photo_ids": [
        "6eca4520-d5b4-4e2a-aed2-7760f35a40f5",
@@ -3674,10 +3674,6 @@
        {
         "note_id": "f33b871c-c682-4680-bc74-260c570ad1a3",
         "text": "Идем завтракать в город нашли english breakfast."
-       },
-       {
-        "note_id": "43f91e23-1542-490d-b835-f31dfac55106",
-        "text": "держим кулочки за нашего слона."
        }
       ],
       "sky_line": null
@@ -3701,18 +3697,14 @@
       "excerpts": [
        {
         "note_id": "7b1c21ed-fe19-4c70-a6bd-d85f1c502768",
-        "text": "едем в аэропорт в Брюсель"
-       },
-       {
-        "note_id": "9c2f7347-5352-4a47-8dcf-222090ed53a9",
-        "text": "Брюссель не меняется отличное пиво и вкусная еда."
+        "text": "выпить вкусного бельгийского пиво на дорожку"
        }
       ],
       "sky_line": null
      }
     ]
    },
-   "sky_estimate_seconds": 68.2,
+   "sky_estimate_seconds": 66.5,
    "photo_captions": {
     "cd16a50b-3981-465d-ba60-33078d7f4eef": "fast check-in",
     "39fea9d3-4931-4605-8f22-94c1714fa2e8": "Did not expect that many people in the airport, have 15m before boarding",
@@ -3823,7 +3815,7 @@
       "date": "2026-02-27",
       "end_date": null,
       "photo_count": 9,
-      "headline": "Local cousine breakfast",
+      "headline": null,
       "hero_photo_id": "a95bd32e-1ff4-4c1d-8656-17a276c06893",
       "extra_photo_ids": [
        "5d120b72-72e5-45fa-9526-3a7f84e4375c",
@@ -3864,7 +3856,7 @@
       "excerpts": [
        {
         "note_id": "e8178b1a-6561-4781-bd65-d0444f6f2699",
-        "text": "feels like a maze full of bars and people"
+        "text": "This particular is called Szimpla Kert it has 2 floors and has lots of rooms"
        }
       ],
       "sky_line": null
@@ -3889,13 +3881,17 @@
        {
         "note_id": "6c51e5b4-74d9-42d1-87cd-1e4d690c38d6",
         "text": "Today is Elmas birthday so we decided to start our day with famous spas."
+       },
+       {
+        "note_id": "f4271f40-3440-487f-a6ef-2438f54332ae",
+        "text": "needles to say"
        }
       ],
       "sky_line": null
      }
     ]
    },
-   "sky_estimate_seconds": 68,
+   "sky_estimate_seconds": 69.2,
    "photo_captions": {
     "a95bd32e-1ff4-4c1d-8656-17a276c06893": "most beautiful parlament building i have seen"
    }
