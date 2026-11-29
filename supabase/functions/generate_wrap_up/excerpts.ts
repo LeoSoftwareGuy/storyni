@@ -214,6 +214,28 @@ export function runOnPieces(text: string, max: number): string[] {
     );
 }
 
+// A clause shown alone never opens on a connector (#469: "then from Riga
+// to Istanbul" plays "from Riga to Istanbul"): still the user's words.
+const CONNECTOR = /^(?:(?:and|then|so|because|which|и|а|потом|но)(?:\s+|$))+/iu;
+export function withoutConnector(text: string): string {
+  return text.replace(CONNECTOR, "").trim();
+}
+
+// A measurement or a list's "Label: value" (#469: "Size: Measures
+// approximately 60.90m × 70.50m"): facts from a page, not the user's
+// impression — the lowest tier.
+export function isMeasurement(text: string): boolean {
+  const t = collapse(text).replace(/^[•·*–—\s-]+/u, "");
+  // A list's label: one or two words ("Size:", "Weight:") — "UFC at the
+  // bar: 3 rounds…" is a moment.
+  if (/^\p{Lu}\p{L}*(?:\s\p{L}+)?:\s/u.test(t)) return true;
+  // A size, an area, a weight or a count from a reference — never a
+  // moment's quantity ("4,5 кг рёбер", "rode 12 km").
+  return /×/u.test(t) ||
+    /\d[\d.,]*\s?(?:sq\.?\s?(?:ft|m)|square\s(?:meters?|metres?|feet|km)|tons?|tonnes?|billion|million|тонн|млн|млрд|кв\.?\s?м)(?![\p{L}])/iu
+      .test(t);
+}
+
 // Every excerpt [text] offers: its sentences, a long one cut into clauses.
 export function excerptCandidates(text: string): string[] {
   const out: string[] = [];
@@ -256,9 +278,10 @@ const FOOD =
   /ribs|beer|burger|pizza|pasta|coffee|breakfast|brunch|dinner|lunch|wine|cocktail|fries|waffle|steak|ребр|рёбр|пив|бургер|пицц|кофе|завтрак|обед|ужин|вин[оа]|коктейл|вафл|стейк|картош/iu;
 const FIRSTS =
   /\b(first|never|finally)\b|впервые|перв(ый|ая|ое|ые|ый раз)|никогда|наконец/iu;
-// Emotions and feelings (#433): what the film plays first.
+// Emotions, feelings and impressions (#433, #469: "It's just surreal like
+// really beautiful."): what the film plays first.
 const FEELINGS =
-  /\b(best|lov(e|ed|ing)|incredible|craziest|unreal|felt|feel(ing)?|happ(y|iest)|cried|tears|laugh(ed|ing)?|heart|goosebumps|scared|nervous|proud|excited|missed|miss|wish|alive)\b|самый|самая|самое|лучш|обожа|невероят|охренен|безумн|счастлив|плакал|слёз|слез|смеял|смех|люблю|любим|сердц|мурашк|страшно|волнов|горд|восторг|кайф|чувств|скуча/iu;
+  /\b(best|surreal|breathtaking|beautiful|astonishing|stunning|gorgeous|magical|wonderful|unforgettable|lov(e|ed|ing)|incredible|craziest|unreal|felt|feel(ing)?|happ(y|iest)|cried|tears|laugh(ed|ing)?|heart|goosebumps|scared|nervous|proud|excited|missed|miss|wish|alive)\b|самый|самая|самое|лучш|обожа|невероят|охренен|безумн|счастлив|плакал|слёз|слез|смеял|смех|люблю|любим|сердц|мурашк|страшно|волнов|горд|восторг|кайф|чувств|скуча/iu;
 
 // What a film's vibe is about (#433): the lines that match it come right
 // after the feelings.

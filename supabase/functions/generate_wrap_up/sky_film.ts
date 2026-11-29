@@ -436,20 +436,51 @@ export function skyStoryFilm(
   // A line to a shorter clause of its note (one of its slot's
   // candidates), the last page first; then no line.
   const shown = () => new Set(work.flatMap((w) => w.lines.map((l) => l.text)));
+  // The best of them that brings the film within 75 s (#469: a step at a
+  // time walked "It's basically like a hike around 3 hours." down to "we
+  // just walk"), else the one that saves the most, and on to the next
+  // page.
   for (let k = work.length - 1; k >= 0 && past(); k--) {
     for (const l of work[k].lines) {
-      while (past()) {
-        const shorter = slots.find((x) => x.slot === l.slot)!.candidates
-          .filter((c) =>
-            c.note_id === l.note_id &&
-            [...c.text].length < [...l.text].length &&
-            // For length a plain line beats none; never a generic one.
-            !shown().has(c.text) && rank(c.score) >= 1
-          )
-          .sort((a, b) => b.score - a.score)[0];
-        if (!shorter) break;
-        l.text = shorter.text;
-        shortened.set(l.slot, shorter.text);
+      if (!past()) break;
+      const original = { text: l.text, note_id: l.note_id, at: l.at };
+      // Its own note's shorter clauses first, then — so the page keeps a
+      // line — another of its slot's notes' (#469).
+      const options = slots.find((x) => x.slot === l.slot)!.candidates
+        .filter((c) =>
+          !!c.note_id &&
+          [...c.text].length < [...original.text].length &&
+          !shown().has(c.text) &&
+          // For length a plain line beats none; never a generic one.
+          rank(c.score) >= 1
+        )
+        .sort((a, b) =>
+          Number(b.note_id === original.note_id) -
+            Number(a.note_id === original.note_id) || b.score - a.score
+        );
+      const put = (c: { text: string; note_id: string; at: number }) => {
+        l.text = c.text;
+        l.note_id = c.note_id;
+        l.at = c.at;
+      };
+      let best: { c: typeof original; seconds: number } | null = null;
+      for (const c of options) {
+        const option = {
+          text: c.text,
+          note_id: c.note_id!,
+          at: noteAt(c.note_id!),
+        };
+        put(option);
+        const s = seconds();
+        if (s <= longest + 1e-9) {
+          best = { c: option, seconds: s };
+          break;
+        }
+        if (!best || s < best.seconds - 1e-9) best = { c: option, seconds: s };
+      }
+      put(best ? best.c : original);
+      if (best) {
+        shortened.set(l.slot, best.c.text);
         trims.push(`p${k + 1}: its line to a shorter clause`);
       }
     }

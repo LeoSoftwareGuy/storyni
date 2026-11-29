@@ -32,6 +32,7 @@ import {
   excerptScore,
   isDrugReference,
   isGeneric,
+  isMeasurement,
   lineThemeFor,
   sentencesOf,
 } from "./excerpts.ts";
@@ -366,6 +367,14 @@ export function buildSkySlots(
       }
       const noteTitle = (t: string | null) =>
         t && matchesPhotos(t, seen) ? t : null;
+      // A name from a list or a measurement ("Iran Carpet Company ICC",
+      // from "• Creation: Produced by…"), or one that reads like a firm,
+      // never beats the page's caption or place (#469).
+      const lists = sentencesOf(n.content).filter(isMeasurement);
+      const listLike = (t: string) =>
+        lists.some((s) => s.includes(t)) ||
+        /\b(company|inc|ltd|llc|corp(oration)?|group|компания)\b/iu.test(t) ||
+        /\b\p{Lu}{2,}\b/u.test(t);
       for (const phrase of namePhrases(n.content)) {
         // Several words: a lone capitalised word opens a sentence more
         // often than it names one.
@@ -376,7 +385,7 @@ export function buildSkySlots(
             text: t,
             note_id: n.id!,
             photo_id: null,
-            score: 15,
+            score: listLike(t) ? 5 : 15,
           });
         }
       }
@@ -391,7 +400,7 @@ export function buildSkySlots(
             text: t,
             note_id: n.id!,
             photo_id: null,
-            score: 12,
+            score: listLike(t) ? 4 : 12,
           });
         }
       }

@@ -9,10 +9,12 @@ import {
   excerptScore,
   isBareNumber,
   isGeneric,
+  isMeasurement,
   isSensitive,
   MAX_EXCERPT_CHARS,
   runOnPieces,
   SPECIFIC_SCORE,
+  withoutConnector,
 } from "./excerpts.ts";
 import { isNameOnly, piecesOf } from "./film_slots.ts";
 
@@ -156,4 +158,34 @@ Deno.test("a name alone is a headline, never a line", () => {
   for (const t of ["Habibi in da house", "nizwa", "It was Nizwa"]) {
     assertEquals(isNameOnly(t), false, t);
   }
+});
+
+Deno.test("measurements and list labels are facts, a moment's quantity isn't (#469)", () => {
+  for (
+    const t of [
+      "Size: Measures approximately 60.90m × 70.50m",
+      "Weight: Weighs roughly 21 to 22 tons.",
+      "covering about 4,343 square meters (46,750 sq ft).",
+      "Knots: Contains approximately 1.7 billion individual knots.",
+    ]
+  ) assert(isMeasurement(t), t);
+  for (
+    const t of [
+      "Заказали 4,5 кг рёбер на троих в Брюсселе!",
+      "Rented 3 bikes and rode 12 km to Zaandam.",
+      "UFC at the bar: 3 rounds, 2 beers, one very loud Dutch guy.",
+      "It's basically like a hike around 3 hours.",
+    ]
+  ) assertEquals(isMeasurement(t), false, t);
+  assertEquals(
+    withoutConnector("then from Riga to Istanbul"),
+    "from Riga to Istanbul",
+  );
+  assertEquals(withoutConnector("и потом поехали"), "поехали");
+  assertEquals(withoutConnector("Andorra was lovely"), "Andorra was lovely");
+  // An impression is a feeling: it outranks a fact.
+  assert(
+    excerptScore("It's just surreal like really beautiful.") >
+      excerptScore("Went to grand Kabul mosque today"),
+  );
 });

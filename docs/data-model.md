@@ -478,7 +478,14 @@ Post-MVP: `video_path`, `video_status`.
   no check when the photos show no words or another script); a grouped
   page's headline candidates come from its hero's day; a name-alone note
   is a headline candidate (score 35); every note keeps its best line on
-  its slot's list. `DIRECTOR_VERSION` 11.
+  its slot's list. `withoutConnector` strips a leading connector from
+  every line; `isMeasurement` (a 1–2-word "Label:", "×", or reference
+  units: square meters, sq ft, tons, billion…) puts a line in the generic
+  tier; FEELINGS gains impressions (surreal, breathtaking, beautiful…);
+  list or firm-like note names score below captions and places. Sky's
+  length step tries a line's shorter candidates best first and keeps the
+  first that fits 75 s (another note of its slot when its own has none).
+  `DIRECTOR_VERSION` 11.
 - **Wall-clock photo times** (#468, migration
   `20261125201111_journal_day_truth_wall_clock_note_time`): an older
   gallery photo without an EXIF offset uploads its wall clock as

@@ -14,12 +14,14 @@ import {
   excerptScore,
   isDrugReference,
   isGeneric,
+  isMeasurement,
   isSensitive,
   type LineTheme,
   MAX_EXCERPT_CHARS,
   runOnPieces,
   sentencesOf,
   SPECIFIC_SCORE,
+  withoutConnector,
 } from "./excerpts.ts";
 import { sameLine, timeOf } from "./neon_night.ts";
 
@@ -498,7 +500,7 @@ export interface Line {
 }
 
 export function tierOf(text: string, score: number): Tier {
-  if (isGeneric(text)) return "generic";
+  if (isGeneric(text) || isMeasurement(text)) return "generic";
   return score >= SPECIFIC_SCORE ? "specific" : "plain";
 }
 
@@ -559,8 +561,10 @@ export function linesOf(note: Note, theme: LineTheme | null): Line[] {
       ...piecesOf(sentence),
     ];
     for (const piece of pieces) {
-      // A list's bullet isn't the user's words (#468: "• Weight: …").
-      const text = piece.replace(/^[•·*–—\s-]+/u, "").trim();
+      // A list's bullet isn't the user's words (#468: "• Weight: …"), nor
+      // a connector a clause opens on (#469).
+      const text = withoutConnector(piece.replace(/^[•·*–—\s-]+/u, ""));
+      if (text.split(/\s+/u).length < 2 && !isNameOnly(text)) continue;
       if (!text || endsOnNumber(text) || isNameOnly(text)) continue;
       if (seen.has(text) || [...text].length > MAX_EXCERPT_CHARS) continue;
       seen.add(text);

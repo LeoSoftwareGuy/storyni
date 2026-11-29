@@ -307,3 +307,56 @@ Deno.test("Arabic retreat: a grouped page's headline comes from its hero's day (
     }
   }
 });
+
+Deno.test("Arabic retreat: no line opens on a connector, in any film (#469)", () => {
+  const memory = arabicFilmMemory();
+  const options = {
+    heroScores: arabicHeroScores(),
+    summaries: arabicSummaries(),
+  };
+  const film = sky();
+  const texts = [
+    ...film.slots.filter((x) => x.kind === "line").flatMap((x) =>
+      x.candidates.map((c) => c.text)
+    ),
+    ...neonNightFilm(memory, null, arabicHeroScores()).slots
+      .filter((x) => x.kind !== "title" && x.kind !== "headline")
+      .flatMap((x) => x.candidates.map((c) => c.text)),
+    ...goldenVowsFilm(memory, null, options).slots
+      .filter((x) => x.kind === "note")
+      .flatMap((x) => x.candidates.map((c) => c.text)),
+  ];
+  for (const t of texts) {
+    assertEquals(
+      /^(and|then|so|because|which|и|а|потом|но)\s/iu.test(t),
+      false,
+      t,
+    );
+  }
+  // Page 1: "then from Riga to Istanbul" plays without its "then".
+  assert(
+    film.content!.pages[0].excerpts.every((e) => !/^then\s/iu.test(e.text)),
+  );
+  assert(texts.includes("from Riga to Istanbul"));
+});
+
+Deno.test('Arabic retreat: page 2 plays "It\'s just surreal…" under "Grand Kabul mosque" (#469)', () => {
+  const film = sky();
+  const page = film.content!.pages[1];
+  const lines = page.excerpts.map((e) => e.text);
+  assert(
+    lines.includes("It's just surreal like really beautiful."),
+    lines.join(" | "),
+  );
+  assert(!lines.some((t) => t.startsWith("Size:")), lines.join(" | "));
+  // The feeling outranks the measurement on the list too.
+  const slot = film.slots.find((x) => x.slot === "p2.line1")!;
+  const score = (start: string) =>
+    slot.candidates.find((c) => c.text.startsWith(start))?.score ?? -Infinity;
+  assert(score("It's just surreal") > score("Size: Measures"));
+  // A list's company name never beats the page's mosque.
+  assertEquals(page.headline, "Grand Kabul mosque");
+  const heads = film.slots.find((x) => x.slot === "p2.headline")!.candidates;
+  const head = (t: string) => heads.find((c) => c.text === t)?.score ?? -1;
+  assert(head("Grand Kabul mosque") > head("Iran Carpet Company ICC"));
+});

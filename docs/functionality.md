@@ -551,7 +551,15 @@ set. Mockup copy showing other numbers is adjusted at implementation.
   number ("…to Oman 4 1"); a sentence the user ended on one is fine. A
   place or name alone ("Nizwa") is a headline, never a line. A shorter
   clause never trades a line down to a weaker one to fit a box. Every
-  note keeps a line on its page's list. **Headlines match their page:**
+  note keeps a line on its page's list. A clause shown alone never opens
+  on a connector ("and", "then", "so", "because", "which", "и", "а",
+  "потом", "но": "from Riga to Istanbul"). Feelings and impressions rank
+  first ("It's just surreal like really beautiful."); measurements and a
+  list's "Label: value" lines last ("Size: Measures approximately…"). A
+  company or list name from a note ("Iran Carpet Company ICC") never
+  beats the page's caption or place as its headline. For the 75 s limit
+  a page takes the best shorter line that fits, from another of its
+  notes when its own has none, before it goes without one. **Headlines match their page:**
   words from a note head a page only when its photos show what they
   name — their captions, places or what the photo analysis saw (a check,
   never the source of words); the director's own headline too ("Sky
