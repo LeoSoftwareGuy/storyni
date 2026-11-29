@@ -89,9 +89,10 @@ export const MAX_DIRECTOR_RUNS = 4;
 // from code's lists; #460: Golden Vows' new pages and slot lists;
 // #461: photo and note times on their own place's clock; #463: Sky Story
 // picks from code's lists, no classic plan call; #468: the Journal day
-// is the film's day). A record made under
-// older rules runs again once, within MAX_DIRECTOR_RUNS.
-export const DIRECTOR_VERSION = 10;
+// is the film's day; #469: readable clauses of run-on notes, headlines
+// that match their page). A record made under older rules runs again
+// once, within MAX_DIRECTOR_RUNS.
+export const DIRECTOR_VERSION = 11;
 
 export type DirectorCall = TokenUsage & {
   call: "analysis" | "plan" | "section";
