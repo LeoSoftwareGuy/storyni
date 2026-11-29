@@ -16,31 +16,202 @@ function collapse(text: string): string {
 // [text]'s sentences, exactly as written: each ends at . ! ? … followed by
 // a space, or at a line break.
 export function sentencesOf(text: string): string[] {
-  return text.split(/(?<=[.!?…])\s+|\n+/u).map(collapse).filter((s) =>
+  // A bullet starts one too (#469: "Carpet of wonder.• Size: …").
+  return text.split(/(?<=[.!?…])\s+|\n+|\s*(?=•)/u).map(collapse).filter((s) =>
     s.length > 0
   );
 }
 
+// A number as its own word ("4", "1/2", "4,343", "60.90") — a unit or a
+// sign attached ("€5", "60.90m", "3h") makes it a quantity, not bare
+// (#469).
+export function isBareNumber(word: string): boolean {
+  const w = word.replace(/^[(«"']+|[)»"'.,;:!?…]+$/gu, "");
+  return /^\d+(?:[.,/]\d+)*$/u.test(w);
+}
+
+// [text] stops on a bare number ("…to Oman 4 1"): never a line (#469). A
+// sentence the user ended on one ("…since 2019!") is whole.
+export function endsOnNumber(text: string): boolean {
+  if (/[.!?…]["»)]?$/u.test(text.trim())) return false;
+  const words = text.trim().split(/\s+/u);
+  return words.length > 0 && isBareNumber(words[words.length - 1]);
+}
+
 // A long sentence's clauses: cut after , ; : or before a dash, merged back
-// until each is long enough to stand on its own.
+// until each is long enough to stand on its own — and never right after a
+// number (#469: "60.90m × 70.50m, covering…" cuts, "в 8, потом" doesn't).
 export function clausesOf(sentence: string): string[] {
   // A comma before a letter cuts too (#454: "утра,сначало"); never a
   // number's ("4,5 кг").
   const pieces = sentence.split(/(?<=[,;:])(?:\s+|(?=\p{L}))|\s+(?=[—–-]\s)/u)
     .map(collapse)
     .filter((p) => p.length > 0);
+  // Merged clauses keep the user's punctuation between them ("Weight:
+  // Weighs…", #469); a clause never ends on its comma (#450).
+  const strip = (t: string) => t.replace(/\s*[,;:]$/u, "");
   const clauses: string[] = [];
-  // A clause never ends on its comma (#450: "…позавтракали,").
   for (const raw of pieces) {
-    const piece = raw.replace(/\s*[,;:]$/u, "");
     const last = clauses[clauses.length - 1];
-    if (last !== undefined && [...last].length < MIN_CLAUSE_CHARS) {
-      clauses[clauses.length - 1] = `${last} ${piece}`;
+    if (
+      last !== undefined &&
+      ([...strip(last)].length < MIN_CLAUSE_CHARS || endsOnNumber(strip(last)))
+    ) {
+      clauses[clauses.length - 1] = `${last} ${raw}`;
     } else {
-      clauses.push(piece);
+      clauses.push(raw);
     }
   }
-  return clauses;
+  return clauses.map(strip);
+}
+
+// A dictated run-on (#469: no punctuation for 300 characters) breaks
+// before a word that opens a clause of its own when spoken.
+const RUN_ON_STRONG = new Set([
+  "and",
+  "then",
+  "but",
+  "because",
+  "which",
+  "where",
+  "when",
+  "after",
+  "like",
+  "и",
+  "а",
+  "но",
+  "потом",
+  "что",
+  "где",
+  "когда",
+  "который",
+  "которая",
+  "которое",
+  "поэтому",
+]);
+// …and, less readably, before a subject that starts one.
+const RUN_ON_WEAK = new Set([
+  "i",
+  "we",
+  "it's",
+  "its",
+  "they",
+  "he",
+  "she",
+  "our",
+  "my",
+  "мы",
+  "я",
+  "он",
+  "она",
+  "они",
+]);
+// A piece never ends on a word that needs the next one.
+const DANGLING = new Set([
+  "a",
+  "an",
+  "the",
+  "to",
+  "of",
+  "in",
+  "on",
+  "at",
+  "by",
+  "for",
+  "from",
+  "with",
+  "and",
+  "or",
+  "my",
+  "our",
+  "is",
+  "was",
+  "that",
+  "so",
+  "who",
+  "в",
+  "на",
+  "с",
+  "к",
+  "по",
+  "из",
+  "у",
+  "о",
+  "и",
+  "а",
+  "не",
+]);
+// The words a run-on piece may open with but needn't show ("and then …").
+const LEADING_FILLER =
+  /^(?:(?:and|so|then|but|like|basically|и|а|потом|ну)\s+)+/iu;
+// The shortest run-on piece, in words.
+const MIN_RUN_ON_WORDS = 3;
+
+function bare(word: string): string {
+  return word.replace(/^[^\p{L}\p{N}']+|[^\p{L}\p{N}']+$/gu, "")
+    .toLowerCase();
+}
+
+// [text] (one clause, no punctuation to cut at) as readable pieces of at
+// most [max] characters (#469): cut at word boundaries, before a word that
+// opens a clause (a conjunction first, else a subject), never inside or
+// right after a number, never leaving a piece that ends on a bare number
+// or a word that needs the next. A run with no such place stays whole.
+// Each piece is the user's exact words, a leading "and/then/so" left off.
+export function runOnPieces(text: string, max: number): string[] {
+  const words = collapse(text).split(" ");
+  if ([...words.join(" ")].length <= max) return [];
+  const canCut = (i: number) =>
+    i >= MIN_RUN_ON_WORDS &&
+    words.length - i >= MIN_RUN_ON_WORDS &&
+    !isBareNumber(words[i - 1]) && !isBareNumber(words[i]) &&
+    !DANGLING.has(bare(words[i - 1])) &&
+    // "an hour and a half" is one amount.
+    !(bare(words[i]) === "and" && /^(a|half)$/iu.test(words[i + 1] ?? "")) &&
+    !/[/×x-]$/u.test(words[i - 1]);
+  const strength = (i: number) =>
+    RUN_ON_STRONG.has(bare(words[i]))
+      ? 2
+      : RUN_ON_WEAK.has(bare(words[i]))
+      ? 1
+      : 0;
+  const pieces: string[] = [];
+  let start = 0;
+  while (start < words.length) {
+    const rest = words.slice(start).join(" ");
+    if ([...rest].length <= max) {
+      pieces.push(rest);
+      break;
+    }
+    // The last place within [max] — a strong one when it leaves a piece of
+    // half the room, else any — else the first place past it.
+    let best = -1;
+    let bestStrong = -1;
+    let first = -1;
+    for (let i = start + MIN_RUN_ON_WORDS; i < words.length; i++) {
+      if (!canCut(i) || strength(i) === 0) continue;
+      const len = [...words.slice(start, i).join(" ")].length;
+      if (len > max) {
+        if (first < 0) first = i;
+        break;
+      }
+      best = i;
+      if (strength(i) === 2 && len >= max / 2) bestStrong = i;
+    }
+    const cut = bestStrong >= 0 ? bestStrong : best >= 0 ? best : first;
+    if (cut < 0) {
+      pieces.push(rest);
+      break;
+    }
+    pieces.push(words.slice(start, cut).join(" "));
+    start = cut;
+  }
+  return pieces
+    .map((p) => p.replace(LEADING_FILLER, ""))
+    .filter((p) =>
+      p.split(" ").length >= MIN_RUN_ON_WORDS && !endsOnNumber(p) &&
+      !DANGLING.has(bare(p.split(" ").at(-1)!))
+    );
 }
 
 // Every excerpt [text] offers: its sentences, a long one cut into clauses.

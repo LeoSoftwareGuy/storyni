@@ -3,13 +3,18 @@ import {
   assertEquals,
 } from "https://deno.land/std@0.224.0/assert/mod.ts";
 import {
+  clausesOf,
+  endsOnNumber,
   excerptCandidates,
   excerptScore,
+  isBareNumber,
   isGeneric,
   isSensitive,
   MAX_EXCERPT_CHARS,
+  runOnPieces,
   SPECIFIC_SCORE,
 } from "./excerpts.ts";
+import { isNameOnly, piecesOf } from "./film_slots.ts";
 
 Deno.test("candidates are whole sentences, exactly as written", () => {
   assertEquals(
@@ -71,5 +76,84 @@ Deno.test("drug references and profanity are flagged, innocent words are not", (
     ]
   ) {
     assertEquals(isSensitive(s), false, s);
+  }
+});
+
+// --- #469: dictated run-ons ---
+
+const FLIGHT =
+  "We just had a long flight first from Tallin to Riga then from Riga to Istanbul then from Istanbul to Oman 4 1/2 hours last flight";
+const AIRPORT =
+  "Once we arrived at the airport you can see that this country is really rich straight away like I've never seen such a clean white stone marble like maybe it is marble basically the whole coverage of airport floor all around the airport is marble amazing and super super clean";
+
+Deno.test("bare numbers: a number alone, not a quantity with its unit", () => {
+  for (const w of ["4", "1/2", "4,343", "60.90", "2019,"]) {
+    assert(isBareNumber(w), w);
+  }
+  for (const w of ["€5", "60.90m", "3h", "dust2", "cs2"]) {
+    assertEquals(isBareNumber(w), false, w);
+  }
+  assert(endsOnNumber("then from Istanbul to Oman 4 1"));
+  // A sentence the user ended on a number is whole.
+  assertEquals(endsOnNumber("first time in a club since 2019!"), false);
+  assertEquals(endsOnNumber("the price is like €5"), false);
+});
+
+Deno.test("a run-on breaks before a clause word, never inside or after a number", () => {
+  const pieces = runOnPieces(FLIGHT, 72);
+  assert(pieces.length >= 2, pieces.join(" | "));
+  for (const p of pieces) {
+    assert([...p].length <= 72 || !/\s(then|and)\s/u.test(p), p);
+    assertEquals(endsOnNumber(p), false, p);
+    assert(FLIGHT.includes(p), p);
+  }
+  assert(
+    pieces.some((p) => p.includes("Oman 4 1/2 hours")),
+    pieces.join(" | "),
+  );
+  // Every piece of the airport note fits a card and is its exact words.
+  const airport = runOnPieces(AIRPORT, 72);
+  assert(airport.length >= 3, airport.join(" | "));
+  for (const p of airport) assert(AIRPORT.includes(p), p);
+  assert(airport.some((p) => [...p].length <= 72));
+});
+
+Deno.test("a run-on piece never ends on a word that needs the next one", () => {
+  const text =
+    "I decided to buy myself a dish so that I can look like a person who lives there a person who respects traditions and culture of Omani people";
+  for (const p of runOnPieces(text, 50)) {
+    assertEquals(/\s(so|that|the|a|of|to)$/u.test(p), false, p);
+  }
+  // "an hour and a half" is one amount.
+  const hour =
+    "The location is like around hour and a half from Muscat so basically it starts by us getting by boat to that hike";
+  for (const p of runOnPieces(hour, 50)) {
+    assertEquals(/hour$/u.test(p), false, p);
+  }
+});
+
+Deno.test("pieces never split 1/2, and a clause never ends on a number", () => {
+  const pieces = piecesOf(FLIGHT);
+  assert(!pieces.some((p) => p.endsWith("4 1")), pieces.join(" | "));
+  assert(!pieces.some((p) => p.startsWith("2 hours")), pieces.join(" | "));
+  // "в 8, потом" stays one clause.
+  const clauses = clausesOf(
+    "Мы вчера пришли где-то в 8, потом поехали в другую локацию на такси",
+  );
+  assert(!clauses.some((c) => /в 8$/u.test(c)), clauses.join(" | "));
+  // A list's "Label:" keeps its colon when merged.
+  assert(
+    clausesOf("Weight: Weighs roughly 21 to 22 tons.").includes(
+      "Weight: Weighs roughly 21 to 22 tons.",
+    ),
+  );
+});
+
+Deno.test("a name alone is a headline, never a line", () => {
+  for (const t of ["Nizwa", "Wadi Shab", "Szimpla Kert."]) {
+    assert(isNameOnly(t), t);
+  }
+  for (const t of ["Habibi in da house", "nizwa", "It was Nizwa"]) {
+    assertEquals(isNameOnly(t), false, t);
   }
 });
