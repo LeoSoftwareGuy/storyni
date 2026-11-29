@@ -335,6 +335,14 @@ export function skyStoryFilm(
       : SKY_CARD_CHARS;
   // The longest line goes to a shorter clause first, so every line of a
   // grouped page keeps its place (#468); only then the last line goes.
+  // A shorter clause never trades a line down (#469: "It's basically like
+  // a hike around 3 hours." is no "we just walk"): specific stays
+  // specific, plain stays plain or better.
+  const rank = (score: number) => score >= 90 ? 2 : score >= 40 ? 1 : 0;
+  const scoreOf = (l: WorkPage["lines"][number]) =>
+    slots.find((x) => x.slot === l.slot)!.candidates.find((c) =>
+      c.text === l.text
+    )?.score ?? 0;
   work.forEach((w, k) => {
     while (w.lines.length > 0 && chars(w) > room(k)) {
       const others = (l: WorkPage["lines"][number]) =>
@@ -347,7 +355,8 @@ export function skyStoryFilm(
         slots.find((x) => x.slot === l.slot)!.candidates
           .filter((c) =>
             c.note_id === l.note_id &&
-            [...c.text].length < [...l.text].length && !others(l).has(c.text)
+            [...c.text].length < [...l.text].length &&
+            !others(l).has(c.text) && rank(c.score) >= rank(scoreOf(l))
           )
           .sort((a, b) =>
             // The one that fits, then the user's best words.
@@ -427,19 +436,51 @@ export function skyStoryFilm(
   // A line to a shorter clause of its note (one of its slot's
   // candidates), the last page first; then no line.
   const shown = () => new Set(work.flatMap((w) => w.lines.map((l) => l.text)));
+  // The best of them that brings the film within 75 s (#469: a step at a
+  // time walked "It's basically like a hike around 3 hours." down to "we
+  // just walk"), else the one that saves the most, and on to the next
+  // page.
   for (let k = work.length - 1; k >= 0 && past(); k--) {
     for (const l of work[k].lines) {
-      while (past()) {
-        const shorter = slots.find((x) => x.slot === l.slot)!.candidates
-          .filter((c) =>
-            c.note_id === l.note_id &&
-            [...c.text].length < [...l.text].length &&
-            !shown().has(c.text)
-          )
-          .sort((a, b) => b.score - a.score)[0];
-        if (!shorter) break;
-        l.text = shorter.text;
-        shortened.set(l.slot, shorter.text);
+      if (!past()) break;
+      const original = { text: l.text, note_id: l.note_id, at: l.at };
+      // Its own note's shorter clauses first, then — so the page keeps a
+      // line — another of its slot's notes' (#469).
+      const options = slots.find((x) => x.slot === l.slot)!.candidates
+        .filter((c) =>
+          !!c.note_id &&
+          [...c.text].length < [...original.text].length &&
+          !shown().has(c.text) &&
+          // For length a plain line beats none; never a generic one.
+          rank(c.score) >= 1
+        )
+        .sort((a, b) =>
+          Number(b.note_id === original.note_id) -
+            Number(a.note_id === original.note_id) || b.score - a.score
+        );
+      const put = (c: { text: string; note_id: string; at: number }) => {
+        l.text = c.text;
+        l.note_id = c.note_id;
+        l.at = c.at;
+      };
+      let best: { c: typeof original; seconds: number } | null = null;
+      for (const c of options) {
+        const option = {
+          text: c.text,
+          note_id: c.note_id!,
+          at: noteAt(c.note_id!),
+        };
+        put(option);
+        const s = seconds();
+        if (s <= longest + 1e-9) {
+          best = { c: option, seconds: s };
+          break;
+        }
+        if (!best || s < best.seconds - 1e-9) best = { c: option, seconds: s };
+      }
+      put(best ? best.c : original);
+      if (best) {
+        shortened.set(l.slot, best.c.text);
         trims.push(`p${k + 1}: its line to a shorter clause`);
       }
     }

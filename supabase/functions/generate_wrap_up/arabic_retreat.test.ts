@@ -16,11 +16,16 @@ import {
   arabicSummaries,
 } from "./arabic_retreat.ts";
 import { skyStoryFilm } from "./sky_film.ts";
-import { skyNoteHomes } from "./sky_slots.ts";
+import { resolveSkySlots, skyNoteHomes } from "./sky_slots.ts";
 import { goldenVowsFilm } from "./gv_film.ts";
 import { gvNoteHomes } from "./gv_slots.ts";
 import { neonNightFilm } from "./neon_film.ts";
-import { isBackfilled, noteChapters } from "./film_slots.ts";
+import {
+  isBackfilled,
+  matchesPhotos,
+  noteChapters,
+  photoWords,
+} from "./film_slots.ts";
 import { filmPhotoIds } from "./film_photos.ts";
 import fixture from "./fixtures/arabic_retreat.json" with { type: "json" };
 
@@ -174,4 +179,184 @@ Deno.test("Arabic retreat: Neon Night — every note on its Journal day's chapte
       assert(chapters[i].days.includes(n.day_date), n.content);
     }
   }
+});
+
+// --- #469: readable clauses, headlines that match their page ---
+
+// A piece cut short on a bare number ("…to Oman 4 1"): no sentence end
+// after it.
+const stopsOnNumber = (t: string) =>
+  !/[.!?…]["»)]?$/u.test(t.trim()) &&
+  /(^|\s)\d+(?:[.,/]\d+)*$/u.test(t.trim());
+
+Deno.test("Arabic retreat: no line in any film ends on a bare number (#469)", () => {
+  const memory = arabicFilmMemory();
+  const options = {
+    heroScores: arabicHeroScores(),
+    summaries: arabicSummaries(),
+  };
+  const film = sky();
+  const texts = [
+    ...film.slots.filter((x) => x.kind !== "headline").flatMap((x) =>
+      x.candidates.map((c) => c.text)
+    ),
+    ...film.content!.pages.flatMap((p) => p.excerpts.map((e) => e.text)),
+    ...neonNightFilm(memory, null, arabicHeroScores()).slots
+      .filter((x) => x.kind !== "title" && x.kind !== "headline")
+      .flatMap((x) => x.candidates.map((c) => c.text)),
+    ...goldenVowsFilm(memory, null, options).slots.flatMap((x) =>
+      x.candidates.map((c) => c.text)
+    ),
+  ];
+  assert(texts.length > 50);
+  for (const t of texts) assertEquals(stopsOnNumber(t), false, t);
+  // The flight note keeps its "4 1/2 hours" whole.
+  assert(
+    !texts.some((t) => /Oman 4 1$/u.test(t) || /^2 hours/u.test(t)),
+  );
+  assert(texts.some((t) => t.includes("Oman 4 1/2 hours")));
+});
+
+Deno.test("Arabic retreat: long dictated notes give lines (#469)", () => {
+  const memory = arabicFilmMemory();
+  const film = sky();
+  const listed = new Set(
+    film.slots.filter((x) => x.kind === "line").flatMap((x) =>
+      x.candidates.map((c) => c.note_id)
+    ),
+  );
+  assert(listed.size >= 10, `${listed.size} of ${memory.notes.length}`);
+  // The run-ons of #469: each now offers a line a card holds.
+  for (
+    const start of [
+      "Today we decided to visit omani national Museum",
+      NIZWA_TOWN,
+      "Once we arrived at the airport",
+      "After Sultan Kabul mosque",
+    ]
+  ) {
+    assert(listed.has(arabicNote(start)), start);
+  }
+  // The rest is a name: page 5's headline, not a line.
+  assertEquals(
+    film.unlisted.map((u) => u.note_id),
+    [arabicNote(NIZWA)],
+  );
+  // Every line a page shows is the user's exact words.
+  for (const p of film.content!.pages) {
+    for (const e of p.excerpts) {
+      const n = memory.notes.find((x) => x.id === e.note_id)!;
+      assert(
+        n.content.replace(/\s+/gu, " ").includes(e.text),
+        `${e.text} is not in its note`,
+      );
+    }
+  }
+});
+
+Deno.test('Arabic retreat: page 5 (the Nizwa fort) is headlined "Nizwa" (#469)', () => {
+  const film = sky();
+  const page = film.content!.pages[4];
+  assertEquals(page.headline, "Nizwa");
+  // The director's "Sky scrapper" — the museum note's comparison — names
+  // nothing its photos show: refused, "Nizwa" plays.
+  const slot = film.slots.find((x) => x.slot === "p5.headline")!;
+  const results = resolveSkySlots(film.slots, {
+    "p5.headline": { ids: [], free_title: "Sky scrapper" },
+  }, { language: "en", names: new Set(), shown: [] });
+  const r = results.get("p5.headline")!;
+  assertEquals(r.chosen.map((c) => c.text), ["Nizwa"]);
+  assert(r.reason.includes("names nothing its photos show"), r.reason);
+  // Not "In Shanghai" / "From Muscat" either: the museum note's places.
+  for (const c of slot.candidates) {
+    assert(!/Shanghai|Singapore|Sky/u.test(c.text), c.text);
+  }
+});
+
+Deno.test("Arabic retreat: a headline from a note always matches its page's photos (#469)", () => {
+  const film = sky();
+  for (const slot of film.slots.filter((x) => x.kind === "headline")) {
+    const page = film.skeleton.pages[slot.page];
+    const heroDay = page.days.length > 1 ? page.hero.day_date : null;
+    const seen = photoWords(
+      page.photos.filter((p) => !heroDay || p.day_date === heroDay),
+    );
+    for (const c of slot.candidates.filter((x) => x.note_id)) {
+      const note = arabicFilmMemory().notes.find((n) => n.id === c.note_id)!;
+      // A note that is a name alone names its page.
+      if (note.content.trim() === c.text) continue;
+      assert(matchesPhotos(c.text, seen), `${slot.slot}: ${c.text}`);
+    }
+  }
+});
+
+Deno.test("Arabic retreat: a grouped page's headline comes from its hero's day (#469)", () => {
+  const film = sky();
+  const memory = arabicFilmMemory();
+  for (const slot of film.slots.filter((x) => x.kind === "headline")) {
+    const page = film.skeleton.pages[slot.page];
+    if (page.days.length < 2) continue;
+    const heroDay = page.hero.day_date;
+    for (const c of slot.candidates) {
+      const day = c.note_id
+        ? memory.notes.find((n) => n.id === c.note_id)!.day_date
+        : c.photo_id
+        ? memory.photos.find((p) => p.id === c.photo_id)!.day_date
+        : heroDay;
+      assertEquals(day, heroDay, `${slot.slot}: ${c.text}`);
+    }
+  }
+});
+
+Deno.test("Arabic retreat: no line opens on a connector, in any film (#469)", () => {
+  const memory = arabicFilmMemory();
+  const options = {
+    heroScores: arabicHeroScores(),
+    summaries: arabicSummaries(),
+  };
+  const film = sky();
+  const texts = [
+    ...film.slots.filter((x) => x.kind === "line").flatMap((x) =>
+      x.candidates.map((c) => c.text)
+    ),
+    ...neonNightFilm(memory, null, arabicHeroScores()).slots
+      .filter((x) => x.kind !== "title" && x.kind !== "headline")
+      .flatMap((x) => x.candidates.map((c) => c.text)),
+    ...goldenVowsFilm(memory, null, options).slots
+      .filter((x) => x.kind === "note")
+      .flatMap((x) => x.candidates.map((c) => c.text)),
+  ];
+  for (const t of texts) {
+    assertEquals(
+      /^(and|then|so|because|which|и|а|потом|но)\s/iu.test(t),
+      false,
+      t,
+    );
+  }
+  // Page 1: "then from Riga to Istanbul" plays without its "then".
+  assert(
+    film.content!.pages[0].excerpts.every((e) => !/^then\s/iu.test(e.text)),
+  );
+  assert(texts.includes("from Riga to Istanbul"));
+});
+
+Deno.test('Arabic retreat: page 2 plays "It\'s just surreal…" under "Grand Kabul mosque" (#469)', () => {
+  const film = sky();
+  const page = film.content!.pages[1];
+  const lines = page.excerpts.map((e) => e.text);
+  assert(
+    lines.includes("It's just surreal like really beautiful."),
+    lines.join(" | "),
+  );
+  assert(!lines.some((t) => t.startsWith("Size:")), lines.join(" | "));
+  // The feeling outranks the measurement on the list too.
+  const slot = film.slots.find((x) => x.slot === "p2.line1")!;
+  const score = (start: string) =>
+    slot.candidates.find((c) => c.text.startsWith(start))?.score ?? -Infinity;
+  assert(score("It's just surreal") > score("Size: Measures"));
+  // A list's company name never beats the page's mosque.
+  assertEquals(page.headline, "Grand Kabul mosque");
+  const heads = film.slots.find((x) => x.slot === "p2.headline")!.candidates;
+  const head = (t: string) => heads.find((c) => c.text === t)?.score ?? -1;
+  assert(head("Grand Kabul mosque") > head("Iran Carpet Company ICC"));
 });

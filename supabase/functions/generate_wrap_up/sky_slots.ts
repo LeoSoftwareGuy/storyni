@@ -32,6 +32,7 @@ import {
   excerptScore,
   isDrugReference,
   isGeneric,
+  isMeasurement,
   lineThemeFor,
   sentencesOf,
 } from "./excerpts.ts";
@@ -42,7 +43,9 @@ import {
   hash,
   hasVerb,
   isBackfilled,
+  isNameOnly,
   linesOf,
+  matchesPhotos,
   namePhrases,
   namesOf,
   nearestDayChapter,
@@ -51,6 +54,8 @@ import {
   noteLineId,
   notePhrases,
   noteScene,
+  type PhotoWords,
+  photoWords,
   placeOf,
   scopedId,
   type SlotCandidate,
@@ -99,6 +104,9 @@ export interface SkySlot {
   // Whether the director may write its own words here.
   free: boolean;
   candidates: SkySlotCandidate[];
+  // A headline: what its photos show — the director's own words must
+  // match it too (#469). Not sent to the director.
+  seen?: PhotoWords;
 }
 
 export type SkySlotCandidate = SlotCandidate;
@@ -185,15 +193,22 @@ export function buildSkySlots(
     const lines = own.flatMap((n) => linesOf(n, theme))
       .filter((l) => [...l.text].length <= MAX_SKY_NOTE_LINE_CHARS);
     const specific = lines.some((l) => l.tier !== "generic");
-    return topDistinct(
-      lines.filter((l) => !specific || l.tier !== "generic").map((l) => ({
+    const candidates = lines.filter((l) => !specific || l.tier !== "generic")
+      .map((l) => ({
         id: noteLineId(l.note.id!, l.text),
         text: l.text,
         note_id: l.note.id!,
         photo_id: l.note.photo_id ?? null,
         score: l.score + TIER_BONUS[l.tier],
-      })),
-    );
+      }));
+    // One line of every note stays on the list (#469: a long note's many
+    // pieces never push a short note off it).
+    const best = new Map<string, SlotCandidate>();
+    for (const c of candidates) {
+      const b = best.get(c.note_id!);
+      if (!b || c.score > b.score) best.set(c.note_id!, c);
+    }
+    return topDistinct(candidates, [...best.values()]);
   };
   const slots: SkySlot[] = [];
   skeleton.pages.forEach((page, k) => {
@@ -297,10 +312,18 @@ export function buildSkySlots(
       }
     }
 
-    // Its headline: names the page, from its own notes and photos.
+    // Its headline: names the page, from its own notes and photos — a
+    // grouped page's from the day of its hero (#469). Words from a note
+    // count only when its photos show what they name; a note that is a
+    // name alone ("Nizwa") names its page.
+    const heroDay = page.days.length > 1 ? page.hero.day_date : null;
+    const named = heroDay
+      ? page.photos.filter((p) => p.day_date === heroDay)
+      : page.photos;
+    const seen = photoWords(named);
     const headlines: SlotCandidate[] = [];
-    if (place(page.photos)) {
-      const t = title(place(page.photos)!, false);
+    if (place(named)) {
+      const t = title(place(named)!, false);
       if (
         t && !(language === "ru" && !/\p{Script=Cyrillic}/u.test(t))
       ) {
@@ -313,7 +336,7 @@ export function buildSkySlots(
         });
       }
     }
-    for (const p of page.photos) {
+    for (const p of named) {
       const t = p.caption && title(p.caption, true);
       if (t) {
         headlines.push({
@@ -328,32 +351,56 @@ export function buildSkySlots(
     // Its own days' notes only (#468: a photoless day's note plays here,
     // it doesn't name the page).
     for (const n of mine) {
-      for (const phrase of namePhrases(n.content)) {
-        // Several words: a lone capitalised word opens a sentence more
-        // often than it names one.
-        const t = title(phrase, false, true);
+      if (heroDay && noteDay(n) !== heroDay) continue;
+      if (isNameOnly(n.content)) {
+        const t = title(n.content.trim().replace(/[.!…]+$/u, ""), false);
         if (t) {
           headlines.push({
             id: noteLineId(n.id!, t),
             text: t,
             note_id: n.id!,
             photo_id: null,
-            score: 15,
+            score: 35,
+          });
+        }
+        continue;
+      }
+      const noteTitle = (t: string | null) =>
+        t && matchesPhotos(t, seen) ? t : null;
+      // A name from a list or a measurement ("Iran Carpet Company ICC",
+      // from "• Creation: Produced by…"), or one that reads like a firm,
+      // never beats the page's caption or place (#469).
+      const lists = sentencesOf(n.content).filter(isMeasurement);
+      const listLike = (t: string) =>
+        lists.some((s) => s.includes(t)) ||
+        /\b(company|inc|ltd|llc|corp(oration)?|group|компания)\b/iu.test(t) ||
+        /\b\p{Lu}{2,}\b/u.test(t);
+      for (const phrase of namePhrases(n.content)) {
+        // Several words: a lone capitalised word opens a sentence more
+        // often than it names one.
+        const t = noteTitle(title(phrase, false, true));
+        if (t) {
+          headlines.push({
+            id: noteLineId(n.id!, t),
+            text: t,
+            note_id: n.id!,
+            photo_id: null,
+            score: listLike(t) ? 5 : 15,
           });
         }
       }
       for (const phrase of notePhrases(n.content)) {
-        const t = title(
+        const t = noteTitle(title(
           phrase.charAt(0).toUpperCase() + phrase.slice(1),
           false,
-        );
+        ));
         if (t) {
           headlines.push({
             id: noteLineId(n.id!, t),
             text: t,
             note_id: n.id!,
             photo_id: null,
-            score: 12,
+            score: listLike(t) ? 4 : 12,
           });
         }
       }
@@ -365,6 +412,7 @@ export function buildSkySlots(
       max_picks: 1,
       free: true,
       candidates: topDistinct(headlines),
+      seen,
     });
   });
   return slots;
@@ -533,6 +581,9 @@ export function resolveSkySlots(
         ? (text) =>
           freeTextProblem(text, options, MAX_FREE[slot.kind], false) ??
             (options.guard ? skyWordsProblem(text, options.guard) : null) ??
+            (slot.seen && !matchesPhotos(text, slot.seen)
+              ? "names nothing its photos show"
+              : null) ??
             (free(text) ? null : "repeats words the film shows")
         : null,
       fits: (chosen, c) =>
@@ -591,6 +642,8 @@ export function skyUnlistedNotes(
     const lines = linesOf(n, theme);
     const reason = homes.get(n.id!) === null || !homes.has(n.id!)
       ? "on no page (the film has no pages)"
+      : isNameOnly(n.content)
+      ? "a name alone: its page's headline, not a line"
       : lines.length === 0
       ? sentencesOf(n.content).every(isDrugReference)
         ? "no line left after the drug filter"
