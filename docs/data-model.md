@@ -466,6 +466,19 @@ Post-MVP: `video_path`, `video_status`.
   slot. `DIRECTOR_VERSION` 10. Real-data test:
   `fixtures/arabic_retreat.json` (`arabic_retreat.test.ts`);
   `tools/diagnose_days.ts` prints each note's day and page.
+- **Readable clauses, matching headlines** (#469, no schema change):
+  `runOnPieces` (excerpts.ts) cuts a run-on longer than `RUN_ON_CHARS`
+  (72) before a clause word, never inside or after a number
+  (`isBareNumber`); `BREAKS` never splits "1/2"; `clausesOf` never cuts
+  after a number and keeps a merged label's colon; `sentencesOf` also
+  splits at a bullet; `endsOnNumber` and `isNameOnly` keep such pieces off
+  every line list. Sky: `photoWords` / `matchesPhotos` (film_slots.ts)
+  check a note's headline candidates and the director's free headline
+  against the page's photos (`SkySlot.seen`, not sent to the director;
+  no check when the photos show no words or another script); a grouped
+  page's headline candidates come from its hero's day; a name-alone note
+  is a headline candidate (score 35); every note keeps its best line on
+  its slot's list. `DIRECTOR_VERSION` 11.
 - **Wall-clock photo times** (#468, migration
   `20261125201111_journal_day_truth_wall_clock_note_time`): an older
   gallery photo without an EXIF offset uploads its wall clock as

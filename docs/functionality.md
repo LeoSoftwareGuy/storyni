@@ -542,6 +542,22 @@ set. Mockup copy showing other numbers is adjusted at implementation.
   on a day without film photos plays on the nearest page of its group,
   else in the Note scene. Lines never start with a bullet, and a
   "Label: value" list never becomes a headline ("Size Measures").
+- **Readable lines from dictated notes (#469, after "Arabic retreat"):**
+  a long note without punctuation is cut into readable clauses at word
+  boundaries — before a word that opens a clause ("and", "then",
+  "because", "which"…, else a subject: "we", "I"…), each short enough for
+  a card, in the user's exact words. Never inside or right after a number
+  ("4 1/2 hours" stays whole), and never a piece that stops on a bare
+  number ("…to Oman 4 1"); a sentence the user ended on one is fine. A
+  place or name alone ("Nizwa") is a headline, never a line. A shorter
+  clause never trades a line down to a weaker one to fit a box. Every
+  note keeps a line on its page's list. **Headlines match their page:**
+  words from a note head a page only when its photos show what they
+  name — their captions, places or what the photo analysis saw (a check,
+  never the source of words); the director's own headline too ("Sky
+  scrapper", a comparison in the museum note, never heads the Nizwa fort
+  photos). A note that is a name alone heads its page. A grouped page's
+  headline comes from the day of its hero photo.
 - **The user's words (#399, display only; which words are chosen is #398,
   multi-excerpt note moments #416):** captions and notes are never cut
   with "…". A text that doesn't fit gets smaller type or more lines, then
