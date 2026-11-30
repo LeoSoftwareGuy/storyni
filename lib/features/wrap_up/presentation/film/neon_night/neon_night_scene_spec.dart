@@ -51,8 +51,13 @@ final class NnChapterCardSpec extends NeonNightSceneSpec {
     required this.chapters,
     required this.zooms,
     this.zoomHolds = const [],
+    this.zoomTiles,
     this.minBeats = 0,
-  }) : assert(zooms >= 0 && zooms <= 3, 'zooms: $zooms'),
+  }) : assert(zooms >= 0, 'zooms: $zooms'),
+       assert(
+         zoomTiles == null || zoomTiles.length == zooms,
+         'a tile per zoom',
+       ),
        assert(minBeats % 4 == 0, 'whole bars: $minBeats');
 
   /// Which chapter, from 0.
@@ -61,8 +66,13 @@ final class NnChapterCardSpec extends NeonNightSceneSpec {
   /// How many chapters the film has.
   final int chapters;
 
-  /// How many laser zooms the card plays, 0–3.
+  /// How many laser zooms the card plays: its own (0–2), plus those its
+  /// time still holds (#473).
   final int zooms;
+
+  /// The tiles the zooms show, in playing order; null = the chapter's best
+  /// ([NnChapterTexts.zoomTilesFor]).
+  final List<int>? zoomTiles;
 
   /// The extra beats each zoom holds on its captioned photo (#399 T1).
   final List<int> zoomHolds;
@@ -82,7 +92,14 @@ final class NnChapterCardSpec extends NeonNightSceneSpec {
   );
 
   @override
-  List<Object?> get props => [chapter, chapters, zooms, zoomHolds, minBeats];
+  List<Object?> get props => [
+    chapter,
+    chapters,
+    zooms,
+    zoomHolds,
+    zoomTiles,
+    minBeats,
+  ];
 }
 
 /// The block that shows a chapter's photos after its card (§5.4–5.6, §7).

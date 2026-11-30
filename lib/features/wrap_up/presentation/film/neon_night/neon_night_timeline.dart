@@ -1,4 +1,7 @@
+import 'dart:math' as math;
+
 import '../timeline/film_timeline.dart';
+import 'neon_chapter_card.dart';
 import 'neon_beat.dart';
 import 'neon_night_scene_spec.dart';
 import 'neon_zoom_picks.dart';
@@ -13,7 +16,17 @@ class NnChapterShape {
     this.cardMinBeats = 0,
     this.momentMinBeats = const [],
     this.zooms,
+    this.zoomTiles,
+    this.spareZooms = const [],
   }) : assert(photos >= 1, 'a chapter has photos');
+
+  /// The tiles its own [zooms] show, best first, with [zoomHolds] in the
+  /// same order; null = the seeded picks.
+  final List<int>? zoomTiles;
+
+  /// The card's other photos a zoom could show, best first, each with its
+  /// hold (#473): they fill the card's time without making it longer.
+  final List<({int tile, int hold})> spareZooms;
 
   /// How many zooms its card plays (#446: never a photo whose caption is
   /// too long for one); null = one per photo, up to the cycles.
@@ -53,6 +66,9 @@ class NeonNightTimeline {
     bool hasPlan = true,
     bool hasNote = true,
     int noteMinBeats = 0,
+    // The chapter (from 0) the Note plays after (#473); null or the last:
+    // before the Finale.
+    int? noteAfterChapter,
     NeonBeat beat = const NeonBeat(),
   }) {
     assert(
@@ -60,19 +76,17 @@ class NeonNightTimeline {
       'chapters: ${chapters.length}',
     );
     final count = chapters.length;
+    final noteAt =
+        noteAfterChapter != null &&
+            noteAfterChapter >= 0 &&
+            noteAfterChapter < count
+        ? noteAfterChapter
+        : count - 1;
     final specs = <NeonNightSceneSpec>[
       const NnIgnitionSpec(),
       if (hasPlan) const NnPlanSpec(),
       for (var i = 0; i < count; i++) ...[
-        NnChapterCardSpec(
-          chapter: i,
-          chapters: count,
-          // Every card zooms (#444; was only the first and the last).
-          zooms:
-              chapters[i].zooms ?? NeonZoomPicks.countFor(chapters[i].photos),
-          zoomHolds: chapters[i].zoomHolds,
-          minBeats: chapters[i].cardMinBeats,
-        ),
+        _cardSpec(chapters[i], i, count),
         for (final (j, type) in chapters[i].moments.indexed)
           NnMomentSpec(
             chapter: i,
@@ -81,8 +95,8 @@ class NeonNightTimeline {
                 ? chapters[i].momentMinBeats[j]
                 : 0,
           ),
+        if (hasNote && i == noteAt) NnNoteSpec(minBeats: noteMinBeats),
       ],
-      if (hasNote) NnNoteSpec(minBeats: noteMinBeats),
       const NnFinaleSpec(),
       const NnEndingSpec(),
     ];
@@ -201,4 +215,40 @@ class NeonNightTimeline {
 
   int _indexOf<T extends NeonNightSceneSpec>() =>
       scenes.indexWhere((s) => s.spec is T);
+}
+
+/// Chapter [i]'s card: its own zooms (every card zooms, #444), then as
+/// many of its other photos as its time still holds (#473).
+NnChapterCardSpec _cardSpec(NnChapterShape c, int i, int count) {
+  final zooms = c.zooms ?? NeonZoomPicks.countFor(c.photos);
+  final holds = [
+    for (var k = 0; k < zooms; k++) k < c.zoomHolds.length ? c.zoomHolds[k] : 0,
+  ];
+  final tiles = c.zoomTiles;
+  if (tiles == null || zooms == 0 || tiles.length < zooms) {
+    return NnChapterCardSpec(
+      chapter: i,
+      chapters: count,
+      zooms: zooms,
+      zoomHolds: c.zoomHolds,
+      minBeats: c.cardMinBeats,
+    );
+  }
+  final beats = math.max(
+    NnCardTiming.beatsFor(zooms, holds),
+    c.cardMinBeats,
+  );
+  final filled = NnCardTiming.fillZooms(
+    beats: beats,
+    base: [for (var k = 0; k < zooms; k++) (tile: tiles[k], hold: holds[k])],
+    spare: c.spareZooms,
+  );
+  return NnChapterCardSpec(
+    chapter: i,
+    chapters: count,
+    zooms: filled.length,
+    zoomHolds: [for (final z in filled) z.hold],
+    zoomTiles: [for (final z in filled) z.tile],
+    minBeats: beats,
+  );
 }

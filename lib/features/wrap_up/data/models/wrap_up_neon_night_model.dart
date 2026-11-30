@@ -149,6 +149,10 @@ WrapUpNeonNote? _note(dynamic json) {
     writtenAt: _instant(json['written_at']),
     photoId: _string(json['photo_id']),
     noteId: _string(json['note_id']),
+    afterChapter: switch (json['after_chapter']) {
+      final int i when i >= 0 => i,
+      _ => null,
+    },
   );
 }
 

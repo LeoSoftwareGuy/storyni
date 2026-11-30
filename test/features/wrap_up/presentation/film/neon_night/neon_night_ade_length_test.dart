@@ -1,8 +1,11 @@
+import 'dart:math' as math;
 import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:traviato/features/wrap_up/presentation/film/neon_night/neon_chapter_card.dart';
+import 'package:traviato/features/wrap_up/presentation/film/neon_night/neon_night_scene_spec.dart';
 import 'package:traviato/features/wrap_up/data/models/wrap_up_neon_night_model.dart';
 import 'package:traviato/features/wrap_up/domain/wrap_up_limits.dart';
 import 'package:traviato/features/wrap_up/presentation/film/neon_night/neon_grain.dart';
@@ -98,5 +101,51 @@ void main() {
     for (final p in split.photos) {
       expect(p.timeLabel, isNull, reason: p.id);
     }
+  });
+
+  group('pacing (#473)', () {
+    String kind(NeonNightSceneSpec spec) => switch (spec) {
+      NnChapterCardSpec() => 'card',
+      NnMomentSpec(:final type) => type.name,
+      _ => spec.runtimeType.toString(),
+    };
+
+    test('never 3 scenes of one kind in a row; the Note breaks the cards', () {
+      final timeline = NeonNightCanvas.timelineFor(ade(), beat: NeonTrack.beat);
+      final kinds = [for (final s in timeline.scenes) kind(s.spec)];
+      for (var i = 2; i < kinds.length; i++) {
+        expect(
+          kinds[i] == kinds[i - 1] && kinds[i] == kinds[i - 2],
+          isFalse,
+          reason: kinds.join(' · '),
+        );
+      }
+      // The note of the AMF night plays between chapter 4's and 5's cards.
+      final note = kinds.indexOf('NnNoteSpec');
+      expect(kinds.sublist(note - 1, note + 2), ['card', 'NnNoteSpec', 'card']);
+    });
+
+    test("a card's time shows more photos, never holding a still grid", () {
+      final timeline = NeonNightCanvas.timelineFor(ade(), beat: NeonTrack.beat);
+      final cards = [
+        for (final s in timeline.scenes)
+          if (s.spec case final NnChapterCardSpec card) card,
+      ];
+      expect(cards.map((c) => c.zooms).reduce(math.max), greaterThan(1));
+      for (final spec in cards) {
+        final holds = spec.zoomHolds;
+        final lastEnd =
+            NnCardTiming.cycleStartFor(spec.zooms - 1, holds) +
+            3 +
+            holds[spec.zooms - 1];
+        expect(
+          NeonTrack.beat.beatToSec(spec.beats - lastEnd),
+          lessThanOrEqualTo(3),
+          reason: 'ch${spec.chapter + 1}: a still grid after its zooms',
+        );
+        // Each zoom on its own photo.
+        expect(spec.zoomTiles!.toSet(), hasLength(spec.zooms));
+      }
+    });
   });
 }

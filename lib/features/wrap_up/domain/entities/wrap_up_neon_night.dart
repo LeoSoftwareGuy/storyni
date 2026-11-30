@@ -218,6 +218,7 @@ class WrapUpNeonNote extends Equatable {
     this.writtenAt,
     this.photoId,
     this.noteId,
+    this.afterChapter,
   });
 
   /// An exact excerpt of the user's note.
@@ -231,8 +232,19 @@ class WrapUpNeonNote extends Equatable {
   /// The note's id (#461): its place's clock; null in older content.
   final String? noteId;
 
+  /// The chapter (from 0) the Note scene plays after (#473), to vary the
+  /// scenes; null = before the Finale (also in older content).
+  final int? afterChapter;
+
   @override
-  List<Object?> get props => [text, number, writtenAt, photoId, noteId];
+  List<Object?> get props => [
+    text,
+    number,
+    writtenAt,
+    photoId,
+    noteId,
+    afterChapter,
+  ];
 }
 
 class WrapUpNeonTotals extends Equatable {

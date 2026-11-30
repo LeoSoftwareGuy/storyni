@@ -31,8 +31,9 @@ NeonNightStory? neonNightFromWrapUp(
 }) {
   NnPhoto photoOf(WrapUpNeonPhoto photo) => _photo(photo, clock);
   final kept = [
-    for (final chapter in nn.chapters)
+    for (final (index, chapter) in nn.chapters.indexed)
       (
+        index: index,
         chapter: chapter,
         photos: [
           for (final photo in chapter.photos)
@@ -125,6 +126,9 @@ NeonNightStory? neonNightFromWrapUp(
                   ? null
                   : FilmClock.hhmm(clock.note(note.noteId, note.writtenAt!)),
               photo: notePhoto == null ? null : photoOf(notePhoto),
+              afterChapter: _playedAfter(note.afterChapter, [
+                for (final entry in kept) entry.index,
+              ]),
             ),
       firstName: nn.firstName,
       headline: nn.headline,
@@ -290,3 +294,13 @@ NnPhoto _photo(WrapUpNeonPhoto photo, FilmClock clock) => NnPhoto(
   caption: photo.caption,
   heroScore: photo.heroScore,
 );
+
+/// Where the Note scene plays among the chapters that play ([kept]: their
+/// indexes in the content), for the content's [afterChapter] (#473): after
+/// the last chapter that plays up to it. Null = before the Finale — also
+/// when that's the last chapter, or none before it plays.
+int? _playedAfter(int? afterChapter, List<int> kept) {
+  if (afterChapter == null) return null;
+  final at = kept.lastIndexWhere((index) => index <= afterChapter);
+  return at < 0 || at >= kept.length - 1 ? null : at;
+}

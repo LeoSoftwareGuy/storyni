@@ -66,6 +66,7 @@ class NeonNightCanvas extends StatefulWidget {
       hasPlan: story.hasPlan,
       hasNote: story.hasNote,
       noteMinBeats: NnReadingTime.noteBeats(story, beat),
+      noteAfterChapter: story.note?.afterChapter,
       beat: beat,
     );
     final chapters = NnReadingTime.chaptersFor(story, beat);
@@ -122,6 +123,8 @@ class NeonNightCanvas extends StatefulWidget {
           zoomHolds: c.zoomHolds,
           // The card's own zoom count (#448), not the default for its photos.
           zooms: c.zooms,
+          zoomTiles: c.zoomTiles,
+          spareZooms: c.spareZooms,
           cardMinBeats: c.cardMinBeats,
           momentMinBeats: [
             for (final (j, type) in c.moments.indexed)
