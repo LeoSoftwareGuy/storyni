@@ -4,7 +4,7 @@ import {
 } from "https://deno.land/std@0.224.0/assert/mod.ts";
 import { type Deps, handleRequest, parseUtcOffset } from "./handler.ts";
 import { fakeAuthClient, fakeSupabaseClient } from "./test_fakes.ts";
-import type { AiGeneratedFields } from "./ai_fields.ts";
+import type { AiGeneratedFields } from "./classic_lines.ts";
 import { validAiFields, validWrapUpContent } from "./test_fixtures.ts";
 import { DIRECTOR_VERSION, type DirectorRecord } from "./director.ts";
 import {

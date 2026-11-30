@@ -1,8 +1,7 @@
-// Gathers everything the wrap-up content (#125) is assembled from. The AI
-// only ever sees a small slice of this (ai_fields.ts's prompt input) — most
-// of what's fetched here feeds deterministic assembly in assemble.ts instead,
-// so the caps below are generous (no AI cost to protect), just a defensive
-// ceiling on query/response size.
+// Gathers everything the wrap-up content (#125) is assembled from. The
+// director's calls see only a slice of this — most of it feeds
+// deterministic assembly in assemble.ts — so the caps below are generous,
+// just a defensive ceiling on query/response size.
 //
 // Quests feed only Golden Vows' packing card (#346) and Neon Night's plan
 // rows (#363) — the film has no route chapter (no Mapbox, ever; see the
@@ -114,6 +113,15 @@ export interface TripData {
   zone?: TripZone;
 }
 
+// The start of the day after [date] (yyyy-mm-dd), or null without one.
+export function dayAfter(date: string | null): string | null {
+  if (!date) return null;
+  const d = new Date(`${date.slice(0, 10)}T00:00:00Z`);
+  if (Number.isNaN(d.getTime())) return null;
+  d.setUTCDate(d.getUTCDate() + 1);
+  return d.toISOString().slice(0, 10);
+}
+
 export async function gatherTripData(
   client: SupabaseClient,
   tripId: string,
@@ -172,6 +180,9 @@ export async function gatherTripData(
       .select("earned_at, achievement_templates(code, title, description)")
       .eq("user_id", trip.user_id)
       .gte("earned_at", trip.start_date ?? "1970-01-01")
+      // Only a badge earned during this memory (#395): one from a later
+      // memory never shows in this film.
+      .lt("earned_at", dayAfter(trip.end_date) ?? "9999-12-31")
       .order("earned_at", { ascending: false })
       .limit(1),
     client

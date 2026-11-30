@@ -118,15 +118,17 @@ since #400, not notes.
 
 ### `wrap_ups` — draft vs frozen (#187)
 `trip_id PK/FK cascade, content jsonb (assembled film), generated_at,
-published_at?, ai_fields jsonb? (the 4 AI-written fields), ai_input_hash?,
-ai_generation_count int default 0`.
+published_at?, ai_fields jsonb? (the classic film's 4 lines)`.
 - `published_at IS NULL` = **draft**: `generate_wrap_up` rebuilds `content`
-  from current photos/notes on every open (no AI cost). Anthropic is called
-  only when `ai_input_hash` (name, destination, vibes, day notes, earned
-  achievement) changes — at most **4 calls per memory** (1 initial + 3
-  regenerations, free and Pro alike); after the cap the last `ai_fields` are
-  reused. The row is updated in place, never deleted (that would reset the
-  counter).
+  from current photos/notes on every open. The classic film's lines are
+  built from the notes (`code_lines.ts`, #463) and stored in `ai_fields`,
+  so a film kept from the draft keeps them; no AI call writes them.
+  `ai_input_hash` and `ai_generation_count` (the old 4-call cap) were
+  dropped in #395. The row is updated in place, never deleted.
+- The classic film's `unlock` badge is the latest one earned **during the
+  memory** — from `start_date` to the end of `end_date` (#395); a badge
+  from a later memory never shows, and no badge triggers a rebuild or a
+  director run.
 - `published_at` set = **frozen**: returned as stored, never rebuilt. The
   client prunes references to since-deleted photos at playback. Clients can
   only set `published_at` (column grant), and never back to NULL.
@@ -445,7 +447,7 @@ Post-MVP: `video_path`, `video_status`.
   records isn't read), plus `sky_slots`, `sky_trims`, `sky_shown`,
   `sky_unlisted`; `plan` is no longer written. `code_lines.ts` writes the
   classic film's `ai_fields` from the notes; `ai_input_hash` and
-  `ai_generation_count` are no longer written (columns kept). A film kept
+  `ai_generation_count` are no longer written (dropped in #395). A film kept
   as Sky Story rebuilds with its stored picks. `DIRECTOR_VERSION` 9.
   Real-data tests: ADE and Budapest forced to Sky (`sky_real.test.ts`,
   `film_lengths.json` cases `ade_sky`/`budapest_sky`, played on the real

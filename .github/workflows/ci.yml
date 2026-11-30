@@ -54,7 +54,7 @@ jobs:
 
       - name: Type-check (generate_wrap_up)
         working-directory: supabase/functions/generate_wrap_up
-        run: deno check index.ts handler.ts gather.ts anthropic.ts content.ts ai_fields.ts assemble.ts
+        run: deno check index.ts handler.ts gather.ts anthropic.ts content.ts classic_lines.ts assemble.ts
 
       - name: Run tests (generate_wrap_up)
         working-directory: supabase/functions/generate_wrap_up

@@ -1,4 +1,4 @@
-import type { AiGeneratedFields } from "./ai_fields.ts";
+import type { AiGeneratedFields } from "./classic_lines.ts";
 import type { WrapUpContent } from "./content.ts";
 import type { TripData } from "./gather.ts";
 

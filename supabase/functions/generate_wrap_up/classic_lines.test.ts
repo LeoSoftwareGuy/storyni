@@ -2,7 +2,7 @@ import { assertEquals } from "https://deno.land/std@0.224.0/assert/mod.ts";
 import {
   describeAiFieldsProblems,
   validateAiGeneratedFields,
-} from "./ai_fields.ts";
+} from "./classic_lines.ts";
 import { validAiFields } from "./test_fixtures.ts";
 
 Deno.test("validateAiGeneratedFields accepts a well-formed response", () => {

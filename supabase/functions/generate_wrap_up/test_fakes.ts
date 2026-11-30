@@ -27,7 +27,8 @@ export function fakeSupabaseClient(
     writes,
     tripWrites,
     from(table: string) {
-      const rows = tables[table] ?? [];
+      // Reads honour gte / lt (string order, as ISO dates compare).
+      let rows = tables[table] ?? [];
       const error = errors[table] ?? null;
       let write: RecordedWrite | null = null;
       // deno-lint-ignore no-explicit-any
@@ -53,7 +54,16 @@ export function fakeSupabaseClient(
           (table === "trips" ? tripWrites : writes).push(write);
           return builder;
         },
-        gte() {
+        gte(column: string, value: string) {
+          rows = rows.filter((r) =>
+            !(column in r) || String(r[column]) >= value
+          );
+          return builder;
+        },
+        lt(column: string, value: string) {
+          rows = rows.filter((r) =>
+            !(column in r) || String(r[column]) < value
+          );
           return builder;
         },
         not(column: string, _operator: string, value: unknown) {

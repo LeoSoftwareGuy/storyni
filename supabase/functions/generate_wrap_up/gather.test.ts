@@ -2,7 +2,7 @@ import {
   assertEquals,
   assertRejects,
 } from "https://deno.land/std@0.224.0/assert/mod.ts";
-import { gatherTripData } from "./gather.ts";
+import { dayAfter, gatherTripData } from "./gather.ts";
 import { fakeSupabaseClient } from "./test_fakes.ts";
 
 Deno.test("gatherTripData maps trip, notes, photos, bonus tasks, stars and truncates long notes", async () => {
@@ -198,4 +198,66 @@ Deno.test("gatherTripData loads the checklist and quests for Golden Vows (#346)"
   );
   assertEquals(failed.checklist, []);
   assertEquals(failed.quests, []);
+});
+
+// The film's badge is one earned during the memory (#395): from its start
+// date to the end of its end date, never one from a later memory.
+function badgeClient(earnedAt: string) {
+  return fakeSupabaseClient({
+    trips: [
+      {
+        name: "Lisbon",
+        destination: null,
+        country_code: null,
+        start_date: "2026-06-01",
+        end_date: "2026-06-05",
+        vibes: [],
+        cover_image_path: null,
+        user_id: "user-1",
+      },
+    ],
+    journal_notes: [],
+    photos: [],
+    bonus_task_assignments: [],
+    points_ledger: [],
+    user_achievements: [
+      {
+        earned_at: earnedAt,
+        achievement_templates: {
+          code: "shutterbug",
+          title: "Shutterbug",
+          description: "...",
+        },
+      },
+    ],
+  });
+}
+
+Deno.test("gatherTripData shows a badge earned during the memory, up to the end of its last day", async () => {
+  const result = await gatherTripData(
+    badgeClient("2026-06-05T23:30:00Z"),
+    "trip-1",
+  );
+  assertEquals(result.latestAchievement?.code, "shutterbug");
+});
+
+Deno.test("gatherTripData leaves out a badge earned after the memory", async () => {
+  const result = await gatherTripData(
+    badgeClient("2026-06-06T00:00:00Z"),
+    "trip-1",
+  );
+  assertEquals(result.latestAchievement, null);
+});
+
+Deno.test("gatherTripData leaves out a badge earned before the memory", async () => {
+  const result = await gatherTripData(
+    badgeClient("2026-05-31T23:59:00Z"),
+    "trip-1",
+  );
+  assertEquals(result.latestAchievement, null);
+});
+
+Deno.test("dayAfter is the next calendar day, across a month end", () => {
+  assertEquals(dayAfter("2026-06-30"), "2026-07-01");
+  assertEquals(dayAfter(null), null);
 });

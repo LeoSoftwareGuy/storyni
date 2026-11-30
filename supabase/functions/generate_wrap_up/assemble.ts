@@ -4,7 +4,7 @@
 // alongside handler.ts's existing "return existing content as-is" guard.
 
 import { MAX_NOTE_CHARS, type TripData } from "./gather.ts";
-import type { AiGeneratedFields } from "./ai_fields.ts";
+import type { AiGeneratedFields } from "./classic_lines.ts";
 import type {
   CollageLayout,
   FilmCut,

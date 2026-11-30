@@ -12,7 +12,7 @@
 // Kept films keep their stored lines (handler.ts).
 
 import type { TripData } from "./gather.ts";
-import type { AiGeneratedFields } from "./ai_fields.ts";
+import type { AiGeneratedFields } from "./classic_lines.ts";
 import { isNegative, linesOf } from "./film_slots.ts";
 import { isGeneric, isSensitive } from "./excerpts.ts";
 
