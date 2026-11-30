@@ -48,7 +48,7 @@ import {
 import {
   type AiGeneratedFields,
   validateAiGeneratedFields,
-} from "./ai_fields.ts";
+} from "./classic_lines.ts";
 import { codeAiFields } from "./code_lines.ts";
 import { parseWrapUpLanguage, type WrapUpLanguage } from "./language.ts";
 import { logEvent, type LogLike } from "./anthropic.ts";

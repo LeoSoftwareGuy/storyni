@@ -3,9 +3,10 @@
 // Supersedes the old hero/route_chapter/photo_beats screenplay from #93 —
 // the film has no route chapter (no Mapbox, ever — see memory from #94).
 //
-// Only four fields are genuinely AI-generated (invitation.line2, bridges,
-// unlock.reason, keepsake.closing_quote) — see ai_fields.ts. Everything else
-// here is assembled deterministically in assemble.ts from plain queries.
+// Four fields were AI-written until #463 (invitation.line2, bridges,
+// unlock.reason, keepsake.closing_quote) and now come from the notes —
+// see classic_lines.ts and code_lines.ts. Everything else here is
+// assembled deterministically in assemble.ts from plain queries.
 //
 // plan_version + plan (#328): the classic plan, on drafts built before
 // #463 only — no longer written; nothing plays it.
