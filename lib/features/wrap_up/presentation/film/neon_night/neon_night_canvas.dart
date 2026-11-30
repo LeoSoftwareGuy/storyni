@@ -150,10 +150,9 @@ class NeonNightCanvas extends StatefulWidget {
   /// spec's 126 bpm otherwise (goldens).
   final NeonBeat beat;
 
-  /// Makes the player for the film's music from the track parts that fit
-  /// this film ([NeonTrack.partsForTimeline]), or null for a silent film
+  /// Makes the player for the film's music, or null for a silent film
   /// (tests, goldens). [NeonTrack.player] is the real one.
-  final FilmMusicPlayer Function(List<NeonTrackPart> parts)? music;
+  final FilmMusicPlayer Function()? music;
 
   /// Silences the music without stopping its clock.
   final bool muted;
@@ -241,7 +240,7 @@ class _NeonNightCanvasState extends State<NeonNightCanvas>
   /// A new film gets new music; switching reduced flashing keeps it.
   void _startMusic(NeonNightTimeline timeline) {
     unawaited(_music?.dispose());
-    final player = widget.music?.call(NeonTrack.partsForTimeline(timeline));
+    final player = widget.music?.call();
     _music = player == null
         ? null
         : (FilmMusic(player, filmLength: timeline.total)..muted = widget.muted);

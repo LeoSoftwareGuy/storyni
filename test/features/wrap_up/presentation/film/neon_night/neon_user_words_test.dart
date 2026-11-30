@@ -233,7 +233,7 @@ void main() {
       for (final scene in a.scenes) {
         expect(scene.spec.beats % 4, 0, reason: '${scene.spec}');
       }
-      expect(NeonTrack.partsForTimeline(a), isNotEmpty);
+      expect(a.finaleBeat % 4, 0, reason: 'the Finale starts on a downbeat');
       final moments = [
         for (final s in a.scenes)
           if (s.spec case final NnMomentSpec m) m.beats,

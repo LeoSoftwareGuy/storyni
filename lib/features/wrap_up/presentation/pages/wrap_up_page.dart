@@ -51,9 +51,8 @@ class WrapUpPage extends ConsumerStatefulWidget {
   /// The Golden Vows film's music player; tests pass a fake.
   final FilmMusicPlayer Function() goldenVowsMusic;
 
-  /// The Neon Night film's music, cut to the film's length; tests pass a
-  /// fake.
-  final FilmMusicPlayer Function(List<NeonTrackPart> parts) neonNightMusic;
+  /// The Neon Night film's music player; tests pass a fake.
+  final FilmMusicPlayer Function() neonNightMusic;
 
   @override
   ConsumerState<WrapUpPage> createState() => _WrapUpPageState();
@@ -245,7 +244,7 @@ class _NeonNightFilm extends ConsumerStatefulWidget {
 
   final WrapUpState state;
   final NeonNightStory story;
-  final FilmMusicPlayer Function(List<NeonTrackPart> parts) music;
+  final FilmMusicPlayer Function() music;
   final bool muted;
   final VoidCallback onFailure;
 

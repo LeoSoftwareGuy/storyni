@@ -44,7 +44,7 @@ Future<void> _pump(
           tripId: 't1',
           skyMusic: FakeFilmMusicPlayer.new,
           goldenVowsMusic: FakeFilmMusicPlayer.new,
-          neonNightMusic: (_) => FakeFilmMusicPlayer(),
+          neonNightMusic: FakeFilmMusicPlayer.new,
           openedFromMemory:
               state.uri.queryParameters[RouteQuery.from] ==
               RouteQuery.fromMemory,

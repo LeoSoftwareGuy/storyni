@@ -12,7 +12,7 @@ import 'neon_zoom_picks.dart';
 /// How long Neon Night holds the user's words (#399 T1): every caption,
 /// typed line and note stays readable for [FilmTextRules.readingTime].
 /// Scenes that need more time grow by whole bars, so cuts stay on the
-/// downbeat and the track still fits ([NeonTrack.partsFor]). A pure
+/// downbeat ([NeonTrack]'s bars). A pure
 /// function of the story and the clock: the film stays deterministic.
 abstract final class NnReadingTime {
   /// [story]'s chapters as the timeline needs them, on [beat]'s clock.
