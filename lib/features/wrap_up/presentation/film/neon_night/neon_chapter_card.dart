@@ -212,6 +212,28 @@ class NnCardTiming {
     return c;
   }
 
+  /// The zooms a card of [beats] plays (#473): its own [base] zooms, then
+  /// each of [spare] (best first) whose cycle still ends inside the card,
+  /// so a long line's reading time shows more photos instead of a still
+  /// grid; the card never gets longer. Each tile zooms at most once. They
+  /// play in the photos' time order (tile order).
+  static List<({int tile, int hold})> fillZooms({
+    required int beats,
+    required List<({int tile, int hold})> base,
+    required List<({int tile, int hold})> spare,
+  }) {
+    final chosen = [...base];
+    if (chosen.isEmpty) return chosen;
+    for (final zoom in spare) {
+      if (chosen.any((z) => z.tile == zoom.tile)) continue;
+      final holds = [for (final z in chosen) z.hold];
+      final end = cycleStartFor(chosen.length, holds) + 3 + zoom.hold;
+      if (end <= beats) chosen.add(zoom);
+    }
+    chosen.sort((a, b) => a.tile - b.tile);
+    return chosen;
+  }
+
   /// How many beats a card with [zooms] zooms holding [holds] needs: the
   /// spec's 16 / 12 / 8, or the last zoom's end rounded up to a bar.
   static int beatsFor(int zooms, List<int> holds) {
@@ -261,9 +283,12 @@ class NnCardTiming {
     return (beat.beatToSec(c + 0.5), beat.beatToSec(c + 1));
   }
 
-  /// The big frame a zoom flies to.
-  static const zoomRect = Rect.fromLTWH(90, 480, 900, 900);
+  /// The big frame a zoom flies to (#473: 760 × 760 above the typed
+  /// line, which a zoom never covers; was 900 × 900 at y 480–1380).
+  static const zoomRect = Rect.fromLTWH(160, 240, 760, 760);
 
-  /// Where the zoom's time label sits.
-  static const zoomLabel = Offset(90, 1400);
+  /// Where the zoom's label sits: its own band between the frame and the
+  /// typed line (a 3-line caption ends by y ≈ 1200; the line starts at
+  /// the sheet's bottom + 50, y ≥ 1225).
+  static const zoomLabel = Offset(160, 1020);
 }

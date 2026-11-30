@@ -16,6 +16,7 @@ import type { TripData } from "./gather.ts";
 import { decorativePhotos } from "./decorative.ts";
 import { firstNameOf } from "./sky_story.ts";
 import { WRAP_UP_LIMITS } from "./wrap_up_limits.ts";
+import { nnChapterToVary, nnNoteAfter } from "./neon_variety.ts";
 import {
   filmSecondsOf,
   nnFilmBeats,
@@ -23,6 +24,7 @@ import {
   type NnShapeChapter,
 } from "./film_length.ts";
 import {
+  MAX_NN_CHAPTERS,
   MAX_NN_PHOTOS,
   type NeonNightContent,
   type NeonNightContentExcerpt,
@@ -41,6 +43,7 @@ import {
   type NnSkeletonChapter,
   type NnSlot,
   type NnSlotResult,
+  noteChapters,
   resolveNeonSlots,
   writtenLanguage,
   zoomedCaptions,
@@ -74,8 +77,9 @@ function cut(
   picks: NnPicks | null,
   heroScores: Readonly<Record<string, number>>,
   shape: NnShape,
+  varied: ReadonlySet<number> = new Set(),
 ) {
-  const chapters = buildNeonSkeleton(tripData, heroScores, shape);
+  const chapters = buildNeonSkeleton(tripData, heroScores, shape, varied);
   const slots = buildNeonSlots(tripData, chapters, shape);
   const byId = new Map(tripData.photos.map((p) => [p.id, p]));
   const moments = new Map(
@@ -142,6 +146,17 @@ function smaller(
   return null;
 }
 
+// The chapter the Note scene's note belongs to (its photo's, else the one
+// it was written among), or null.
+function noteChapterOf(
+  tripData: TripData,
+  film: ReturnType<typeof cut>,
+): number | null {
+  const id = film.resolved.get("note")?.chosen[0]?.note_id;
+  if (!id) return null;
+  return noteChapters(tripData, film.chapters).get(id)?.[0] ?? null;
+}
+
 // The Neon Night film of [tripData] with [picks] (null: code picks every
 // slot).
 export function neonNightFilm(
@@ -158,12 +173,28 @@ export function neonNightFilm(
     WRAP_UP_LIMITS.longestFilmSeconds,
   ) - NN_ESTIMATE_MARGIN_SECONDS;
   let shape = fullShape(plan.length > 0);
-  let film = cut(tripData, picks, heroScores, shape);
+  // Never 3 scenes of one kind in a row (#473): the Note scene moves
+  // first; when that's not enough, card-alone chapters become a card and
+  // a moment. Decided on the full film, then kept while it shrinks.
+  const varied = new Set<number>();
+  let film = cut(tripData, picks, heroScores, shape, varied);
+  for (let guard = 0; guard < MAX_NN_CHAPTERS; guard++) {
+    const vary = nnChapterToVary(
+      film.chapters,
+      shape.showsPlan,
+      film.resolved.get("note")?.chosen[0] !== undefined,
+      noteChapterOf(tripData, film),
+      varied,
+    );
+    if (vary === null) break;
+    varied.add(vary);
+    film = cut(tripData, picks, heroScores, shape, varied);
+  }
   while (!nnFitsWithin(film.beats, limit)) {
     const next = smaller(shape, film.chapters);
     if (!next) break;
     shape = next;
-    film = cut(tripData, picks, heroScores, shape);
+    film = cut(tripData, picks, heroScores, shape, varied);
   }
   const { chapters, slots, resolved, byId } = film;
   const result = (slot: string) => resolved.get(slot);
@@ -227,6 +258,11 @@ export function neonNightFilm(
 
   const note = result("note")?.chosen[0] ?? null;
   const noteIndex = note ? notes.findIndex((n) => n.id === note.note_id) : -1;
+  const noteAfter = nnNoteAfter(
+    chapters,
+    shape.showsPlan,
+    noteChapterOf(tripData, film),
+  );
   const film_ = chapters.flatMap((c) => c.photos);
   const neon: NeonNightContent = {
     nn_version: NN_VERSION,
@@ -243,6 +279,9 @@ export function neonNightFilm(
         // Its offset is content.local_times.notes[note_id] (#461).
         ...(notes[noteIndex].id ? { note_id: notes[noteIndex].id } : {}),
         photo_id: note.photo_id,
+        // It plays after this chapter (from 0) to vary the scenes (#473);
+        // absent: before the Finale.
+        ...(noteAfter !== null ? { after_chapter: noteAfter } : {}),
       }
       : null,
     headline: result("headline")?.chosen[0]?.text ?? null,

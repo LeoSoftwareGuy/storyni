@@ -353,6 +353,19 @@ Post-MVP: `video_path`, `video_status`.
   photo. `film_lengths.json` regenerated; the ADE length test loads the
   film's fonts and compares the player's loop with NnFit's measure.
 
+- **Neon Night pacing** (#473, no schema change):
+  `content.neon_night.note.after_chapter` (from 0; absent = before the
+  Finale) places the Note scene so the film never plays 3 scenes of one
+  kind in a row (`neon_variety.ts`: `nnSceneKinds`, `nnNoteAfter` — from
+  the note's own chapter on, fewest repeats, the latest on a tie). When
+  that's not enough, `nnChapterToVary` picks card-alone chapters of 3–4
+  photos for `varyChapter` (neon_slots.ts: a card of the first n − 2 and a
+  moment of the last 2); decided on the full shape, kept through the
+  length trims. The app maps the index onto the chapters that still play
+  and fills each card's time with zooms (`NnCardTiming.fillZooms`;
+  `NnChapterCardSpec.zoomTiles`), never making it longer, so the server's
+  length estimate is unchanged.
+
 - **Golden Vows: code cuts, the director picks** (#458, no schema
   change; replaces #346's `emit_golden_vows` section and the repair /
   heal / ensure code of #382–#433): `gv_skeleton.ts` cuts the album

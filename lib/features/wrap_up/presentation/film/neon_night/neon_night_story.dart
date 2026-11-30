@@ -222,6 +222,7 @@ class NnNoteMoment extends Equatable {
     required this.number,
     this.time,
     this.photo,
+    this.afterChapter,
   });
 
   /// The note as the user wrote it; their line breaks are kept.
@@ -236,8 +237,12 @@ class NnNoteMoment extends Equatable {
   /// The blurred background; none → the haze shows through.
   final NnPhoto? photo;
 
+  /// The chapter (from 0) it plays after (#473: so the film never shows 3
+  /// cards in a row); null = before the Finale.
+  final int? afterChapter;
+
   @override
-  List<Object?> get props => [text, number, time, photo];
+  List<Object?> get props => [text, number, time, photo, afterChapter];
 }
 
 /// The end card's numbers (§5.9): `142 PHOTOS · 9 NOTES · 3 TICKS` and

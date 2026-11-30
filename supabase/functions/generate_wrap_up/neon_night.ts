@@ -118,6 +118,9 @@ export interface NeonNightContent {
     // The note's id (#461), for its place's clock; absent before.
     note_id?: string;
     photo_id: string | null;
+    // The chapter (from 0) it plays after (#473), to vary the scenes;
+    // absent: before the Finale.
+    after_chapter?: number;
   } | null;
   headline: string | null;
   first_name: string | null;

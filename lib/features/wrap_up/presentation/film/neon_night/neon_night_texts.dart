@@ -242,15 +242,9 @@ class NnChapterTexts {
     final title = NeonType.splitTitle(chapter.title.toUpperCase());
     final typedText = typedTextFor(chapter.note);
     final typed = typedText == null ? null : _typedPainter(typedText, accent);
-    final sheet = NnContactSheet.forPhotos(chapter.cardPhotos.length);
-    final tiles = sheet.tiles.length;
-    final timing = NnCardTiming(
-      chapterNumber: index + 1,
-      beats: 16,
-      zooms: NeonZoomPicks.cycles,
-      tiles: tiles,
-      zoomTiles: zoomTilesFor(chapter, index + 1),
-    );
+    final tiles = NnContactSheet.forPhotos(
+      chapter.cardPhotos.length,
+    ).tiles.length;
     return NnChapterTexts._(
       accent: accent,
       header: neonLayout(
@@ -274,8 +268,9 @@ class NnChapterTexts {
         for (final moment in chapter.moments)
           NnMomentTexts(moment, chapter, l10n),
       ],
+      // Every tile: a card's time can hold a zoom of each (#473).
       tileLabels: {
-        for (final k in timing.zoomTiles)
+        for (var k = 0; k < tiles; k++)
           // The caption (up to 3 lines, never cut), else — a photo without
           // one — the time, under the zoom (#387, #399, #446).
           k: ?zoomLabelFor(chapter.cardPhotos[k]),
@@ -369,6 +364,29 @@ class NnChapterTexts {
       quickest: chapter.quickZooms,
     );
     return best.take(chapter.zooms).toList();
+  }
+
+  /// Every card tile of [chapter] in [zoomTilesFor]'s order (#473): the
+  /// ones a long card's time fills with more zooms come from here.
+  static List<int> zoomRankFor(NnChapter chapter, int chapterNumber) {
+    final tiles = NnContactSheet.forPhotos(
+      chapter.cardPhotos.length,
+    ).tiles.length;
+    return NeonZoomPicks.best(
+      chapterNumber: chapterNumber,
+      photos: [
+        for (final p in chapter.cardPhotos.take(tiles))
+          (caption: p.caption, heroScore: p.heroScore),
+      ],
+      fitsZoom: (caption) =>
+          zoomCaptionOf(
+            NnPhoto(id: '', takenAt: '', caption: caption),
+            const NeonBeat(),
+          ) !=
+          null,
+      quickest: chapter.quickZooms,
+      limit: tiles,
+    );
   }
 
   static String? zoomCaptionOf(NnPhoto photo, NeonBeat beat) {

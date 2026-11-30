@@ -184,6 +184,9 @@ export function buildNeonSkeleton(
   tripData: TripData,
   heroScores: Readonly<Record<string, number>>,
   shape: NnShape,
+  // Chapters (by index) dealt as a card and a moment though they'd be a
+  // card alone (#473: never 3 cards in a row; neon_film.ts decides).
+  varied: ReadonlySet<number> = new Set(),
 ): NnSkeletonChapter[] {
   const all = nnPhotos(tripData);
   const film = filmPhotos(
@@ -216,6 +219,7 @@ export function buildNeonSkeleton(
       ].sort(),
     };
     dealChapter(chapter, null, heroScores);
+    if (varied.has(chapters.length)) varyChapter(chapter, heroScores);
     chapters.push(chapter);
   });
   // For the film's length: a chapter's two moments play as one, the last
@@ -229,6 +233,28 @@ export function buildNeonSkeleton(
     merges--;
   }
   return chapters;
+}
+
+// The fewest and most photos a card-alone chapter needs to play as a
+// card and a moment instead (#473).
+export const NN_VARY_PHOTOS: [number, number] = [3, 4];
+
+// [chapter], a card alone of 3–4 photos, as a card of its first photos
+// and a split or burst of its last 2 (#473), in time order — so it isn't
+// a third card in a row. A moment of 2 already plays after a 5-photo
+// chapter's card of 3. Anything else stays as dealt.
+export function varyChapter(
+  chapter: NnSkeletonChapter,
+  heroScores: Readonly<Record<string, number>> = {},
+): void {
+  const n = chapter.card.length;
+  if (
+    chapter.moments.length > 0 || n < NN_VARY_PHOTOS[0] ||
+    n > NN_VARY_PHOTOS[1]
+  ) return;
+  const pool = chapter.photos.filter((p) => chapter.card.includes(p.id));
+  chapter.card = pool.slice(0, n - 2).map((p) => p.id);
+  chapter.moments = [momentFor(pool.slice(n - 2), heroScores)];
 }
 
 // The card photos whose captions its zooms show (#446), as the app picks

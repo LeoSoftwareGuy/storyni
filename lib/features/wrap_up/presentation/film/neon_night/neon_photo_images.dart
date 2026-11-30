@@ -83,7 +83,9 @@ class NeonPhotoImages implements NeonPhotoSource {
           beats: spec.beats,
           zooms: spec.zooms,
           tiles: sheet.tiles.length,
-          zoomTiles: NnChapterTexts.zoomTilesFor(chapter, spec.chapter + 1),
+          zoomTiles:
+              spec.zoomTiles ??
+              NnChapterTexts.zoomTilesFor(chapter, spec.chapter + 1),
           beat: timeline.beat,
         );
         large.addAll([

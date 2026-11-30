@@ -197,4 +197,16 @@ void main() {
       isNull,
     );
   });
+
+  test("the Note's place among the chapters (#473); older content: none", () {
+    final content = _content();
+    final note = (content['neon_night'] as Map)['note'] as Map;
+    expect(parseWrapUpNeonNight(content)!.note!.afterChapter, isNull);
+    note['after_chapter'] = 1;
+    expect(parseWrapUpNeonNight(content)!.note!.afterChapter, 1);
+    note['after_chapter'] = -1;
+    expect(parseWrapUpNeonNight(content)!.note!.afterChapter, isNull);
+    note['after_chapter'] = '1';
+    expect(parseWrapUpNeonNight(content)!.note!.afterChapter, isNull);
+  });
 }

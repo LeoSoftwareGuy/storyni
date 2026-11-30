@@ -27,6 +27,8 @@ abstract final class NnReadingTime {
           photos: chapter.cardPhotos.length,
           zoomHolds: zoomHolds(chapter, i + 1, beat),
           zooms: NnChapterTexts.zoomTilesFor(chapter, i + 1).length,
+          zoomTiles: NnChapterTexts.zoomTilesFor(chapter, i + 1),
+          spareZooms: spareZooms(chapter, i + 1, beat),
           cardMinBeats: cardBeats(
             chapter,
             beat,
@@ -55,25 +57,38 @@ abstract final class NnReadingTime {
     NeonBeat beat,
   ) {
     final picks = NnChapterTexts.zoomTilesFor(chapter, chapterNumber);
+    return [for (final k in picks) holdFor(chapter.cardPhotos[k], beat)];
+  }
+
+  /// The card's other photos a zoom could still show (#473), best first,
+  /// each with its hold: they fill a long line's reading time.
+  static List<({int tile, int hold})> spareZooms(
+    NnChapter chapter,
+    int chapterNumber,
+    NeonBeat beat,
+  ) {
+    final own = NnChapterTexts.zoomTilesFor(chapter, chapterNumber).toSet();
     return [
-      for (final k in picks)
-        switch (NnChapterTexts.zoomCaptionOf(
-          chapter.cardPhotos[k],
-          const NeonBeat(),
-        )) {
-          final caption? =>
-            math
-                .max(
-                  0,
-                  _ceil(
-                    beat.secToBeat(FilmTextRules.readingTime(caption)) - 1.5,
-                  ),
-                )
-                .clamp(NeonZoomPicks.minHoldBeats, NeonZoomPicks.maxHoldBeats),
-          null => NeonZoomPicks.minHoldBeats,
-        },
+      for (final k in NnChapterTexts.zoomRankFor(chapter, chapterNumber))
+        if (!own.contains(k))
+          (tile: k, hold: holdFor(chapter.cardPhotos[k], beat)),
     ];
   }
+
+  /// The extra beats a zoom holds [photo]: enough to read its caption in
+  /// the big frame, between [NeonZoomPicks.minHoldBeats] and
+  /// [NeonZoomPicks.maxHoldBeats].
+  static int holdFor(NnPhoto photo, NeonBeat beat) =>
+      switch (NnChapterTexts.zoomCaptionOf(photo, const NeonBeat())) {
+        final caption? =>
+          math
+              .max(
+                0,
+                _ceil(beat.secToBeat(FilmTextRules.readingTime(caption)) - 1.5),
+              )
+              .clamp(NeonZoomPicks.minHoldBeats, NeonZoomPicks.maxHoldBeats),
+        null => NeonZoomPicks.minHoldBeats,
+      };
 
   /// The card's fewest beats for its typed line: typed from lb 4 (2
   /// without zooms) one

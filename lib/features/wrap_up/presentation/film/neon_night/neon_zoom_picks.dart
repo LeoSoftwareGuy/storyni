@@ -38,6 +38,9 @@ abstract final class NeonZoomPicks {
     // A film over the longest (#450): the quickest photos instead — no
     // caption first, then the shortest, then hero score.
     bool quickest = false,
+    // How many to return; null = [countFor] (#473: every photo, ranked,
+    // for the zooms a card's time can still hold).
+    int? limit,
   }) {
     if (photos.isEmpty) return const [];
     final seeded = pick(chapterNumber: chapterNumber, tiles: photos.length);
@@ -69,7 +72,7 @@ abstract final class NeonZoomPicks {
       final byRank = rank(b) - rank(a);
       return byRank != 0 ? byRank : position[a]! - position[b]!;
     });
-    return List.unmodifiable(ranked.take(countFor(photos.length)));
+    return List.unmodifiable(ranked.take(limit ?? countFor(photos.length)));
   }
 
   /// Cycle starts on a long card, in local beats: the i-th pick zooms at

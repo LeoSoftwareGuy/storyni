@@ -369,4 +369,37 @@ void main() {
     // The card's own photos keep their captions.
     expect(chapter.cardPhotos.single.caption, 'Queue for an hour');
   });
+
+  test('the Note plays after the chapter the server chose (#473)', () {
+    WrapUpNeonNight withNoteAfter(int? after) {
+      final nn = _nn();
+      return WrapUpNeonNight(
+        title: nn.title,
+        startDate: nn.startDate,
+        plan: nn.plan,
+        chapters: nn.chapters,
+        note: WrapUpNeonNote(
+          text: nn.note!.text,
+          number: nn.note!.number,
+          writtenAt: nn.note!.writtenAt,
+          photoId: nn.note!.photoId,
+          afterChapter: after,
+        ),
+        headline: nn.headline,
+        firstName: nn.firstName,
+        totals: nn.totals,
+      );
+    }
+
+    NnNoteMoment? noteOf(WrapUpNeonNight nn, Set<String> ids) =>
+        neonNightFromWrapUp(nn, photoIds: ids)!.note;
+
+    expect(noteOf(withNoteAfter(0), _all())!.afterChapter, 0);
+    // Older content, or the last chapter: before the Finale.
+    expect(noteOf(withNoteAfter(null), _all())!.afterChapter, isNull);
+    expect(noteOf(withNoteAfter(2), _all())!.afterChapter, isNull);
+    // Its chapter is skipped (under 2 photos): after the one before it.
+    final noB = _all().where((id) => !id.startsWith('b')).toSet();
+    expect(noteOf(withNoteAfter(1), noB)!.afterChapter, 0);
+  });
 }

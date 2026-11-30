@@ -3,6 +3,8 @@ import 'dart:ui' as ui;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:traviato/features/wrap_up/presentation/film/neon_night/neon_text_fx.dart';
+import 'package:traviato/features/wrap_up/presentation/film/neon_night/neon_night_timeline.dart';
 import 'package:traviato/features/wrap_up/presentation/film/neon_night/neon_chapter_card.dart';
 import 'package:traviato/features/wrap_up/presentation/film/neon_night/neon_chapter_card_painter.dart';
 import 'package:traviato/features/wrap_up/presentation/film/neon_night/neon_night_canvas.dart';
@@ -306,5 +308,82 @@ void main() {
       }
     });
     texts.dispose();
+  });
+
+  group('a long card fills its time with zooms (#473)', () {
+    ({int tile, int hold}) z(int tile, [int hold = 2]) =>
+        (tile: tile, hold: hold);
+
+    test('adds zooms while the next one still ends inside the card', () {
+      // 16 beats: lb 6 + 5 + 5 = 16 — three 2-beat holds fit, no fourth.
+      final filled = NnCardTiming.fillZooms(
+        beats: 16,
+        base: [z(2)],
+        spare: [z(0), z(3), z(1)],
+      );
+      expect(filled.map((x) => x.tile), [0, 2]);
+      final long = NnCardTiming.fillZooms(
+        beats: 24,
+        base: [z(2)],
+        spare: [z(0), z(3), z(1)],
+      );
+      // Played in the photos' time order, each tile once.
+      expect(long.map((x) => x.tile), [0, 2, 3]);
+    });
+
+    test('skips a spare whose caption needs more time than is left', () {
+      final filled = NnCardTiming.fillZooms(
+        beats: 16,
+        base: [z(1)],
+        spare: [z(0, 6), z(2)],
+      );
+      expect(filled, [z(1), z(2)]);
+    });
+
+    test('a card that zooms nothing gets no zooms', () {
+      expect(
+        NnCardTiming.fillZooms(beats: 24, base: const [], spare: [z(0)]),
+        isEmpty,
+      );
+    });
+
+    test('more zooms never make a card longer', () {
+      NeonNightTimeline timeline(List<({int tile, int hold})> spare) =>
+          NeonNightTimeline(
+            chapters: [
+              NnChapterShape(
+                moments: const [],
+                photos: 4,
+                zooms: 1,
+                zoomTiles: const [2],
+                zoomHolds: const [2],
+                cardMinBeats: 24,
+                spareZooms: spare,
+              ),
+            ],
+            hasPlan: false,
+          );
+      final plain = timeline(const []);
+      final filled = timeline([z(0), z(1), z(3)]);
+      expect(filled.totalBeats, plain.totalBeats);
+      final card =
+          filled.film.first<NnChapterCardSpec>()!.spec as NnChapterCardSpec;
+      expect(card.zooms, 3);
+      expect(card.zoomTiles, [0, 1, 2]);
+      expect(card.beats, 24);
+    });
+
+    test('the zoom and its caption stay above the typed line', () {
+      final sheet = NnContactSheet.forPhotos(4);
+      final lineTop = sheet.bottom + 50;
+      expect(NnCardTiming.zoomRect.bottom, lessThan(NnCardTiming.zoomLabel.dy));
+      // A 3-line caption at its largest size, in its padding.
+      final label = NeonLabelBox.caption(
+        'A long caption that needs every one of its three lines to fit',
+        maxWidth: NnCardTiming.zoomRect.width,
+      )!;
+      expect(NnCardTiming.zoomLabel.dy + label.size.height, lessThan(lineTop));
+      label.dispose();
+    });
   });
 }
