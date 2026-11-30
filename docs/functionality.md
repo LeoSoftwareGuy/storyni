@@ -445,6 +445,18 @@ set. Mockup copy showing other numbers is adjusted at implementation.
   length — its line is shortened, then dropped, before that caption goes.
   A moment holds longer for the film's length by at most a bar a photo
   (a line still gets its reading time).
+- **Neon Night pacing (#473, after ADE on the phone):** a card's time
+  is filled with zooms — after its own 1–2, every other photo whose zoom
+  (about 2.4 s, longer to read a caption) still ends inside the card, in
+  time order — so a long line shows more photos, never a still grid; a
+  card is never longer for it. The zoom flies to a 760 × 760 frame above
+  the typed line, which it never covers, with its caption in a band
+  between the two. Never three scenes of one kind in a row: when three
+  cards would follow each other, the Note scene plays between them
+  (never before its own chapter); when that's not enough, a card-alone
+  chapter of 3–4 photos plays as a card and a split or burst of its last
+  2 photos (about 4 s more; the 75 s limit trims as usual). ADE now plays
+  card · card · Note · card at the end.
 - **Golden Vows: code cuts, the director picks (#458, as Neon's #454):**
   code makes the album — one chapter per day (a long day in parts at its
   2 h breaks), at most 4, never dropped (a day too small for 3 prints
