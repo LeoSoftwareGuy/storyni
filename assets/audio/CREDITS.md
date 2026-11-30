@@ -14,17 +14,15 @@
   posted to YouTube can receive a Content ID claim. The whole original
   track (102.9 s), re-encoded to AAC 128 kbps; the film fades it out
   with its own ending.
-- `neon_night/neon_night_*.m4a` — the Neon Night film's music (#363).
-  "Summer Party" by AtlasAudio, from Pixabay:
-  https://pixabay.com/music/dance-summer-party-590004/
-  (published 2026-08-26, downloaded 2026-11-15 as
-  `atlasaudio-summer-party-590004.mp3`). Pixabay Content License
-  (https://pixabay.com/service/license-summary/): free use, no attribution
-  required, modifying allowed; used here inside the generated film rather
-  than distributed on its own. The page marks the track "Content ID
-  Registered": a film posted to YouTube can receive a Content ID claim. 124 bpm, first downbeat 0.886 s into the
-  file. Cut at its downbeats into 10 parts (bars 1–3, 4, 5–8, the 2-bar
-  units 9–20, and bar 21 to the end; 2 ms edge fades, silence before the
-  first downbeat dropped), re-encoded to AAC 128 kbps. The film strings
-  them together gapless, repeating or leaving out whole bars so its loud
-  bars 21–24 land on the Finale (`NeonTrack.partsFor`).
+- `neon_night_melodic_techno.m4a` — the Neon Night film's music (#388,
+  replacing #363's "Summer Party" pieces). "Melodic Techno 04" by
+  vjgalaxy, from Pixabay (track id 513315; downloaded 2026-11-30 as
+  `vjgalaxy-melodic-techno-04-513315.mp3`, 224.9 s). Pixabay Content
+  License (https://pixabay.com/service/license-summary/): free use, no
+  attribution required, modifying allowed; used here inside the generated
+  film rather than distributed on its own. 128 bpm. The film plays one
+  continuous cut: from 2:07.625 (the downbeat at the owner's chosen 2:08,
+  so the film's beat 0 is a kick) for 78.75 s (42 bars, longer than the
+  75 s longest film), 2 ms fade in, 1.5 s fade out, re-encoded to AAC
+  128 kbps, 48 kHz. It opens with 2 quiet bars; the drop is bar 3
+  (3.75 s).

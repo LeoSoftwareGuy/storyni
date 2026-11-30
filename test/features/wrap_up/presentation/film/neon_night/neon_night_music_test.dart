@@ -17,7 +17,7 @@ void main() {
 
   Future<void> pumpFilm(
     WidgetTester tester, {
-    required FakeFilmMusicPlayer Function(List<NeonTrackPart>) music,
+    required FakeFilmMusicPlayer Function() music,
     bool muted = false,
   }) async {
     await tester.runAsync(NeonGrain.load);
@@ -55,15 +55,15 @@ void main() {
     await tester.pump();
   }
 
-  testWidgets('plays the parts that fit the film, from the top', (
+  testWidgets('plays the one track from the top', (
     tester,
   ) async {
     late FakeFilmMusicPlayer player;
-    List<NeonTrackPart>? parts;
+    var made = 0;
     await pumpFilm(
       tester,
-      music: (p) {
-        parts = p;
+      music: () {
+        made++;
         return player = FakeFilmMusicPlayer();
       },
     );
@@ -71,9 +71,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
     }
 
-    // The reference night: its Finale is 30 bars in (27, plus a bar to
-    // read the note, #399, plus two for the ~2.4 s zooms, #448).
-    expect(parts, NeonTrack.partsFor(30));
+    expect(made, 1);
     expect(player.calls.take(2), ['load', 'play']);
     expect(player.seeks.first, lessThan(0.3));
     expect(player.volumes.last, 1);
@@ -87,7 +85,7 @@ void main() {
     await pumpFilm(
       tester,
       muted: true,
-      music: (_) => player = FakeFilmMusicPlayer(),
+      music: () => player = FakeFilmMusicPlayer(),
     );
     for (var i = 0; i < 10; i++) {
       await tester.pump(const Duration(milliseconds: 100));
@@ -101,7 +99,7 @@ void main() {
     late FakeFilmMusicPlayer player;
     await pumpFilm(
       tester,
-      music: (_) => player = FakeFilmMusicPlayer(failLoad: true),
+      music: () => player = FakeFilmMusicPlayer(failLoad: true),
     );
     for (var i = 0; i < 10; i++) {
       await tester.pump(const Duration(milliseconds: 100));

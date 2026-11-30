@@ -72,8 +72,8 @@ export function readingSeconds(text: string): number {
 // and Ending 12 always; the Plan and the Note 12 each; a chapter's card
 // 16 beats on the first and last chapter (its laser zooms: 12 with 1–2
 // photos), 8 between; a split or burst 8, a timeline 12.
-// The film plays on its music's clock (NeonTrack.bpm).
-export const NN_BPM = 124;
+// The film plays on its music's clock (NeonTrack.bpm; 128 since #388).
+export const NN_BPM = 128;
 export const NN_FIXED_BEATS = 8 + 16 + 12;
 export const NN_PLAN_BEATS = 12;
 export const NN_NOTE_BEATS = 12;
