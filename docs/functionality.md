@@ -316,8 +316,10 @@ set. Mockup copy showing other numbers is adjusted at implementation.
   chapters merge into fuller ones, and the card shows its own photos so
   nothing repeats — #390; zooms and timeline labels show the photo's
   caption, the time only without one — #387), the note written out in neon, a heart
-  of every photo and the end card with real counts; on Summer Party, cut
-  to the film's length. Times are the phone's local times. It plays after
+  of every photo and the end card with real counts. Music (#388):
+  "Melodic Techno 04" (128 bpm) as one continuous track from its
+  2:07.625 downbeat, so it never stutters at joins; the film runs on its
+  beat (it was Summer Party, cut into pieces to the film's length). Times are the phone's local times. It plays after
   Golden Vows and before Sky Story; any failure hands over to Sky Story,
   then the classic film. **Reduce flashing** plays its softer version.
   Kept films follow Golden Vows' rules.
