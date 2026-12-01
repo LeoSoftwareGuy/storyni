@@ -21,6 +21,8 @@ const _allowed = {
 const _debugOnlyFiles = {
   // The wrap-up director's Plan inspector (#328).
   'lib/features/wrap_up/presentation/pages/film_plan_inspector_page.dart',
+  // The Last Round film preview (#476), a kDebugMode route.
+  'lib/features/wrap_up/presentation/pages/last_round_preview_page.dart',
 };
 
 Iterable<String> _copyLiterals(String source) => _textLiteral
