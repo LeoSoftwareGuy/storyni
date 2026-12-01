@@ -148,10 +148,25 @@ flutter:
     - family: JetBrainsMono
       fonts:
         - asset: assets/fonts/JetBrainsMono[wght].ttf
+    # The Last Round film's type (#476; licences next to each file).
+    # Permanent Marker (Apache 2.0) is the chalk and marker face; it has no
+    # Cyrillic, so Russian falls back to Caveat (bundled above). Yellowtail
+    # (Apache 2.0) is the neon script; Russian falls back to Marck Script
+    # (OFL). Receipts use JetBrains Mono.
+    - family: PermanentMarker
+      fonts:
+        - asset: assets/fonts/PermanentMarker-Regular.ttf
+    - family: Yellowtail
+      fonts:
+        - asset: assets/fonts/Yellowtail-Regular.ttf
+    - family: MarckScript
+      fonts:
+        - asset: assets/fonts/MarckScript-Regular.ttf
 
   assets:
     - .env
     - assets/audio/
+    - assets/film/last_round/
     - assets/images/brand/
     - assets/images/guest/
     - assets/images/covers/

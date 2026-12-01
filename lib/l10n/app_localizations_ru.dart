@@ -2926,4 +2926,80 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get timeline_editTime => 'Изменить время';
+
+  @override
+  String get lastRound_specialsTitle => 'Сегодня в меню';
+
+  @override
+  String lastRound_specialsMore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ещё $count',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lastRound_round(String number) {
+    String _temp0 = intl.Intl.selectLogic(
+      number,
+      {
+        '1': 'Первый раунд',
+        '2': 'Второй раунд',
+        '3': 'Третий раунд',
+        '4': 'Четвёртый раунд',
+        '5': 'Пятый раунд',
+        'other': 'Раунд $number',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lastRound_chapterTag(String number, String count) {
+    return 'Гл $number/$count';
+  }
+
+  @override
+  String get lastRound_wallOfShame => 'Доска позора';
+
+  @override
+  String get lastRound_lastOrders => 'Последний заказ';
+
+  @override
+  String lastRound_prints(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count снимка',
+      many: '$count снимков',
+      few: '$count снимка',
+      one: '$count снимок',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lastRound_noteTag(String number) {
+    return 'Заметка $number';
+  }
+
+  @override
+  String get lastRound_headline => 'Ещё по одной';
+
+  @override
+  String get lastRound_receiptPlaces => 'Места';
+
+  @override
+  String get lastRound_receiptPhotos => 'Фото';
+
+  @override
+  String get lastRound_receiptNotes => 'Заметки';
+
+  @override
+  String get lastRound_receiptHours => 'Часов гуляли';
+
+  @override
+  String get lastRound_receiptTotal => 'Итого: отличный вечер';
 }

@@ -4302,6 +4302,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Edit time'**
   String get timeline_editTime;
+
+  /// Last Round film (#476): the chalkboard heading over the memory's quests with times; shown in capitals.
+  ///
+  /// In en, this message translates to:
+  /// **'Tonight\'s specials'**
+  String get lastRound_specialsTitle;
+
+  /// Last Round film (#476): the last chalkboard row when more quests than fit; shown in capitals.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, other{+{count} more}}'**
+  String lastRound_specialsMore(int count);
+
+  /// Last Round film (#476): the chapter card's chalk title under its number, e.g. 'ROUND ONE'; shown in capitals. number is 1-5.
+  ///
+  /// In en, this message translates to:
+  /// **'{number, select, 1{Round one} 2{Round two} 3{Round three} 4{Round four} 5{Round five} other{Round {number}}}'**
+  String lastRound_round(String number);
+
+  /// Last Round film (#476): the receipt tab's first line, 'CH 01/03'; numbers already zero-padded; shown in capitals.
+  ///
+  /// In en, this message translates to:
+  /// **'Ch {number}/{count}'**
+  String lastRound_chapterTag(String number, String count);
+
+  /// Last Round film (#476): the kraft-paper sign over a corkboard of the chapter's photos; shown in capitals.
+  ///
+  /// In en, this message translates to:
+  /// **'The wall of shame'**
+  String get lastRound_wallOfShame;
+
+  /// Last Round film (#476): the chalk heading of the peak moment, the best prints of the night; shown in capitals.
+  ///
+  /// In en, this message translates to:
+  /// **'Last orders'**
+  String get lastRound_lastOrders;
+
+  /// Last Round film (#476): a small label under a pile of prints, '4 PRINTS · 20:41'; shown in capitals.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{count} print} other{{count} prints}}'**
+  String lastRound_prints(int count);
+
+  /// Last Round film (#476): the receipt's heading over the user's note, 'NOTE 04'; number already zero-padded; shown in capitals.
+  ///
+  /// In en, this message translates to:
+  /// **'Note {number}'**
+  String lastRound_noteTag(String number);
+
+  /// Last Round film (#476): the Finale's headline over the balloon of prints when the memory has none of its own; shown in capitals.
+  ///
+  /// In en, this message translates to:
+  /// **'One more round'**
+  String get lastRound_headline;
+
+  /// Last Round film (#476): the ending receipt's row label for how many places; shown in capitals.
+  ///
+  /// In en, this message translates to:
+  /// **'Places'**
+  String get lastRound_receiptPlaces;
+
+  /// Last Round film (#476): the ending receipt's row label for how many photos; shown in capitals.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos'**
+  String get lastRound_receiptPhotos;
+
+  /// Last Round film (#476): the ending receipt's row label for how many notes; shown in capitals.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get lastRound_receiptNotes;
+
+  /// Last Round film (#476): the ending receipt's row label for how many hours the night lasted; shown in capitals.
+  ///
+  /// In en, this message translates to:
+  /// **'Hours out'**
+  String get lastRound_receiptHours;
+
+  /// Last Round film (#476): the ending receipt's last line; shown in capitals.
+  ///
+  /// In en, this message translates to:
+  /// **'Total: one great night'**
+  String get lastRound_receiptTotal;
 }
 
 class _AppLocalizationsDelegate
