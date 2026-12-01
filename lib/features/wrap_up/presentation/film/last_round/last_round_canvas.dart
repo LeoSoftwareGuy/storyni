@@ -15,6 +15,7 @@ import 'lr_beat.dart';
 import 'lr_frame.dart';
 import 'lr_photo_images.dart';
 import 'lr_text.dart';
+import 'lr_textures.dart';
 import 'lr_tokens.dart';
 import 'lr_variety.dart';
 import 'lr_words.dart';
@@ -111,7 +112,9 @@ class _LastRoundCanvasState extends State<LastRoundCanvas>
     _lifecycle;
     _start();
     if (_grain == null) unawaited(_loadGrain());
-    if (_background == null) unawaited(_loadBackground());
+    if (_background == null || LrChalkMask.cached == null) {
+      unawaited(_loadBackground());
+    }
   }
 
   Future<void> _loadGrain() async {
@@ -128,6 +131,7 @@ class _LastRoundCanvasState extends State<LastRoundCanvas>
   Future<void> _loadBackground() async {
     try {
       final bg = await LrBackground.load();
+      await LrChalkMask.load();
       if (!mounted) return;
       setState(() => _background = bg);
       _play();

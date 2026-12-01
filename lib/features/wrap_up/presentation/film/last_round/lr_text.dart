@@ -46,15 +46,17 @@ class LrText {
       -painter.width * anchor.dx,
       -painter.height * anchor.dy,
     );
-    final bounds = (topLeft & painter.size).inflate(24);
+    final bounds = (topLeft & painter.size).inflate(80);
     canvas.save();
     if (reveal < 1) {
+      // The write-on: `clip-path: inset(−25% (1−p)·100% −25% −6%)`.
+      final w = painter.width, h = painter.height;
       canvas.clipRect(
-        Rect.fromLTWH(
-          bounds.left,
-          bounds.top,
-          24 + painter.width * reveal,
-          bounds.height,
+        Rect.fromLTRB(
+          topLeft.dx - .06 * w,
+          topLeft.dy - .25 * h,
+          topLeft.dx + w * reveal,
+          topLeft.dy + 1.25 * h,
         ),
       );
     }

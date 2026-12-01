@@ -46,10 +46,13 @@ final class LrSpecialsSpec extends LastRoundSceneSpec {
   List<Object?> get props => const [];
 }
 
-/// When a card's marker circles and zooms play, in the card's local
-/// beats. A chalkboard card zooms every 3 beats from lb 6.6, each held 2;
-/// the wall of shame every 2 beats from lb 2.6, each held 1 (the reference
-/// render). A captioned zoom holds longer by [holds], so it can be read.
+/// When a card's zooms play, in the card's local beats (LAST_ROUND_SPEC
+/// §5.3, §5.3b; `last-round.jsx`): a chalkboard card zooms at lb 6, 9,
+/// 12, each for 3 beats (a flash pop at the start, the print up over the
+/// next half beat, its label from +1, back down over the last half beat),
+/// 16 beats in all; without zooms it plays 8 (the highlights). The wall of
+/// shame zooms at lb 2, 4, 6, each for 2 beats, 8 in all. A captioned zoom
+/// holds longer by [holds], so it can be read.
 class LrCardTiming {
   LrCardTiming({required this.kind, required this.holds});
 
@@ -62,28 +65,32 @@ class LrCardTiming {
 
   bool get _board => kind == LrCardKind.chalkboard;
 
-  double get _first => _board ? 6.6 : 2.6;
-  double get _gap => _board ? 1 : 1;
-  double get _hold => _board ? 2 : 1;
-  double get _tail => _board ? 1.4 : 0.4;
+  double get _first => _board ? 6 : 2;
 
-  /// The beats before the zooms: a card without zooms still plays these.
-  int get _minimum => _board ? 8 : 6;
+  /// A zoom's length without a hold.
+  double get _length => _board ? 3 : 2;
+  double get _tail => _board ? 1 : 0;
+
+  /// The beats a card plays without zooms.
+  int get _minimum => 8;
+
+  /// How long a zoom's label shows before it goes back down.
+  double get labelBeats => _board ? 1.5 : 0.5;
 
   /// Zoom [k]'s start.
   double zoomStart(int k) {
     var at = _first;
     for (var j = 0; j < k; j++) {
-      at += zoomLength(j) + _gap;
+      at += zoomLength(j);
     }
     return at;
   }
 
-  /// How long zoom [k] holds its print.
-  double zoomLength(int k) => _hold + holds[k];
+  /// How long zoom [k] lasts, from its flash to back on the board.
+  double zoomLength(int k) => _length + holds[k];
 
-  /// The marker circle comes this many beats before its zoom.
-  double get circleLead => _board ? 0.8 : 0.6;
+  /// The highlights run from lb 4, one a beat, until the first zoom.
+  double get highlightsEnd => zooms == 0 ? beats.toDouble() : _first;
 
   /// The card's length.
   int get beats {
@@ -92,7 +99,7 @@ class LrCardTiming {
     return math.max(_minimum, (end - 1e-9).ceil());
   }
 
-  /// When the caption band starts typing.
+  /// When the note strip starts typing (1 character a frame).
   double get lineStart => _board ? 4 : 1.5;
 }
 

@@ -5,6 +5,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/painting.dart';
 import 'package:flutter/services.dart';
 
+import 'lr_props.dart';
 import 'lr_tokens.dart';
 
 /// Last Round's base layer (#476, LAST_ROUND_PHOTO_BG_SPEC.md §2): the
@@ -51,7 +52,8 @@ abstract final class LrBackground {
         return _photo = frame.image;
       });
 
-  /// The background for [top] as one image: fill, graded photo, overlay.
+  /// The background for [top] as one image: fill, graded photo, overlay,
+  /// the table's deco.
   static ui.Image render(ui.Image photo, double top) {
     final recorder = ui.PictureRecorder();
     paint(Canvas(recorder), photo, top);
@@ -88,6 +90,7 @@ abstract final class LrBackground {
     }
     canvas.translate(0, -top);
     paintOverlay(canvas);
+    LrTableDeco.paint(canvas);
     canvas.restore();
   }
 
@@ -224,76 +227,146 @@ abstract final class LrBackground {
   static ui.Image? get photo => _photo;
 }
 
-/// What lies on the table in every scene (the spec's TableDeco, minus the
-/// bottle caps and napkins): ring stains, wet spots and a bottle lying at
-/// the bottom left, outside the safe zone.
+/// What lies on the table in every scene (`TableDeco`, LAST_ROUND_PHOTO_BG
+/// _SPEC §2 step 4: ring stains, wet spots and the lying bottle; no bottle
+/// caps or napkins), at the prototype's places. Baked into the cached
+/// background.
 abstract final class LrTableDeco {
+  static const _rings = [
+    (190.0, 260.0, 300.0, .5),
+    (230.0, 300.0, 210.0, .35),
+    (580.0, 190.0, 250.0, .4),
+    (70.0, 1090.0, 280.0, .45),
+    (120.0, 1720.0, 320.0, .42),
+    (600.0, 1740.0, 290.0, .4),
+    (990.0, 1320.0, 230.0, .35),
+  ];
+
+  static const _wet = [
+    (10.0, 1300.0, 180.0, 110.0, -20.0),
+    (60.0, 560.0, 120.0, 70.0, 30.0),
+    (880.0, 560.0, 160.0, 90.0, 12.0),
+    (420.0, 1460.0, 140.0, 80.0, -8.0),
+  ];
+
   static void paint(Canvas canvas) {
-    final ring = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 7
-      ..color = const Color(0x14FFB070);
-    for (final (c, r) in const [
-      (Offset(150, 1290), 95.0),
-      (Offset(860, 1520), 80.0),
-      (Offset(420, 1720), 70.0),
-      (Offset(960, 1880), 110.0),
-    ]) {
-      canvas
-        ..drawCircle(c, r, ring)
-        ..drawCircle(c, r - 9, ring..color = const Color(0x0AFFB070));
-      ring.color = const Color(0x14FFB070);
+    for (final (x, y, d, o) in _rings) {
+      LrProps.ring(canvas, Offset(x, y), d, o: o);
     }
-    final wet = Paint()..color = const Color(0x10FFD8A0);
-    for (final (c, s) in const [
-      (Offset(640, 1380), Size(90, 40)),
-      (Offset(260, 1580), Size(60, 26)),
-      (Offset(700, 1800), Size(70, 30)),
-    ]) {
-      canvas.drawOval(
-        Rect.fromCenter(center: c, width: s.width, height: s.height),
-        wet,
-      );
+    for (final (x, y, w, h, rot) in _wet) {
+      _wetSpot(canvas, Rect.fromLTWH(x, y, w, h), rot);
     }
     _bottle(canvas);
   }
 
-  /// A brown bottle lying across the bottom-left corner, neck in frame.
+  static void _wetSpot(Canvas canvas, Rect r, double rot) {
+    canvas
+      ..save()
+      ..translate(r.center.dx, r.center.dy)
+      ..rotate(LrProps.rad(rot));
+    final box = Rect.fromCenter(
+      center: Offset.zero,
+      width: r.width,
+      height: r.height,
+    );
+    final c = Offset(box.left + box.width * .35, box.top + box.height * .3);
+    final rx = box.width * .65 * 1.414;
+    canvas
+      ..save()
+      ..clipPath(Path()..addOval(box))
+      ..translate(c.dx, c.dy)
+      ..scale(1, box.height / box.width)
+      ..drawRect(
+        Rect.fromCenter(center: Offset.zero, width: 4 * rx, height: 4 * rx),
+        Paint()
+          ..shader = ui.Gradient.radial(
+            Offset.zero,
+            rx,
+            const [
+              Color.fromRGBO(255, 214, 150, .30),
+              Color.fromRGBO(60, 24, 6, .22),
+              Color.fromRGBO(20, 8, 2, .28),
+            ],
+            const [0, .45, 1],
+          ),
+      )
+      ..restore()
+      ..drawOval(
+        box.deflate(1.5),
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 3
+          ..color = const Color.fromRGBO(255, 200, 130, .25)
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2),
+      )
+      ..restore();
+  }
+
+  /// The brown bottle lying across the bottom-left corner (`Bottle` at
+  /// (−260, 1720), 520 × 170, turned −28°).
   static void _bottle(Canvas canvas) {
     canvas
       ..save()
-      ..translate(70, 1735)
-      ..rotate(-0.55);
-    final body = RRect.fromRectAndRadius(
-      const Rect.fromLTWH(-260, -42, 230, 84),
-      const Radius.circular(30),
+      ..translate(-260 + 260, 1720 + 85)
+      ..rotate(LrProps.rad(-28))
+      ..translate(-260, -85);
+    final body = RRect.fromRectAndCorners(
+      const Rect.fromLTWH(0, 0, 330, 170),
+      topLeft: const Radius.circular(30),
+      bottomLeft: const Radius.circular(30),
+      topRight: const Radius.circular(60),
+      bottomRight: const Radius.circular(60),
     );
-    final glass = Paint()
-      ..shader = ui.Gradient.linear(
-        const Offset(0, -42),
-        const Offset(0, 42),
-        const [Color(0xFF6B3A12), Color(0xFF3A1D08), Color(0xFF1E0E04)],
-        const [0, .5, 1],
-      );
+    final neck = RRect.fromRectAndCorners(
+      const Rect.fromLTWH(310, 50, 190, 70),
+      topLeft: const Radius.circular(10),
+      bottomLeft: const Radius.circular(10),
+      topRight: const Radius.circular(26),
+      bottomRight: const Radius.circular(26),
+    );
+    final shadow = Paint()
+      ..color = const Color.fromRGBO(0, 0, 0, .6)
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 9);
     canvas
-      ..drawRRect(body, glass)
+      ..drawRRect(body.shift(const Offset(0, 14)), shadow)
+      ..drawRRect(neck.shift(const Offset(0, 14)), shadow)
       ..drawRRect(
-        RRect.fromRectAndRadius(
-          const Rect.fromLTWH(-40, -20, 130, 40),
-          const Radius.circular(14),
-        ),
-        glass,
+        body,
+        Paint()
+          ..shader = ui.Gradient.linear(
+            Offset.zero,
+            const Offset(0, 170),
+            const [
+              Color(0xFF3A1E0C),
+              Color(0xFF8A4E1E),
+              Color(0xFF2A1406),
+              Color(0xFF120802),
+            ],
+            const [0, .3, .6, 1],
+          ),
       )
       ..drawRect(
-        const Rect.fromLTWH(-200, -40, 120, 80),
-        Paint()..color = const Color(0xFFB9854A),
-      )
-      ..drawLine(
-        const Offset(-240, -26),
-        const Offset(70, -12),
+        const Rect.fromLTWH(120, 20, 170, 130),
         Paint()
-          ..color = const Color(0x55FFE0B0)
-          ..strokeWidth = 5,
+          ..shader = ui.Gradient.linear(
+            const Offset(0, 20),
+            const Offset(0, 150),
+            const [Color(0xD9C9B48A), Color(0xD99C8660)],
+          ),
+      )
+      ..drawRRect(
+        neck,
+        Paint()
+          ..shader = ui.Gradient.linear(
+            const Offset(0, 50),
+            const Offset(0, 120),
+            const [Color(0xFF3A1E0C), Color(0xFF9A5A26), Color(0xFF1E0E04)],
+            const [0, .35, 1],
+          ),
+      )
+      ..drawRRect(
+        RRect.fromLTRBR(30, 30, 490, 40, const Radius.circular(5)),
+        Paint()..color = const Color.fromRGBO(255, 220, 170, .35),
       )
       ..restore();
   }

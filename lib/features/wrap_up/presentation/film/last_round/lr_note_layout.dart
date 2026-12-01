@@ -1,95 +1,113 @@
-import 'package:flutter/painting.dart';
+import 'dart:math' as math;
 
 import '../../../domain/film_text_rules.dart';
-import 'lr_tokens.dart';
-import 'lr_type.dart';
 
-/// The note as typed on the receipt (#476): uppercase, the user's line
-/// breaks kept, wrapped to the receipt's text width as the device lays it
-/// out (so the film is measured with its real fonts). Never cut with "…":
-/// smaller type on more lines, else the note's first whole sentences that
-/// fit, else no Note scene.
+/// The note as printed on the check (#476; LAST_ROUND_SPEC §5.7): in
+/// capitals, the user's line breaks kept, wrapped at word boundaries to
+/// [maxChars] characters a line, at most [maxLines] lines, sized so the
+/// longest line fits ([fontSize]). Never cut with "…" (the issue's rule
+/// over the prototype's): a longer note keeps its first whole sentences
+/// that fit, else there is no Note scene.
 class LrNoteLines {
-  const LrNoteLines(this.lines, this.fontSize);
+  const LrNoteLines(this.lines, {this.circle});
 
   final List<String> lines;
-  final double fontSize;
+
+  /// The line the red marker circles; null = the second-to-last.
+  final int? circle;
+
+  static const maxChars = 16;
+  static const maxLines = 5;
+
+  /// The print column's width and the type's largest size on the 1080
+  /// frame; [charWidth] is IBM Plex Mono's advance per em.
+  static const textWidth = 430.0;
+  static const maxSize = 64.0;
+  static const charWidth = 0.68;
 
   int get characters => lines.fold(0, (n, l) => n + l.runes.length);
 
-  /// The receipt's text column, px on the 1080 frame: about 15
-  /// characters at the largest size, like the reference.
-  static const textWidth = 380.0;
+  /// `fit(longest, 430, 64, 0.68)`.
+  double get fontSize {
+    final longest = lines.fold(0, (n, l) => math.max(n, l.runes.length));
+    return math.min(maxSize, textWidth / (math.max(1, longest) * charWidth));
+  }
 
-  /// (font size, most lines) the receipt tries, in order.
-  static const layouts = [(38.0, 7), (32.0, 9), (27.0, 12)];
+  /// Each line's height.
+  double get lineHeight => fontSize * 1.32;
 
-  static TextStyle styleFor(double size) => LrType.mono(
-    size,
-    weight: 600,
-    color: LrColors.ink,
-    letterSpacing: 1,
-  );
+  /// The circled line.
+  int get circled =>
+      (circle ?? lines.length - 2).clamp(0, math.max(0, lines.length - 1));
 
   /// The lines for [note], or null when not even its first sentence fits.
   static LrNoteLines? forNote(String note) {
-    for (final (size, maxLines) in layouts) {
-      final lines = wrap(note, size);
-      if (lines.isNotEmpty && lines.length <= maxLines) {
-        return LrNoteLines(lines, size);
-      }
-    }
-    final (size, maxLines) = layouts.last;
+    bool fits(List<String> l) => l.isNotEmpty && l.length <= maxLines;
+    final bySentence = wrap(note);
+    if (fits(bySentence)) return LrNoteLines(bySentence);
+    final filled = wrap(note, bySentence: false);
+    if (fits(filled)) return LrNoteLines(filled);
     final lead = FilmTextRules.leadingSentencesThatFit(
       note,
-      (text) => wrap(text, size).length <= maxLines,
+      (text) => fits(wrap(text, bySentence: false)),
     );
-    return lead == null ? null : LrNoteLines(wrap(lead, size), size);
+    if (lead == null) return null;
+    final short = wrap(lead);
+    return LrNoteLines(fits(short) ? short : wrap(lead, bySentence: false));
   }
 
-  /// [note] in capitals, wrapped greedily by measured width at [size]; a
-  /// new sentence starts a new line, like the reference receipt.
-  static List<String> wrap(String note, double size) {
-    final style = styleFor(size);
-    double width(String s) {
-      final p = TextPainter(
-        text: TextSpan(text: s, style: style),
-        textDirection: TextDirection.ltr,
-      )..layout();
-      final w = p.width;
-      p.dispose();
-      return w;
-    }
-
+  /// [note] in capitals, at most [maxChars] a line; a word longer than a
+  /// line stands on its own (the type shrinks to fit it). [bySentence]: each
+  /// sentence starts a line and is spread evenly over the fewest lines it
+  /// needs (the prototype's "BEST NIGHT / OF THE YEAR."); else the words
+  /// fill each line.
+  static List<String> wrap(String note, {bool bySentence = true}) {
     final lines = <String>[];
     for (final paragraph in note.toUpperCase().split('\n')) {
-      var line = '';
-      for (final word in paragraph.split(RegExp(r'\s+'))) {
-        if (word.isEmpty) continue;
-        final next = line.isEmpty ? word : '$line $word';
-        final ended = RegExp(r'[.!?…]$').hasMatch(line);
-        if (line.isNotEmpty && (ended || width(next) > textWidth)) {
-          lines.add(line);
-          line = word;
-        } else {
-          line = next;
+      final words = paragraph.split(RegExp(r'\s+'))
+        ..removeWhere((w) => w.isEmpty);
+      if (!bySentence) {
+        lines.addAll(_fill(words, maxChars));
+        continue;
+      }
+      var sentence = <String>[];
+      for (final word in words) {
+        sentence.add(word);
+        if (RegExp(r'[.!?…]["»”)]*$').hasMatch(word)) {
+          lines.addAll(_balanced(sentence));
+          sentence = [];
         }
       }
-      if (line.isNotEmpty) lines.add(line);
-    }
-    // A single word wider than the receipt: it doesn't fit at this size.
-    if (lines.any((l) => !l.contains(' ') && width(l) > textWidth)) {
-      return List.filled(99, '');
+      if (sentence.isNotEmpty) lines.addAll(_balanced(sentence));
     }
     return lines;
   }
 
-  /// The line the marker circles: the first line of the note's last
-  /// sentence (the reference circles "BEST NIGHT").
-  int get circled {
-    for (var i = lines.length - 1; i > 0; i--) {
-      if (RegExp(r'[.!?…]$').hasMatch(lines[i - 1].trim())) return i;
+  /// [words] over the fewest lines of [maxChars], each as short as that
+  /// allows.
+  static List<String> _balanced(List<String> words) {
+    final fewest = _fill(words, maxChars).length;
+    final length = words.join(' ').runes.length;
+    for (var limit = (length / fewest).ceil(); limit < maxChars; limit++) {
+      final lines = _fill(words, limit);
+      if (lines.length == fewest) return lines;
     }
-    return lines.length - 1;
+    return _fill(words, maxChars);
+  }
+
+  static List<String> _fill(List<String> words, int limit) {
+    final lines = <String>[];
+    var line = '';
+    for (final word in words) {
+      final next = line.isEmpty ? word : '$line $word';
+      if (line.isNotEmpty && next.runes.length > limit) {
+        lines.add(line);
+        line = word;
+      } else {
+        line = next;
+      }
+    }
+    if (line.isNotEmpty) lines.add(line);
+    return lines;
   }
 }

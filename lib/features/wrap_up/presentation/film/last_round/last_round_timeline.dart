@@ -209,8 +209,13 @@ class LastRoundTimeline {
   static LrCardSpec _card(LastRoundStory story, int i, LrBeat beat) {
     final c = story.chapters[i];
     final look = story.cardKindOf(i);
-    final tiles = zoomTilesFor(c.cardPhotos, look, most: c.zooms);
-    final base = look == LrCardKind.chalkboard ? 2 : 1;
+    final tiles = zoomTilesFor(
+      c.cardPhotos,
+      look,
+      most: c.zooms,
+      earlier: story.earlierPhotos(i).length,
+    );
+    final base = LrCardTiming(kind: look, holds: const []).labelBeats;
     final holds = [
       for (final k in tiles) _holdFor(c.cardPhotos[k], base, beat),
     ];
@@ -219,8 +224,9 @@ class LastRoundTimeline {
     final minBeats = line == null || line.isEmpty
         ? 0
         : (timing.lineStart +
-                  beat.secToBeat(FilmTextRules.readingTime(line)) +
-                  0.5)
+                  // Typed at a character a frame, then read.
+                  beat.secToBeat(line.runes.length / LrBeat.fps) +
+                  beat.secToBeat(FilmTextRules.readingTime(line)))
               .ceil();
     return LrCardSpec(
       chapter: i,
@@ -234,7 +240,7 @@ class LastRoundTimeline {
 
   /// The extra beats a zoom of [photo] holds over its [base] so its
   /// caption can be read; a time needs none.
-  static int _holdFor(LrPhoto photo, int base, LrBeat beat) {
+  static int _holdFor(LrPhoto photo, double base, LrBeat beat) {
     final c = photo.caption?.trim();
     if (c == null || c.isEmpty) return 0;
     final need = beat.secToBeat(FilmTextRules.readingTime(c));
@@ -243,13 +249,16 @@ class LastRoundTimeline {
 
   /// Which of [photos] a card zooms, in sheet order: captioned prints
   /// first (they show the user's words), then spread evenly; at most
-  /// [maxZooms], one per photo.
+  /// [maxZooms], one per photo. A chalkboard zooms only with 4 or more
+  /// prints on its sheet (the prototype); the wall with any.
   static List<int> zoomTilesFor(
     List<LrPhoto> photos,
     LrCardKind look, {
     int? most,
+    int earlier = 0,
   }) {
-    final shown = math.min(photos.length, look.tiles);
+    final shown = look.ownShown(photos.length, earlier: earlier);
+    if (look == LrCardKind.chalkboard && shown < 4) return const [];
     final n = math.min(math.min(maxZooms, most ?? maxZooms), shown);
     final picked = <int>{
       for (var k = 0; k < shown; k++)
@@ -266,28 +275,37 @@ class LastRoundTimeline {
     return picked.toList()..sort();
   }
 
+  /// A moment's length: the prototype's (8 beats; a strip 12), longer
+  /// when a caption needs its reading time from when it shows.
   static int _momentBeats(LrMoment m, LrBeat beat) {
     double read(LrPhoto p) {
       final c = p.caption?.trim();
-      return c == null || c.isEmpty
+      return c == null || c.isEmpty || p.captionHidden
           ? 0
           : beat.secToBeat(FilmTextRules.readingTime(c));
     }
 
     final need = switch (m) {
-      LrTaped(:final photos) =>
-        3.8 + math.max(read(photos[0]), read(photos[1])),
+      // Tag 1 shows from lb 1, tag 2 from lb 4.
+      LrTaped(:final photos) => math.max(
+        1 + read(photos[0]),
+        4 + read(photos[1]),
+      ),
       LrPile(:final photos) => [
-        for (final (k, p) in photos.indexed) pileToss(k) + 0.5 + read(p),
+        for (final (k, p) in photos.indexed) pileSlap(k) + read(p),
       ].reduce(math.max),
       LrStrip(:final photos) => stripEnd(stripSteps(photos, beat)),
-      LrLastOrders() => 0.0,
+      // Print i lands on 0.25 i; its caption shows from there.
+      LrLastOrders(:final photos) => [
+        for (final (k, p) in photos.indexed) 0.25 * k + read(p),
+      ].reduce(math.max),
     };
-    return (need - 1e-9).ceil();
+    return math.max(m.type.beats, (need - 1e-9).ceil());
   }
 
-  /// When pile print [k] lands, in the moment's local beats.
-  static double pileToss(int k) => 0.5 + 1.2 * k;
+  /// When pile (burst) print [k] is slapped down, and picked up again.
+  static double pileSlap(int k) => 1.0 + k;
+  static double pilePickUp(int k) => 5.0 + k;
 
   /// How long the strip dwells on each photo: a beat, or a caption's
   /// reading time.
@@ -295,33 +313,51 @@ class LastRoundTimeline {
     for (final p in photos)
       math.max(
         1.0,
-        p.caption?.trim().isNotEmpty ?? false
+        (p.caption?.trim().isNotEmpty ?? false) && !p.captionHidden
             ? beat.secToBeat(FilmTextRules.readingTime(p.caption!))
             : 0,
       ),
   ];
 
-  /// The strip's first focus and its end.
+  /// The strip's first focus (lb 2, then one a step); it holds on the last
+  /// until the scene ends.
   static const stripFirst = 2.0;
   static double stripEnd(List<double> steps) =>
-      stripFirst + steps.fold(0.0, (a, b) => a + b) + 1.5;
+      stripFirst + steps.fold(0.0, (a, b) => a + b);
 
+  /// The Note: line i prints from lb 1 + 2i, the signature at 1 + 2L
+  /// (12 beats for 5 lines); longer when a line needs its reading time
+  /// from when it prints (#399).
   static int _noteBeats(LrNoteLines lines, LrBeat beat) {
-    final typed = noteTypeStart + lines.characters / noteCharsPerBeat;
-    // The words show as they are typed: reading starts with the receipt.
-    final read = beat.secToBeat(
-      FilmTextRules.readingTime(lines.lines.join(' ')),
-    );
-    return (math.max(typed + 3.5, read + 0.5) - 1e-9).ceil();
+    var need = noteLineAt(lines.lines.length) + 1;
+    for (final (i, line) in lines.lines.indexed) {
+      need = math.max(
+        need,
+        noteLineAt(i) + beat.secToBeat(FilmTextRules.readingTime(line)),
+      );
+    }
+    return math.max(12, (need - 1e-9).ceil());
   }
 
-  /// The Note starts typing here, this fast.
-  static const double noteTypeStart = 1.2;
-  static const double noteCharsPerBeat = 12;
+  /// When note line [i] starts printing (2 characters a frame); line
+  /// `lines.length` is the signature.
+  static double noteLineAt(int i) => 1.0 + 2 * i;
 }
 
 extension LrCardKindTiles on LrCardKind {
-  /// The most prints the card shows: 3 rows of 6 on the sheet, 4 of 6 on
+  /// The most prints the card shows: 3 rows of 6 on the sheet, 5 of 6 on
   /// the wall.
-  int get tiles => this == LrCardKind.chalkboard ? 18 : 24;
+  int get tiles => this == LrCardKind.chalkboard ? 18 : 30;
+
+  /// How many prints the card shows for [n] photos (`cardTiles`, the
+  /// wall's `cnt`): whole rows of 6 from 6 on. The wall fills its rows
+  /// with [earlier] chapters' photos after its own.
+  int shownFor(int n, {int earlier = 0}) {
+    final avail = this == LrCardKind.wall ? n + earlier : n;
+    return avail >= 6 ? math.min(tiles, avail ~/ 6 * 6) : avail;
+  }
+
+  /// How many of the chapter's own [n] photos show.
+  int ownShown(int n, {int earlier = 0}) =>
+      math.min(n, shownFor(n, earlier: earlier));
 }

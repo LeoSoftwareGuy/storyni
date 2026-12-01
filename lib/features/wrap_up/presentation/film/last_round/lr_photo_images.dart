@@ -57,12 +57,21 @@ class LrPhotoImages implements LrPhotoSource {
     for (final scene in timeline.scenes) {
       switch (scene.spec) {
         case LrCardSpec(:final chapter, :final look, :final zoomTiles):
-          final card = story.chapters[chapter].cardPhotos
-              .take(look.tiles)
-              .toList();
-          thumbs.addAll(card.map((p) => p.id));
+          final own = story.chapters[chapter].cardPhotos;
+          final earlier = story.earlierPhotos(chapter);
+          final count = look.shownFor(
+            own.length,
+            earlier: look == LrCardKind.wall ? earlier.length : 0,
+          );
+          for (var k = 0; k < count; k++) {
+            thumbs.add(
+              k < own.length
+                  ? own[k].id
+                  : earlier[(k - own.length) % earlier.length].id,
+            );
+          }
           for (final k in zoomTiles) {
-            if (k < card.length) large.add(card[k].id);
+            if (k < own.length) large.add(own[k].id);
           }
         case LrMomentSpec(:final chapter, :final index):
           for (final p in story.chapters[chapter].moments[index].photos) {
@@ -71,11 +80,11 @@ class LrPhotoImages implements LrPhotoSource {
         default:
       }
     }
-    if (story.note?.photo case final p?) thumbs.add(p.id);
+    if (story.note?.photo case final p?) large.add(p.id);
     final finale = story.finaleIds;
-    final cells = LrClosePainter.cellsFor(finale.length).length;
-    for (var k = 0; k < cells; k++) {
-      thumbs.add(finale[k % finale.length]);
+    final cells = LrClosePainter.cells.length;
+    for (var k = 0; k < cells && finale.isNotEmpty; k++) {
+      thumbs.add(finale[(k * finale.length / cells).floor() % finale.length]);
     }
     return (thumbs: thumbs.toList(), large: large.toList());
   }

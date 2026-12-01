@@ -27,11 +27,12 @@ class LrBeat {
 
   double secToBeat(double seconds) => seconds / beat;
 
-  /// A soft pulse on every beat: 1 on the beat, ~0.1 by the next.
+  /// The prototype's `beatEnv`: 1 on each beat, decaying with a 0.14 s
+  /// time constant.
   double pulse(double t) {
     final b = t / beat;
     final f = b - b.floorToDouble();
-    return math.exp(-f * 2.3);
+    return math.exp(-f * beat / 0.14);
   }
 
   /// A one-shot envelope: 0 before [at], 1 on it, decaying with time

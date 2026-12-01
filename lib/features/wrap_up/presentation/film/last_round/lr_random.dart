@@ -5,19 +5,9 @@ import '../neon_night/neon_random.dart';
 /// platform.
 typedef LrRandom = NeonRandom;
 
-/// The seeds Last Round draws from, named so each effect has its own
-/// stream.
+/// Seeds outside the prototype's own (its scenes seed `LrRandom` inline,
+/// as `last-round.jsx` does).
 abstract final class LrSeeds {
-  /// A contact-sheet or wall tile's tilt and offset.
-  static int tile(int chapter, int k) => chapter * 1000 + k * 7 + 11;
-
-  /// A print's tilt in a moment.
-  static int print(int chapter, int moment, int k) =>
-      chapter * 5000 + moment * 100 + k;
-
-  /// A Finale cell's flight.
-  static int finale(int k) => k * 53 + 9;
-
   /// A placeholder photo's look (fixtures only).
   static int placeholder(int i) => i * 977 + 31;
 }

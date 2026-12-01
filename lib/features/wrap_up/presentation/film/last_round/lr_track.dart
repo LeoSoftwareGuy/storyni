@@ -16,8 +16,12 @@ abstract final class LastRoundTrack {
   /// Where the film's beat 0 sits in the track, s.
   static const double firstDownbeat = 0;
 
-  /// The Finale's hit, in the Finale's local beats: the pints clink.
-  static const double finaleHitBeat = 7;
+  /// The Finale's hit, in the Finale's local beats: the pints clink and
+  /// the balloon glows up (LAST_ROUND_SPEC §5.8)…
+  static const double finaleHitBeat = 8;
+
+  /// …and clink again.
+  static const double secondClinkBeat = 12;
 
   /// The bundled track, or null while there is none.
   static const String? asset = null;

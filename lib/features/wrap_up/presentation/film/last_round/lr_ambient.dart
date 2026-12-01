@@ -5,10 +5,10 @@ import 'dart:ui' as ui;
 import 'package:flutter/painting.dart';
 
 import 'lr_beat.dart';
+import 'lr_random.dart';
 
-/// The air of the bar (#476), every value a pure function of film time:
-/// the hand-held drift, smoke, grain and the front vignette. The reduced
-/// version keeps the camera still and the smoke slower and fainter.
+/// The air of the bar (#476; LAST_ROUND_SPEC §4, `last-round.jsx`
+/// `Piece`, `Smoke`, `Grain`), every value a pure function of film time.
 class LrAmbient {
   const LrAmbient({this.reduced = false});
 
@@ -17,86 +17,132 @@ class LrAmbient {
   static const double width = 1080;
   static const double height = 1920;
 
-  /// The hand-held camera at [t]: a slow, small wander (px, radians).
-  ({Offset shift, double angle}) drift(double t) {
-    if (reduced) return (shift: Offset.zero, angle: 0);
-    return (
-      shift: Offset(
-        6 * math.sin(0.9 * t) + 3 * math.sin(2.3 * t + 1),
-        5 * math.sin(0.7 * t + 2) + 2 * math.sin(1.9 * t),
-      ),
-      angle: 0.0025 * math.sin(0.5 * t + 0.4),
-    );
-  }
-
-  /// Applies [drift] about the frame's centre.
-  void applyDrift(Canvas canvas, double t) {
-    final d = drift(t);
+  /// The hand-held camera at [t]: `translate(dx, dy) rotate(rz)
+  /// scale(1.03)` about the frame's centre, halved when [reduced]; [thud]
+  /// is the receipt stamp's knock (none when reduced).
+  void applyDrift(Canvas canvas, double t, {double thud = 0}) {
+    final k = reduced ? .5 : 1.0;
+    final tp = 2 * math.pi * t;
+    final dx = k * (5 * math.sin(tp / 7.3) + 3 * math.sin(tp / 3.1 + 1));
+    final dy =
+        k * (4 * math.sin(tp / 5.9 + 2) + 2 * math.sin(tp / 2.3)) +
+        (reduced ? 0 : thud);
+    final rz = k * .25 * math.sin(tp / 9.7) * math.pi / 180;
     canvas
-      ..translate(width / 2 + d.shift.dx, height / 2 + d.shift.dy)
-      ..rotate(d.angle)
+      ..translate(width / 2 + dx, height / 2 + dy)
+      ..rotate(rz)
+      ..scale(1.03)
       ..translate(-width / 2, -height / 2);
   }
 
-  /// Smoke: a few large soft plumes drifting up and across.
-  void paintSmoke(Canvas canvas, double t) {
-    final speed = reduced ? 0.4 : 1.0;
-    final alpha = reduced ? 0.6 : 1.0;
-    for (var i = 0; i < _plumes.length; i++) {
-      final (x, y, r, a, vx, vy) = _plumes[i];
-      final travel = t * speed;
-      final cx = (x + vx * travel) % (width + 2 * r) - r;
-      final cy = (y - vy * travel) % (height + 2 * r) - r;
-      final breathe = 1 + 0.08 * math.sin(0.4 * travel + i);
-      final c = Offset(cx, cy);
-      canvas.drawCircle(
-        c,
-        r * breathe,
-        Paint()
-          ..shader = ui.Gradient.radial(c, r * breathe, [
-            Color.fromRGBO(255, 225, 190, a * alpha),
-            const Color.fromRGBO(255, 225, 190, 0),
-          ]),
-      );
+  /// Smoke: three warm blobs 1400 × 840 wandering slowly, screened, at
+  /// [amount] (they fade with the outro).
+  void paintSmoke(Canvas canvas, double t, {double amount = 1}) {
+    if (amount <= 0) return;
+    for (var k = 0; k < 3; k++) {
+      final cx =
+          const [260.0, 820.0, 480.0][k] + 120 * math.sin(t * .11 + k * 2);
+      final cy = const [480.0, 1060.0, 1580.0][k] + 60 * math.cos(t * .09 + k);
+      canvas
+        ..save()
+        ..translate(cx, cy)
+        ..rotate((-12 + 6 * k) * math.pi / 180)
+        ..scale(1, 420 / 700)
+        ..drawCircle(
+          Offset.zero,
+          700,
+          Paint()
+            ..blendMode = BlendMode.screen
+            ..shader = ui.Gradient.radial(Offset.zero, 700, [
+              Color.fromRGBO(255, 214, 170, .11 * amount),
+              const Color.fromRGBO(255, 214, 170, 0),
+            ]),
+        )
+        ..restore();
     }
   }
 
-  /// (x, y, radius, alpha, px/s across, px/s up).
-  static const _plumes = [
-    (180.0, 700.0, 420.0, 0.05, 9.0, 6.0),
-    (820.0, 1200.0, 480.0, 0.045, -7.0, 8.0),
-    (520.0, 300.0, 380.0, 0.04, 5.0, 4.0),
-    (300.0, 1650.0, 360.0, 0.035, 11.0, 5.0),
-  ];
-
-  /// Grain (the shared seeded tile, moving once a frame) and the front
-  /// vignette.
-  void paintFront(Canvas canvas, double t, ui.Image grain) {
-    final frame = LrBeat.frameAt(t);
-    final ox = (frame * 37) % grain.width;
-    final oy = (frame * 61) % grain.height;
+  /// Over the scene, still: the full-frame [flash] (the lift and the
+  /// glow-up), the warm grade, the grain (re-rolled each frame), the
+  /// vignette and the outro's black ([outro] 0–1).
+  void paintFront(
+    Canvas canvas,
+    double t,
+    ui.Image grain, {
+    double flash = 0,
+    double outro = 0,
+    double grainAmount = .10,
+  }) {
+    const frame = Rect.fromLTWH(0, 0, width, height);
+    if (flash > 0) {
+      const c = Offset(width * .5, height * .42);
+      final r = math.sqrt(c.dx * c.dx + (height - c.dy) * (height - c.dy));
+      canvas.drawRect(
+        frame,
+        Paint()
+          ..shader = ui.Gradient.radial(
+            c,
+            r,
+            [
+              Color.fromRGBO(255, 255, 255, flash.clamp(0, 1)),
+              Color.fromRGBO(255, 214, 160, .75 * flash.clamp(0, 1)),
+              const Color.fromRGBO(255, 170, 80, 0),
+            ],
+            const [0, .45, 1],
+          ),
+      );
+    }
     canvas.drawRect(
-      const Rect.fromLTWH(0, 0, width, height),
+      frame,
+      Paint()
+        ..blendMode = BlendMode.softLight
+        ..color = const Color.fromRGBO(255, 150, 60, .08),
+    );
+    final r = LrRandom(LrBeat.frameAt(t) * 7 + 3);
+    final ox = (r.next() * 240).floorToDouble();
+    final oy = (r.next() * 240).floorToDouble();
+    canvas.drawRect(
+      frame,
       Paint()
         ..blendMode = BlendMode.overlay
-        ..color = const Color(0x14FFFFFF)
+        ..color = Color.fromRGBO(255, 255, 255, grainAmount)
         ..shader = ImageShader(
           grain,
           TileMode.repeated,
           TileMode.repeated,
-          Matrix4Values.translation(-ox.toDouble(), -oy.toDouble()),
+          Matrix4Values.translation(ox, oy),
         ),
     );
-    canvas.drawRect(
-      const Rect.fromLTWH(0, 0, width, height),
-      Paint()
-        ..shader = ui.Gradient.radial(
-          const Offset(width / 2, height / 2),
-          height * 0.62,
-          const [Color(0x00000000), Color(0x00000000), Color(0x66000000)],
-          const [0, .6, 1],
-        ),
-    );
+    // `radial-gradient(ellipse at 50% 45%, clear 50%, rgba(10,3,0,.62))`:
+    // a farthest-corner ellipse, √2 × the farthest sides.
+    const vc = Offset(width * .5, height * .45);
+    const rx = width * .5 * math.sqrt2;
+    const ry = height * .55 * math.sqrt2;
+    canvas
+      ..save()
+      ..translate(vc.dx, vc.dy)
+      ..scale(1, ry / rx)
+      ..drawRect(
+        Rect.fromCenter(center: Offset.zero, width: 2 * rx, height: 2 * rx),
+        Paint()
+          ..shader = ui.Gradient.radial(
+            Offset.zero,
+            rx,
+            const [
+              Color(0x00000000),
+              Color(0x00000000),
+              Color.fromRGBO(10, 3, 0, .62),
+            ],
+            const [0, .5, 1],
+          ),
+      )
+      ..restore();
+    if (outro > 0) {
+      canvas.drawRect(
+        frame,
+        Paint()..color = Color.fromRGBO(0, 0, 0, outro.clamp(0, 1)),
+      );
+    }
   }
 }
 

@@ -286,6 +286,12 @@ class LastRoundStory extends Equatable {
 
   bool get hasSpecials => specials.isNotEmpty;
 
+  /// The photos of the chapters before chapter [i], in order (the wall of
+  /// shame fills its rows with them).
+  List<LrPhoto> earlierPhotos(int i) => [
+    for (final c in chapters.take(i)) ...c.photos,
+  ];
+
   /// Every photo of the night, in order, each once.
   List<LrPhoto> get allPhotos {
     final seen = <String>{};
