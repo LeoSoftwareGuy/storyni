@@ -28,6 +28,9 @@ abstract class RoutePaths {
 
   /// Debug builds only (#363): the Neon Night film preview.
   static const neonNightPreview = '/debug/neon-night';
+
+  /// Debug builds only (#476): the Last Round film preview.
+  static const lastRoundPreview = '/debug/last-round';
   static const subscriptionOfferings = '/subscription/offerings';
 }
 
@@ -53,6 +56,7 @@ abstract class RouteNames {
   static const skyStoryPreview = 'skyStoryPreview';
   static const goldenVowsPreview = 'goldenVowsPreview';
   static const neonNightPreview = 'neonNightPreview';
+  static const lastRoundPreview = 'lastRoundPreview';
   static const subscriptionOfferings = 'subscriptionOfferings';
 }
 

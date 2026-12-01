@@ -2866,4 +2866,78 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get timeline_editTime => 'Edit time';
+
+  @override
+  String get lastRound_specialsTitle => 'Tonight\'s specials';
+
+  @override
+  String lastRound_specialsMore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '+$count more',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lastRound_round(String number) {
+    String _temp0 = intl.Intl.selectLogic(
+      number,
+      {
+        '1': 'Round one',
+        '2': 'Round two',
+        '3': 'Round three',
+        '4': 'Round four',
+        '5': 'Round five',
+        'other': 'Round $number',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lastRound_chapterTag(String number, String count) {
+    return 'Ch $number/$count';
+  }
+
+  @override
+  String get lastRound_wallOfShame => 'The wall of shame';
+
+  @override
+  String get lastRound_lastOrders => 'Last orders';
+
+  @override
+  String lastRound_prints(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count prints',
+      one: '$count print',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lastRound_noteTag(String number) {
+    return 'Note $number';
+  }
+
+  @override
+  String get lastRound_headline => 'One more round';
+
+  @override
+  String get lastRound_receiptPlaces => 'Places';
+
+  @override
+  String get lastRound_receiptPhotos => 'Photos';
+
+  @override
+  String get lastRound_receiptNotes => 'Notes';
+
+  @override
+  String get lastRound_receiptHours => 'Hours out';
+
+  @override
+  String get lastRound_receiptTotal => 'Total: one great night';
 }
