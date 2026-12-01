@@ -2,6 +2,12 @@ import '../../domain/wrap_up_limits.dart';
 import 'golden_vows/golden_vows_scene_spec.dart';
 import 'golden_vows/golden_vows_story.dart';
 import 'golden_vows/golden_vows_timeline.dart';
+import 'last_round/last_round_canvas.dart';
+import 'last_round/last_round_fit.dart';
+import 'last_round/last_round_scene_spec.dart';
+import 'last_round/last_round_story.dart';
+import 'last_round/last_round_timeline.dart';
+import 'last_round/lr_track.dart';
 import 'neon_night/neon_night_canvas.dart';
 import 'neon_night/neon_night_scene_spec.dart';
 import 'neon_night/neon_night_story.dart';
@@ -101,6 +107,102 @@ abstract final class FilmStoryboard {
           '${shown.length} / ${inFilm.length} photos shown in scenes',
     );
   }
+
+  /// Last Round (#476), as the player plays it: held to [LrFit]'s limit,
+  /// varied so no 3 scenes of a kind follow each other, on the music's
+  /// clock.
+  static String lastRound(LastRoundStory story, {required String memory}) {
+    final fitted = LrFit.toLimit(story);
+    final film = LastRoundCanvas.filmFor(fitted, beat: LastRoundTrack.beat);
+    final played = film.story;
+    final rows = <_Row>[
+      for (final scene in film.timeline.scenes)
+        switch (scene.spec) {
+          LrIgnitionSpec() => _Row(scene.start, scene.duration, 'Ignition'),
+          LrSpecialsSpec() => _Row(
+            scene.start,
+            scene.duration,
+            "Tonight's specials",
+            words: [
+              for (final row in played.specials)
+                '${row.time} ${row.item}${row.done ? ' ✓' : ''}',
+            ],
+          ),
+          LrCardSpec(:final chapter, :final look, :final zoomTiles) => () {
+            final c = played.chapters[chapter];
+            final shown = c.cardPhotos.take(look.tiles).toList();
+            return _Row(
+              scene.start,
+              scene.duration,
+              'Ch ${chapter + 1} ${look.name} · ${c.title} · ${c.from}–${c.to}'
+              ' · ${zoomTiles.length} zoom${zoomTiles.length == 1 ? '' : 's'}',
+              photos: [for (final p in shown) _lr(p)],
+              words: [
+                ?c.line,
+                for (final k in zoomTiles)
+                  if (k < shown.length) ?shown[k].label,
+              ],
+            );
+          }(),
+          LrMomentSpec(:final chapter, :final index, :final type) => () {
+            final moment = played.chapters[chapter].moments[index];
+            return _Row(
+              scene.start,
+              scene.duration,
+              'Ch ${chapter + 1} · ${type.name}',
+              photos: [for (final p in moment.photos) _lr(p)],
+              words: [
+                for (final p in moment.photos)
+                  if (p.captioned && !p.captionHidden) ?p.caption,
+              ],
+            );
+          }(),
+          LrNoteSpec() => _Row(
+            scene.start,
+            scene.duration,
+            'Note on a receipt',
+            photos: [if (played.note?.photo case final p?) _lr(p)],
+            words: [...?film.timeline.noteLines?.lines],
+          ),
+          LrFinaleSpec() => _Row(
+            scene.start,
+            scene.duration,
+            'Finale · balloon of ${played.finaleIds.length}',
+            words: [?played.headline],
+          ),
+          LrEndingSpec() => _Row(
+            scene.start,
+            scene.duration,
+            'Ending receipt',
+            words: [?played.quote],
+          ),
+        },
+    ];
+    final inFilm = {for (final p in played.allPhotos) p.id};
+    final shown = <String>{
+      for (final (i, c) in played.chapters.indexed) ...[
+        for (final p in c.cardPhotos.take(
+          played.cardKindOf(i).tiles,
+        ))
+          p.id,
+        for (final m in c.moments)
+          for (final p in m.photos) p.id,
+      ],
+      ?played.note?.photo?.id,
+    };
+    return _table(
+      memory: memory,
+      film: 'Last Round',
+      total: film.timeline.total,
+      target: null,
+      rows: rows,
+      extra:
+          'max ${LrFit.limitFor(story).toStringAsFixed(0)} s · '
+          '${shown.length} / ${inFilm.length} photos shown in scenes',
+    );
+  }
+
+  static String _lr(LrPhoto photo) => '${photo.takenAt} #${_short(photo.id)}';
 
   /// Sky Story.
   static String skyStory(SkyStory story, {required String memory}) {

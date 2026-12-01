@@ -457,6 +457,22 @@ set. Mockup copy showing other numbers is adjusted at implementation.
   chapter of 3–4 photos plays as a card and a split or burst of its last
   2 photos (about 4 s more; the 75 s limit trims as usual). ADE now plays
   card · card · Note · card at the end.
+- **Last Round (#476, player only):** a bar / pub night film over a
+  bar photo (`docs/design/last-round/`) — a neon balloon and the title,
+  "Tonight's specials" (quests with times, ticked when done; only with
+  quests), per chapter a chalkboard card ("Round one", a contact sheet,
+  a receipt tab "CH 01/03 · place · from–to", zooms with the caption in
+  a band) or, for a middle chapter, the wall of shame, then up to 2
+  moments (taped prints, a pile on a coaster, a strip with times circled,
+  last orders), the note typed on a receipt with a phrase circled, the
+  prints forming the balloon as two pints clink, and an ending receipt
+  (places · photos · notes · hours out, a quote, Storyni, the first name
+  and month). Captions over times; never "…"; never 3 scenes of one kind
+  in a row; at most 75 s, or 4 s a photo when less (`LrFit`, measured
+  on the real fonts). Reduce flashing plays it without drift or flashes.
+  No music yet (silent on a 120 bpm clock); the bar photo is a
+  placeholder. Which memories get it, and its content, come with the
+  companion issue; for now it plays from the Plan inspector's preview.
 - **Golden Vows: code cuts, the director picks (#458, as Neon's #454):**
   code makes the album — one chapter per day (a long day in parts at its
   2 h breaks), at most 4, never dropped (a day too small for 3 prints

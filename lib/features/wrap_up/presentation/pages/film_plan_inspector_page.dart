@@ -83,6 +83,12 @@ class FilmPlanInspectorPage extends ConsumerWidget {
             onPressed: () => context.pushNamed(RouteNames.neonNightPreview),
             icon: const Icon(Icons.nightlife),
           ),
+          IconButton(
+            key: const Key('film-plan-last-round'),
+            tooltip: 'Preview Last Round',
+            onPressed: () => context.pushNamed(RouteNames.lastRoundPreview),
+            icon: const Icon(Icons.sports_bar),
+          ),
           TextButton.icon(
             key: const Key('film-plan-rerun'),
             onPressed: isRerunning
