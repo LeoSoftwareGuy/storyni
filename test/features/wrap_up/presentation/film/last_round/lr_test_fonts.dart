@@ -13,9 +13,12 @@ Future<void> loadLastRoundFonts() async {
   await Future.wait([
     load('PermanentMarker', ['PermanentMarker-Regular.ttf']),
     load('Caveat', ['Caveat[wght].ttf']),
-    load('Yellowtail', ['Yellowtail-Regular.ttf']),
+    load('Neonderthaw', ['Neonderthaw-Regular.ttf']),
     load('MarckScript', ['MarckScript-Regular.ttf']),
-    load('JetBrainsMono', ['JetBrainsMono[wght].ttf']),
-    load('BigShouldersDisplay', ['BigShouldersDisplay[wght].ttf']),
+    load('IBMPlexMono', [
+      'IBMPlexMono-Medium.ttf',
+      'IBMPlexMono-SemiBold.ttf',
+      'IBMPlexMono-Bold.ttf',
+    ]),
   ]);
 }

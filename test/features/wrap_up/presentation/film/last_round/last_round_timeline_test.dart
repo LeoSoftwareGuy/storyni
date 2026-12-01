@@ -24,8 +24,9 @@ void main() {
       ('Ch 3 card', 36.0),
       ('Ch 3 lastOrders', 44.0),
       ('Note', 48.0),
-      // The render gives the note 6 s; its 63 characters need 6.05 s to
-      // read (#399), so the Note holds one beat longer.
+      // The prototype gives the note 6 s; its last line, "OF THE YEAR.",
+      // prints at lb 9 and needs 1.8 s to read (#399), so the Note holds
+      // one beat longer.
       ('Finale', 54.5),
       ('Ending', 62.5),
     ]);
@@ -59,8 +60,11 @@ void main() {
       LastRoundTimeline.zoomTilesFor(captioned, LrCardKind.chalkboard),
       contains(7),
     );
+    // A chalkboard zooms only with 4 or more prints on its sheet; the
+    // wall with any.
     final one = LastRoundFixtures.photos('o', 1, from: 0, minutes: 0);
-    expect(LastRoundTimeline.zoomTilesFor(one, LrCardKind.chalkboard), [0]);
+    expect(LastRoundTimeline.zoomTilesFor(one, LrCardKind.chalkboard), isEmpty);
+    expect(LastRoundTimeline.zoomTilesFor(one, LrCardKind.wall), [0]);
   });
 
   test('a captioned zoom holds until its caption is read', () {
@@ -70,6 +74,7 @@ void main() {
         takenAt: '20:00',
         caption: 'Zoe ordered a round for the whole bar',
       ),
+      ...LastRoundFixtures.photos('b', 3, from: 20 * 60 + 5, minutes: 30),
     ];
     final story = LastRoundStory(
       title: 'T',
@@ -81,8 +86,9 @@ void main() {
     final t = LastRoundTimeline.forStory(story);
     final card = t.scenes.firstWhere((s) => s.spec is LrCardSpec);
     final spec = card.spec as LrCardSpec;
-    // 0.8 + 37/12 s ≈ 3.9 s = 7.8 beats; the base hold is 2.
-    expect(spec.zoomHolds, [6]);
+    // 0.8 + 37/12 s ≈ 3.9 s = 7.8 beats; the label shows for 1.5 beats
+    // without a hold.
+    expect(spec.zoomHolds.first, 7);
     final timing = spec.timing;
     expect(
       t.beat.beatToSec(timing.zoomLength(0)),

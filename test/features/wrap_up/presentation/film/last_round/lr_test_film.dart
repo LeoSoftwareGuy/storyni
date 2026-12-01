@@ -5,6 +5,7 @@ import 'package:traviato/features/wrap_up/presentation/film/last_round/last_roun
 import 'package:traviato/features/wrap_up/presentation/film/last_round/lr_background.dart';
 import 'package:traviato/features/wrap_up/presentation/film/last_round/lr_photo_images.dart';
 import 'package:traviato/features/wrap_up/presentation/film/last_round/lr_placeholder_photo.dart';
+import 'package:traviato/features/wrap_up/presentation/film/last_round/lr_textures.dart';
 import 'package:traviato/features/wrap_up/presentation/film/neon_night/neon_grain.dart';
 import 'package:traviato/l10n/app_localizations.dart';
 
@@ -26,6 +27,7 @@ Future<void> pumpLastRound(
   await tester.runAsync(() async {
     await NeonGrain.load();
     await LrBackground.load();
+    await LrChalkMask.load();
   });
   final night = story ?? LastRoundFixtures.reference;
   final photo = LrPlaceholderPhoto.forIds(LastRoundFixtures.photoIds(night));

@@ -7,6 +7,7 @@ import 'package:traviato/features/wrap_up/presentation/film/last_round/last_roun
 import 'package:traviato/features/wrap_up/presentation/film/last_round/last_round_scene_spec.dart';
 import 'package:traviato/features/wrap_up/presentation/film/last_round/last_round_story.dart';
 import 'package:traviato/features/wrap_up/presentation/film/last_round/lr_background.dart';
+import 'package:traviato/features/wrap_up/presentation/film/last_round/lr_textures.dart';
 import 'package:traviato/features/wrap_up/presentation/film/last_round/lr_frame.dart';
 import 'package:traviato/features/wrap_up/presentation/film/last_round/lr_props.dart';
 import 'package:traviato/features/wrap_up/presentation/film/last_round/lr_text.dart';
@@ -78,6 +79,7 @@ void main() {
     await tester.runAsync(() async {
       grain = await NeonGrain.load();
       background = await LrBackground.load();
+      await LrChalkMask.load();
       final frame = frameFor(LastRoundFixtures.reference);
       for (final t in [1.7, 13.9, 24.3, 33.2, 51.1, 59.4, 66.0]) {
         final a = await _render(frame, t);
@@ -93,6 +95,7 @@ void main() {
       await tester.runAsync(() async {
         grain = await NeonGrain.load();
         background = await LrBackground.load();
+        await LrChalkMask.load();
         final shapes = {
           'reference': LastRoundFixtures.reference,
           'ru': LastRoundFixtures.referenceRu,
