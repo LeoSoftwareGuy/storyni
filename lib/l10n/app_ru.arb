@@ -1484,6 +1484,66 @@
   "@profile_achievements": {
     "x-review": "pending"
   },
+  "profile_achievementProgressMemories": "{target, plural, one{{current} ИЗ {target} СОБЫТИЯ} few{{current} ИЗ {target} СОБЫТИЙ} many{{current} ИЗ {target} СОБЫТИЙ} other{{current} ИЗ {target} СОБЫТИЙ}}",
+  "@profile_achievementProgressMemories": {
+    "x-review": "pending",
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "target": {
+        "type": "int"
+      }
+    }
+  },
+  "profile_achievementProgressCountries": "{target, plural, one{{current} ИЗ {target} СТРАНЫ} few{{current} ИЗ {target} СТРАН} many{{current} ИЗ {target} СТРАН} other{{current} ИЗ {target} СТРАН}}",
+  "@profile_achievementProgressCountries": {
+    "x-review": "pending",
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "target": {
+        "type": "int"
+      }
+    }
+  },
+  "profile_achievementProgressDays": "{target, plural, one{{current} ИЗ {target} ДНЯ} few{{current} ИЗ {target} ДНЕЙ} many{{current} ИЗ {target} ДНЕЙ} other{{current} ИЗ {target} ДНЕЙ}}",
+  "@profile_achievementProgressDays": {
+    "x-review": "pending",
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "target": {
+        "type": "int"
+      }
+    }
+  },
+  "profile_achievementProgressStars": "{target, plural, one{{current} ИЗ {target} ЗВЕЗДЫ} few{{current} ИЗ {target} ЗВЁЗД} many{{current} ИЗ {target} ЗВЁЗД} other{{current} ИЗ {target} ЗВЁЗД}}",
+  "@profile_achievementProgressStars": {
+    "x-review": "pending",
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "target": {
+        "type": "int"
+      }
+    }
+  },
+  "profile_achievementProgressPhotos": "{target, plural, one{{current} ИЗ {target} ФОТО} few{{current} ИЗ {target} ФОТО} many{{current} ИЗ {target} ФОТО} other{{current} ИЗ {target} ФОТО}}",
+  "@profile_achievementProgressPhotos": {
+    "x-review": "pending",
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "target": {
+        "type": "int"
+      }
+    }
+  },
   "profile_achievementsEarned": "получено {earned}/{total}",
   "@profile_achievementsEarned": {
     "x-review": "pending"
