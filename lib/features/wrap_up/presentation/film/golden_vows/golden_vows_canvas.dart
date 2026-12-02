@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../../core/l10n/context_l10n.dart';
 import '../film_music.dart';
+import '../film_loop.dart';
 import '../sky_story/guarded_painter.dart';
 import '../sky_story/sky_photo_images.dart';
 import 'golden_vows_album.dart';
@@ -84,6 +85,7 @@ class _GoldenVowsCanvasState extends State<GoldenVowsCanvas>
     vsync: this,
   );
   late final _clock = _FilmClock(_controller);
+  late final FilmLoopWatcher _loops;
   late GoldenVowsTimeline _timeline;
   late GoldenVowsAmbient _ambient;
   late GoldenVowsAlbum _album;
@@ -105,8 +107,14 @@ class _GoldenVowsCanvasState extends State<GoldenVowsCanvas>
   void initState() {
     super.initState();
     _clock.addListener(_syncMusic);
+    _loops = FilmLoopWatcher(_controller, _announceLoop);
     _lifecycle;
     _start();
+  }
+
+  /// Tells the page a pass of the film ended (#479).
+  void _announceLoop() {
+    if (mounted) const FilmLoopNotification().dispatch(context);
   }
 
   void _syncMusic() =>
@@ -211,6 +219,7 @@ class _GoldenVowsCanvasState extends State<GoldenVowsCanvas>
     _lifecycle.dispose();
     _clock.removeListener(_syncMusic);
     unawaited(_music?.dispose());
+    _loops.dispose();
     _clock.dispose();
     _controller.dispose();
     super.dispose();

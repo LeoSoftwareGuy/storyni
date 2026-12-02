@@ -7,6 +7,7 @@ import 'package:traviato/core/config/router/route_constants.dart';
 import 'package:traviato/core/errors/failures.dart';
 import 'package:traviato/core/events/global_event.dart';
 import 'package:traviato/core/events/global_event_bus.dart';
+import 'package:traviato/core/theme/app_motion.dart';
 import 'package:traviato/core/theme/app_theme.dart';
 import 'package:traviato/features/photo/presentation/providers/photo_providers.dart';
 import 'package:traviato/features/trip/presentation/providers/trip_providers.dart';
@@ -15,6 +16,7 @@ import 'package:traviato/features/wrap_up/domain/entities/wrap_up_moment.dart';
 import 'package:traviato/features/wrap_up/domain/entities/wrap_up_golden_vows.dart';
 import 'package:traviato/features/wrap_up/domain/entities/wrap_up_neon_night.dart';
 import 'package:traviato/features/wrap_up/domain/entities/wrap_up_sky.dart';
+import 'package:traviato/features/wrap_up/presentation/film/film_loop.dart';
 import 'package:traviato/features/wrap_up/presentation/film/golden_vows/golden_vows_canvas.dart';
 import 'package:traviato/features/wrap_up/presentation/film/neon_night/neon_night_canvas.dart';
 import 'package:traviato/features/wrap_up/presentation/film/sky_story/sky_story_canvas.dart';
@@ -114,6 +116,17 @@ Future<void> _settle(WidgetTester tester, {int iterations = 10}) async {
   }
 }
 
+/// The film's controls fade out after a few seconds (#479); a tap on the
+/// film brings them back, as a user would before reaching for one.
+Future<void> _revealHud(WidgetTester tester) async {
+  await tester.tap(find.byKey(const Key('wrap-up-film-tap')));
+  await tester.pump();
+}
+
+double _hudOpacity(WidgetTester tester) => tester
+    .widget<AnimatedOpacity>(find.byKey(const Key('wrap-up-film-hud-fade')))
+    .opacity;
+
 void main() {
   testWidgets('shows the generating view while loading, then the HUD', (
     tester,
@@ -173,6 +186,76 @@ void main() {
 
     expect(wrapUpRepo.publishCallCount, 1);
     expect(find.text('Home'), findsOneWidget);
+  });
+
+  group('controls fade over the film (#479)', () {
+    Future<void> pastHideDelay(WidgetTester tester) async {
+      await tester.pump(AppMotion.filmHudHideDelay);
+      await tester.pump(AppMotion.filmHudFade);
+    }
+
+    testWidgets('they fade out after the delay; a tap toggles them', (
+      tester,
+    ) async {
+      await _pump(tester, wrapUpRepo: FakeWrapUpRepository());
+      await _settle(tester);
+      expect(_hudOpacity(tester), 1);
+
+      await pastHideDelay(tester);
+      expect(_hudOpacity(tester), 0);
+      // Hidden controls let taps through to the film.
+      await tester.tap(find.text('Keep forever'), warnIfMissed: false);
+      await tester.pump();
+      expect(_hudOpacity(tester), 1);
+
+      await tester.tap(find.byKey(const Key('wrap-up-film-tap')));
+      await tester.pump();
+      expect(_hudOpacity(tester), 0);
+
+      await _revealHud(tester);
+      await pastHideDelay(tester);
+      expect(_hudOpacity(tester), 0);
+    });
+
+    testWidgets('a finished pass brings them back to stay', (tester) async {
+      await _pump(tester, wrapUpRepo: FakeWrapUpRepository());
+      await _settle(tester);
+      await pastHideDelay(tester);
+      expect(_hudOpacity(tester), 0);
+
+      final listener = tester.element(
+        find.byWidgetPredicate(
+          (w) => w is NotificationListener<FilmLoopNotification>,
+        ),
+      );
+      late Element film;
+      listener.visitChildren((child) => film = child);
+      const FilmLoopNotification().dispatch(film);
+      await tester.pump();
+      expect(_hudOpacity(tester), 1);
+
+      await pastHideDelay(tester);
+      await pastHideDelay(tester);
+      expect(_hudOpacity(tester), 1);
+    });
+
+    testWidgets('with VoiceOver / TalkBack on they never hide', (
+      tester,
+    ) async {
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          const FakeAccessibilityFeatures(accessibleNavigation: true);
+      addTearDown(
+        tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+      );
+      await _pump(tester, wrapUpRepo: FakeWrapUpRepository());
+      await _settle(tester);
+
+      await pastHideDelay(tester);
+      expect(_hudOpacity(tester), 1);
+      await tester.tap(find.byKey(const Key('wrap-up-film-tap')));
+      await tester.pump();
+      expect(_hudOpacity(tester), 1);
+    });
   });
 
   group('kept film (#279)', () {
@@ -509,6 +592,7 @@ void main() {
       expect(find.byType(GoldenVowsCanvas), findsOneWidget);
       expect(find.byType(SkyStoryCanvas), findsNothing);
       expect(find.text('Keep forever'), findsOneWidget);
+      await _revealHud(tester);
       await tester.tap(find.byKey(const Key('wrap-up-hud-mute')));
       await tester.pump();
       expect(
@@ -637,6 +721,7 @@ void main() {
       );
       expect(canvas.story.chapters.single.title, 'Doors open');
       expect(canvas.reducedFlashing, isFalse);
+      await _revealHud(tester);
       await tester.tap(find.byKey(const Key('wrap-up-hud-mute')));
       await tester.pump();
       expect(

@@ -23,6 +23,7 @@ import 'timeline/film_timeline.dart';
 import 'timeline/template_timeline.dart';
 import 'wrap_up_film_motion.dart';
 import 'wrap_up_film_tokens.dart';
+import 'film_loop.dart';
 
 /// One continuous 1080×1920 composition, driven by a single looping
 /// `AnimationController` (docs/design/WRAP_UP_FILM_FLUTTER_SPEC.md §1, §7).
@@ -60,6 +61,7 @@ class WrapUpFilmCanvas extends StatefulWidget {
 class _WrapUpFilmCanvasState extends State<WrapUpFilmCanvas>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller;
+  late final FilmLoopWatcher _loops;
   late final TemplateTimeline _template;
 
   /// The timeline's scenes in paint order (see [_paintRank]).
@@ -90,10 +92,17 @@ class _WrapUpFilmCanvasState extends State<WrapUpFilmCanvas>
       vsync: this,
       duration: Duration(milliseconds: (_template.total * 1000).round()),
     )..repeat();
+    _loops = FilmLoopWatcher(_controller, _announceLoop);
+  }
+
+  /// Tells the page a pass of the film ended (#479).
+  void _announceLoop() {
+    if (mounted) const FilmLoopNotification().dispatch(context);
   }
 
   @override
   void dispose() {
+    _loops.dispose();
     _controller.dispose();
     super.dispose();
   }
