@@ -8,6 +8,12 @@ import 'app_colors.dart';
 /// redesign handoff's JetBrains Mono label voice and additional serif roles
 /// (see `docs/design/README.md` § Typography).
 abstract class AppTypography {
+  /// The largest text scale the app honours (#479): iOS's largest regular
+  /// size (XXXL, 23 pt body over 17 pt) — every screen was checked at it on
+  /// an iPhone SE. The accessibility sizes above it (up to ~3.1×) split
+  /// words mid-way and clip numbers, so they're held here.
+  static const maxTextScale = 1.35;
+
   /// The bundled Cyrillic-capable serif (#239).
   static const literata = 'Literata';
 
