@@ -2341,6 +2341,36 @@ abstract class AppLocalizations {
   /// **'Achievements'**
   String get profile_achievements;
 
+  /// Locked achievement card progress line (#479), e.g. "9 OF 14 DAYS".
+  ///
+  /// In en, this message translates to:
+  /// **'{target, plural, =1{{current} OF {target} MEMORY} other{{current} OF {target} MEMORIES}}'**
+  String profile_achievementProgressMemories(int current, int target);
+
+  /// Locked achievement card progress line (#479), e.g. "9 OF 14 DAYS".
+  ///
+  /// In en, this message translates to:
+  /// **'{target, plural, =1{{current} OF {target} COUNTRY} other{{current} OF {target} COUNTRIES}}'**
+  String profile_achievementProgressCountries(int current, int target);
+
+  /// Locked achievement card progress line (#479), e.g. "9 OF 14 DAYS".
+  ///
+  /// In en, this message translates to:
+  /// **'{target, plural, =1{{current} OF {target} DAY} other{{current} OF {target} DAYS}}'**
+  String profile_achievementProgressDays(int current, int target);
+
+  /// Locked achievement card progress line (#479), e.g. "9 OF 14 DAYS".
+  ///
+  /// In en, this message translates to:
+  /// **'{target, plural, =1{{current} OF {target} STAR} other{{current} OF {target} STARS}}'**
+  String profile_achievementProgressStars(int current, int target);
+
+  /// Locked achievement card progress line (#479), e.g. "9 OF 14 DAYS".
+  ///
+  /// In en, this message translates to:
+  /// **'{target, plural, =1{{current} OF {target} PHOTO} other{{current} OF {target} PHOTOS}}'**
+  String profile_achievementProgressPhotos(int current, int target);
+
   /// No description provided for @profile_achievementsEarned.
   ///
   /// In en, this message translates to:

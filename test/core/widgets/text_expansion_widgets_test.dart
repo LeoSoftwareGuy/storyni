@@ -88,6 +88,92 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  group('ShrinkToFloorText.fitLongestWord (#479)', () {
+    // The test font draws every glyph a square of the font size, so the
+    // 14-letter word is 14 × size wide.
+    const title = 'Путешественник по миру';
+    const style = TextStyle(fontSize: 15);
+
+    test('longestWord picks the widest word', () {
+      expect(ShrinkToFloorText.longestWord(title), 'Путешественник');
+      expect(ShrinkToFloorText.longestWord('one'), 'one');
+    });
+
+    testWidgets('shrinks only until the longest word fits, then wraps', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _sized(
+          170,
+          // No ambient tracking, so the sums below are exact.
+          const DefaultTextStyle(
+            style: TextStyle(letterSpacing: 0),
+            child: ShrinkToFloorText(
+              title,
+              style: style,
+              minFontSize: 11,
+              maxLines: 3,
+              fitLongestWord: true,
+            ),
+          ),
+        ),
+      );
+      final text = tester.widget<Text>(find.text(title));
+      // 14 × 12 = 168 fits 170; 14 × 12.5 doesn't.
+      expect(text.style!.fontSize, 12);
+      expect(text.softWrap, isTrue);
+      expect(text.maxLines, 3);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('keeps its size when the longest word already fits', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _sized(
+          300,
+          const ShrinkToFloorText(
+            title,
+            style: style,
+            minFontSize: 11,
+            maxLines: 3,
+            fitLongestWord: true,
+          ),
+        ),
+      );
+      final text = tester.widget<Text>(find.text(title));
+      expect(text.style!.fontSize, 15);
+      // The whole title (22 × 15) is wider than 300: it wraps, never shrinks.
+      expect(text.softWrap, isTrue);
+    });
+  });
+
+  testWidgets('ShrinkToFloorText measures with the ambient text style (#479)', (
+    tester,
+  ) async {
+    // The theme adds 1 px tracking: "Путешественник" at 15 is 14 × 16 =
+    // 224 wide drawn, though 210 measured bare — so 215 must shrink it.
+    const word = 'Путешественник';
+    await tester.pumpWidget(
+      _sized(
+        215,
+        const DefaultTextStyle(
+          style: TextStyle(letterSpacing: 1),
+          child: ShrinkToFloorText(
+            word,
+            style: TextStyle(fontSize: 15),
+            minFontSize: 11,
+            maxLines: 3,
+            fitLongestWord: true,
+          ),
+        ),
+      ),
+    );
+    final size = tester.widget<Text>(find.text(word)).style!.fontSize!;
+    expect(size, lessThan(15));
+    expect(tester.getSize(find.text(word)).height, lessThan(15 * 2));
+  });
+
   group('AdaptiveButtonPair (frame 4b)', () {
     Widget pair(String primary, String secondary) => AdaptiveButtonPair(
       primaryLabel: primary,

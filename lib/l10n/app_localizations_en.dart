@@ -1450,6 +1450,61 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profile_achievements => 'Achievements';
 
   @override
+  String profile_achievementProgressMemories(int current, int target) {
+    String _temp0 = intl.Intl.pluralLogic(
+      target,
+      locale: localeName,
+      other: '$current OF $target MEMORIES',
+      one: '$current OF $target MEMORY',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String profile_achievementProgressCountries(int current, int target) {
+    String _temp0 = intl.Intl.pluralLogic(
+      target,
+      locale: localeName,
+      other: '$current OF $target COUNTRIES',
+      one: '$current OF $target COUNTRY',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String profile_achievementProgressDays(int current, int target) {
+    String _temp0 = intl.Intl.pluralLogic(
+      target,
+      locale: localeName,
+      other: '$current OF $target DAYS',
+      one: '$current OF $target DAY',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String profile_achievementProgressStars(int current, int target) {
+    String _temp0 = intl.Intl.pluralLogic(
+      target,
+      locale: localeName,
+      other: '$current OF $target STARS',
+      one: '$current OF $target STAR',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String profile_achievementProgressPhotos(int current, int target) {
+    String _temp0 = intl.Intl.pluralLogic(
+      target,
+      locale: localeName,
+      other: '$current OF $target PHOTOS',
+      one: '$current OF $target PHOTO',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String profile_achievementsEarned(int earned, int total) {
     return '$earned/$total earned';
   }

@@ -1255,6 +1255,66 @@
   "@profile_achievements": {
     "description": "Mono header, uppercased in code."
   },
+  "profile_achievementProgressMemories": "{target, plural, =1{{current} OF {target} MEMORY} other{{current} OF {target} MEMORIES}}",
+  "@profile_achievementProgressMemories": {
+    "description": "Locked achievement card progress line (#479), e.g. \"9 OF 14 DAYS\".",
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "target": {
+        "type": "int"
+      }
+    }
+  },
+  "profile_achievementProgressCountries": "{target, plural, =1{{current} OF {target} COUNTRY} other{{current} OF {target} COUNTRIES}}",
+  "@profile_achievementProgressCountries": {
+    "description": "Locked achievement card progress line (#479), e.g. \"9 OF 14 DAYS\".",
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "target": {
+        "type": "int"
+      }
+    }
+  },
+  "profile_achievementProgressDays": "{target, plural, =1{{current} OF {target} DAY} other{{current} OF {target} DAYS}}",
+  "@profile_achievementProgressDays": {
+    "description": "Locked achievement card progress line (#479), e.g. \"9 OF 14 DAYS\".",
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "target": {
+        "type": "int"
+      }
+    }
+  },
+  "profile_achievementProgressStars": "{target, plural, =1{{current} OF {target} STAR} other{{current} OF {target} STARS}}",
+  "@profile_achievementProgressStars": {
+    "description": "Locked achievement card progress line (#479), e.g. \"9 OF 14 DAYS\".",
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "target": {
+        "type": "int"
+      }
+    }
+  },
+  "profile_achievementProgressPhotos": "{target, plural, =1{{current} OF {target} PHOTO} other{{current} OF {target} PHOTOS}}",
+  "@profile_achievementProgressPhotos": {
+    "description": "Locked achievement card progress line (#479), e.g. \"9 OF 14 DAYS\".",
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "target": {
+        "type": "int"
+      }
+    }
+  },
   "profile_achievementsEarned": "{earned}/{total} earned",
   "@profile_achievementsEarned": {
     "placeholders": {

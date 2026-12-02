@@ -19,17 +19,6 @@ enum AchievementMetric {
     'notes' => AchievementMetric.notes,
     _ => throw ArgumentError('Unknown achievement metric: $value'),
   };
-
-  /// The locked card's mono progress line unit, e.g. "9 OF 14 DAYS"
-  /// (docs/design/README.md § 11).
-  String get unitLabel => switch (this) {
-    AchievementMetric.trips => 'MEMORIES',
-    AchievementMetric.countries => 'COUNTRIES',
-    AchievementMetric.daysLogged => 'DAYS',
-    AchievementMetric.stars => 'STARS',
-    AchievementMetric.photos => 'PHOTOS',
-    AchievementMetric.notes => 'DAYS',
-  };
 }
 
 /// An `achievement_templates` row joined with the caller's own
@@ -70,11 +59,10 @@ class AchievementEntity extends Equatable {
     return fraction.clamp(0, 1).toDouble();
   }
 
-  /// The locked card's mono progress line, e.g. "9 OF 14 DAYS".
-  String get progressLabel {
-    final shown = currentValue > target ? target : currentValue;
-    return '$shown OF $target ${metric.unitLabel}';
-  }
+  /// The count the locked card shows against [target] ("9 OF 14 DAYS"),
+  /// never past it. The line itself is localized in the presentation layer
+  /// (`achievementProgress`, #479).
+  int get shownValue => currentValue > target ? target : currentValue;
 
   @override
   List<Object?> get props => [

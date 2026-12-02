@@ -116,9 +116,14 @@ class TraviatoApp extends ConsumerWidget {
       supportedLocales: AppLocalizations.supportedLocales,
       locale: locale,
       routerConfig: ref.watch(routerProvider),
-      builder: (context, child) => LocaleFade(
-        locale: locale,
-        child: AuthLinkFailureListener(child: child ?? const SizedBox.shrink()),
+      builder: (context, child) => MediaQuery.withClampedTextScaling(
+        maxScaleFactor: AppTypography.maxTextScale,
+        child: LocaleFade(
+          locale: locale,
+          child: AuthLinkFailureListener(
+            child: child ?? const SizedBox.shrink(),
+          ),
+        ),
       ),
     );
   }

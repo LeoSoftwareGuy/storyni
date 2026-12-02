@@ -31,3 +31,31 @@ String achievementDescription(AppLocalizations l10n, AchievementEntity a) =>
       'legend' => l10n.content_achievement_legend_description,
       _ => a.description,
     };
+
+/// A locked card's progress line in the UI language, e.g. "9 OF 14 DAYS" /
+/// "9 ИЗ 14 ДНЕЙ" (#479). Notes count days with a note, so they read as
+/// days.
+String achievementProgress(AppLocalizations l10n, AchievementEntity a) {
+  final current = a.shownValue;
+  final target = a.target;
+  return switch (a.metric) {
+    AchievementMetric.trips => l10n.profile_achievementProgressMemories(
+      current,
+      target,
+    ),
+    AchievementMetric.countries => l10n.profile_achievementProgressCountries(
+      current,
+      target,
+    ),
+    AchievementMetric.daysLogged || AchievementMetric.notes =>
+      l10n.profile_achievementProgressDays(current, target),
+    AchievementMetric.stars => l10n.profile_achievementProgressStars(
+      current,
+      target,
+    ),
+    AchievementMetric.photos => l10n.profile_achievementProgressPhotos(
+      current,
+      target,
+    ),
+  };
+}

@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import '../../../../../core/l10n/context_l10n.dart';
 import '../../../domain/wrap_up_limits.dart';
 import '../film_music.dart';
+import '../film_loop.dart';
 import '../sky_story/guarded_painter.dart';
 import 'neon_ambient.dart';
 import 'neon_ambient_painter.dart';
@@ -184,6 +185,7 @@ class _NeonNightCanvasState extends State<NeonNightCanvas>
     vsync: this,
   );
   late final _clock = _FilmClock(_controller);
+  late final FilmLoopWatcher _loops;
   FilmMusic? _music;
   late final AppLifecycleListener _lifecycle = AppLifecycleListener(
     onHide: () => _music?.pause(),
@@ -202,9 +204,15 @@ class _NeonNightCanvasState extends State<NeonNightCanvas>
   void initState() {
     super.initState();
     _clock.addListener(_syncMusic);
+    _loops = FilmLoopWatcher(_controller, _announceLoop);
     _lifecycle;
     _start();
     if (_grain == null) unawaited(_loadGrain());
+  }
+
+  /// Tells the page a pass of the film ended (#479).
+  void _announceLoop() {
+    if (mounted) const FilmLoopNotification().dispatch(context);
   }
 
   /// No frame is drawn before the photos are decoded (or have had 5 s).
@@ -341,6 +349,7 @@ class _NeonNightCanvasState extends State<NeonNightCanvas>
     _lifecycle.dispose();
     _clock.removeListener(_syncMusic);
     unawaited(_music?.dispose());
+    _loops.dispose();
     _clock.dispose();
     _controller.dispose();
     super.dispose();

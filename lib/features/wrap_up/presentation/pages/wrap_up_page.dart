@@ -1,11 +1,14 @@
+import 'dart:async';
 import 'dart:ui' as ui;
 
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/errors/failure_message.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_motion.dart';
 import '../../../../core/utils/storage_cache_key.dart';
 import '../../../../core/widgets/async_error_retry_scaffold.dart';
 import '../../../settings/presentation/controllers/reduce_flashing_controller.dart';
@@ -21,6 +24,7 @@ import '../film/neon_night/neon_night_story.dart';
 import '../film/neon_night/neon_track.dart';
 import '../film/sky_story/sky_story.dart';
 import '../film/sky_story/sky_story_canvas.dart';
+import '../film/film_loop.dart';
 import '../film/film_music.dart';
 import '../film/wrap_up_film_canvas.dart';
 import '../film/wrap_up_film_hud.dart';
@@ -64,11 +68,64 @@ class WrapUpPage extends ConsumerStatefulWidget {
 /// (#345) whenever there is one (every draft with photos, and films kept
 /// since), else the classic film. A film that fails while it plays hands
 /// over to the next one for good.
+///
+/// The controls (close, sound, Keep forever…) show when the film starts,
+/// fade out after [AppMotion.filmHudHideDelay] and come back on a tap or
+/// when a pass of the film ends (#479); the status bar goes with them. With
+/// VoiceOver / TalkBack on they always stay.
 class _WrapUpPageState extends ConsumerState<WrapUpPage> {
   bool _goldenVowsFailed = false;
   bool _neonNightFailed = false;
   bool _skyFailed = false;
   bool _muted = false;
+
+  bool _hudVisible = true;
+  bool _hudArmed = false;
+  Timer? _hudTimer;
+
+  @override
+  void dispose() {
+    _hudTimer?.cancel();
+    // Back to the app's normal status bar, whatever the film left.
+    unawaited(SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge));
+    super.dispose();
+  }
+
+  void _setHudVisible(bool visible) {
+    if (visible == _hudVisible) return;
+    setState(() => _hudVisible = visible);
+    unawaited(
+      SystemChrome.setEnabledSystemUIMode(
+        visible ? SystemUiMode.edgeToEdge : SystemUiMode.immersiveSticky,
+      ),
+    );
+  }
+
+  /// Shows the controls, then hides them after the delay.
+  void _showHudBriefly() {
+    _setHudVisible(true);
+    _hudTimer?.cancel();
+    _hudTimer = Timer(AppMotion.filmHudHideDelay, () {
+      if (!mounted || MediaQuery.accessibleNavigationOf(context)) return;
+      _setHudVisible(false);
+    });
+  }
+
+  void _toggleHud() {
+    if (_hudVisible) {
+      _hudTimer?.cancel();
+      if (!MediaQuery.accessibleNavigationOf(context)) _setHudVisible(false);
+    } else {
+      _showHudBriefly();
+    }
+  }
+
+  /// A pass ended: the controls come back and stay until a tap.
+  bool _onFilmLoop(FilmLoopNotification _) {
+    _hudTimer?.cancel();
+    _setHudVisible(true);
+    return true;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -87,56 +144,83 @@ class _WrapUpPageState extends ConsumerState<WrapUpPage> {
           final goldenVows = _goldenVowsFailed ? null : state.goldenVows;
           final neonNight = _neonNightFailed ? null : state.neonNight;
           final skyStory = _skyFailed ? null : state.skyStory;
+          // The hide timer starts with the film, not while it generates.
+          if (!_hudArmed) {
+            _hudArmed = true;
+            _showHudBriefly();
+          }
+          final hudShown =
+              _hudVisible || MediaQuery.accessibleNavigationOf(context);
           return Stack(
             children: [
               Positioned.fill(
-                child: goldenVows != null
-                    ? _GoldenVowsFilm(
-                        state: state,
-                        story: goldenVows,
-                        music: widget.goldenVowsMusic,
-                        muted: _muted,
-                        onFailure: () =>
-                            setState(() => _goldenVowsFailed = true),
-                      )
-                    : neonNight != null
-                    ? _NeonNightFilm(
-                        state: state,
-                        story: neonNight,
-                        music: widget.neonNightMusic,
-                        muted: _muted,
-                        onFailure: () =>
-                            setState(() => _neonNightFailed = true),
-                      )
-                    : skyStory != null
-                    ? _SkyStoryFilm(
-                        state: state,
-                        story: skyStory,
-                        music: widget.skyMusic,
-                        muted: _muted,
-                        onFailure: () => setState(() => _skyFailed = true),
-                      )
-                    : _WrapUpFilmReady(
-                        // Keyed on generatedAt (stable across a "Keep
-                        // forever" publish) so asset prep — signed cover
-                        // URL, precache, grain generation — runs once per
-                        // wrap-up, not on every state change.
-                        key: ValueKey(state.wrapUp.generatedAt),
-                        state: state,
-                      ),
+                child: GestureDetector(
+                  key: const Key('wrap-up-film-tap'),
+                  behavior: HitTestBehavior.opaque,
+                  onTap: _toggleHud,
+                  child: NotificationListener<FilmLoopNotification>(
+                    onNotification: _onFilmLoop,
+                    child: goldenVows != null
+                        ? _GoldenVowsFilm(
+                            state: state,
+                            story: goldenVows,
+                            music: widget.goldenVowsMusic,
+                            muted: _muted,
+                            onFailure: () =>
+                                setState(() => _goldenVowsFailed = true),
+                          )
+                        : neonNight != null
+                        ? _NeonNightFilm(
+                            state: state,
+                            story: neonNight,
+                            music: widget.neonNightMusic,
+                            muted: _muted,
+                            onFailure: () =>
+                                setState(() => _neonNightFailed = true),
+                          )
+                        : skyStory != null
+                        ? _SkyStoryFilm(
+                            state: state,
+                            story: skyStory,
+                            music: widget.skyMusic,
+                            muted: _muted,
+                            onFailure: () => setState(() => _skyFailed = true),
+                          )
+                        : _WrapUpFilmReady(
+                            // Keyed on generatedAt (stable across a "Keep
+                            // forever" publish) so asset prep — signed cover
+                            // URL, precache, grain generation — runs once per
+                            // wrap-up, not on every state change.
+                            key: ValueKey(state.wrapUp.generatedAt),
+                            state: state,
+                          ),
+                  ),
+                ),
               ),
               // Independent of asset prep — closing the film or publishing
               // must never wait on photo precaching.
-              WrapUpFilmHud(
-                tripId: tripId,
-                isPublished: state.wrapUp.isPublished,
-                openedFromMemory: widget.openedFromMemory,
-                isOutOfDate: state.isOutOfDate,
-                muted: _muted,
-                onToggleMute:
-                    goldenVows == null && neonNight == null && skyStory == null
-                    ? null
-                    : () => setState(() => _muted = !_muted),
+              IgnorePointer(
+                ignoring: !hudShown,
+                child: AnimatedOpacity(
+                  key: const Key('wrap-up-film-hud-fade'),
+                  opacity: hudShown ? 1 : 0,
+                  duration: MediaQuery.disableAnimationsOf(context)
+                      ? Duration.zero
+                      : AppMotion.filmHudFade,
+                  child: WrapUpFilmHud(
+                    tripId: tripId,
+                    isPublished: state.wrapUp.isPublished,
+                    openedFromMemory: widget.openedFromMemory,
+                    isOutOfDate: state.isOutOfDate,
+                    muted: _muted,
+                    onToggleMute:
+                        goldenVows == null &&
+                            neonNight == null &&
+                            skyStory == null
+                        ? null
+                        : () => setState(() => _muted = !_muted),
+                  ),
+                ),
               ),
             ],
           );

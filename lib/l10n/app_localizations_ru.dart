@@ -1484,6 +1484,71 @@ class AppLocalizationsRu extends AppLocalizations {
   String get profile_achievements => 'Достижения';
 
   @override
+  String profile_achievementProgressMemories(int current, int target) {
+    String _temp0 = intl.Intl.pluralLogic(
+      target,
+      locale: localeName,
+      other: '$current ИЗ $target СОБЫТИЙ',
+      many: '$current ИЗ $target СОБЫТИЙ',
+      few: '$current ИЗ $target СОБЫТИЙ',
+      one: '$current ИЗ $target СОБЫТИЯ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String profile_achievementProgressCountries(int current, int target) {
+    String _temp0 = intl.Intl.pluralLogic(
+      target,
+      locale: localeName,
+      other: '$current ИЗ $target СТРАН',
+      many: '$current ИЗ $target СТРАН',
+      few: '$current ИЗ $target СТРАН',
+      one: '$current ИЗ $target СТРАНЫ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String profile_achievementProgressDays(int current, int target) {
+    String _temp0 = intl.Intl.pluralLogic(
+      target,
+      locale: localeName,
+      other: '$current ИЗ $target ДНЕЙ',
+      many: '$current ИЗ $target ДНЕЙ',
+      few: '$current ИЗ $target ДНЕЙ',
+      one: '$current ИЗ $target ДНЯ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String profile_achievementProgressStars(int current, int target) {
+    String _temp0 = intl.Intl.pluralLogic(
+      target,
+      locale: localeName,
+      other: '$current ИЗ $target ЗВЁЗД',
+      many: '$current ИЗ $target ЗВЁЗД',
+      few: '$current ИЗ $target ЗВЁЗД',
+      one: '$current ИЗ $target ЗВЕЗДЫ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String profile_achievementProgressPhotos(int current, int target) {
+    String _temp0 = intl.Intl.pluralLogic(
+      target,
+      locale: localeName,
+      other: '$current ИЗ $target ФОТО',
+      many: '$current ИЗ $target ФОТО',
+      few: '$current ИЗ $target ФОТО',
+      one: '$current ИЗ $target ФОТО',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String profile_achievementsEarned(int earned, int total) {
     return 'получено $earned/$total';
   }

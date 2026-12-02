@@ -42,18 +42,36 @@ class AchievementsGrid extends StatelessWidget {
           ],
         ),
         const SizedBox(height: AppSpacing.base),
-        GridView.builder(
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: 2,
-            mainAxisSpacing: AppSpacing.md,
-            crossAxisSpacing: AppSpacing.md,
-            childAspectRatio: 0.92,
-          ),
-          itemCount: achievements.length,
-          itemBuilder: (context, index) =>
-              AchievementBadgeCard(achievement: achievements[index]),
+        // Two per row, each row as tall as its taller card (#479): a fixed
+        // aspect ratio overflowed a wrapped Russian title on an iPhone SE
+        // and left tall empty cards on big phones.
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final cardWidth = (constraints.maxWidth - AppSpacing.md) / 2;
+            Widget card(int index) => index < achievements.length
+                ? AchievementBadgeCard(
+                    achievement: achievements[index],
+                    width: cardWidth,
+                  )
+                : const SizedBox.shrink();
+            return Column(
+              children: [
+                for (var i = 0; i < achievements.length; i += 2) ...[
+                  if (i > 0) const SizedBox(height: AppSpacing.md),
+                  IntrinsicHeight(
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Expanded(child: card(i)),
+                        const SizedBox(width: AppSpacing.md),
+                        Expanded(child: card(i + 1)),
+                      ],
+                    ),
+                  ),
+                ],
+              ],
+            );
+          },
         ),
       ],
     );

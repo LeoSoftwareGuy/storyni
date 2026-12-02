@@ -33,58 +33,13 @@ void main() {
     });
   });
 
-  group('progressLabel', () {
-    test('formats as "N OF TARGET UNIT"', () {
-      final achievement = buildAchievement(
-        currentValue: 9,
-        target: 14,
-        metric: AchievementMetric.daysLogged,
-      );
-      expect(achievement.progressLabel, '9 OF 14 DAYS');
+  group('shownValue', () {
+    test('is the current value below target', () {
+      expect(buildAchievement(currentValue: 9, target: 14).shownValue, 9);
     });
 
-    test('caps the shown current value at target', () {
-      final achievement = buildAchievement(
-        currentValue: 300,
-        target: 250,
-        metric: AchievementMetric.stars,
-      );
-      expect(achievement.progressLabel, '250 OF 250 STARS');
-    });
-
-    test('uses each metric\'s own unit label', () {
-      expect(
-        buildAchievement(
-          metric: AchievementMetric.trips,
-          currentValue: 2,
-          target: 5,
-        ).progressLabel,
-        '2 OF 5 MEMORIES',
-      );
-      expect(
-        buildAchievement(
-          metric: AchievementMetric.countries,
-          currentValue: 6,
-          target: 10,
-        ).progressLabel,
-        '6 OF 10 COUNTRIES',
-      );
-      expect(
-        buildAchievement(
-          metric: AchievementMetric.photos,
-          currentValue: 3,
-          target: 50,
-        ).progressLabel,
-        '3 OF 50 PHOTOS',
-      );
-      expect(
-        buildAchievement(
-          metric: AchievementMetric.notes,
-          currentValue: 1,
-          target: 20,
-        ).progressLabel,
-        '1 OF 20 DAYS',
-      );
+    test('never shows past target', () {
+      expect(buildAchievement(currentValue: 300, target: 250).shownValue, 250);
     });
   });
 

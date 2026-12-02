@@ -142,4 +142,12 @@ abstract class AppMotion {
   static const noteReducedMotionFade = Duration(milliseconds: 200);
 
   static const noteCurve = Cubic(.2, .8, .2, 1);
+
+  /// The film's controls fade out this long after they appear (#479), so
+  /// they never sit over the film — on a 9:16 phone (iPhone SE) there is no
+  /// spare band for them. A tap brings them back.
+  static const filmHudHideDelay = Duration(seconds: 3);
+
+  /// The film controls' fade in and out (#479).
+  static const filmHudFade = Duration(milliseconds: 250);
 }

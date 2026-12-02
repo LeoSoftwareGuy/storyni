@@ -12,6 +12,7 @@ import 'sky_scene_spec.dart';
 import 'sky_story.dart';
 import 'sky_story_copy.dart';
 import '../film_music.dart';
+import '../film_loop.dart';
 import 'sky_story_texts.dart';
 import 'sky_story_timeline.dart';
 import 'sky_world.dart';
@@ -59,6 +60,7 @@ class _SkyStoryCanvasState extends State<SkyStoryCanvas>
     vsync: this,
   );
   late final _FilmClock _clock = _FilmClock(_controller);
+  late final FilmLoopWatcher _loops;
   late SkyWorld _world;
   late SkyPhotoImages _images;
   late SkyOutroLayer _outro;
@@ -74,8 +76,14 @@ class _SkyStoryCanvasState extends State<SkyStoryCanvas>
   void initState() {
     super.initState();
     _clock.addListener(_syncMusic);
+    _loops = FilmLoopWatcher(_controller, _announceLoop);
     _lifecycle;
     _start();
+  }
+
+  /// Tells the page a pass of the film ended (#479).
+  void _announceLoop() {
+    if (mounted) const FilmLoopNotification().dispatch(context);
   }
 
   void _syncMusic() =>
@@ -186,6 +194,7 @@ class _SkyStoryCanvasState extends State<SkyStoryCanvas>
     _lifecycle.dispose();
     _clock.removeListener(_syncMusic);
     unawaited(_music?.dispose());
+    _loops.dispose();
     _clock.dispose();
     _controller.dispose();
     super.dispose();
