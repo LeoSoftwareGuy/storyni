@@ -1,6 +1,7 @@
 import 'core/constants/app_constants.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -25,6 +26,9 @@ import 'features/subscription/presentation/providers/subscription_providers.dart
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // Storyni is designed for portrait phones only (#479); Info.plist and the
+  // Android manifest lock it too, this keeps both platforms in step.
+  await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
   await dotenv.load(fileName: '.env');
   // Date symbols for every supported locale, so `DateFormat(…, locale)`
   // never throws for ru/et (#220).
