@@ -610,13 +610,24 @@ set. Mockup copy showing other numbers is adjusted at implementation.
   timeline only the lit photo's caption, large. Sky Story continues a
   long note on the day's next pages, sentence by sentence (#383). No zero
   counts on end cards or stats. Photos in a scene play in time order.
+- **Film controls (#479):** close, sound and Keep forever / Open journal
+  show when a film starts and fade out after 3 s with the status bar, so
+  they never cover the film (an iPhone SE is exactly 9:16, with no spare
+  band). A tap shows or hides them; they come back to stay when a pass of
+  the film ends. With VoiceOver / TalkBack they always show.
 
 ## 16. Profile ("You") ✅ — redesigned
 
 - Avatar with stars pill, name, @handle, bio, joined date; stats row (Memories ·
   Countries · Days · Stars); achievements 2-col grid — earned vs locked with
-  progress bar + mono progress line ("9 OF 14 DAYS"). Canonical badge set: our
-  seeded 8 (design's sample names are placeholders where they differ).
+  progress bar + mono progress line ("9 OF 14 DAYS", RU "9 ИЗ 14 ДНЕЙ" —
+  localized since #479). Canonical badge set: our seeded 8 (design's sample
+  names are placeholders where they differ). Each row of two cards is as
+  tall as its taller card; a title shrinks until its longest word fits and
+  never splits a word (#479).
+- **Text size (#479):** the app follows the phone's text size up to the
+  largest regular size (iOS XXXL); the accessibility sizes above it are
+  held there, as they split words and clipped numbers.
 - **Settings → Reduce flashing** (#363, default off): films with flashes (Neon
   Night) play their softer version. Always on while the phone reduces motion.
 
