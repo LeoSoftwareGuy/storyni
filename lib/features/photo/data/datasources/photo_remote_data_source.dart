@@ -32,4 +32,12 @@ abstract interface class PhotoRemoteDataSource {
   /// Writes the photo's Wrap-Up Film pick (#294) and returns when it was
   /// stamped — `use_in_wrap_up_set_at` is set server-side by a trigger.
   Future<DateTime?> setFilmPick(String photoId, FilmPick pick);
+
+  /// "Edit time" (#483) via the `set_photo_time` RPC, which checks the time
+  /// is on the photo's Journal day.
+  Future<void> setPhotoTime({
+    required String photoId,
+    required DateTime takenAt,
+    required int utcOffsetMinutes,
+  });
 }

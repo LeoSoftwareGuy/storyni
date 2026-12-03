@@ -44,7 +44,9 @@ export type OffsetSource =
   | "gps"
   | "nearby"
   | "place"
-  | "phone";
+  | "phone"
+  // Set by the user's "Edit time" (#483): a real time on its Journal day.
+  | "user";
 
 const COUNTRIES = zoneTable.countries as Record<string, string[]>;
 // Short names people write that Intl's country names don't cover.
@@ -274,7 +276,7 @@ export function withLocalTimes(tripData: TripData): TripData {
   // Photos whose offset says where they were (not the place's guess).
   const known = photos.filter((p) =>
     p.utc_offset_source === "exif" || p.utc_offset_source === "device" ||
-    p.utc_offset_source === "gps"
+    p.utc_offset_source === "gps" || p.utc_offset_source === "user"
   ).map((p) => ({ ms: Date.parse(atOf(p)), offset: p.utc_offset_minutes! }))
     .filter((p) => !Number.isNaN(p.ms));
   const notes = tripData.notes.map((n) => {

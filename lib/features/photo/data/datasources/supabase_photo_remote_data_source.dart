@@ -165,6 +165,31 @@ class SupabasePhotoRemoteDataSource implements PhotoRemoteDataSource {
     }
   }
 
+  @override
+  Future<void> setPhotoTime({
+    required String photoId,
+    required DateTime takenAt,
+    required int utcOffsetMinutes,
+  }) async {
+    _guardAuthenticated();
+    try {
+      await _client.rpc(
+        DBFunctions.setPhotoTime,
+        params: {
+          'p_photo_id': photoId,
+          'p_taken_at': takenAt.toUtc().toIso8601String(),
+          'p_utc_offset_minutes': utcOffsetMinutes,
+        },
+      );
+    } on PostgrestException catch (e) {
+      throw _mapPostgrestException(e);
+    } on SocketException {
+      throw const NetworkException();
+    } catch (e) {
+      throw UnknownException(message: e.toString());
+    }
+  }
+
   /// Awards ✦2 for the new photo. Never throws — a ledger hiccup must not
   /// fail an already-uploaded photo (issue #30 AC).
   Future<void> _awardPointsQuietly({

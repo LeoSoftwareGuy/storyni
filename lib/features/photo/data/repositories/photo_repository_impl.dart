@@ -113,4 +113,28 @@ class PhotoRepositoryImpl implements PhotoRepository {
       return Left(UnknownFailure(message: e.message));
     }
   }
+
+  @override
+  Future<Either<Failure, Unit>> setPhotoTime({
+    required String photoId,
+    required DateTime takenAt,
+    required int utcOffsetMinutes,
+  }) async {
+    try {
+      await _remote.setPhotoTime(
+        photoId: photoId,
+        takenAt: takenAt,
+        utcOffsetMinutes: utcOffsetMinutes,
+      );
+      return const Right(unit);
+    } on AuthenticationException catch (e) {
+      return Left(AuthenticationFailure(message: e.message));
+    } on PermissionException catch (e) {
+      return Left(PermissionFailure(message: e.message));
+    } on NetworkException {
+      return const Left(NetworkFailure());
+    } on AppException catch (e) {
+      return Left(UnknownFailure(message: e.message));
+    }
+  }
 }
