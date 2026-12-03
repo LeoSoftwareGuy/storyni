@@ -8,10 +8,13 @@ import '../../../../core/config/router/route_constants.dart';
 import '../../../../core/errors/failure_message.dart';
 import '../../../../core/l10n/context_l10n.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/show_error_snackbar.dart';
 import '../mutations/wrap_up_mutations.dart';
 import '../widgets/film_out_of_date_chip.dart';
+import '../widgets/keep_film_confirm_sheet.dart';
 
 /// The film itself is an ambient, non-interactive loop (docs/design/
 /// WRAP_UP_FILM_FLUTTER_SPEC.md has no CTAs at all) — this is a persistent overlay
@@ -23,6 +26,10 @@ import '../widgets/film_out_of_date_chip.dart';
 /// page (#279): "Open memory" replaces the film with it, or "Back to memory"
 /// when the film was opened from there. A kept film whose photos changed
 /// also offers "Photos changed · Rebuild film" (#294) beside close.
+///
+/// A draft says it's still changing ("This film updates as you add photos
+/// and notes…"), and Keep forever asks first (#484): keeping makes the film
+/// final.
 class WrapUpFilmHud extends ConsumerWidget {
   const WrapUpFilmHud({
     required this.tripId,
@@ -66,6 +73,8 @@ class WrapUpFilmHud extends ConsumerWidget {
   }
 
   Future<void> _tapKeepForever(BuildContext context, WidgetRef ref) async {
+    if (!await KeepFilmConfirmSheet.show(context)) return;
+    if (!context.mounted) return;
     try {
       await runPublishWrapUp(ref: ref, tripId: tripId);
     } catch (_) {
@@ -148,10 +157,40 @@ class WrapUpFilmHud extends ConsumerWidget {
             ),
           ),
           const Spacer(),
+          if (!isPublished)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.lg,
+                AppSpacing.xl,
+                AppSpacing.lg,
+                0,
+              ),
+              child: DecoratedBox(
+                decoration: const BoxDecoration(
+                  color: AppColors.scrim,
+                  borderRadius: AppRadius.cardRadius,
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.md,
+                    vertical: AppSpacing.sm,
+                  ),
+                  child: Text(
+                    context.l10n.wrapUp_draftHint,
+                    key: const Key('wrap-up-draft-hint'),
+                    textAlign: TextAlign.center,
+                    style: AppTypography.caption.copyWith(
+                      letterSpacing: 0,
+                      color: AppColors.textOnPhoto,
+                    ),
+                  ),
+                ),
+              ),
+            ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(
+            padding: EdgeInsets.fromLTRB(
               AppSpacing.lg,
-              AppSpacing.xl,
+              isPublished ? AppSpacing.xl : AppSpacing.md,
               AppSpacing.lg,
               AppSpacing.lg,
             ),

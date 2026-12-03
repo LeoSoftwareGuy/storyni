@@ -171,9 +171,8 @@ void main() {
     },
   );
 
-  testWidgets('tapping Keep forever publishes and returns Home', (
-    tester,
-  ) async {
+  testWidgets('Keep forever asks first, then publishes and returns Home '
+      '(#484)', (tester) async {
     final wrapUpRepo = FakeWrapUpRepository();
     await _pump(tester, wrapUpRepo: wrapUpRepo);
     await _settle(tester);
@@ -183,9 +182,48 @@ void main() {
 
     await tester.tap(keepForever);
     await _settle(tester);
+    expect(find.text('Keep this film forever?'), findsOneWidget);
+    expect(
+      find.text(
+        'Keeping makes this film final. You can still fix its title and '
+        'remove photos later.',
+      ),
+      findsOneWidget,
+    );
+    expect(wrapUpRepo.publishCallCount, 0);
+
+    await tester.tap(find.byKey(const Key('keep-film-confirm')));
+    await _settle(tester);
 
     expect(wrapUpRepo.publishCallCount, 1);
     expect(find.text('Home'), findsOneWidget);
+  });
+
+  testWidgets('"Not yet" keeps the film a draft (#484)', (tester) async {
+    final wrapUpRepo = FakeWrapUpRepository();
+    await _pump(tester, wrapUpRepo: wrapUpRepo);
+    await _settle(tester);
+
+    await tester.tap(find.text('Keep forever'));
+    await _settle(tester);
+    await tester.tap(find.byKey(const Key('keep-film-not-yet')));
+    await _settle(tester);
+
+    expect(wrapUpRepo.publishCallCount, 0);
+    expect(find.text('Keep this film forever?'), findsNothing);
+  });
+
+  testWidgets('a draft film says it is still changing (#484)', (tester) async {
+    await _pump(tester, wrapUpRepo: FakeWrapUpRepository());
+    await _settle(tester);
+
+    expect(
+      find.text(
+        'This film updates as you add photos and notes. Keep it when it '
+        'looks right.',
+      ),
+      findsOneWidget,
+    );
   });
 
   group('controls fade over the film (#479)', () {
@@ -275,6 +313,8 @@ void main() {
       await _settle(tester);
 
       expect(find.text('Keep forever'), findsNothing);
+      // A kept film is final: no "updates as you add" hint (#484).
+      expect(find.byKey(const Key('wrap-up-draft-hint')), findsNothing);
       await tester.tap(find.text('Open memory'));
       await _settle(tester, iterations: 30);
 
@@ -329,6 +369,8 @@ void main() {
       await _settle(tester);
 
       await tester.tap(find.text('Keep forever'));
+      await _settle(tester);
+      await tester.tap(find.byKey(const Key('keep-film-confirm')));
       await _settle(tester);
 
       expect(events, hasLength(1));
