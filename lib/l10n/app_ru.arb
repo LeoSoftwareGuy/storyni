@@ -2919,6 +2919,11 @@
   "@photo_moveAction": {"x-review": "pending"},
   "photo_keepHere": "Оставить здесь",
   "@photo_keepHere": {"x-review": "pending"},
+  "photo_addedLater": "добавлено позже",
+  "@photo_addedLater": {
+    "description": "#483: in place of the time of a photo added to a Journal day it wasn't taken on.",
+    "x-review": "pending"
+  },
   "timeline_addedLater": "добавлена позже",
   "@timeline_addedLater": {"x-review": "pending"},
   "timeline_editTime": "Изменить время",

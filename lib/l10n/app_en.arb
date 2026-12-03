@@ -2706,6 +2706,10 @@
   "@photo_moveAction": {"description": "Move-photo prompt (#468): add it to its capture day."},
   "photo_keepHere": "Keep here",
   "@photo_keepHere": {"description": "Move-photo prompt (#468): keep it on the chosen day."},
+  "photo_addedLater": "added later",
+  "@photo_addedLater": {
+    "description": "#483: in place of the time of a photo added to a Journal day it wasn't taken on (a friend's photo, a scan added after the trip)."
+  },
   "timeline_addedLater": "added later",
   "@timeline_addedLater": {"description": "In place of a note's time when it was written long after its day (#468)."},
   "timeline_editTime": "Edit time",

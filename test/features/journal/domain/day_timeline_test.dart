@@ -254,4 +254,58 @@ void main() {
       expect(last.isLater, isTrue);
     });
   });
+
+  group('added later and the clock (#483)', () {
+    test('a photo not taken on the day goes to the end, after LATER', () {
+      final rows = buildDayTimeline(
+        day: _day,
+        photos: [
+          _photo('a', _at(9, 0)),
+          // A friend's photo from the summer, added to this day.
+          _photo('old', DateTime(2026, 7, 2, 15)),
+          _photo('b', _at(18, 0)),
+        ],
+        notes: const [],
+      );
+      expect(rows.map(_label), ['p 09:00', 'p 18:00', 'later', 'p 15:00']);
+      final last = rows.last as TimelinePhotoRow;
+      expect(last.isLater, isTrue);
+      expect(last.photos.single.id, 'old');
+    });
+
+    test('#482: photos on the phone clock and on a place clock sort by the '
+        'time shown', () {
+      // 10:58 on the phone's clock (no offset of its own) and 18:28 on the
+      // place's clock (+0): compared as instants, a phone west of UTC put
+      // 10:58 last. Shown times decide, whatever the phone's zone.
+      final phoneClock = buildPhotoEntity(
+        id: 'phone',
+        dayDate: DateTime(2026, 12, 2),
+        takenAt: DateTime(2026, 12, 2, 10, 58),
+      );
+      PhotoEntity placed(String id, int hour, int minute) => buildPhotoEntity(
+        id: id,
+        dayDate: DateTime(2026, 12, 2),
+        takenAt: DateTime.utc(2026, 12, 2, hour, minute),
+        utcOffsetMinutes: 0,
+      );
+      final rows = buildDayTimeline(
+        day: DateTime(2026, 12, 2),
+        photos: [
+          placed('a', 11, 4),
+          placed('b', 16, 4),
+          placed('c', 18, 28),
+          phoneClock,
+        ],
+        notes: const [],
+      );
+      expect(
+        [
+          for (final r in rows)
+            for (final p in (r as TimelinePhotoRow).photos) p.id,
+        ],
+        ['phone', 'a', 'b', 'c'],
+      );
+    });
+  });
 }

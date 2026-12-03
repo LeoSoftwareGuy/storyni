@@ -4471,6 +4471,12 @@ abstract class AppLocalizations {
   /// **'Keep here'**
   String get photo_keepHere;
 
+  /// #483: in place of the time of a photo added to a Journal day it wasn't taken on (a friend's photo, a scan added after the trip).
+  ///
+  /// In en, this message translates to:
+  /// **'added later'**
+  String get photo_addedLater;
+
   /// In place of a note's time when it was written long after its day (#468).
   ///
   /// In en, this message translates to:

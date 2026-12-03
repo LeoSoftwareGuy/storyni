@@ -238,7 +238,8 @@ class _PhotoTile extends StatelessWidget {
                   ),
                   if (badge != null && overlay == null)
                     Positioned(bottom: 7, left: 7, child: badge),
-                  if (showTime && overlay == null)
+                  // An "added later" photo (#483) shows no time.
+                  if (showTime && overlay == null && !photo.isAddedLater)
                     Positioned(
                       top: 7,
                       left: 7,

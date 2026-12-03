@@ -169,7 +169,9 @@ class _TimelineNoteCardState extends State<TimelineNoteCard> {
                 const SizedBox(height: 10),
                 _OnPhotoChip(
                   photo: widget.photo!,
-                  time: clock.format(widget.photo!.localTime),
+                  time: widget.photo!.isAddedLater
+                      ? l10n.photo_addedLater
+                      : clock.format(widget.photo!.localTime),
                   onTap: () => _tap(widget.onPhotoTap),
                 ),
               ],

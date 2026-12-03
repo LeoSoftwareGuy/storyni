@@ -12,7 +12,7 @@ import '../../../domain/entities/journal_note_entity.dart';
 
 enum NoteAction { edit, editTime, delete }
 
-enum PhotoAction { delete }
+enum PhotoAction { editTime, delete }
 
 const _sheetDuration = Duration(milliseconds: 280);
 
@@ -132,10 +132,12 @@ abstract final class PhotoActionsSheet {
   }) {
     return _showSheet<PhotoAction>(context, (context) {
       final l10n = context.l10n;
-      final time = L10nDates.clock(
-        l10n.localeName,
-        use24h: use24h,
-      ).format(photo.localTime);
+      final time = photo.isAddedLater
+          ? l10n.photo_addedLater
+          : L10nDates.clock(
+              l10n.localeName,
+              use24h: use24h,
+            ).format(photo.localTime);
       final caption = photo.caption?.trim();
       return BottomSheetChrome(
         child: Padding(
@@ -186,6 +188,12 @@ abstract final class PhotoActionsSheet {
                 ],
               ),
               const SizedBox(height: AppSpacing.base),
+              if (photo.dayDate != null)
+                _SheetButton(
+                  key: const Key('photo-sheet-edit-time'),
+                  label: l10n.timeline_editTime,
+                  onTap: () => Navigator.of(context).pop(PhotoAction.editTime),
+                ),
               _SheetButton(
                 key: const Key('photo-sheet-delete'),
                 label: l10n.timeline_deletePhoto,

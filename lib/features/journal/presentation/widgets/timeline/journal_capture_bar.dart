@@ -10,7 +10,9 @@ import '../../../../../core/widgets/app_bottom_nav_bar.dart';
 /// control (#410). Since #424 it wears the Home nav's surface, icon size and
 /// label style ([AppBottomBarSurface], [AppBottomBarTab]) with two equal
 /// halves; the balloon moved to the Home nav's "+" (it was #414's orange
-/// bar with a balloon cut out of its centre).
+/// bar with a balloon cut out of its centre). Since #483 it's a narrower
+/// frosted glass capsule ([AppBottomBarSurface.glass]), centred, at most
+/// [maxWidth] wide.
 class JournalCaptureBar extends StatelessWidget {
   const JournalCaptureBar({
     required this.onPhotoTap,
@@ -24,12 +26,30 @@ class JournalCaptureBar extends StatelessWidget {
   /// Roughly the bar's height, for the list's bottom padding.
   static const double height = 76;
 
+  /// The capsule's width at most: two halves of ≥ 44 pt targets with room
+  /// for "Фото" / "Заметка", narrower than the Home nav.
+  static const double maxWidth = 252;
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    return Center(
+      heightFactor: 1,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: maxWidth),
+        child: _capsule(l10n),
+      ),
+    );
+  }
+
+  Widget _capsule(AppLocalizations l10n) {
     return AppBottomBarSurface(
       key: const Key('capture-capsule'),
-      padding: const EdgeInsets.all(AppSpacing.sm),
+      glass: true,
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.md,
+        vertical: AppSpacing.sm,
+      ),
       child: Material(
         type: MaterialType.transparency,
         child: Row(

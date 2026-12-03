@@ -168,6 +168,24 @@ class JournalController extends _$JournalController {
     state = AsyncData(current.copyWith(photos: photos));
   }
 
+  /// After "Edit time" on a photo saved (#483).
+  void applyPhotoTime(
+    String photoId, {
+    required DateTime takenAt,
+    required int utcOffsetMinutes,
+  }) {
+    final current = state.value;
+    if (current == null) return;
+    final index = current.photos.indexWhere((p) => p.id == photoId);
+    if (index == -1) return;
+    final photos = [...current.photos]
+      ..[index] = current.photos[index].copyWith(
+        takenAt: takenAt,
+        utcOffsetMinutes: utcOffsetMinutes,
+      );
+    state = AsyncData(current.copyWith(photos: photos));
+  }
+
   /// Rolls back [applyPhotoDeleted] after a failed delete.
   void applyPhotoRestored(PhotoEntity photo, int index) {
     final current = state.value;

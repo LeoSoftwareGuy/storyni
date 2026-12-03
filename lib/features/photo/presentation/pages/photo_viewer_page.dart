@@ -716,8 +716,12 @@ class _PhotoInfo extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final caption = photo.caption?.trim();
-    // On the clock of where it was taken (#461).
-    final takenAt = photo.takenAt == null ? null : photo.localTime;
+    // On the clock of where it was taken (#461); none for a photo not
+    // taken on its Journal day (#483).
+    final addedLater = photo.isAddedLater;
+    final takenAt = photo.takenAt == null || addedLater
+        ? null
+        : photo.localTime;
     final smallStyle = AppTypography.caption.copyWith(
       fontSize: 11,
       letterSpacing: 0,
@@ -742,6 +746,13 @@ class _PhotoInfo extends StatelessWidget {
             const SizedBox(height: AppSpacing.xs),
             Text(
               L10nDates.monthDayTime(context.l10n.localeName).format(takenAt),
+              style: smallStyle,
+            ),
+          ] else if (addedLater) ...[
+            const SizedBox(height: AppSpacing.xs),
+            Text(
+              context.l10n.photo_addedLater,
+              key: const Key('photo-viewer-added-later'),
               style: smallStyle,
             ),
           ],

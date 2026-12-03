@@ -3002,6 +3002,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get photo_keepHere => 'Keep here';
 
   @override
+  String get photo_addedLater => 'added later';
+
+  @override
   String get timeline_addedLater => 'added later';
 
   @override
