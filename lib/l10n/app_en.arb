@@ -812,6 +812,10 @@
     }
   },
   "expense_addExpense": "Add expense",
+  "expense_addShort": "Expense",
+  "@expense_addShort": {
+    "description": "Label of the small \"+ Expense\" pill in the Expenses header (#486); the + is an icon."
+  },
   "expense_emptyTitle": "No expenses yet",
   "expense_emptyBody": "Add a memory first, then start tracking what you spend on it.",
   "expense_byCategory": "By category",
@@ -878,7 +882,8 @@
     }
   },
   "expense_saveExpense": "Save expense",
-  "expense_catFoodDrinks": "Food & Drinks",
+  "expense_catFood": "Food",
+  "expense_catDrinks": "Drinks",
   "expense_catTransport": "Transport",
   "expense_catAccommodation": "Accommodation",
   "expense_catActivities": "Activities",

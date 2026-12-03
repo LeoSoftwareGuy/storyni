@@ -21,27 +21,38 @@ import '../mutations/trip_mutations.dart';
 /// `ManageMemorySheet` (copy, two-step arming) without depending on
 /// `PlanController`, which a finished trip has no reason to load.
 ///
+/// With [onAddExpense] (Home, #486) it also offers "Add expense" above
+/// Delete, and is titled with the memory's name.
+///
 /// Resolves to `true` if the memory was deleted, so the caller can treat
 /// its list as stale.
 class DeleteMemorySheet extends ConsumerStatefulWidget {
   const DeleteMemorySheet({
     required this.tripId,
     required this.tripName,
+    this.onAddExpense,
     super.key,
   });
 
   final String tripId;
   final String tripName;
 
+  /// Called after the sheet closes when "Add expense" is tapped.
+  final VoidCallback? onAddExpense;
+
   static Future<bool?> show(
     BuildContext context, {
     required String tripId,
     required String tripName,
+    VoidCallback? onAddExpense,
   }) {
     return showAppBottomSheet<bool>(
       context: context,
-      builder: (context) =>
-          DeleteMemorySheet(tripId: tripId, tripName: tripName),
+      builder: (context) => DeleteMemorySheet(
+        tripId: tripId,
+        tripName: tripName,
+        onAddExpense: onAddExpense,
+      ),
     );
   }
 
@@ -101,6 +112,7 @@ class _DeleteMemorySheetState extends ConsumerState<DeleteMemorySheet> {
     });
 
     final isDeleting = ref.watch(deleteMemoryMutation) is MutationPending;
+    final onAddExpense = widget.onAddExpense;
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(
@@ -117,7 +129,11 @@ class _DeleteMemorySheetState extends ConsumerState<DeleteMemorySheet> {
             children: [
               Expanded(
                 child: Text(
-                  l10n.trip_deleteTitle,
+                  onAddExpense == null
+                      ? l10n.trip_deleteTitle
+                      : widget.tripName,
+                  maxLines: onAddExpense == null ? null : 2,
+                  overflow: onAddExpense == null ? null : TextOverflow.ellipsis,
                   style: AppTypography.screenTitle.copyWith(fontSize: 21),
                 ),
               ),
@@ -127,14 +143,38 @@ class _DeleteMemorySheetState extends ConsumerState<DeleteMemorySheet> {
               ),
             ],
           ),
-          const SizedBox(height: AppSpacing.xs),
-          Text(
-            widget.tripName,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: AppTypography.chipLabel.copyWith(color: AppColors.textMuted),
-          ),
-          const SizedBox(height: AppSpacing.lg),
+          if (onAddExpense == null) ...[
+            const SizedBox(height: AppSpacing.xs),
+            Text(
+              widget.tripName,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: AppTypography.chipLabel.copyWith(
+                color: AppColors.textMuted,
+              ),
+            ),
+            const SizedBox(height: AppSpacing.lg),
+          ] else ...[
+            const SizedBox(height: AppSpacing.lg),
+            SizedBox(
+              width: double.infinity,
+              child: OutlinedButton.icon(
+                key: const Key('memory-sheet-add-expense'),
+                onPressed: isDeleting
+                    ? null
+                    : () {
+                        Navigator.of(context).pop();
+                        onAddExpense();
+                      },
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size.fromHeight(48),
+                ),
+                icon: const Icon(Icons.receipt_long_outlined, size: 18),
+                label: Text(l10n.expense_addExpense),
+              ),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+          ],
           SizedBox(
             width: double.infinity,
             child: ElevatedButton(

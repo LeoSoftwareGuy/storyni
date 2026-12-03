@@ -3,15 +3,17 @@ import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../domain/entities/expense_category.dart';
 
-/// Icon + accent color per category (`docs/design/README.md` § 8 — the
-/// fixed 6-way mapping: Food & drinks coral, Transport purple, Accommodation
+/// Icon + accent color per category (`docs/design/README.md` § 8: Food
+/// coral, Drinks light purple (#486), Transport purple, Accommodation
 /// primary, Activities success, Shopping blue, Other neutral). Kept out of
 /// the domain entity since `IconData`/`Color` are Flutter types
 /// (docs/05-domain-layer.md).
 IconData expenseCategoryIcon(ExpenseCategory category) {
   switch (category) {
-    case ExpenseCategory.foodDrinks:
+    case ExpenseCategory.food:
       return Icons.restaurant_outlined;
+    case ExpenseCategory.drinks:
+      return Icons.local_bar_outlined;
     case ExpenseCategory.transport:
       return Icons.directions_car_outlined;
     case ExpenseCategory.accommodation:
@@ -27,8 +29,10 @@ IconData expenseCategoryIcon(ExpenseCategory category) {
 
 Color expenseCategoryColor(ExpenseCategory category) {
   switch (category) {
-    case ExpenseCategory.foodDrinks:
+    case ExpenseCategory.food:
       return AppColors.accentCoral;
+    case ExpenseCategory.drinks:
+      return AppColors.accentPurpleLight;
     case ExpenseCategory.transport:
       return AppColors.accentPurple;
     case ExpenseCategory.accommodation:
@@ -46,8 +50,10 @@ Color expenseCategoryColor(ExpenseCategory category) {
 /// card washes throughout the redesign.
 Color expenseCategoryTint(ExpenseCategory category) {
   switch (category) {
-    case ExpenseCategory.foodDrinks:
+    case ExpenseCategory.food:
       return AppColors.accentCoralTint;
+    case ExpenseCategory.drinks:
+      return AppColors.tint(AppColors.accentPurpleLight, .16);
     case ExpenseCategory.transport:
       return AppColors.accentPurpleTint;
     case ExpenseCategory.accommodation:

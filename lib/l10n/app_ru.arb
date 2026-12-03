@@ -1072,6 +1072,10 @@
   "@expense_loadMoreRemaining": {
     "x-review": "pending"
   },
+  "expense_addShort": "Расход",
+  "@expense_addShort": {
+    "x-review": "pending"
+  },
   "expense_addExpense": "Добавить расход",
   "@expense_addExpense": {
     "x-review": "pending"
@@ -1168,8 +1172,12 @@
   "@expense_saveExpense": {
     "x-review": "pending"
   },
-  "expense_catFoodDrinks": "Еда и напитки",
-  "@expense_catFoodDrinks": {
+  "expense_catFood": "Еда",
+  "@expense_catFood": {
+    "x-review": "pending"
+  },
+  "expense_catDrinks": "Напитки",
+  "@expense_catDrinks": {
     "x-review": "pending"
   },
   "expense_catTransport": "Транспорт",

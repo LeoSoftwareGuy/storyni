@@ -119,13 +119,16 @@ void main() {
         summaries: [iceland],
         selectedTripId: 't1',
         selectedTripExpenses: [
-          buildExpenseEntity(category: ExpenseCategory.foodDrinks, amount: 50),
-          buildExpenseEntity(category: ExpenseCategory.foodDrinks, amount: 30),
+          buildExpenseEntity(category: ExpenseCategory.food, amount: 50),
+          buildExpenseEntity(category: ExpenseCategory.food, amount: 30),
+          buildExpenseEntity(category: ExpenseCategory.drinks, amount: 12),
           buildExpenseEntity(category: ExpenseCategory.transport, amount: 200),
         ],
       );
 
-      expect(state.categoryTotals[ExpenseCategory.foodDrinks], 80);
+      expect(state.categoryTotals[ExpenseCategory.food], 80);
+      // Food and Drinks are separate since #486.
+      expect(state.categoryTotals[ExpenseCategory.drinks], 12);
       expect(state.categoryTotals[ExpenseCategory.transport], 200);
       expect(state.categoryTotals[ExpenseCategory.accommodation], 0);
       expect(state.biggestCategory, ExpenseCategory.transport);
@@ -133,7 +136,8 @@ void main() {
         state.categoryTotalsSorted.map((e) => e.key),
         [
           ExpenseCategory.transport,
-          ExpenseCategory.foodDrinks,
+          ExpenseCategory.food,
+          ExpenseCategory.drinks,
           ExpenseCategory.accommodation,
           ExpenseCategory.activities,
           ExpenseCategory.shopping,

@@ -83,8 +83,10 @@ Items seeded from a suggestion carry its `suggestion_code` (#285) and render in
 the current UI language; custom items (code null) keep their `title`.
 
 ### `expenses`
-As v2: `amount numeric(10,2) > 0`, category check (`food_drinks, transport,
+As v2: `amount numeric(10,2) > 0`, category check (`food, drinks, transport,
 accommodation, activities, shopping, other`), `spent_on`, EUR-only.
+`food_drinks` was split into `food` and `drinks` in #486; its rows became
+`food` (the app still reads an old `food_drinks` as Food).
 Breakdown (per-day avg, biggest category, per-category bars) and Compare are
 all client-side derivations; `expense_summary_view` supplies per-trip totals.
 

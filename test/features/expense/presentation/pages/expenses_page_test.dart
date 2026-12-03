@@ -163,4 +163,39 @@ void main() {
     expect(find.text('No expenses yet'), findsOneWidget);
     expect(find.text('Create your first memory'), findsOneWidget);
   });
+
+  group('Add expense is secondary (#486)', () {
+    testWidgets('a "+ Expense" pill in the header opens the sheet', (
+      tester,
+    ) async {
+      final repo = FakeExpenseRepository()
+        ..summariesResult = Right([
+          buildExpenseSummaryEntity(tripId: 't1', tripName: 'Iceland'),
+        ])
+        ..expensesForTripResult = const Right([]);
+      await _pump(tester, repo: repo);
+      await tester.pumpAndSettle();
+
+      final pill = find.byKey(const Key('expenses-add-expense'));
+      expect(pill, findsOneWidget);
+      expect(find.text('Expense'), findsOneWidget);
+      final semantics = tester.ensureSemantics();
+      expect(find.bySemanticsLabel('Add expense'), findsOneWidget);
+      semantics.dispose();
+      // No full-width primary button any more.
+      expect(find.widgetWithText(ElevatedButton, 'Add expense'), findsNothing);
+
+      await tester.tap(pill);
+      await tester.pumpAndSettle();
+      expect(find.text('New expense'), findsOneWidget);
+    });
+
+    testWidgets('no pill while there is no memory', (tester) async {
+      final repo = FakeExpenseRepository()..summariesResult = const Right([]);
+      await _pump(tester, repo: repo);
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('expenses-add-expense')), findsNothing);
+    });
+  });
 }

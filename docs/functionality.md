@@ -187,8 +187,16 @@ set. Mockup copy showing other numbers is adjusted at implementation.
 - **Selected-memory breakdown**: TOTAL SPENT + PER DAY AVG cards, BIGGEST
   CATEGORY card, BY CATEGORY bars (÷ largest category), ALL EXPENSES list
   (zebra rows, sorted by amount desc). Empty state prompts selection.
-- Add-expense sheet: memory selector, description, amount (€), 6 category chips
-  (Food & drinks, Transport, Accommodation, Activities, Shopping, Other), date.
+- Add-expense sheet: memory selector, description, amount (€), 7 category chips
+  (Food, Drinks, Transport, Accommodation, Activities, Shopping, Other), date.
+  **Food and Drinks** are separate since #486 (Drinks: bars, coffee, alcohol);
+  older "Food & Drinks" expenses became Food. The date starts on today while
+  the memory is happening, else on its first day (past or upcoming), and
+  follows the chosen memory until the user picks one (#486).
+- **Add expense is secondary (#486):** a small "+ Expense" pill in the
+  Expenses header; the nav's balloon always creates a memory. On Home,
+  long-press a past memory → **Add expense** (above Delete) opens the sheet
+  with that memory chosen.
 - EUR only in MVP.
 
 ## 11. Expenses · Compare ✅ — NEW, in MVP

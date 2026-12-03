@@ -57,8 +57,12 @@ class _AddExpenseSheetState extends ConsumerState<AddExpenseSheet> {
   final _amount = TextEditingController();
   var _autovalidate = AutovalidateMode.disabled;
   String? _tripId;
-  var _category = ExpenseCategory.foodDrinks;
-  var _spentOn = DateTime.now();
+  var _category = ExpenseCategory.food;
+  late DateTime _spentOn;
+
+  /// Set once the user picks a date; until then the date follows the chosen
+  /// memory (#486).
+  var _dateChosen = false;
 
   @override
   void initState() {
@@ -66,7 +70,22 @@ class _AddExpenseSheetState extends ConsumerState<AddExpenseSheet> {
     _tripId =
         widget.initialTripId ??
         (widget.trips.isEmpty ? null : widget.trips.first.tripId);
+    _spentOn = _defaultDateFor(_tripId);
   }
+
+  /// Today while the memory is happening, else its first day (#486).
+  DateTime _defaultDateFor(String? tripId) {
+    final now = DateTime.now();
+    for (final trip in widget.trips) {
+      if (trip.tripId == tripId) return trip.defaultSpentOn(now);
+    }
+    return DateTime(now.year, now.month, now.day);
+  }
+
+  void _selectTrip(String? tripId) => setState(() {
+    _tripId = tripId;
+    if (!_dateChosen) _spentOn = _defaultDateFor(tripId);
+  });
 
   @override
   void dispose() {
@@ -99,7 +118,12 @@ class _AddExpenseSheetState extends ConsumerState<AddExpenseSheet> {
       firstDate: DateTime(now.year - 5),
       lastDate: DateTime(now.year + 5),
     );
-    if (picked != null) setState(() => _spentOn = picked);
+    if (picked != null) {
+      setState(() {
+        _spentOn = picked;
+        _dateChosen = true;
+      });
+    }
   }
 
   Future<void> _submit() async {
@@ -170,7 +194,7 @@ class _AddExpenseSheetState extends ConsumerState<AddExpenseSheet> {
               ExpenseTripSelector(
                 trips: widget.trips,
                 value: _tripId,
-                onChanged: (value) => setState(() => _tripId = value),
+                onChanged: _selectTrip,
               ),
               const SizedBox(height: AppSpacing.lg),
               Row(

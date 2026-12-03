@@ -122,7 +122,7 @@ void main() {
     expect(find.text('1 234,50 €'), findsWidgets);
     expect(find.text('3 дн. · 2 записи'), findsOneWidget);
     expect(find.text('ПО КАТЕГОРИЯМ'), findsOneWidget);
-    expect(find.text('Еда и напитки'), findsWidgets);
+    expect(find.text('Еда'), findsWidgets);
     expect(find.text('Bus'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
@@ -153,6 +153,35 @@ void main() {
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
     });
+  }
+
+  // iPhone SE (320 × 568) and Pro Max (430 × 932): the "+ Expense" header
+  // pill and the 7 category chips (#486).
+  for (final locale in const [Locale('en'), Locale('ru')]) {
+    for (final size in const [Size(320, 568), Size(430, 932)]) {
+      testWidgets('header pill and add-expense sheet fit at '
+          '${size.width.toInt()}pt in ${locale.languageCode} (#486)', (
+        tester,
+      ) async {
+        setScreenSize(tester, width: size.width, height: size.height);
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [expenseRepositoryProvider.overrideWithValue(_repo())],
+            child: localizedApp(locale: locale, home: const ExpensesPage()),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+
+        await tester.tap(find.byKey(const Key('expenses-add-expense')));
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+        expect(
+          find.text(locale.languageCode == 'ru' ? 'Напитки' : 'Drinks'),
+          findsWidgets, // a chip, and a By category row behind the sheet
+        );
+      });
+    }
   }
 
   testWidgets('add-expense sheet saves an amount typed with a comma', (

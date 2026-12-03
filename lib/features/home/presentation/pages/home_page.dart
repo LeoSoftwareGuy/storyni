@@ -114,10 +114,19 @@ class _HomeContent extends ConsumerWidget {
   Future<void> _openManageSheet(BuildContext context, TripCardEntity trip) =>
       ManageMemorySheet.show(context, tripId: trip.id);
 
-  // Long-press on a Kept-forever card (issue #115) — delete-only, since a
-  // finished trip's name/dates/cover aren't editable from Home.
-  Future<void> _openDeleteSheet(BuildContext context, TripCardEntity trip) =>
-      DeleteMemorySheet.show(context, tripId: trip.id, tripName: trip.name);
+  // Long-press on a Kept-forever card (issue #115): Add expense (#486) and
+  // Delete, since a finished trip's name/dates/cover aren't editable from
+  // Home yet (#484).
+  Future<void> _openPastMemorySheet(
+    BuildContext context,
+    WidgetRef ref,
+    TripCardEntity trip,
+  ) => DeleteMemorySheet.show(
+    context,
+    tripId: trip.id,
+    tripName: trip.name,
+    onAddExpense: () => _addExpense(context, ref, trip),
+  );
 
   Future<void> _addExpense(
     BuildContext context,
@@ -227,7 +236,7 @@ class _HomeContent extends ConsumerWidget {
           MemoriesGridSection(
             trips: state.finishedTrips,
             onTripTap: (trip) => _openMemory(context, trip),
-            onTripLongPress: (trip) => _openDeleteSheet(context, trip),
+            onTripLongPress: (trip) => _openPastMemorySheet(context, ref, trip),
           ),
         ],
       ],
