@@ -158,12 +158,13 @@ Deno.test("a published wrap-up is frozen: returned as stored, nothing read or ge
   assertEquals(client.writes, []);
 });
 
-function keptClient() {
+// Named as the kept fixture's keepsake title, so a kept film plays as stored.
+function keptClient(name = "Lisbon Getaway") {
   return fakeSupabaseClient({
     trips: [{
       id: TRIP_ID,
       user_id: OWNER_ID,
-      name: "Lisbon",
+      name,
       start_date: "2026-06-01",
       end_date: "2026-06-03",
       cover_image_path: null,
@@ -243,6 +244,43 @@ Deno.test("a kept wrap-up without rebuild stays frozen even when picks changed",
   assertEquals(res.status, 200);
   assertEquals(json.content, validWrapUpContent);
   assertEquals(client.writes, []);
+});
+
+Deno.test("a renamed kept film plays under its new name, nothing stored (#484)", async () => {
+  const client = keptClient("Lisbon in June");
+  const res = await handleRequest(
+    request({ trip_id: TRIP_ID }),
+    baseDeps({ serviceClient: client }),
+  );
+  const json = await res.json();
+
+  assertEquals(res.status, 200);
+  assertEquals(json.content.keepsake.title_line1, "Lisbon in");
+  assertEquals(json.content.keepsake.title_line2, "June");
+  // Everything else stays as kept.
+  assertEquals(json.content.moments, validWrapUpContent.moments);
+  assertEquals(client.writes, []);
+});
+
+Deno.test("rebuilding a kept film after a photo change makes no AI call (#484)", async () => {
+  let directorRuns = 0;
+  const client = keptClient();
+  const res = await handleRequest(
+    request({ trip_id: TRIP_ID, rebuild: true }),
+    baseDeps({
+      serviceClient: client,
+      director: {
+        isEnabledFor: () => true,
+        run: () => {
+          directorRuns++;
+          return Promise.reject(new Error("no AI call on a rebuild"));
+        },
+      },
+    }),
+  );
+
+  assertEquals(res.status, 200);
+  assertEquals(directorRuns, 0);
 });
 
 Deno.test("handleRequest assembles, saves and returns new content", async () => {
