@@ -60,6 +60,10 @@
   "@error_questPlanningClosed": {
     "x-review": "pending"
   },
+  "error_passwordResetLink": "Ссылка для сброса устарела или уже использована. Отправьте себе новую.",
+  "@error_passwordResetLink": {
+    "x-review": "pending"
+  },
   "error_authLink": "Ссылка устарела или уже использована. Если вы уже подтвердили почту, просто войдите.",
   "@error_authLink": {
     "x-review": "pending"
@@ -180,18 +184,6 @@
   "@auth_strengthStrong": {
     "x-review": "pending"
   },
-  "auth_privacyNote": "Ваши воспоминания принадлежат только вам, мы ничего не публикуем.",
-  "@auth_privacyNote": {
-    "x-review": "pending"
-  },
-  "auth_rewardTease": "Первое событие принесёт {stars}, а каждый день с заметкой приближает значок «Рассказчик».",
-  "@auth_rewardTease": {
-    "x-review": "pending"
-  },
-  "auth_rewardTeaseStars": "10 звёзд",
-  "@auth_rewardTeaseStars": {
-    "x-review": "pending"
-  },
   "auth_or": "или",
   "@auth_or": {
     "x-review": "pending"
@@ -230,6 +222,62 @@
   },
   "auth_useDifferentEmail": "Указать другой email",
   "@auth_useDifferentEmail": {
+    "x-review": "pending"
+  },
+  "auth_forgotPassword": "Забыли пароль?",
+  "@auth_forgotPassword": {
+    "x-review": "pending"
+  },
+  "auth_forgotTitleLead": "Сбросить",
+  "@auth_forgotTitleLead": {
+    "x-review": "pending"
+  },
+  "auth_forgotTitleEmphasis": "пароль.",
+  "@auth_forgotTitleEmphasis": {
+    "x-review": "pending"
+  },
+  "auth_forgotIntro": "Введите email, с которым вы регистрировались, — мы пришлём ссылку, чтобы задать новый пароль.",
+  "@auth_forgotIntro": {
+    "x-review": "pending"
+  },
+  "auth_sendResetLink": "Отправить ссылку",
+  "@auth_sendResetLink": {
+    "x-review": "pending"
+  },
+  "auth_checkEmail": "Проверьте почту",
+  "@auth_checkEmail": {
+    "x-review": "pending"
+  },
+  "auth_resetLinkSent": "Если для {email} есть аккаунт Storyni, мы отправили туда ссылку для нового пароля. Откройте её на этом телефоне.",
+  "@auth_resetLinkSent": {
+    "x-review": "pending"
+  },
+  "auth_sendNewLink": "Отправить новую ссылку",
+  "@auth_sendNewLink": {
+    "x-review": "pending"
+  },
+  "auth_newPasswordTitleLead": "Придумайте новый",
+  "@auth_newPasswordTitleLead": {
+    "x-review": "pending"
+  },
+  "auth_newPasswordTitleEmphasis": "пароль.",
+  "@auth_newPasswordTitleEmphasis": {
+    "x-review": "pending"
+  },
+  "auth_newPasswordIntro": "Теперь вы будете входить с ним.",
+  "@auth_newPasswordIntro": {
+    "x-review": "pending"
+  },
+  "auth_newPasswordLabel": "Новый пароль",
+  "@auth_newPasswordLabel": {
+    "x-review": "pending"
+  },
+  "auth_saveNewPassword": "Сохранить пароль",
+  "@auth_saveNewPassword": {
+    "x-review": "pending"
+  },
+  "auth_passwordUpdated": "Пароль обновлён.",
+  "@auth_passwordUpdated": {
     "x-review": "pending"
   },
   "guest_eyebrow": "Хранитель ваших воспоминаний",

@@ -11,6 +11,10 @@ import 'package:traviato/features/auth/presentation/pages/auth_page.dart';
 import 'package:traviato/features/auth/presentation/providers/auth_providers.dart';
 import 'package:traviato/features/auth/presentation/widgets/confirm_email_card.dart';
 
+import 'package:traviato/features/auth/presentation/pages/forgot_password_page.dart';
+import 'package:traviato/features/auth/presentation/pages/set_new_password_page.dart';
+
+import '../../../../helpers/localized_app.dart';
 import '../../fakes/fake_auth_repository.dart';
 
 Widget _wrap(FakeAuthRepository repo, AuthMode mode) => ProviderScope(
@@ -396,4 +400,59 @@ void main() {
       expect(find.byKey(cardKey), findsOneWidget);
     });
   });
+
+  testWidgets('the promo texts are gone from both modes (#485)', (
+    tester,
+  ) async {
+    final repo = FakeAuthRepository();
+    addTearDown(repo.dispose);
+    await tester.pumpWidget(_wrap(repo, AuthMode.login));
+
+    for (final mode in ['Log in', 'Create account']) {
+      await tester.tap(find.text(mode).first);
+      await tester.pump();
+      expect(find.textContaining('nothing is ever published'), findsNothing);
+      expect(find.textContaining('Storyteller'), findsNothing);
+      expect(find.textContaining('10 stars'), findsNothing);
+    }
+  });
+
+  testWidgets('Forgot password? shows in Log in only (#485)', (tester) async {
+    final repo = FakeAuthRepository();
+    addTearDown(repo.dispose);
+    await tester.pumpWidget(_wrap(repo, AuthMode.login));
+
+    expect(find.text('Forgot password?'), findsOneWidget);
+
+    await tester.tap(find.text('Create account'));
+    await tester.pump();
+
+    expect(find.text('Forgot password?'), findsNothing);
+  });
+
+  // iPhone SE (1st gen, smallest supported) and 15 Pro Max, in Russian —
+  // the longest copy (#485).
+  for (final size in const [Size(320, 568), Size(430, 932)]) {
+    testWidgets('auth screens lay out without overflow at '
+        '${size.width.toInt()}×${size.height.toInt()}', (tester) async {
+      setScreenSize(tester, width: size.width, height: size.height);
+      final repo = FakeAuthRepository();
+      addTearDown(repo.dispose);
+      for (final page in const <Widget>[
+        AuthPage(initialMode: AuthMode.login),
+        AuthPage(initialMode: AuthMode.signup),
+        ForgotPasswordPage(),
+        SetNewPasswordPage(),
+      ]) {
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [authRepositoryProvider.overrideWithValue(repo)],
+            child: localizedApp(locale: const Locale('ru'), home: page),
+          ),
+        );
+        await tester.pump();
+        expect(tester.takeException(), isNull);
+      }
+    });
+  }
 }

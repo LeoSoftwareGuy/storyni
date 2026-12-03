@@ -194,6 +194,12 @@ abstract class AppLocalizations {
   /// **'That link has expired or was already used. If you\'ve already confirmed your email, just log in.'**
   String get error_authLink;
 
+  /// No description provided for @error_passwordResetLink.
+  ///
+  /// In en, this message translates to:
+  /// **'That reset link has expired or was already used. Send yourself a new one.'**
+  String get error_passwordResetLink;
+
   /// No description provided for @error_rateLimitedEmail.
   ///
   /// In en, this message translates to:
@@ -368,24 +374,6 @@ abstract class AppLocalizations {
   /// **'Strong'**
   String get auth_strengthStrong;
 
-  /// No description provided for @auth_privacyNote.
-  ///
-  /// In en, this message translates to:
-  /// **'Your memories stay yours — nothing is ever published.'**
-  String get auth_privacyNote;
-
-  /// {stars} is auth_rewardTeaseStars, shown highlighted.
-  ///
-  /// In en, this message translates to:
-  /// **'Your first memory earns {stars}, and every day you write a note brings the Storyteller badge closer.'**
-  String auth_rewardTease(String stars);
-
-  /// No description provided for @auth_rewardTeaseStars.
-  ///
-  /// In en, this message translates to:
-  /// **'10 stars'**
-  String get auth_rewardTeaseStars;
-
   /// Divider between the form and social sign-in.
   ///
   /// In en, this message translates to:
@@ -445,6 +433,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Use a different email'**
   String get auth_useDifferentEmail;
+
+  /// No description provided for @auth_forgotPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot password?'**
+  String get auth_forgotPassword;
+
+  /// No description provided for @auth_forgotTitleLead.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset your'**
+  String get auth_forgotTitleLead;
+
+  /// No description provided for @auth_forgotTitleEmphasis.
+  ///
+  /// In en, this message translates to:
+  /// **'password.'**
+  String get auth_forgotTitleEmphasis;
+
+  /// No description provided for @auth_forgotIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the email you signed up with and we\'ll send you a link to choose a new password.'**
+  String get auth_forgotIntro;
+
+  /// No description provided for @auth_sendResetLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Send reset link'**
+  String get auth_sendResetLink;
+
+  /// No description provided for @auth_checkEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your email'**
+  String get auth_checkEmail;
+
+  /// Shown for every address, so it must not say whether an account exists (#485).
+  ///
+  /// In en, this message translates to:
+  /// **'If there\'s a Storyni account for {email}, we\'ve sent it a link to choose a new password. Open it on this phone.'**
+  String auth_resetLinkSent(String email);
+
+  /// No description provided for @auth_sendNewLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Send a new link'**
+  String get auth_sendNewLink;
+
+  /// No description provided for @auth_newPasswordTitleLead.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a new'**
+  String get auth_newPasswordTitleLead;
+
+  /// No description provided for @auth_newPasswordTitleEmphasis.
+  ///
+  /// In en, this message translates to:
+  /// **'password.'**
+  String get auth_newPasswordTitleEmphasis;
+
+  /// No description provided for @auth_newPasswordIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ll use it to log in from now on.'**
+  String get auth_newPasswordIntro;
+
+  /// No description provided for @auth_newPasswordLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'New password'**
+  String get auth_newPasswordLabel;
+
+  /// No description provided for @auth_saveNewPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Save password'**
+  String get auth_saveNewPassword;
+
+  /// No description provided for @auth_passwordUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Password updated.'**
+  String get auth_passwordUpdated;
 
   /// Mono eyebrow, uppercased in code. @maxLength 26
   ///

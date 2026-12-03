@@ -11,7 +11,8 @@ import '../controllers/auth_controller.dart';
 import '../controllers/auth_link_failure_controller.dart';
 import '../controllers/auth_state.dart';
 
-/// Shows a friendly snackbar when an email confirmation link fails (#157).
+/// Shows a friendly snackbar when an email confirmation link (#157) or a
+/// password reset link (#485) fails.
 /// Sits in `MaterialApp.router`'s `builder` — above the router's Navigator
 /// but inside the app's ScaffoldMessenger — so it catches the failure on
 /// whichever screen is up, including the splash on a cold start.
@@ -29,16 +30,26 @@ class AuthLinkFailureListener extends ConsumerWidget {
       if (failure == null) return;
       ref.read(authLinkFailureControllerProvider.notifier).clear();
       // A signed-in user tapping a stale link only needs the explanation;
-      // the "Log in" shortcut is for someone left on the guest screens.
+      // the shortcut is for someone left on the guest screens — "Log in",
+      // or "Send a new link" for a reset link (#485).
       final isSignedOut =
           ref.read(authControllerProvider).status == AuthStatus.unauthenticated;
+      final isReset = failure is PasswordResetLinkFailure;
       showAppSnackbar(
         context,
         presentationFailureMessage(failure, context.l10n),
         kind: AppSnackbarKind.error,
-        actionLabel: isSignedOut ? context.l10n.auth_logIn : null,
+        actionLabel: !isSignedOut
+            ? null
+            : isReset
+            ? context.l10n.auth_sendNewLink
+            : context.l10n.auth_logIn,
         onAction: isSignedOut
-            ? () => ref.read(routerProvider).goNamed(RouteNames.login)
+            ? () => ref
+                  .read(routerProvider)
+                  .goNamed(
+                    isReset ? RouteNames.forgotPassword : RouteNames.login,
+                  )
             : null,
       );
     });
