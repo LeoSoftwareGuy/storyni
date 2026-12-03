@@ -520,6 +520,13 @@ Post-MVP: `video_path`, `video_status`.
   p_taken_at, p_utc_offset_minutes)` (security invoker, owner via RLS)
   sets them — only on the note's own day (or before 08:00 the next) — the
   Journal's "Edit time"; then it's a real time for the films.
+- **Photo Edit time** (#483, migration `20261203174925_photo_edit_time`):
+  `set_photo_time(p_photo_id, p_taken_at, p_utc_offset_minutes)` (security
+  invoker, owner via RLS) sets a photo's `taken_at` / `utc_offset_minutes`
+  only on its own `day_date` (or before 08:00 the next) and marks
+  `utc_offset_source = 'user'` (new allowed value) — a known offset the
+  films never re-resolve. Whether a photo is "added later" is derived in
+  the app (its local time vs `day_date`), never stored.
 
 ### `photo_analysis` (#328)
 `photo_id PK/FK photos cascade, trip_id FK cascade, storage_path (the file
