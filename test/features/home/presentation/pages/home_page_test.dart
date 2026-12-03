@@ -794,8 +794,8 @@ void main() {
     });
 
     testWidgets(
-      'long-press on a Kept-forever card opens the delete-only sheet, not '
-      'the full Manage sheet',
+      'long-press on a past memory opens the edit sheet, with its vibes and '
+      'dates editable (#484)',
       (tester) async {
         final finished = buildTripCard(
           id: 't1',
@@ -804,16 +804,52 @@ void main() {
           endDate: DateTime(2025, 1, 9),
           status: TripStatus.finished,
         );
-        final tripRepo = FakeTripRepository()..tripsResult = Right([finished]);
+        final tripRepo = FakeTripRepository()
+          ..tripsResult = Right([finished])
+          ..tripCardResult = Right(finished);
         await _pump(tester, tripRepo: tripRepo);
         await tester.pumpAndSettle();
 
         await tester.longPress(find.text('Atlas high road'));
         await tester.pumpAndSettle();
 
+        expect(find.text('Edit this memory'), findsOneWidget);
+        expect(find.text('Rename'), findsOneWidget);
+        expect(find.text('Romantic'), findsOneWidget); // the vibe chips
+        expect(find.byKey(const Key('manage-kept-locked')), findsNothing);
         expect(find.text('Delete this memory'), findsOneWidget); // button
-        expect(find.text('Edit this memory'), findsNothing);
-        expect(find.text('Rename'), findsNothing);
+      },
+    );
+
+    testWidgets(
+      'long-press on a memory whose film was kept: name and cover only, '
+      'vibes and dates locked (#484)',
+      (tester) async {
+        final kept = buildTripCard(
+          id: 't1',
+          name: 'Atlas high road',
+          startDate: DateTime(2025, 1, 1),
+          endDate: DateTime(2025, 1, 9),
+          status: TripStatus.finished,
+          vibes: const ['Romantic'],
+          wrapUpPublishedAt: DateTime(2025, 1, 12),
+        );
+        final tripRepo = FakeTripRepository()
+          ..tripsResult = Right([kept])
+          ..tripCardResult = Right(kept);
+        await _pump(tester, tripRepo: tripRepo);
+        await tester.pumpAndSettle();
+
+        await tester.longPress(find.text('Atlas high road'));
+        await tester.pumpAndSettle();
+
+        expect(find.text('Rename'), findsOneWidget);
+        expect(find.byKey(const Key('manage-kept-locked')), findsOneWidget);
+        expect(
+          find.textContaining('The film style is part of the kept film'),
+          findsOneWidget,
+        );
+        expect(find.text('Nightlife'), findsNothing); // no vibe chips
       },
     );
 

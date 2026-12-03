@@ -15,7 +15,6 @@ import '../../../expense/presentation/providers/expense_providers.dart';
 import '../../../expense/presentation/widgets/add_expense_sheet.dart';
 import '../../../quest/presentation/widgets/manage_memory_sheet.dart';
 import '../../../trip/domain/entities/trip_card_entity.dart';
-import '../../../trip/presentation/widgets/delete_memory_sheet.dart';
 import '../../domain/entities/profile_stats_entity.dart';
 import '../controllers/home_controller.dart';
 import '../controllers/home_state.dart';
@@ -114,17 +113,16 @@ class _HomeContent extends ConsumerWidget {
   Future<void> _openManageSheet(BuildContext context, TripCardEntity trip) =>
       ManageMemorySheet.show(context, tripId: trip.id);
 
-  // Long-press on a Kept-forever card (issue #115): Add expense (#486) and
-  // Delete, since a finished trip's name/dates/cover aren't editable from
-  // Home yet (#484).
+  // Long-press on a Kept-forever card: the same edit sheet (#484) — a past
+  // memory's name, cover, vibes and dates (with a guard), only name and
+  // cover once its film is kept — plus Add expense (#486).
   Future<void> _openPastMemorySheet(
     BuildContext context,
     WidgetRef ref,
     TripCardEntity trip,
-  ) => DeleteMemorySheet.show(
+  ) => ManageMemorySheet.show(
     context,
     tripId: trip.id,
-    tripName: trip.name,
     onAddExpense: () => _addExpense(context, ref, trip),
   );
 

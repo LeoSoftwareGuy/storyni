@@ -9,7 +9,10 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_gradients.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/async_error_retry_scaffold.dart';
-import '../../../trip/presentation/widgets/delete_memory_sheet.dart';
+import '../../../../core/widgets/show_error_snackbar.dart';
+import '../../../expense/presentation/providers/expense_providers.dart';
+import '../../../expense/presentation/widgets/add_expense_sheet.dart';
+import '../../../quest/presentation/widgets/manage_memory_sheet.dart';
 import '../../../wrap_up/presentation/controllers/wrap_up_controller.dart';
 import '../../../wrap_up/presentation/film/timeline/template_timeline.dart';
 import '../../../wrap_up/presentation/widgets/film_out_of_date_chip.dart';
@@ -72,13 +75,39 @@ class _KeptMemoryScroll extends ConsumerWidget {
     }
   }
 
-  Future<void> _more(BuildContext context) async {
-    final deleted = await DeleteMemorySheet.show(
+  // ⋯ → the edit sheet (#484): a kept film's memory changes only its name
+  // and cover; the page and the film reload to show them (the film plays
+  // under the new name).
+  Future<void> _more(BuildContext context, WidgetRef ref) async {
+    final deleted = await ManageMemorySheet.show(
       context,
       tripId: _tripId,
-      tripName: memory.trip.name,
+      onAddExpense: () => _addExpense(context, ref),
     );
-    if (deleted == true && context.mounted) context.goNamed(RouteNames.home);
+    if (!context.mounted) return;
+    if (deleted == true) {
+      context.goNamed(RouteNames.home);
+      return;
+    }
+    ref
+      ..invalidate(keptMemoryProvider(_tripId))
+      ..invalidate(wrapUpControllerProvider(_tripId));
+  }
+
+  Future<void> _addExpense(BuildContext context, WidgetRef ref) async {
+    final result = await ref.read(expenseRepositoryProvider).getSummaries();
+    if (!context.mounted) return;
+    result.fold(
+      (failure) => showErrorSnackbar(
+        context,
+        message: presentationFailureMessage(failure, context.l10n),
+      ),
+      (summaries) => AddExpenseSheet.show(
+        context,
+        trips: summaries,
+        initialTripId: _tripId,
+      ),
+    );
   }
 
   void _playFilm(BuildContext context) => context.pushNamed(
@@ -115,7 +144,7 @@ class _KeptMemoryScroll extends ConsumerWidget {
           child: KeptMemoryHero(
             memory: memory,
             onBack: () => _back(context),
-            onMore: () => _more(context),
+            onMore: () => _more(context, ref),
           ),
         ),
         SliverPadding(
