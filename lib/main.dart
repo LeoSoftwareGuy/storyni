@@ -12,6 +12,7 @@ import 'core/config/router/app_router.dart';
 import 'core/l10n/context_l10n.dart';
 import 'core/theme/app_theme.dart';
 import 'core/theme/app_typography.dart';
+import 'features/auth/data/datasources/auth_deep_links.dart';
 import 'features/auth/presentation/widgets/auth_link_failure_listener.dart';
 import 'features/notifications/presentation/controllers/bonus_notifications_lifecycle_controller.dart';
 import 'features/settings/data/app_language_prefs.dart';
@@ -41,6 +42,9 @@ Future<void> main() async {
     // link's `?code=` for a session on cold and warm starts alike.
     authOptions: const FlutterAuthClientOptions(
       authFlowType: AuthFlowType.pkce,
+      // Notes whether a link is a password reset, so a failed one can offer
+      // "Send a new link" (#485).
+      detectSessionInUriPredicate: AuthDeepLinks.isAuthCallback,
     ),
   );
   final revenueCatConfigured = await _configureRevenueCat();

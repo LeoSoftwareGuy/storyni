@@ -30,6 +30,7 @@ String? _localizedMessage(Failure failure, AppLocalizations l10n) {
       l10n.error_notFound,
     UnknownFailure() when failure == const UnknownFailure() =>
       l10n.error_unknown,
+    PasswordResetLinkFailure() => l10n.error_passwordResetLink,
     AuthLinkFailure() when failure == const AuthLinkFailure() =>
       l10n.error_authLink,
     FreeTierLimitFailure() => l10n.error_freeTierMemories,

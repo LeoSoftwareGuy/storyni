@@ -14,6 +14,11 @@ class FakeAuthRepository implements AuthRepository {
 
   final _controller = StreamController<UserEntity?>.broadcast();
   final _linkFailures = StreamController<AuthLinkFailure>.broadcast();
+  final _recovery = StreamController<bool>.broadcast();
+  final sendPasswordResetCalls = <String>[];
+  final updatePasswordCalls = <String>[];
+  Either<Failure, void>? sendPasswordResetResult;
+  Either<Failure, void>? updatePasswordResult;
   final loginCalls = <String>[];
   final signupCalls = <String>[];
   final resendCalls = <String>[];
@@ -33,11 +38,16 @@ class FakeAuthRepository implements AuthRepository {
 
   void emit(UserEntity? user) => _controller.add(user);
 
-  void emitLinkFailure() => _linkFailures.add(const AuthLinkFailure());
+  void emitLinkFailure([AuthLinkFailure failure = const AuthLinkFailure()]) =>
+      _linkFailures.add(failure);
+
+  /// Drives [onPasswordRecovery] — `true` as a reset link signs in (#485).
+  void emitPasswordRecovery(bool isRecovering) => _recovery.add(isRecovering);
 
   Future<void> dispose() async {
     await _controller.close();
     await _linkFailures.close();
+    await _recovery.close();
   }
 
   @override
@@ -47,7 +57,28 @@ class FakeAuthRepository implements AuthRepository {
   Stream<AuthLinkFailure> get onAuthLinkFailure => _linkFailures.stream;
 
   @override
+  Stream<bool> get onPasswordRecovery => _recovery.stream;
+
+  @override
   UserEntity? get currentUser => null;
+
+  @override
+  Future<Either<Failure, void>> sendPasswordReset({
+    required String email,
+  }) async {
+    sendPasswordResetCalls.add(email);
+    if (delay > Duration.zero) await Future<void>.delayed(delay);
+    return sendPasswordResetResult ?? const Right(null);
+  }
+
+  @override
+  Future<Either<Failure, void>> updatePassword({
+    required String password,
+  }) async {
+    updatePasswordCalls.add(password);
+    if (delay > Duration.zero) await Future<void>.delayed(delay);
+    return updatePasswordResult ?? const Right(null);
+  }
 
   @override
   Future<Either<Failure, UserEntity>> login({

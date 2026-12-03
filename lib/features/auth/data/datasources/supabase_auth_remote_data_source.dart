@@ -12,6 +12,7 @@ import '../../../../core/constants/supabase_constants.dart';
 import '../../../../core/errors/exceptions.dart';
 import '../../domain/entities/signup_result.dart';
 import '../models/user_model.dart';
+import 'auth_deep_links.dart';
 import 'auth_exception_mapper.dart';
 import 'auth_remote_data_source.dart';
 
@@ -33,12 +34,34 @@ class SupabaseAuthRemoteDataSource implements AuthRemoteDataSource {
       .handleError(
         (Object error, StackTrace st) {
           Error.throwWithStackTrace(
-            AuthLinkException(message: (error as AuthException).message),
+            AuthLinkException(
+              message: (error as AuthException).message,
+              isPasswordReset: AuthDeepLinks.lastWasPasswordReset,
+            ),
             st,
           );
         },
         test: (Object? error) => error != null && isAuthLinkError(error),
       );
+
+  // The client's auth stream replays every event to a new listener, so this
+  // folds them: the last decisive event wins. Token refreshes and MFA steps
+  // say nothing about recovery and are skipped.
+  @override
+  Stream<bool> get onPasswordRecovery => _client.auth.onAuthStateChange
+      .map(
+        (data) => switch (data.event) {
+          AuthChangeEvent.passwordRecovery => true,
+          AuthChangeEvent.initialSession ||
+          AuthChangeEvent.signedIn ||
+          AuthChangeEvent.signedOut ||
+          AuthChangeEvent.userUpdated => false,
+          _ => null,
+        },
+      )
+      .where((isRecovering) => isRecovering != null)
+      .cast<bool>()
+      .handleError((Object _) {});
 
   @override
   UserModel? get currentUser {
@@ -137,6 +160,35 @@ class SupabaseAuthRemoteDataSource implements AuthRemoteDataSource {
         email: email,
         emailRedirectTo: AppConstants.authRedirectUrl,
       );
+    } on AuthException catch (e) {
+      throw mapAuthException(e);
+    } on SocketException {
+      throw const NetworkException();
+    } catch (e) {
+      throw UnknownException(message: e.toString());
+    }
+  }
+
+  @override
+  Future<void> sendPasswordReset({required String email}) async {
+    try {
+      await _client.auth.resetPasswordForEmail(
+        email,
+        redirectTo: AppConstants.passwordResetRedirectUrl,
+      );
+    } on AuthException catch (e) {
+      throw mapAuthException(e);
+    } on SocketException {
+      throw const NetworkException();
+    } catch (e) {
+      throw UnknownException(message: e.toString());
+    }
+  }
+
+  @override
+  Future<void> updatePassword({required String password}) async {
+    try {
+      await _client.auth.updateUser(UserAttributes(password: password));
     } on AuthException catch (e) {
       throw mapAuthException(e);
     } on SocketException {

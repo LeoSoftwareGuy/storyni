@@ -12,6 +12,8 @@ import 'package:traviato/features/auth/domain/entities/signup_result.dart';
 class _FakeAuthRemoteDataSource implements AuthRemoteDataSource {
   _FakeAuthRemoteDataSource({
     this.authStateStream = const Stream.empty(),
+    this.passwordRecoveryStream = const Stream.empty(),
+    this.sendPasswordResetException,
     this.loginException,
     this.signupException,
     this.signupNeedsConfirmation = false,
@@ -22,6 +24,10 @@ class _FakeAuthRemoteDataSource implements AuthRemoteDataSource {
   });
 
   final Stream<UserModel?> authStateStream;
+  final Stream<bool> passwordRecoveryStream;
+  Exception? sendPasswordResetException;
+  final sendPasswordResetCalls = <String>[];
+  final updatePasswordCalls = <String>[];
   Exception? loginException;
   Exception? signupException;
   bool signupNeedsConfirmation;
@@ -41,7 +47,21 @@ class _FakeAuthRemoteDataSource implements AuthRemoteDataSource {
   Stream<UserModel?> get onAuthStateChanged => authStateStream;
 
   @override
+  Stream<bool> get onPasswordRecovery => passwordRecoveryStream;
+
+  @override
   UserModel? get currentUser => null;
+
+  @override
+  Future<void> sendPasswordReset({required String email}) async {
+    sendPasswordResetCalls.add(email);
+    if (sendPasswordResetException != null) throw sendPasswordResetException!;
+  }
+
+  @override
+  Future<void> updatePassword({required String password}) async {
+    updatePasswordCalls.add(password);
+  }
 
   @override
   Future<UserModel> login({
@@ -127,6 +147,79 @@ void main() {
 
       expect(states, [null]);
       expect(failures, isEmpty);
+    });
+  });
+
+  group('AuthRepositoryImpl password reset (#485)', () {
+    test('a failed reset link surfaces as PasswordResetLinkFailure', () async {
+      final source = StreamController<UserModel?>.broadcast();
+      addTearDown(source.close);
+      final repo = AuthRepositoryImpl(
+        remote: _FakeAuthRemoteDataSource(authStateStream: source.stream),
+      );
+      final failures = <Object>[];
+      repo.onAuthLinkFailure.listen(failures.add);
+
+      source.addError(
+        const AuthLinkException(
+          message: 'Email link is invalid or has expired',
+          isPasswordReset: true,
+        ),
+      );
+      await Future<void>.delayed(Duration.zero);
+
+      expect(failures, [const PasswordResetLinkFailure()]);
+    });
+
+    test('sendPasswordReset passes the email through and succeeds', () async {
+      final remote = _FakeAuthRemoteDataSource();
+      final repo = AuthRepositoryImpl(remote: remote);
+
+      final result = await repo.sendPasswordReset(email: 'ada@example.com');
+
+      expect(result, const Right<Failure, void>(null));
+      expect(remote.sendPasswordResetCalls, ['ada@example.com']);
+    });
+
+    test(
+      'sendPasswordReset maps the email quota to RateLimitedFailure',
+      () async {
+        final repo = AuthRepositoryImpl(
+          remote: _FakeAuthRemoteDataSource(
+            sendPasswordResetException: const RateLimitedException(
+              isEmailQuota: true,
+              message: 'Email rate limit exceeded',
+            ),
+          ),
+        );
+
+        final result = await repo.sendPasswordReset(email: 'ada@example.com');
+
+        expect(
+          result,
+          Left<Failure, void>(RateLimitedFailure(isEmailQuota: true)),
+        );
+      },
+    );
+
+    test('updatePassword passes the password through', () async {
+      final remote = _FakeAuthRemoteDataSource();
+      final repo = AuthRepositoryImpl(remote: remote);
+
+      final result = await repo.updatePassword(password: 'new-secret');
+
+      expect(result.isRight(), isTrue);
+      expect(remote.updatePasswordCalls, ['new-secret']);
+    });
+
+    test('onPasswordRecovery passes the data source stream through', () async {
+      final repo = AuthRepositoryImpl(
+        remote: _FakeAuthRemoteDataSource(
+          passwordRecoveryStream: Stream.fromIterable([true, false]),
+        ),
+      );
+
+      expect(await repo.onPasswordRecovery.toList(), [true, false]);
     });
   });
 

@@ -66,6 +66,16 @@ class AuthLinkFailure extends Failure {
   });
 }
 
+/// A password reset link that failed (#485) — expired, already used, or
+/// opened on another phone than the one that asked for it.
+class PasswordResetLinkFailure extends AuthLinkFailure {
+  const PasswordResetLinkFailure({
+    super.message =
+        'That reset link has expired or was already used. Send yourself a '
+        'new one.',
+  });
+}
+
 class PermissionFailure extends Failure {
   const PermissionFailure({super.message = 'You do not have permission.'});
 }

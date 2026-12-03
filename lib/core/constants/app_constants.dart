@@ -15,4 +15,10 @@ abstract class AppConstants {
   /// be allow-listed under Auth → URL Configuration → Redirect URLs (hosted)
   /// and `additional_redirect_urls` in `supabase/config.toml` (local).
   static const authRedirectUrl = '$authRedirectScheme://login-callback';
+
+  /// Where the password reset email sends the user back to (#485). Its own
+  /// host, so a failed reset link can offer "Send a new link". Allow-listed
+  /// like [authRedirectUrl], and in the Android intent filter.
+  static const passwordResetRedirectUrl =
+      '$authRedirectScheme://reset-callback';
 }

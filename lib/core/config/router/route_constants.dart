@@ -3,6 +3,8 @@ abstract class RoutePaths {
   static const guestLanding = '/guest';
   static const login = '/login';
   static const signup = '/signup';
+  static const forgotPassword = '/forgot-password';
+  static const resetPassword = '/reset-password';
   static const home = '/home';
   static const expenses = '/expenses';
   static const expensesCompare = '/expenses/compare';
@@ -39,6 +41,8 @@ abstract class RouteNames {
   static const guestLanding = 'guestLanding';
   static const login = 'login';
   static const signup = 'signup';
+  static const forgotPassword = 'forgotPassword';
+  static const resetPassword = 'resetPassword';
   static const home = 'home';
   static const expenses = 'expenses';
   static const expensesCompare = 'expensesCompare';
@@ -62,6 +66,9 @@ abstract class RouteNames {
 
 /// Query parameters shared between routes.
 abstract class RouteQuery {
+  /// On [RouteNames.forgotPassword]: the email already typed on Log in.
+  static const email = 'email';
+
   /// On [RouteNames.tripWrapUp]: `from=memory` when the film was opened
   /// from the Kept Memory page, so it ends on "Back to memory" (#279).
   static const from = 'from';
