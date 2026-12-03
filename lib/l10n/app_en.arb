@@ -546,6 +546,50 @@
   "@manage_cover": {
     "description": "Mono eyebrow, uppercased in code."
   },
+  "manage_fromThisMemory": "From this memory",
+  "@manage_fromThisMemory": {
+    "description": "Label above the strip of the memory's own photos to pick a cover from (#484)."
+  },
+  "manage_saveVibes": "Save vibes",
+  "manage_filmStyleChange": "Film style: {from} → {to}",
+  "@manage_filmStyleChange": {
+    "description": "Edit sheet (#484): the picked vibes switch the memory's film. {from} and {to} are film_style* names.",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "manage_keptLocked": "The film style is part of the kept film, so the vibes and dates stay as they are.",
+  "@manage_keptLocked": {
+    "description": "Edit sheet for a memory whose film was kept forever (#484): why vibes and dates can't change."
+  },
+  "manage_datesBlocked": "{items} would fall outside these dates ({days}). Pick dates that include them.",
+  "@manage_datesBlocked": {
+    "description": "Edit sheet, past memory (#484): new dates would leave photos or notes outside the memory, so they can't be saved. {items} is e.g. '3 photos and 1 note' (common_photoCount / manage_noteCount joined), {days} the Journal days, e.g. '12 Apr, 13 Apr'.",
+    "placeholders": {
+      "items": {
+        "type": "String"
+      },
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "manage_and": "{first} and {second}",
+  "@manage_and": {
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "second": {
+        "type": "String"
+      }
+    }
+  },
   "checklist_title": "Pack for the trip",
   "checklist_emptyCategory": "No items in this category yet.",
   "checklist_addHint": "Add something of your own...",
@@ -1563,6 +1607,17 @@
   "paywall_reassurance": "Your three free memories stay yours either way: nothing is deleted or locked if you don't upgrade.",
   "wrapUp_openJournal": "Open journal",
   "wrapUp_keepForever": "Keep forever",
+  "wrapUp_draftHint": "This film updates as you add photos and notes. Keep it when it looks right.",
+  "@wrapUp_draftHint": {
+    "description": "Film HUD, draft film (#484): above Keep forever."
+  },
+  "wrapUp_keepConfirmTitle": "Keep this film forever?",
+  "wrapUp_keepConfirmBody": "Keeping makes this film final. You can still fix its title and remove photos later.",
+  "wrapUp_keepConfirm": "Keep",
+  "@wrapUp_keepConfirm": {
+    "description": "Keep-forever confirmation sheet (#484): the button that keeps the film."
+  },
+  "wrapUp_notYet": "Not yet",
   "wrapUp_mute": "Mute music",
   "@wrapUp_mute": {
     "description": "Film HUD: tooltip/screen-reader label of the speaker button that silences the Sky Story film's music (#345)."

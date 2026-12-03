@@ -30,6 +30,7 @@ abstract interface class TripRemoteDataSource {
     required String id,
     String? name,
     String? coverImagePath,
+    List<String>? vibes,
   });
 
   /// The `set_trip_dates` RPC (#271). With [dryRun] it only counts what

@@ -81,6 +81,7 @@ class TripRepositoryImpl implements TripRepository {
     required String id,
     String? name,
     String? coverImagePath,
+    List<String>? vibes,
   }) async {
     try {
       return Right(
@@ -88,6 +89,7 @@ class TripRepositoryImpl implements TripRepository {
           id: id,
           name: name,
           coverImagePath: coverImagePath,
+          vibes: vibes,
         ),
       );
     } on AuthenticationException catch (e) {

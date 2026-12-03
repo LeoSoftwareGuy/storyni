@@ -784,6 +784,30 @@
   "@manage_cover": {
     "x-review": "pending"
   },
+  "manage_fromThisMemory": "Из этого события",
+  "@manage_fromThisMemory": {
+    "x-review": "pending"
+  },
+  "manage_saveVibes": "Сохранить настроение",
+  "@manage_saveVibes": {
+    "x-review": "pending"
+  },
+  "manage_filmStyleChange": "Стиль фильма: {from} → {to}",
+  "@manage_filmStyleChange": {
+    "x-review": "pending"
+  },
+  "manage_keptLocked": "Стиль фильма — часть сохранённого фильма, поэтому настроение и даты не меняются.",
+  "@manage_keptLocked": {
+    "x-review": "pending"
+  },
+  "manage_datesBlocked": "{items} окажутся вне этих дат ({days}). Выберите даты, которые их включают.",
+  "@manage_datesBlocked": {
+    "x-review": "pending"
+  },
+  "manage_and": "{first} и {second}",
+  "@manage_and": {
+    "x-review": "pending"
+  },
   "checklist_title": "Соберитесь в дорогу",
   "@checklist_title": {
     "x-review": "pending"
@@ -1858,6 +1882,26 @@
   },
   "wrapUp_keepForever": "Сохранить навсегда",
   "@wrapUp_keepForever": {
+    "x-review": "pending"
+  },
+  "wrapUp_draftHint": "Фильм обновляется, когда вы добавляете фото и заметки. Сохраните его, когда он вам понравится.",
+  "@wrapUp_draftHint": {
+    "x-review": "pending"
+  },
+  "wrapUp_keepConfirmTitle": "Сохранить фильм навсегда?",
+  "@wrapUp_keepConfirmTitle": {
+    "x-review": "pending"
+  },
+  "wrapUp_keepConfirmBody": "После сохранения фильм станет окончательным. Название можно будет исправить, а фото — убрать.",
+  "@wrapUp_keepConfirmBody": {
+    "x-review": "pending"
+  },
+  "wrapUp_keepConfirm": "Сохранить",
+  "@wrapUp_keepConfirm": {
+    "x-review": "pending"
+  },
+  "wrapUp_notYet": "Не сейчас",
+  "@wrapUp_notYet": {
     "x-review": "pending"
   },
   "wrapUp_mute": "Выключить музыку",

@@ -1274,6 +1274,42 @@ abstract class AppLocalizations {
   /// **'Cover'**
   String get manage_cover;
 
+  /// Label above the strip of the memory's own photos to pick a cover from (#484).
+  ///
+  /// In en, this message translates to:
+  /// **'From this memory'**
+  String get manage_fromThisMemory;
+
+  /// No description provided for @manage_saveVibes.
+  ///
+  /// In en, this message translates to:
+  /// **'Save vibes'**
+  String get manage_saveVibes;
+
+  /// Edit sheet (#484): the picked vibes switch the memory's film. {from} and {to} are film_style* names.
+  ///
+  /// In en, this message translates to:
+  /// **'Film style: {from} → {to}'**
+  String manage_filmStyleChange(String from, String to);
+
+  /// Edit sheet for a memory whose film was kept forever (#484): why vibes and dates can't change.
+  ///
+  /// In en, this message translates to:
+  /// **'The film style is part of the kept film, so the vibes and dates stay as they are.'**
+  String get manage_keptLocked;
+
+  /// Edit sheet, past memory (#484): new dates would leave photos or notes outside the memory, so they can't be saved. {items} is e.g. '3 photos and 1 note' (common_photoCount / manage_noteCount joined), {days} the Journal days, e.g. '12 Apr, 13 Apr'.
+  ///
+  /// In en, this message translates to:
+  /// **'{items} would fall outside these dates ({days}). Pick dates that include them.'**
+  String manage_datesBlocked(String items, String days);
+
+  /// No description provided for @manage_and.
+  ///
+  /// In en, this message translates to:
+  /// **'{first} and {second}'**
+  String manage_and(String first, String second);
+
   /// No description provided for @checklist_title.
   ///
   /// In en, this message translates to:
@@ -2844,6 +2880,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Keep forever'**
   String get wrapUp_keepForever;
+
+  /// Film HUD, draft film (#484): above Keep forever.
+  ///
+  /// In en, this message translates to:
+  /// **'This film updates as you add photos and notes. Keep it when it looks right.'**
+  String get wrapUp_draftHint;
+
+  /// No description provided for @wrapUp_keepConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep this film forever?'**
+  String get wrapUp_keepConfirmTitle;
+
+  /// No description provided for @wrapUp_keepConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Keeping makes this film final. You can still fix its title and remove photos later.'**
+  String get wrapUp_keepConfirmBody;
+
+  /// Keep-forever confirmation sheet (#484): the button that keeps the film.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep'**
+  String get wrapUp_keepConfirm;
+
+  /// No description provided for @wrapUp_notYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not yet'**
+  String get wrapUp_notYet;
 
   /// Film HUD: tooltip/screen-reader label of the speaker button that silences the Sky Story film's music (#345).
   ///
