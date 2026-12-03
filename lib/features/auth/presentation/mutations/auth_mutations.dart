@@ -11,6 +11,8 @@ final resendConfirmationMutation = Mutation<void>();
 final signInWithAppleMutation = Mutation<void>();
 final signInWithGoogleMutation = Mutation<void>();
 final logoutMutation = Mutation<void>();
+final sendPasswordResetMutation = Mutation<void>();
+final updatePasswordMutation = Mutation<void>();
 
 Future<void> runLogin({
   required WidgetRef ref,
@@ -82,6 +84,32 @@ Future<void> runLogout({required WidgetRef ref}) {
   return logoutMutation.run(ref, (tsx) async {
     final repo = tsx.get(authRepositoryProvider);
     (await repo.logout()).fold(
+      (failure) => throw PresentationFailureException(failure),
+      (_) {},
+    );
+  });
+}
+
+Future<void> runSendPasswordReset({
+  required WidgetRef ref,
+  required String email,
+}) {
+  return sendPasswordResetMutation.run(ref, (tsx) async {
+    final repo = tsx.get(authRepositoryProvider);
+    (await repo.sendPasswordReset(email: email)).fold(
+      (failure) => throw PresentationFailureException(failure),
+      (_) {},
+    );
+  });
+}
+
+Future<void> runUpdatePassword({
+  required WidgetRef ref,
+  required String password,
+}) {
+  return updatePasswordMutation.run(ref, (tsx) async {
+    final repo = tsx.get(authRepositoryProvider);
+    (await repo.updatePassword(password: password)).fold(
       (failure) => throw PresentationFailureException(failure),
       (_) {},
     );

@@ -37,8 +37,19 @@ set. Mockup copy showing other numbers is adjusted at implementation.
 ## 2. Auth ✅ — redesigned
 
 - Single screen, segmented toggle Create account | Log in; mono field labels,
-  focus states, password-strength segments; reward-tease card ("first memory earns
-  10 stars"). Supabase email/password unchanged.
+  focus states, password-strength segments. Supabase email/password unchanged.
+  The privacy note and the reward-tease card were removed (#485).
+- **Forgot password (#485):** "Forgot password?" under Log in's password →
+  email (prefilled from Log in) → Supabase reset email → "Check your email",
+  worded "if there's an account" and shown for every address (no account
+  enumeration). The email's link opens the app (`com.leo.storyni://reset-callback`
+  — a custom scheme like the confirmation link; universal links wait for the
+  storyni.app domain) on **Set new password**; the link has signed the user
+  in, the router holds them there until it's saved, then Home. An expired or
+  used link: a message with "Send a new link". Reset email: branded, English
+  and Russian in one (`supabase/templates/recovery.html`).
+- Sign-in providers: email/password, Google, and Sign in with Apple (iOS) —
+  Apple's rule for apps with third-party sign-in is met.
 
 ## 3. Home ✅ — redesigned
 

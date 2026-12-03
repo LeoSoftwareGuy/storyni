@@ -18,7 +18,18 @@ class _FakeAuthRepository implements AuthRepository {
   Stream<AuthLinkFailure> get onAuthLinkFailure => const Stream.empty();
 
   @override
+  Stream<bool> get onPasswordRecovery => const Stream.empty();
+
+  @override
   UserEntity? get currentUser => null;
+
+  @override
+  Future<Either<Failure, void>> sendPasswordReset({required String email}) =>
+      throw UnimplementedError();
+
+  @override
+  Future<Either<Failure, void>> updatePassword({required String password}) =>
+      throw UnimplementedError();
 
   @override
   Future<Either<Failure, UserEntity>> login({

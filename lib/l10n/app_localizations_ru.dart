@@ -63,6 +63,10 @@ class AppLocalizationsRu extends AppLocalizations {
       'Ссылка устарела или уже использована. Если вы уже подтвердили почту, просто войдите.';
 
   @override
+  String get error_passwordResetLink =>
+      'Ссылка для сброса устарела или уже использована. Отправьте себе новую.';
+
+  @override
   String get error_rateLimitedEmail =>
       'Мы отправили слишком много писем. Попробуйте чуть позже.';
 
@@ -183,18 +187,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get auth_strengthStrong => 'Надёжный';
 
   @override
-  String get auth_privacyNote =>
-      'Ваши воспоминания принадлежат только вам, мы ничего не публикуем.';
-
-  @override
-  String auth_rewardTease(String stars) {
-    return 'Первое событие принесёт $stars, а каждый день с заметкой приближает значок «Рассказчик».';
-  }
-
-  @override
-  String get auth_rewardTeaseStars => '10 звёзд';
-
-  @override
   String get auth_or => 'или';
 
   @override
@@ -227,6 +219,51 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get auth_useDifferentEmail => 'Указать другой email';
+
+  @override
+  String get auth_forgotPassword => 'Забыли пароль?';
+
+  @override
+  String get auth_forgotTitleLead => 'Сбросить';
+
+  @override
+  String get auth_forgotTitleEmphasis => 'пароль.';
+
+  @override
+  String get auth_forgotIntro =>
+      'Введите email, с которым вы регистрировались, — мы пришлём ссылку, чтобы задать новый пароль.';
+
+  @override
+  String get auth_sendResetLink => 'Отправить ссылку';
+
+  @override
+  String get auth_checkEmail => 'Проверьте почту';
+
+  @override
+  String auth_resetLinkSent(String email) {
+    return 'Если для $email есть аккаунт Storyni, мы отправили туда ссылку для нового пароля. Откройте её на этом телефоне.';
+  }
+
+  @override
+  String get auth_sendNewLink => 'Отправить новую ссылку';
+
+  @override
+  String get auth_newPasswordTitleLead => 'Придумайте новый';
+
+  @override
+  String get auth_newPasswordTitleEmphasis => 'пароль.';
+
+  @override
+  String get auth_newPasswordIntro => 'Теперь вы будете входить с ним.';
+
+  @override
+  String get auth_newPasswordLabel => 'Новый пароль';
+
+  @override
+  String get auth_saveNewPassword => 'Сохранить пароль';
+
+  @override
+  String get auth_passwordUpdated => 'Пароль обновлён.';
 
   @override
   String get guest_eyebrow => 'Хранитель ваших воспоминаний';

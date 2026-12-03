@@ -8,10 +8,15 @@ abstract interface class AuthRepository {
   Stream<UserEntity?> get onAuthStateChanged;
 
   /// Emits an [AuthLinkFailure] each time an incoming email confirmation
-  /// link fails to produce a session (#157) — expired, already used, or
+  /// link fails — a [PasswordResetLinkFailure] for a reset link (#485) — to produce a session (#157) — expired, already used, or
   /// opened on another device. Such failures never touch
   /// [onAuthStateChanged]: a stale link doesn't sign anyone out.
   Stream<AuthLinkFailure> get onAuthLinkFailure;
+
+  /// `true` while the user arrived through a password reset link and still
+  /// has to choose a new password (#485); the router holds them on the Set
+  /// new password screen until then.
+  Stream<bool> get onPasswordRecovery;
 
   UserEntity? get currentUser;
 
@@ -31,6 +36,13 @@ abstract interface class AuthRepository {
   Future<Either<Failure, void>> resendSignupConfirmation({
     required String email,
   });
+
+  /// Emails a password reset link (#485). Succeeds whether or not an
+  /// account exists for [email], so the screen can't reveal accounts.
+  Future<Either<Failure, void>> sendPasswordReset({required String email});
+
+  /// Saves a new password for the signed-in user (#485).
+  Future<Either<Failure, void>> updatePassword({required String password});
 
   /// Native Sign in with Apple. Resolves to `Right(null)` both on success
   /// and when the user cancels the system sheet — the router already reacts

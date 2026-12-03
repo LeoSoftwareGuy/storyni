@@ -63,6 +63,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'That link has expired or was already used. If you\'ve already confirmed your email, just log in.';
 
   @override
+  String get error_passwordResetLink =>
+      'That reset link has expired or was already used. Send yourself a new one.';
+
+  @override
   String get error_rateLimitedEmail =>
       'We\'ve sent too many emails for now. Please try again in a little while.';
 
@@ -176,18 +180,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get auth_strengthStrong => 'Strong';
 
   @override
-  String get auth_privacyNote =>
-      'Your memories stay yours — nothing is ever published.';
-
-  @override
-  String auth_rewardTease(String stars) {
-    return 'Your first memory earns $stars, and every day you write a note brings the Storyteller badge closer.';
-  }
-
-  @override
-  String get auth_rewardTeaseStars => '10 stars';
-
-  @override
   String get auth_or => 'or';
 
   @override
@@ -220,6 +212,51 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get auth_useDifferentEmail => 'Use a different email';
+
+  @override
+  String get auth_forgotPassword => 'Forgot password?';
+
+  @override
+  String get auth_forgotTitleLead => 'Reset your';
+
+  @override
+  String get auth_forgotTitleEmphasis => 'password.';
+
+  @override
+  String get auth_forgotIntro =>
+      'Enter the email you signed up with and we\'ll send you a link to choose a new password.';
+
+  @override
+  String get auth_sendResetLink => 'Send reset link';
+
+  @override
+  String get auth_checkEmail => 'Check your email';
+
+  @override
+  String auth_resetLinkSent(String email) {
+    return 'If there\'s a Storyni account for $email, we\'ve sent it a link to choose a new password. Open it on this phone.';
+  }
+
+  @override
+  String get auth_sendNewLink => 'Send a new link';
+
+  @override
+  String get auth_newPasswordTitleLead => 'Choose a new';
+
+  @override
+  String get auth_newPasswordTitleEmphasis => 'password.';
+
+  @override
+  String get auth_newPasswordIntro => 'You\'ll use it to log in from now on.';
+
+  @override
+  String get auth_newPasswordLabel => 'New password';
+
+  @override
+  String get auth_saveNewPassword => 'Save password';
+
+  @override
+  String get auth_passwordUpdated => 'Password updated.';
 
   @override
   String get guest_eyebrow => 'Your memory companion';

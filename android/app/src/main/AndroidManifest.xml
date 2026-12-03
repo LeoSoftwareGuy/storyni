@@ -30,13 +30,15 @@
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
-            <!-- Email confirmation deep link (#157); keep in sync with
-                 AppConstants.authRedirectUrl. -->
+            <!-- Email confirmation (#157) and password reset (#485) deep
+                 links; keep in sync with AppConstants.authRedirectUrl and
+                 passwordResetRedirectUrl. -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW"/>
                 <category android:name="android.intent.category.DEFAULT"/>
                 <category android:name="android.intent.category.BROWSABLE"/>
                 <data android:scheme="com.leo.storyni" android:host="login-callback"/>
+                <data android:scheme="com.leo.storyni" android:host="reset-callback"/>
             </intent-filter>
             <!-- supabase_flutter (via app_links) handles incoming links; stop
                  Flutter also pushing them to go_router as routes (#157). -->

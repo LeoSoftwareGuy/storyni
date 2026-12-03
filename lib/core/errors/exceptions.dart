@@ -51,7 +51,13 @@ class SignInCancelledException extends AppException {
 /// than the one that signed up (PKCE keeps the code verifier locally).
 /// Carried on the auth-state stream as an error, not thrown from a call.
 class AuthLinkException extends AppException {
-  const AuthLinkException({required super.message});
+  const AuthLinkException({
+    required super.message,
+    this.isPasswordReset = false,
+  });
+
+  /// The failed link was a password reset link (#485), not a confirmation.
+  final bool isPasswordReset;
 }
 
 /// The user dismissed the native store purchase/restore sheet without

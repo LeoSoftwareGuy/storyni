@@ -51,7 +51,11 @@ class AuthRepositoryImpl implements AuthRepository {
           onError: (Object error, StackTrace st) {
             if (error is! AuthLinkException) return;
             debugPrint('Auth link failed: ${error.message}');
-            controller.add(const AuthLinkFailure());
+            controller.add(
+              error.isPasswordReset
+                  ? const PasswordResetLinkFailure()
+                  : const AuthLinkFailure(),
+            );
           },
         );
       },
@@ -59,6 +63,9 @@ class AuthRepositoryImpl implements AuthRepository {
     );
     return controller.stream;
   }
+
+  @override
+  Stream<bool> get onPasswordRecovery => _remote.onPasswordRecovery;
 
   @override
   UserEntity? get currentUser => _remote.currentUser;
@@ -122,6 +129,34 @@ class AuthRepositoryImpl implements AuthRepository {
   }) async {
     try {
       await _remote.resendSignupConfirmation(email: email);
+      return const Right(null);
+    } on RateLimitedException catch (e) {
+      return Left(
+        RateLimitedFailure(
+          retryAfterSeconds: e.retryAfterSeconds,
+          isEmailQuota: e.isEmailQuota,
+        ),
+      );
+    } on AuthenticationException catch (e) {
+      return Left(AuthenticationFailure(message: e.message));
+    } on NetworkException {
+      return const Left(NetworkFailure());
+    } on AppException catch (e) {
+      return Left(UnknownFailure(message: e.message));
+    }
+  }
+
+  @override
+  Future<Either<Failure, void>> sendPasswordReset({required String email}) =>
+      _runVoid(() => _remote.sendPasswordReset(email: email));
+
+  @override
+  Future<Either<Failure, void>> updatePassword({required String password}) =>
+      _runVoid(() => _remote.updatePassword(password: password));
+
+  Future<Either<Failure, void>> _runVoid(Future<void> Function() call) async {
+    try {
+      await call();
       return const Right(null);
     } on RateLimitedException catch (e) {
       return Left(

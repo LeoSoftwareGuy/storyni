@@ -1,0 +1,59 @@
+<!--
+  Storyni password reset email (#485). Local: wired in supabase/config.toml
+  ([auth.email.template.recovery]). Hosted: paste into Dashboard → Auth →
+  Emails → Reset password (subject in config.toml), or `supabase config push`.
+  One email in English and Russian: Supabase picks a template per project,
+  not per user, and the app language isn't stored on the auth user.
+  The balloon is drawn with CSS (no hosted image yet — no domain); clients
+  without border-radius show a plain orange block.
+-->
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Storyni</title>
+  </head>
+  <body style="margin:0;padding:0;background:#0C0F27;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#0C0F27;">
+      <tr>
+        <td align="center" style="padding:40px 16px;">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;background:#131736;border:1px solid #1D2248;border-radius:16px;">
+            <tr>
+              <td align="center" style="padding:36px 28px 8px;">
+                <!-- Hot-air balloon: envelope, ropes, basket. -->
+                <div style="width:44px;height:52px;margin:0 auto;background:#F29520;background-image:linear-gradient(160deg,#F2A65A 0%,#F29520 55%,#E0701A 100%);border-radius:50% 50% 46% 46% / 58% 58% 42% 42%;"></div>
+                <div style="width:18px;height:8px;margin:0 auto;border-left:1px solid #AEACB7;border-right:1px solid #AEACB7;"></div>
+                <div style="width:16px;height:9px;margin:0 auto;background:#8A5A2B;border-radius:2px 2px 4px 4px;"></div>
+                <div style="font-family:Georgia,'Times New Roman',serif;font-size:28px;line-height:1.2;color:#FBFAF6;padding-top:14px;">Storyni</div>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:20px 28px 4px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#AEACB7;font-size:15px;line-height:1.55;">
+                <p style="margin:0 0 6px;font-family:Georgia,'Times New Roman',serif;font-size:21px;color:#FBFAF6;">Reset your password</p>
+                <p style="margin:0 0 20px;">Someone (hopefully you) asked to reset the Storyni password for {{ .Email }}. Open this email <strong style="color:#FBFAF6;">on your phone</strong> and tap the button to choose a new one.</p>
+              </td>
+            </tr>
+            <tr>
+              <td align="center" style="padding:0 28px 8px;">
+                <a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#F29520;color:#0C0F27;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;font-weight:600;text-decoration:none;padding:14px 28px;border-radius:12px;">Choose a new password · Новый пароль</a>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:20px 28px 4px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#AEACB7;font-size:15px;line-height:1.55;">
+                <p style="margin:0 0 6px;font-family:Georgia,'Times New Roman',serif;font-size:21px;color:#FBFAF6;">Сброс пароля</p>
+                <p style="margin:0 0 20px;">Кто-то (надеемся, вы) запросил сброс пароля Storyni для {{ .Email }}. Откройте это письмо <strong style="color:#FBFAF6;">на телефоне</strong> и нажмите кнопку выше, чтобы задать новый пароль.</p>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:0 28px 32px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#6D6D7A;font-size:13px;line-height:1.5;border-top:1px solid #1D2248;">
+                <p style="margin:18px 0 0;">The link works once and expires in an hour. If you didn't ask for this, ignore this email — your password stays the same.</p>
+                <p style="margin:8px 0 0;">Ссылка одноразовая и действует час. Если вы ничего не запрашивали, просто проигнорируйте письмо — пароль не изменится.</p>
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>

@@ -36,6 +36,7 @@
   "error_freeTierPhotos": "Free plan is limited to 40 photos per memory. Upgrade to Pro for unlimited photos.",
   "error_questPlanningClosed": "This memory was logged after the trip ended, so there's nothing to plan.",
   "error_authLink": "That link has expired or was already used. If you've already confirmed your email, just log in.",
+  "error_passwordResetLink": "That reset link has expired or was already used. Send yourself a new one.",
   "error_rateLimitedEmail": "We've sent too many emails for now. Please try again in a little while.",
   "error_rateLimited": "Too many attempts. Please wait a bit and try again.",
   "error_rateLimitedSeconds": "{count, plural, =1{Too many attempts. Please wait 1 second and try again.} other{Too many attempts. Please wait {count} seconds and try again.}}",
@@ -101,17 +102,6 @@
   "auth_strengthWeak": "Weak",
   "auth_strengthGood": "Good",
   "auth_strengthStrong": "Strong",
-  "auth_privacyNote": "Your memories stay yours — nothing is ever published.",
-  "auth_rewardTease": "Your first memory earns {stars}, and every day you write a note brings the Storyteller badge closer.",
-  "@auth_rewardTease": {
-    "description": "{stars} is auth_rewardTeaseStars, shown highlighted.",
-    "placeholders": {
-      "stars": {
-        "type": "String"
-      }
-    }
-  },
-  "auth_rewardTeaseStars": "10 stars",
   "auth_or": "or",
   "@auth_or": {
     "description": "Divider between the form and social sign-in."
@@ -143,6 +133,28 @@
   "auth_resendEmail": "Resend email",
   "auth_sentAgain": "Sent again ✓",
   "auth_useDifferentEmail": "Use a different email",
+  "auth_forgotPassword": "Forgot password?",
+  "auth_forgotTitleLead": "Reset your",
+  "auth_forgotTitleEmphasis": "password.",
+  "auth_forgotIntro": "Enter the email you signed up with and we'll send you a link to choose a new password.",
+  "auth_sendResetLink": "Send reset link",
+  "auth_checkEmail": "Check your email",
+  "auth_resetLinkSent": "If there's a Storyni account for {email}, we've sent it a link to choose a new password. Open it on this phone.",
+  "@auth_resetLinkSent": {
+    "description": "Shown for every address, so it must not say whether an account exists (#485).",
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "auth_sendNewLink": "Send a new link",
+  "auth_newPasswordTitleLead": "Choose a new",
+  "auth_newPasswordTitleEmphasis": "password.",
+  "auth_newPasswordIntro": "You'll use it to log in from now on.",
+  "auth_newPasswordLabel": "New password",
+  "auth_saveNewPassword": "Save password",
+  "auth_passwordUpdated": "Password updated.",
   "guest_eyebrow": "Your memory companion",
   "@guest_eyebrow": {
     "description": "Mono eyebrow, uppercased in code. @maxLength 26"

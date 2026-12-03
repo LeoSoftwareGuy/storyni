@@ -6,8 +6,11 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../film_debug_flags.dart';
 import '../../../features/auth/presentation/controllers/auth_controller.dart';
 import '../../../features/auth/presentation/controllers/auth_state.dart';
+import '../../../features/auth/presentation/controllers/password_recovery_controller.dart';
 import '../../../features/auth/presentation/pages/auth_page.dart';
+import '../../../features/auth/presentation/pages/forgot_password_page.dart';
 import '../../../features/auth/presentation/pages/guest_landing_page.dart';
+import '../../../features/auth/presentation/pages/set_new_password_page.dart';
 import '../../../features/auth/presentation/pages/splash_page.dart';
 import '../../../features/bonus/presentation/pages/bonus_empty_state_page.dart';
 import '../../../features/bonus/presentation/pages/bonus_tasks_page.dart';
@@ -39,6 +42,10 @@ GoRouter router(Ref ref) {
   ref.onDispose(authRefresh.dispose);
 
   ref.listen<AuthState>(authControllerProvider, (_, _) => authRefresh.value++);
+  ref.listen<bool>(
+    passwordRecoveryControllerProvider,
+    (_, _) => authRefresh.value++,
+  );
 
   return GoRouter(
     initialLocation: RoutePaths.splash,
@@ -47,14 +54,25 @@ GoRouter router(Ref ref) {
       final status = ref.read(authControllerProvider).status;
       final loc = state.matchedLocation;
       final isSplash = loc == RoutePaths.splash;
-      final isAuthRoute = loc == RoutePaths.login || loc == RoutePaths.signup;
+      final isAuthRoute =
+          loc == RoutePaths.login ||
+          loc == RoutePaths.signup ||
+          loc == RoutePaths.forgotPassword;
       final isGuestLanding = loc == RoutePaths.guestLanding;
+      final isResetPassword = loc == RoutePaths.resetPassword;
 
       if (status == AuthStatus.unknown) {
         return isSplash ? null : RoutePaths.splash;
       }
       if (status == AuthStatus.authenticated) {
-        if (isSplash || isAuthRoute || isGuestLanding) return RoutePaths.home;
+        // A reset link signs the user in; they stay on Set new password
+        // until it is saved (#485).
+        if (ref.read(passwordRecoveryControllerProvider)) {
+          return isResetPassword ? null : RoutePaths.resetPassword;
+        }
+        if (isSplash || isAuthRoute || isGuestLanding || isResetPassword) {
+          return RoutePaths.home;
+        }
         return null;
       }
       // unauthenticated
@@ -83,6 +101,18 @@ GoRouter router(Ref ref) {
         name: RouteNames.signup,
         builder: (context, state) =>
             const AuthPage(initialMode: AuthMode.signup),
+      ),
+      GoRoute(
+        path: RoutePaths.forgotPassword,
+        name: RouteNames.forgotPassword,
+        builder: (context, state) => ForgotPasswordPage(
+          initialEmail: state.uri.queryParameters[RouteQuery.email],
+        ),
+      ),
+      GoRoute(
+        path: RoutePaths.resetPassword,
+        name: RouteNames.resetPassword,
+        builder: (context, state) => const SetNewPasswordPage(),
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navShell) =>
