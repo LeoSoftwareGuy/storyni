@@ -6,15 +6,15 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/config/router/route_constants.dart';
 import '../../../../core/errors/failure_message.dart';
 import '../../../../core/l10n/context_l10n.dart';
-import '../../../../core/l10n/inline_placeholder.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
-import '../../../../core/widgets/dashed_rrect_border.dart';
 import '../../../../core/widgets/show_error_snackbar.dart';
 import '../mutations/auth_mutations.dart';
+import '../widgets/auth_back_link.dart';
 import '../widgets/auth_text_field.dart';
+import '../widgets/auth_title.dart';
 import '../widgets/confirm_email_card.dart';
 import '../widgets/password_strength_meter.dart';
 import '../widgets/social_sign_in_buttons.dart';
@@ -131,6 +131,14 @@ class _AuthPageState extends ConsumerState<AuthPage> {
     });
   }
 
+  void _openForgotPassword() {
+    final email = _email.text.trim();
+    context.pushNamed(
+      RouteNames.forgotPassword,
+      queryParameters: {if (email.isNotEmpty) RouteQuery.email: email},
+    );
+  }
+
   void _useDifferentEmail() => setState(() => _pendingConfirmationEmail = null);
 
   @override
@@ -155,25 +163,13 @@ class _AuthPageState extends ConsumerState<AuthPage> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const SizedBox(height: AppSpacing.sm),
-              _BackLink(
+              AuthBackLink(
                 onTap: () => context.goNamed(RouteNames.guestLanding),
               ),
               const SizedBox(height: AppSpacing.xl),
-              Text(
-                context.l10n.auth_titleLead,
-                style: AppTypography.screenTitle.copyWith(
-                  fontSize: 32,
-                  height: 1.15,
-                ),
-              ),
-              Text(
-                context.l10n.auth_titleEmphasis,
-                style: AppTypography.screenTitle.copyWith(
-                  fontSize: 32,
-                  height: 1.15,
-                  fontStyle: FontStyle.italic,
-                  color: AppColors.primaryLight,
-                ),
+              AuthTitle(
+                lead: context.l10n.auth_titleLead,
+                emphasis: context.l10n.auth_titleEmphasis,
               ),
               const SizedBox(height: AppSpacing.xl),
               if (pendingEmail != null)
@@ -223,6 +219,15 @@ class _AuthPageState extends ConsumerState<AuthPage> {
                             : TextInputAction.done,
                         validator: _validatePassword,
                       ),
+                      if (!_isSignup)
+                        Align(
+                          alignment: Alignment.centerRight,
+                          child: TextButton(
+                            key: const Key('forgot-password-link'),
+                            onPressed: _openForgotPassword,
+                            child: Text(context.l10n.auth_forgotPassword),
+                          ),
+                        ),
                       if (_isSignup)
                         ListenableBuilder(
                           listenable: _password,
@@ -240,7 +245,11 @@ class _AuthPageState extends ConsumerState<AuthPage> {
                           validator: _validateConfirmPassword,
                         ),
                       ],
-                      const SizedBox(height: AppSpacing.lg),
+                      // In log-in mode the Forgot password link above
+                      // already spaces the button.
+                      SizedBox(
+                        height: _isSignup ? AppSpacing.lg : AppSpacing.xs,
+                      ),
                       SizedBox(
                         width: double.infinity,
                         child: ElevatedButton(
@@ -269,48 +278,9 @@ class _AuthPageState extends ConsumerState<AuthPage> {
                 const SizedBox(height: AppSpacing.lg),
                 const SocialSignInButtons(),
               ],
-              const SizedBox(height: AppSpacing.base),
-              Center(
-                child: Text(
-                  context.l10n.auth_privacyNote,
-                  textAlign: TextAlign.center,
-                  style: AppTypography.caption.copyWith(letterSpacing: 0),
-                ),
-              ),
-              const SizedBox(height: AppSpacing.lg),
-              const _RewardTeaseCard(),
               const SizedBox(height: AppSpacing.xl),
             ],
           ),
-        ),
-      ),
-    );
-  }
-}
-
-class _BackLink extends StatelessWidget {
-  const _BackLink({required this.onTap});
-
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: AppRadius.badgeRadius,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Icon(
-              Icons.arrow_back,
-              size: 16,
-              color: AppColors.textSecondary,
-            ),
-            const SizedBox(width: AppSpacing.xs),
-            Text(context.l10n.common_back, style: AppTypography.chipLabel),
-          ],
         ),
       ),
     );
@@ -386,63 +356,6 @@ class _ModeSegment extends StatelessWidget {
             fontSize: 13,
             color: selected ? AppColors.background : AppColors.textSecondary,
           ),
-        ),
-      ),
-    );
-  }
-}
-
-class _RewardTeaseCard extends StatelessWidget {
-  const _RewardTeaseCard();
-
-  @override
-  Widget build(BuildContext context) {
-    final tease = splitAroundPlaceholder(context.l10n.auth_rewardTease);
-    return DashedRRectBorder(
-      color: AppColors.tint(AppColors.textPrimary, .28),
-      borderRadius: AppRadius.cardRadius,
-      child: Container(
-        padding: const EdgeInsets.all(AppSpacing.md),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Container(
-              width: 34,
-              height: 34,
-              alignment: Alignment.center,
-              decoration: const BoxDecoration(
-                color: AppColors.primaryTint,
-                borderRadius: AppRadius.badgeRadius,
-              ),
-              child: Text(
-                '✦',
-                style: AppTypography.bodyInput.copyWith(
-                  color: AppColors.primary,
-                ),
-              ),
-            ),
-            const SizedBox(width: AppSpacing.md),
-            Expanded(
-              child: RichText(
-                text: TextSpan(
-                  style: AppTypography.chipLabel.copyWith(
-                    color: AppColors.textSecondary,
-                  ),
-                  children: [
-                    TextSpan(text: tease.before),
-                    TextSpan(
-                      text: context.l10n.auth_rewardTeaseStars,
-                      style: AppTypography.chipLabel.copyWith(
-                        color: AppColors.primary,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    TextSpan(text: tease.after),
-                  ],
-                ),
-              ),
-            ),
-          ],
         ),
       ),
     );

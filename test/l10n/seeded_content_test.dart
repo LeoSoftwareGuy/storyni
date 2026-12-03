@@ -151,7 +151,6 @@ void main() {
         currentValue: 0,
       );
       expect(achievementTitle(_ru, a), 'Рассказчик');
-      expect(_ru.auth_rewardTease('X'), contains('«Рассказчик»'));
     });
   });
 

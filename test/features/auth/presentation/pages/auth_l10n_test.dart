@@ -67,7 +67,6 @@ void main() {
       expect(find.text('Начните свою'), findsOneWidget);
       expect(find.text('ИМЯ'), findsOneWidget);
       expect(find.text('Создать аккаунт'), findsOneWidget);
-      expect(find.textContaining('10 звёзд', findRichText: true), findsWidgets);
       expect(find.text('Продолжить с Google'), findsOneWidget);
 
       await tester.tap(find.text('Создать аккаунт'));

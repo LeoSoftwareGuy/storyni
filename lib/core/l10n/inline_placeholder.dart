@@ -2,7 +2,7 @@
 /// placeholder can be styled on its own (bold email, highlighted "10 stars")
 /// while translators stay free to move it anywhere in the sentence (#220).
 ///
-/// [message] is the generated l10n getter, e.g. `l10n.auth_rewardTease`.
+/// [message] is the generated l10n getter, e.g. `l10n.auth_resetLinkSent`.
 ({String before, String after}) splitAroundPlaceholder(
   String Function(String placeholder) message,
 ) {
