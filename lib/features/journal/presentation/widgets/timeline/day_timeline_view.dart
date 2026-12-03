@@ -82,8 +82,10 @@ class DayTimelineView extends StatelessWidget {
       TimelineLater() => TimelineDivider(label: l10n.timeline_later),
       TimelinePhotoRow(:final photos, :final isLater) => TimelineRailRow(
         key: ValueKey('timeline-photo-row-${photos.first.id}'),
+        // Not taken on this day (#483): no date or time, as a backfilled
+        // note.
         label: isLater
-            ? L10nDates.dayMonth(locale).format(photoTimeOf(photos.first))
+            ? l10n.photo_addedLater.toUpperCase()
             : clock.format(photoTimeOf(photos.first)),
         isNote: false,
         child: TimelinePhotoGroup(

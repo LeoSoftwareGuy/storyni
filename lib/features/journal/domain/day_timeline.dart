@@ -22,7 +22,8 @@ class TimelinePhotoRow extends TimelineEntry {
 
   final List<PhotoEntity> photos;
 
-  /// Taken (or added) after the day's night was over — see [TimelineLater].
+  /// Added to this day but not taken on it (#483: `isAddedLater`) — shown
+  /// after [TimelineLater] as "added later", with no date or time.
   final bool isLater;
 
   DateTime get time => photoTimeOf(photos.first);
@@ -66,7 +67,12 @@ bool isAfterDayOver(DateTime at, DateTime day) {
 /// The day's rows, oldest first (spec §2): photos and notes by time — a
 /// photo first on a tie — photos grouped while ≤ [photoRowGap] apart with
 /// no note between, a divider before the first item after midnight, and
-/// anything from after the day was over at the end, after [TimelineLater].
+/// anything from after the day was over — or a photo not taken on it at
+/// all (#483) — at the end, after [TimelineLater].
+///
+/// Times are compared as the clock times shown (#482: a photo on the
+/// phone's clock was compared as an instant against photos on their
+/// place's clock, so 10:58 could sort after 18:28).
 List<TimelineEntry> buildDayTimeline({
   required DateTime day,
   required List<PhotoEntity> photos,
@@ -74,11 +80,13 @@ List<TimelineEntry> buildDayTimeline({
 }) {
   final items = <_Item>[];
   for (final p in photos) {
-    final at = photoTimeOf(p);
-    items.add(_Item(at, photo: p, isLater: isAfterDayOver(at, day)));
+    final at = _shown(photoTimeOf(p));
+    items.add(
+      _Item(at, photo: p, isLater: p.isAddedLater || isAfterDayOver(at, day)),
+    );
   }
   for (final n in notes) {
-    final at = n.localTakenAt;
+    final at = _shown(n.localTakenAt);
     // A backfilled note (#468) goes to the end of its day too.
     items.add(
       _Item(at, note: n, isLater: n.isBackfilled || isAfterDayOver(at, day)),
@@ -173,6 +181,20 @@ DateTime dayForNewItem({
   final today = DateTime(now.year, now.month, now.day);
   return selected == logical || selected == today ? logical : selected;
 }
+
+/// [local]'s clock fields as one comparable value: `placeTime` returns
+/// UTC-flagged fields on a place's clock, or a phone-local [DateTime] —
+/// comparing those two kinds directly compares instants, not the times
+/// shown.
+DateTime _shown(DateTime local) => DateTime.utc(
+  local.year,
+  local.month,
+  local.day,
+  local.hour,
+  local.minute,
+  local.second,
+  local.millisecond,
+);
 
 class _Item {
   _Item(this.at, {this.photo, this.note, required this.isLater});

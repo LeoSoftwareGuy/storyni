@@ -87,6 +87,19 @@ class FakePhotoRepository implements PhotoRepository {
     filmPickCalls.add((photoId, pick));
     return setFilmPickResult ?? Right(DateTime.utc(2026, 7, 1));
   }
+
+  Either<Failure, Unit>? setPhotoTimeResult;
+  final photoTimeCalls = <(String, DateTime, int)>[];
+
+  @override
+  Future<Either<Failure, Unit>> setPhotoTime({
+    required String photoId,
+    required DateTime takenAt,
+    required int utcOffsetMinutes,
+  }) async {
+    photoTimeCalls.add((photoId, takenAt, utcOffsetMinutes));
+    return setPhotoTimeResult ?? const Right(unit);
+  }
 }
 
 PhotoEntity buildPhotoEntity({
@@ -103,6 +116,7 @@ PhotoEntity buildPhotoEntity({
   DateTime? createdAt,
   FilmPick filmPick = FilmPick.auto,
   DateTime? filmPickSetAt,
+  int? utcOffsetMinutes,
 }) {
   return PhotoEntity(
     id: id,
@@ -118,5 +132,6 @@ PhotoEntity buildPhotoEntity({
     imageUrl: imageUrl,
     filmPick: filmPick,
     filmPickSetAt: filmPickSetAt,
+    utcOffsetMinutes: utcOffsetMinutes,
   );
 }

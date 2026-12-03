@@ -64,6 +64,7 @@ class JournalPage extends ConsumerWidget {
     ref.listen<MutationState<dynamic>>(updateNoteMutation, showFailure);
     ref.listen<MutationState<dynamic>>(deleteNoteMutation, showFailure);
     ref.listen<MutationState<dynamic>>(setNoteTimeMutation, showFailure);
+    ref.listen<MutationState<dynamic>>(setPhotoTimeMutation, showFailure);
     // Covers a failed delete of a day's last photo — the viewer has already
     // closed by then, so it can't show the error itself (#165).
     ref.listen<MutationState<void>>(deletePhotoMutation, (previous, next) {
@@ -293,10 +294,57 @@ class _JournalContentState extends ConsumerState<_JournalContent> {
       photo: photo,
       use24h: MediaQuery.alwaysUse24HourFormatOf(context),
     );
-    if (!mounted || action != PhotoAction.delete) return;
-    if (await DeletePhotoSheet.confirm(context) && mounted) {
-      _deletePhoto(photo);
+    if (!mounted) return;
+    switch (action) {
+      case PhotoAction.editTime:
+        await _editPhotoTime(photo);
+      case PhotoAction.delete:
+        if (await DeletePhotoSheet.confirm(context) && mounted) {
+          _deletePhoto(photo);
+        }
+      case null:
+        break;
     }
+  }
+
+  /// "Edit time" on a photo (#483), as on a note (#468): when it happened
+  /// on its own Journal day, at the offset of that day's other photos. An
+  /// "added later" photo then takes its place in the day.
+  Future<void> _editPhotoTime(PhotoEntity photo) async {
+    final day = photo.dayDate;
+    if (day == null) return;
+    final local = photo.localTime;
+    final picked = await showTimePicker(
+      context: context,
+      initialTime: photo.isAddedLater
+          ? const TimeOfDay(hour: 12, minute: 0)
+          : TimeOfDay(hour: local.hour, minute: local.minute),
+    );
+    if (picked == null || !mounted) return;
+    final offset = noteOffsetForDay(
+      day: day,
+      photos: [
+        for (final p in _state.photos)
+          if (p.id != photo.id && !p.isAddedLater) p,
+      ],
+      zone: _state.trip.timeZone,
+      fallbackMinutes: DateTime.now().timeZoneOffset.inMinutes,
+    );
+    unawaited(
+      // Failures surface via the setPhotoTimeMutation listener.
+      runSetPhotoTime(
+        ref: ref,
+        tripId: _tripId,
+        photoId: photo.id,
+        takenAt: noteInstantOn(
+          day: day,
+          hour: picked.hour,
+          minute: picked.minute,
+          offsetMinutes: offset,
+        ),
+        utcOffsetMinutes: offset,
+      ).then((_) {}, onError: (Object _) {}),
+    );
   }
 
   /// The tile folds away first, as a deleted note does (#407); then the

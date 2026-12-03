@@ -173,10 +173,23 @@ class AppBottomBarTab extends StatelessWidget {
 /// Photo · Note bar look the same — blurred surface, radius 22, hairline
 /// border.
 class AppBottomBarSurface extends StatelessWidget {
-  const AppBottomBarSurface({required this.child, this.padding, super.key});
+  const AppBottomBarSurface({
+    required this.child,
+    this.padding,
+    this.glass = false,
+    super.key,
+  });
 
   final Widget child;
   final EdgeInsetsGeometry? padding;
+
+  /// The Journal's capture capsule (#483): a frosted, more see-through
+  /// pill floating over the photos — the same surface colour and border,
+  /// tinted enough that icons and labels read over bright photos.
+  final bool glass;
+
+  /// How much of the surface colour a [glass] capsule keeps.
+  static const double glassFill = .74;
 
   /// A tab's / action's label under its icon.
   static TextStyle labelStyle(Color color) => AppTypography.buttonLabel
@@ -184,20 +197,37 @@ class AppBottomBarSurface extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ClipRRect(
-      borderRadius: AppRadius.mediaRadius,
+    final radius = glass ? AppRadius.pillRadius : AppRadius.mediaRadius;
+    final blur = glass ? 24.0 : 14.0;
+    final surface = ClipRRect(
+      borderRadius: radius,
       child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
+        filter: ImageFilter.blur(sigmaX: blur, sigmaY: blur),
         child: Container(
           padding: padding,
           decoration: BoxDecoration(
-            color: AppColors.tint(AppColors.surface, .92),
+            color: AppColors.tint(AppColors.surface, glass ? glassFill : .92),
             border: Border.all(color: AppColors.surfaceBorder),
-            borderRadius: AppRadius.mediaRadius,
+            borderRadius: radius,
           ),
           child: child,
         ),
       ),
+    );
+    if (!glass) return surface;
+    // Lifted off the page, as it floats over the day's photos.
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: radius,
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.tint(AppColors.background, .35),
+            blurRadius: 18,
+            offset: const Offset(0, 6),
+          ),
+        ],
+      ),
+      child: surface,
     );
   }
 }

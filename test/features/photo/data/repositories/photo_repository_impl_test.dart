@@ -39,6 +39,18 @@ class _FakePhotoRemoteDataSource implements PhotoRemoteDataSource {
     return DateTime.utc(2026, 7, 1, 12);
   }
 
+  final photoTimes = <(String, DateTime, int)>[];
+
+  @override
+  Future<void> setPhotoTime({
+    required String photoId,
+    required DateTime takenAt,
+    required int utcOffsetMinutes,
+  }) async {
+    if (exception != null) throw exception!;
+    photoTimes.add((photoId, takenAt, utcOffsetMinutes));
+  }
+
   @override
   Future<void> deletePhotoRow(String id) async {
     calls.add('row:$id');
@@ -259,6 +271,37 @@ void main() {
 
       expect(result.isRight(), isTrue);
       expect(remote.rows, isEmpty);
+    });
+  });
+
+  group('PhotoRepositoryImpl.setPhotoTime (#483)', () {
+    test('passes the time and offset through', () async {
+      final remote = _FakePhotoRemoteDataSource();
+      final repo = PhotoRepositoryImpl(remote: remote);
+      final at = DateTime.utc(2026, 7, 13, 9, 30);
+
+      final result = await repo.setPhotoTime(
+        photoId: 'p1',
+        takenAt: at,
+        utcOffsetMinutes: 60,
+      );
+
+      expect(result, const Right<Failure, Unit>(unit));
+      expect(remote.photoTimes, [('p1', at, 60)]);
+    });
+
+    test('maps a network error to NetworkFailure', () async {
+      final remote = _FakePhotoRemoteDataSource()
+        ..exception = const NetworkException();
+      final repo = PhotoRepositoryImpl(remote: remote);
+
+      final result = await repo.setPhotoTime(
+        photoId: 'p1',
+        takenAt: DateTime.utc(2026, 7, 13),
+        utcOffsetMinutes: 0,
+      );
+
+      expect(result, const Left<Failure, Unit>(NetworkFailure()));
     });
   });
 

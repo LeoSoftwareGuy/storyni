@@ -1200,6 +1200,94 @@ void main() {
     });
   });
 
+  group('a photo added to another day (#483)', () {
+    Future<FakePhotoRepository> pumpDay(WidgetTester tester) async {
+      final tripRepo = FakeTripRepository()
+        ..tripCardResult = Right(
+          buildTripCard(id: 't1', startDate: _today, endDate: _today),
+        );
+      final photoRepo = FakePhotoRepository()
+        ..photosResult = Right([
+          buildPhotoEntity(
+            id: 'p1',
+            dayDate: _today,
+            takenAt: DateTime(_today.year, _today.month, _today.day, 9),
+          ),
+          // Taken a year before, added to today.
+          buildPhotoEntity(
+            id: 'old',
+            dayDate: _today,
+            takenAt: DateTime(_today.year - 1, _today.month, _today.day, 15),
+          ),
+        ]);
+      await _pump(
+        tester,
+        tripRepo: tripRepo,
+        photoRepo: photoRepo,
+        noteRepo: FakeJournalNoteRepository(),
+      );
+      await tester.pumpAndSettle();
+      await tester.dragUntilVisible(
+        find.byKey(const Key('timeline-photo-old')),
+        find.byKey(const Key('journal-content-list')),
+        const Offset(0, -200),
+      );
+      return photoRepo;
+    }
+
+    testWidgets('shows "added later" at the end of the day, no date', (
+      tester,
+    ) async {
+      await pumpDay(tester);
+
+      expect(find.text('LATER'), findsOneWidget);
+      expect(find.text('ADDED LATER'), findsOneWidget);
+      expect(find.text('3:00 PM'), findsNothing);
+      final later = tester.getTopLeft(find.text('ADDED LATER')).dy;
+      final morning = tester.getTopLeft(find.text('9:00 AM')).dy;
+      expect(later, greaterThan(morning));
+    });
+
+    testWidgets('long-press → Edit time sets when it happened on its day', (
+      tester,
+    ) async {
+      final photoRepo = await pumpDay(tester);
+
+      await tester.longPress(find.byKey(const Key('timeline-photo-old')));
+      await tester.pumpAndSettle();
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('photo-sheet-preview')),
+          matching: find.text('added later'),
+        ),
+        findsOneWidget,
+      );
+      await tester.tap(find.byKey(const Key('photo-sheet-edit-time')));
+      await tester.pumpAndSettle();
+      // The picker starts at noon for a photo with no time on its day.
+      await tester.tap(find.text('OK'));
+      await tester.pumpAndSettle();
+
+      final offset = DateTime.now().timeZoneOffset.inMinutes;
+      expect(photoRepo.photoTimeCalls, [
+        (
+          'old',
+          DateTime.utc(
+            _today.year,
+            _today.month,
+            _today.day,
+            12,
+          ).subtract(Duration(minutes: offset)),
+          offset,
+        ),
+      ]);
+      // Now a real time on its day, in its place.
+      expect(find.text('ADDED LATER'), findsNothing);
+      expect(find.text('LATER'), findsNothing);
+      expect(find.text('12:00 PM'), findsOneWidget);
+    });
+  });
+
   group('long-press on a timeline photo (#424)', () {
     Future<FakePhotoRepository> pumpDay(
       WidgetTester tester, {

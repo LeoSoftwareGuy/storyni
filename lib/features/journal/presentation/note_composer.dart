@@ -79,10 +79,13 @@ NotePhotoAttachment notePhotoAttachment(
   final caption = photo.caption?.trim();
   return NotePhotoAttachment(
     photo: photo,
-    time: L10nDates.clock(
-      context.l10n.localeName,
-      use24h: MediaQuery.alwaysUse24HourFormatOf(context),
-    ).format(photoTimeOf(photo)),
+    // Not taken on its day (#483): no time.
+    time: photo.isAddedLater
+        ? context.l10n.photo_addedLater
+        : L10nDates.clock(
+            context.l10n.localeName,
+            use24h: MediaQuery.alwaysUse24HourFormatOf(context),
+          ).format(photoTimeOf(photo)),
     line: caption != null && caption.isNotEmpty ? caption : photo.placeText,
   );
 }

@@ -44,6 +44,7 @@ abstract class DBFunctions {
   static const checkAchievements = 'check_achievements';
   static const deletePhoto = 'delete_photo';
   static const setJournalNoteTime = 'set_journal_note_time';
+  static const setPhotoTime = 'set_photo_time';
 }
 
 /// Deno edge functions, invoked via `SupabaseClient.functions.invoke` rather

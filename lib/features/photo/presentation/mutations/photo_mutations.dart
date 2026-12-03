@@ -22,6 +22,7 @@ const _freeTierPhotoLimit = 40;
 final addPhotoMutation = Mutation<PhotoEntity>();
 final deletePhotoMutation = Mutation<void>();
 final setFilmPickMutation = Mutation<void>();
+final setPhotoTimeMutation = Mutation<void>();
 
 /// Reads EXIF, compresses, uploads, inserts the row, and awards ✦2.
 ///
@@ -198,6 +199,35 @@ Future<void> runSetFilmPick({
             .get(globalEventBusProvider)
             .add(FilmPhotosChangedDispatched(tripId: tripId));
       },
+    );
+  });
+}
+
+/// "Edit time" (#483): when a photo happened on its own Journal day (or
+/// that night before 08:00). An "added later" photo then takes its place
+/// in the day, and the films read it as a real time. Applied once saved.
+Future<void> runSetPhotoTime({
+  required WidgetRef ref,
+  required String tripId,
+  required String photoId,
+  required DateTime takenAt,
+  required int utcOffsetMinutes,
+}) {
+  return setPhotoTimeMutation.run(ref, (tsx) async {
+    final repo = tsx.get(photoRepositoryProvider);
+    final controller = tsx.get(journalControllerProvider(tripId).notifier);
+    final result = await repo.setPhotoTime(
+      photoId: photoId,
+      takenAt: takenAt,
+      utcOffsetMinutes: utcOffsetMinutes,
+    );
+    result.fold(
+      (failure) => throw PresentationFailureException(failure),
+      (_) => controller.applyPhotoTime(
+        photoId,
+        takenAt: takenAt,
+        utcOffsetMinutes: utcOffsetMinutes,
+      ),
     );
   });
 }

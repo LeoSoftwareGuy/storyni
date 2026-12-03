@@ -62,4 +62,21 @@ void main() {
       DateTime(2026, 4, 18),
     );
   });
+
+  group('photoFitsDay (#483)', () {
+    final day = DateTime(2026, 7, 13);
+
+    test('taken that day, or the night after before 08:00', () {
+      expect(photoFitsDay(DateTime(2026, 7, 13, 0, 5), day), isTrue);
+      expect(photoFitsDay(DateTime(2026, 7, 13, 23, 59), day), isTrue);
+      expect(photoFitsDay(DateTime(2026, 7, 14, 7, 59), day), isTrue);
+    });
+
+    test('the next morning from 08:00, the evening before, or months off: '
+        'no', () {
+      expect(photoFitsDay(DateTime(2026, 7, 14, 8), day), isFalse);
+      expect(photoFitsDay(DateTime(2026, 7, 12, 23), day), isFalse);
+      expect(photoFitsDay(DateTime(2026, 11, 2, 12), day), isFalse);
+    });
+  });
 }

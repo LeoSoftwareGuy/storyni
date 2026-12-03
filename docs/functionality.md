@@ -151,7 +151,8 @@ set. Mockup copy showing other numbers is adjusted at implementation.
   the card drops in with one orange glow; a deleted one folds away (#407;
   crossfades under reduced motion). A floating Photo | Note bar — since #424 in the Home nav's style (same surface,
   icons and labels, two equal halves, no balloon; the balloon moved to Home's
-  "+") — is the Journal's only bottom control — no app bottom bar there (#410); an empty
+  "+"; since #483 a narrower frosted glass capsule, centred, ≥ 44 pt
+  targets) — is the Journal's only bottom control — no app bottom bar there (#410); an empty
   day shows a notebook page with "Write the first note ✦1". The Journal
   opens on the logical today (after midnight, the evening before).
   photos strip ("TODAY'S PHOTOS · N", **add tile awards ✦2** on successful photo,
@@ -188,6 +189,17 @@ set. Mockup copy showing other numbers is adjusted at implementation.
   "This photo was taken on … Add it to … instead?" — Move / Keep here
   (one question for a batch). Camera shots and photos without a capture
   date never ask.
+- **Photos added later (#483):** a photo is never blocked for its date.
+  When its time (taken, else added) isn't on its Journal day by the
+  logical-day rule — Keep here, a friend's photo, a scan — it shows
+  "added later" instead of a date or time (timeline row, its sheet, the
+  viewer, a note's "On photo" chip), at the end of its day after LATER.
+  Long-press → **Edit time** (as on notes) sets when it happened on its
+  day or that night before 08:00, at the offset of that day's photos; then
+  it takes its place and the films read it as a real time. Order always
+  follows time — no drag-to-reorder. The timeline compares the times it
+  shows, so a photo on the phone's clock never sorts against one on its
+  place's clock by instant (#482: 10:58 after 18:28).
 - Days where `day_date > today` are locked (no note/photo entry, blurred
   balloon thumbnail); `day_date <= today` are open/bright. (Reinstated — see
   issue #118.)

@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 
 import '../../../../core/utils/place_time.dart';
+import '../photo_day_check.dart';
 import 'film_pick.dart';
 
 /// A photo attached to a memory, optionally tagged to a day/place/people.
@@ -53,6 +54,16 @@ class PhotoEntity extends Equatable {
   /// for showing and for its day, never for ordering.
   DateTime get localTime => placeTime(takenAt ?? createdAt, utcOffsetMinutes);
 
+  /// Added to a Journal day it wasn't taken on (#483): its time (taken,
+  /// else added) isn't on [dayDate] by the logical-day rule — a friend's
+  /// photo, a scan, a screenshot added after the trip. Shown as "added
+  /// later" at the end of its day, never with its date, until "Edit time"
+  /// sets when it happened.
+  bool get isAddedLater {
+    final day = dayDate;
+    return day != null && !photoFitsDay(localTime, day);
+  }
+
   /// This photo with an offset from [zone] (the memory's) when it has
   /// none of its own.
   PhotoEntity onClockOf(String? zone) {
@@ -62,6 +73,7 @@ class PhotoEntity extends Equatable {
   }
 
   PhotoEntity copyWith({
+    DateTime? takenAt,
     FilmPick? filmPick,
     DateTime? filmPickSetAt,
     int? utcOffsetMinutes,
@@ -75,7 +87,7 @@ class PhotoEntity extends Equatable {
     lng: lng,
     placeText: placeText,
     peopleTags: peopleTags,
-    takenAt: takenAt,
+    takenAt: takenAt ?? this.takenAt,
     createdAt: createdAt,
     imageUrl: imageUrl,
     filmPick: filmPick ?? this.filmPick,

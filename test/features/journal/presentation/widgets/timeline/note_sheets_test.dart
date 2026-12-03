@@ -5,6 +5,7 @@ import 'package:traviato/features/journal/domain/entities/journal_note_entity.da
 import 'package:traviato/features/journal/presentation/widgets/timeline/note_sheets.dart';
 import 'package:traviato/l10n/app_localizations.dart';
 
+import '../../../../photo/fakes/fake_photo_repository.dart';
 import '../../../fakes/fake_journal_note_repository.dart';
 
 Future<NoteAction?> _open(
@@ -79,5 +80,42 @@ void main() {
       ),
     );
     expect(find.byKey(const Key('note-sheet-edit-time')), findsNothing);
+  });
+
+  testWidgets('a photo added to another day: "добавлено позже" and Edit '
+      'time, in Russian (#483)', (tester) async {
+    PhotoAction? result;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.dark,
+        locale: const Locale('ru'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: ElevatedButton(
+              onPressed: () async => result = await PhotoActionsSheet.show(
+                context,
+                photo: buildPhotoEntity(
+                  dayDate: DateTime(2026, 7, 13),
+                  takenAt: DateTime.utc(2026, 11, 2, 12),
+                  utcOffsetMinutes: 0,
+                ),
+                use24h: true,
+              ),
+              child: const Text('open'),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('добавлено позже'), findsOneWidget);
+    expect(find.text('12:00'), findsNothing);
+    await tester.tap(find.text('Изменить время'));
+    await tester.pumpAndSettle();
+    expect(result, PhotoAction.editTime);
   });
 }

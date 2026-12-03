@@ -38,4 +38,13 @@ abstract interface class PhotoRepository {
     String photoId,
     FilmPick pick,
   );
+
+  /// "Edit time" (#483): when the photo happened on its own Journal day
+  /// (or that night before 08:00), at [utcOffsetMinutes]. From then on its
+  /// time is a real time for the Journal and the films.
+  Future<Either<Failure, Unit>> setPhotoTime({
+    required String photoId,
+    required DateTime takenAt,
+    required int utcOffsetMinutes,
+  });
 }

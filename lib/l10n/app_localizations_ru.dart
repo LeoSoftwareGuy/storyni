@@ -3072,6 +3072,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get photo_keepHere => 'Оставить здесь';
 
   @override
+  String get photo_addedLater => 'добавлено позже';
+
+  @override
   String get timeline_addedLater => 'добавлена позже';
 
   @override

@@ -98,4 +98,48 @@ void main() {
     expect(find.text('Фото'), findsOneWidget);
     expect(find.text('Заметка'), findsOneWidget);
   });
+
+  group('glass capsule (#483)', () {
+    testWidgets('frosted, narrower than the Home nav, centred', (
+      tester,
+    ) async {
+      await _pump(tester);
+
+      final surface = tester.widget<AppBottomBarSurface>(
+        find.byType(AppBottomBarSurface),
+      );
+      expect(surface.glass, isTrue);
+      expect(find.byType(BackdropFilter), findsOneWidget);
+      final capsule = tester.getRect(find.byKey(const Key('capture-capsule')));
+      final screen = tester.getSize(find.byType(Scaffold));
+      expect(capsule.width, lessThanOrEqualTo(JournalCaptureBar.maxWidth));
+      expect(capsule.center.dx, closeTo(screen.width / 2, .5));
+    });
+
+    for (final (name, size) in [
+      ('iPhone SE', const Size(320, 568)),
+      ('Pro Max', const Size(440, 956)),
+    ]) {
+      for (final locale in [const Locale('en'), const Locale('ru')]) {
+        testWidgets('$name, ${locale.languageCode}: fits, targets ≥ 44', (
+          tester,
+        ) async {
+          setScreenSize(tester, width: size.width, height: size.height);
+          await _pump(tester, locale: locale);
+
+          expect(tester.takeException(), isNull);
+          for (final key in ['capture-photo', 'capture-note']) {
+            final target = tester.getSize(find.byKey(Key(key)));
+            expect(target.width, greaterThanOrEqualTo(44));
+            expect(target.height, greaterThanOrEqualTo(44));
+          }
+          final capsule = tester.getRect(
+            find.byKey(const Key('capture-capsule')),
+          );
+          expect(capsule.left, greaterThanOrEqualTo(16));
+          expect(capsule.right, lessThanOrEqualTo(size.width - 16));
+        });
+      }
+    }
+  });
 }
