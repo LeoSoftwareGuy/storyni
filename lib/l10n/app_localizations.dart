@@ -1712,6 +1712,12 @@ abstract class AppLocalizations {
   /// **'Add expense'**
   String get expense_addExpense;
 
+  /// Label of the small "+ Expense" pill in the Expenses header (#486); the + is an icon.
+  ///
+  /// In en, this message translates to:
+  /// **'Expense'**
+  String get expense_addShort;
+
   /// No description provided for @expense_emptyTitle.
   ///
   /// In en, this message translates to:
@@ -1850,11 +1856,17 @@ abstract class AppLocalizations {
   /// **'Save expense'**
   String get expense_saveExpense;
 
-  /// No description provided for @expense_catFoodDrinks.
+  /// No description provided for @expense_catFood.
   ///
   /// In en, this message translates to:
-  /// **'Food & Drinks'**
-  String get expense_catFoodDrinks;
+  /// **'Food'**
+  String get expense_catFood;
+
+  /// No description provided for @expense_catDrinks.
+  ///
+  /// In en, this message translates to:
+  /// **'Drinks'**
+  String get expense_catDrinks;
 
   /// No description provided for @expense_catTransport.
   ///

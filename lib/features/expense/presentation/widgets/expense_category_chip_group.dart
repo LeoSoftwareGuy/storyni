@@ -9,9 +9,10 @@ import '../../domain/entities/expense_category.dart';
 import 'expense_category_style.dart';
 import 'expense_labels.dart';
 
-/// Single-select category chips (Figma "add expenses" — 6 chips, 2 rows of
-/// 3). Same selected/unselected chip language as `VibeChipGroup`, but each
-/// category also gets its own accent color and icon.
+/// Single-select category chips (Figma "add expenses"; 7 chips since Food
+/// and Drinks split, #486). Same selected/unselected chip language as
+/// `VibeChipGroup`, but each category also gets its own accent color and
+/// icon.
 class ExpenseCategoryChipGroup extends StatelessWidget {
   const ExpenseCategoryChipGroup({
     required this.selected,

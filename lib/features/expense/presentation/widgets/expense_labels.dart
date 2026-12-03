@@ -6,7 +6,8 @@ import '../controllers/expense_sort_mode.dart';
 /// value and English `displayName`; screens show this translation.
 String expenseCategoryLabel(AppLocalizations l10n, ExpenseCategory c) =>
     switch (c) {
-      ExpenseCategory.foodDrinks => l10n.expense_catFoodDrinks,
+      ExpenseCategory.food => l10n.expense_catFood,
+      ExpenseCategory.drinks => l10n.expense_catDrinks,
       ExpenseCategory.transport => l10n.expense_catTransport,
       ExpenseCategory.accommodation => l10n.expense_catAccommodation,
       ExpenseCategory.activities => l10n.expense_catActivities,

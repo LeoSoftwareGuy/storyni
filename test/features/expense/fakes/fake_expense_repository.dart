@@ -82,7 +82,7 @@ ExpenseEntity buildExpenseEntity({
   String tripId = 't1',
   String title = 'Sunset dinner in Oia',
   double amount = 45.5,
-  ExpenseCategory category = ExpenseCategory.foodDrinks,
+  ExpenseCategory category = ExpenseCategory.food,
   DateTime? spentOn,
   DateTime? createdAt,
 }) {

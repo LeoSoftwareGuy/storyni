@@ -1031,6 +1031,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get expense_addExpense => 'Add expense';
 
   @override
+  String get expense_addShort => 'Expense';
+
+  @override
   String get expense_emptyTitle => 'No expenses yet';
 
   @override
@@ -1114,7 +1117,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get expense_saveExpense => 'Save expense';
 
   @override
-  String get expense_catFoodDrinks => 'Food & Drinks';
+  String get expense_catFood => 'Food';
+
+  @override
+  String get expense_catDrinks => 'Drinks';
 
   @override
   String get expense_catTransport => 'Transport';

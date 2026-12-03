@@ -1058,6 +1058,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get expense_addExpense => 'Добавить расход';
 
   @override
+  String get expense_addShort => 'Расход';
+
+  @override
   String get expense_emptyTitle => 'Пока нет расходов';
 
   @override
@@ -1144,7 +1147,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get expense_saveExpense => 'Сохранить расход';
 
   @override
-  String get expense_catFoodDrinks => 'Еда и напитки';
+  String get expense_catFood => 'Еда';
+
+  @override
+  String get expense_catDrinks => 'Напитки';
 
   @override
   String get expense_catTransport => 'Транспорт';
