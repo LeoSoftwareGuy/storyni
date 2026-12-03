@@ -3,10 +3,15 @@ import 'package:flutter_riverpod/experimental/mutation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
+import '../../../../core/errors/failure_message.dart';
 import '../../../../core/l10n/context_l10n.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
+import '../../../../core/widgets/show_error_snackbar.dart';
+import '../../../journal/presentation/providers/journal_note_providers.dart';
+import '../../../photo/presentation/providers/photo_providers.dart';
+import '../../../trip/domain/entities/content_outside_dates.dart';
 import '../../../trip/domain/entities/trip_dates_change_entity.dart';
 import '../../../trip/presentation/pages/validate_memory_dates.dart';
 import '../../../trip/presentation/widgets/memory_date_range_field.dart';
@@ -19,10 +24,20 @@ import '../mutations/manage_memory_mutations.dart';
 /// range would delete; if nothing, it saves straight away, otherwise the
 /// button arms into a coral "Delete and save" with the exact counts, and
 /// only a second tap saves. Changing the dates again disarms it.
+///
+/// With [guardContent] (a past memory, #484) dates that would leave any
+/// photo or note outside the memory — by its Journal day — aren't saved:
+/// the section says how many and on which days instead. Nothing a past
+/// memory holds is ever deleted by a date change.
 class EditMemoryDatesSection extends ConsumerStatefulWidget {
-  const EditMemoryDatesSection({required this.tripId, super.key});
+  const EditMemoryDatesSection({
+    required this.tripId,
+    this.guardContent = false,
+    super.key,
+  });
 
   final String tripId;
+  final bool guardContent;
 
   @override
   ConsumerState<EditMemoryDatesSection> createState() =>
@@ -39,15 +54,61 @@ class _EditMemoryDatesSectionState
   /// state. Cleared whenever the dates change again.
   TripDatesChangeEntity? _pendingImpact;
 
+  /// Set when [EditMemoryDatesSection.guardContent] found photos or notes
+  /// outside the picked dates; they can't be saved until the dates change.
+  ContentOutsideDates? _blocked;
+  var _checking = false;
+
   void _pick({DateTime? start, DateTime? end}) {
     setState(() {
       if (start != null) _pickedStart = start;
       if (end != null) _pickedEnd = end;
       _pendingImpact = null;
+      _blocked = null;
     });
   }
 
+  /// The photos and notes [start]–[end] would leave out; null when they
+  /// couldn't be loaded (the error is shown, and nothing is saved).
+  Future<ContentOutsideDates?> _contentOutside(
+    DateTime start,
+    DateTime end,
+  ) async {
+    setState(() => _checking = true);
+    final photos = await ref
+        .read(photoRepositoryProvider)
+        .getPhotosForTrip(widget.tripId);
+    final notes = await ref
+        .read(journalNoteRepositoryProvider)
+        .getNotesForTrip(widget.tripId);
+    if (!mounted) return null;
+    setState(() => _checking = false);
+    final failure =
+        photos.fold((f) => f, (_) => null) ?? notes.fold((f) => f, (_) => null);
+    if (failure != null) {
+      showErrorSnackbar(
+        context,
+        message: presentationFailureMessage(failure, context.l10n),
+      );
+      return null;
+    }
+    return ContentOutsideDates.of(
+      start: start,
+      end: end,
+      photoDays: photos.getOrElse((_) => const []).map((p) => p.dayDate),
+      noteDays: notes.getOrElse((_) => const []).map((n) => n.dayDate),
+    );
+  }
+
   Future<void> _save(DateTime start, DateTime end) async {
+    if (widget.guardContent) {
+      final outside = await _contentOutside(start, end);
+      if (outside == null || !mounted) return;
+      if (!outside.isEmpty) {
+        setState(() => _blocked = outside);
+        return;
+      }
+    }
     try {
       if (_pendingImpact == null) {
         final impact = await runPreviewMemoryDates(
@@ -76,6 +137,7 @@ class _EditMemoryDatesSectionState
       _pickedStart = null;
       _pickedEnd = null;
       _pendingImpact = null;
+      _blocked = null;
     });
   }
 
@@ -89,9 +151,11 @@ class _EditMemoryDatesSectionState
     final isDirty =
         !_sameDay(start, trip?.startDate) || !_sameDay(end, trip?.endDate);
     final isBusy =
+        _checking ||
         ref.watch(previewMemoryDatesMutation) is MutationPending ||
         ref.watch(editMemoryDatesMutation) is MutationPending;
     final impact = _pendingImpact;
+    final blocked = _blocked;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -109,8 +173,23 @@ class _EditMemoryDatesSectionState
           _SaveDatesButton(
             isArmed: impact != null,
             isBusy: isBusy,
-            onPressed: () => _save(start!, end!),
+            onPressed: blocked == null ? () => _save(start!, end!) : null,
           ),
+          if (blocked != null) ...[
+            const SizedBox(height: AppSpacing.xs),
+            Text(
+              l10n.manage_datesBlocked(
+                _formatOutsideItems(l10n, blocked),
+                _formatDays(l10n, blocked.days),
+              ),
+              key: const Key('manage-dates-blocked'),
+              textAlign: TextAlign.center,
+              style: AppTypography.caption.copyWith(
+                letterSpacing: 0,
+                color: AppColors.dangerText,
+              ),
+            ),
+          ],
           if (impact != null) ...[
             const SizedBox(height: AppSpacing.xs),
             Text(
@@ -137,7 +216,9 @@ class _SaveDatesButton extends StatelessWidget {
 
   final bool isArmed;
   final bool isBusy;
-  final VoidCallback onPressed;
+
+  /// Null disables it (dates that can't be saved, #484).
+  final VoidCallback? onPressed;
 
   @override
   Widget build(BuildContext context) {
@@ -179,3 +260,18 @@ String _formatItems(AppLocalizations l10n, TripDatesChangeEntity impact) => [
   if (impact.quests > 0) l10n.manage_questCount(impact.quests),
   if (impact.bonusTasks > 0) l10n.manage_bonusTaskCount(impact.bonusTasks),
 ].join(', ');
+
+/// "3 photos and 1 note" — only the kinds that fall out (#484).
+String _formatOutsideItems(AppLocalizations l10n, ContentOutsideDates c) {
+  final photos = c.photos > 0 ? l10n.common_photoCount(c.photos) : null;
+  final notes = c.notes > 0 ? l10n.manage_noteCount(c.notes) : null;
+  if (photos != null && notes != null) return l10n.manage_and(photos, notes);
+  return photos ?? notes!;
+}
+
+/// "12 Apr, 13 Apr" — the Journal days, at most 4, then "…".
+String _formatDays(AppLocalizations l10n, List<DateTime> days) {
+  final format = DateFormat('d MMM', l10n.localeName);
+  final shown = days.take(4).map(format.format).join(', ');
+  return days.length > 4 ? '$shown, …' : shown;
+}

@@ -7,7 +7,7 @@ import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/app_snackbar.dart';
-import '../../../wrap_up/domain/film_template.dart';
+import '../../../wrap_up/presentation/widgets/film_style_label.dart';
 import '../controllers/journal_state.dart';
 import 'wrap_up_ask_line.dart';
 import 'wrap_up_explainer_card.dart';
@@ -81,12 +81,7 @@ class _FilmStyleLine extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final style = switch (FilmTemplate.playedFor(vibes)) {
-      FilmTemplate.goldenVows => l10n.film_styleGoldenVows,
-      FilmTemplate.neonNight => l10n.film_styleNeonNight,
-      FilmTemplate.fieldNotes ||
-      FilmTemplate.skyStory => l10n.film_styleSkyStory,
-    };
+    final style = filmStyleLabel(l10n, vibes);
     return Padding(
       padding: const EdgeInsets.only(top: AppSpacing.sm),
       child: Text(

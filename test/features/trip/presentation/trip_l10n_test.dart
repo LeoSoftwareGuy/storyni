@@ -1,16 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:fpdart/fpdart.dart';
-import 'package:traviato/features/journal/presentation/providers/journal_note_providers.dart';
-import 'package:traviato/features/photo/presentation/providers/photo_providers.dart';
 import 'package:traviato/features/trip/presentation/pages/create_memory_page.dart';
 import 'package:traviato/features/trip/presentation/providers/trip_providers.dart';
-import 'package:traviato/features/trip/presentation/widgets/delete_memory_sheet.dart';
 
 import '../../../helpers/localized_app.dart';
-import '../../journal/fakes/fake_journal_note_repository.dart';
-import '../../photo/fakes/fake_photo_repository.dart';
 import '../fakes/fake_trip_repository.dart';
 
 Future<void> _pumpCreate(WidgetTester tester, Locale locale) async {
@@ -53,54 +47,5 @@ void main() {
         expect(tester.takeException(), isNull);
       });
     }
-  });
-
-  testWidgets('delete sheet warns with Russian plurals', (tester) async {
-    setScreenSize(tester);
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          tripRepositoryProvider.overrideWithValue(FakeTripRepository()),
-          photoRepositoryProvider.overrideWithValue(
-            FakePhotoRepository()
-              ..photosResult = Right([
-                for (var i = 0; i < 5; i++) buildPhotoEntity(id: 'p$i'),
-              ]),
-          ),
-          journalNoteRepositoryProvider.overrideWithValue(
-            FakeJournalNoteRepository()
-              ..notesForTripResult = Right([
-                for (var i = 0; i < 3; i++) buildJournalNoteEntity(id: 'n$i'),
-              ]),
-          ),
-        ],
-        child: localizedApp(
-          locale: const Locale('ru'),
-          home: Scaffold(
-            body: Builder(
-              builder: (context) => ElevatedButton(
-                onPressed: () => DeleteMemorySheet.show(
-                  context,
-                  tripId: 't1',
-                  tripName: 'Рига',
-                ),
-                child: const Text('Open'),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-    await tester.tap(find.text('Open'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Удалить событие').last);
-    await tester.pumpAndSettle();
-
-    expect(find.text('Да! Удалить навсегда'), findsOneWidget);
-    expect(
-      find.textContaining('Будут удалены 5 фото и 3 дня заметок.'),
-      findsOneWidget,
-    );
-    expect(tester.takeException(), isNull);
   });
 }

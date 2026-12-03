@@ -152,6 +152,7 @@ class SupabaseTripRemoteDataSource implements TripRemoteDataSource {
     required String id,
     String? name,
     String? coverImagePath,
+    List<String>? vibes,
   }) async {
     if (_client.auth.currentUser == null) {
       throw const AuthenticationException(
@@ -161,7 +162,11 @@ class SupabaseTripRemoteDataSource implements TripRemoteDataSource {
     try {
       final row = await _client
           .from(Tables.trips)
-          .update({'name': ?name, 'cover_image_path': ?coverImagePath})
+          .update({
+            'name': ?name,
+            'cover_image_path': ?coverImagePath,
+            'vibes': ?vibes,
+          })
           .eq('id', id)
           .select()
           .single();

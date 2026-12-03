@@ -91,6 +91,27 @@ set. Mockup copy showing other numbers is adjusted at implementation.
   thumbnail strip); **two-step delete** (armed state shows consequences:
   photos and notes are removed and **the memory's earned stars are lost**,
   can't be undone — #247; unlocked badges stay).
+- **Every memory, one sheet (#484):** from Plan's ⋯, a long-press on any
+  Home card, and the Kept Memory page's ⋯. It also edits **vibes** (at most
+  3; when the change switches the film it says "Film style: Sky Story →
+  Neon Night"), and the cover can be one of the memory's **own photos**
+  ("From this memory"). From Home and the Kept Memory page it offers **Add
+  expense** (#486).
+  - **Past memory, film not kept:** name, cover, vibes and dates. New dates
+    save only when every photo and note stays inside (by its Journal day);
+    otherwise the sheet says how many fall out and on which days ("2 photos
+    and 1 note would fall outside these dates (22 Aug, 23 Aug)") and
+    doesn't save. The draft film rebuilds from the new data on its next
+    open.
+  - **Film kept forever:** draft = changes freely; kept = the story is
+    final, but its title and photos can still change. Name and cover only;
+    the kept film plays under the new name (no AI call, nothing rebuilt).
+    Vibes and dates are shown locked: "The film style is part of the kept
+    film". "Photos changed · Rebuild film" (#294) stays, with no AI call.
+- **Keeping is said out loud (#484):** a draft film's controls say "This
+  film updates as you add photos and notes. Keep it when it looks right.",
+  and Keep forever asks first ("Keeping makes this film final. You can
+  still fix its title and remove photos later." → Keep / Not yet).
 
 ## 6. Plan (day quests) ✅ — redesigned
 
@@ -195,8 +216,8 @@ set. Mockup copy showing other numbers is adjusted at implementation.
   follows the chosen memory until the user picks one (#486).
 - **Add expense is secondary (#486):** a small "+ Expense" pill in the
   Expenses header; the nav's balloon always creates a memory. On Home,
-  long-press a past memory → **Add expense** (above Delete) opens the sheet
-  with that memory chosen.
+  long-press a past memory → **Add expense** (in its edit sheet, §5) opens
+  the sheet with that memory chosen.
 - EUR only in MVP.
 
 ## 11. Expenses · Compare ✅ — NEW, in MVP

@@ -64,6 +64,7 @@ import { alwaysWithoutPage } from "./sky_story.ts";
 import { type SkyFilm, skyStoryFilm } from "./sky_film.ts";
 import { type GoldenVowsFilm, goldenVowsFilm } from "./gv_film.ts";
 import { neonNightFilm } from "./neon_film.ts";
+import { withMemoryName } from "./kept_name.ts";
 
 // deno-lint-ignore no-explicit-any
 type SupabaseClient = any;
@@ -137,7 +138,7 @@ export async function handleRequest(
 
   const { data: trip, error: tripError } = await deps.serviceClient
     .from("trips")
-    .select("id, user_id")
+    .select("id, user_id, name")
     .eq("id", tripId)
     .maybeSingle();
   if (tripError) {
@@ -195,8 +196,10 @@ export async function handleRequest(
         utcOffset,
       );
     }
+    // Frozen, except for the memory's name (#484): a renamed kept memory
+    // plays under its new name. Swapped on the way out, never stored.
     return json({
-      content: existing.content,
+      content: withMemoryName(existing.content, trip.name),
       generated_at: existing.generated_at,
     }, 200);
   }

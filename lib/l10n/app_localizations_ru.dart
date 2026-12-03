@@ -779,6 +779,31 @@ class AppLocalizationsRu extends AppLocalizations {
   String get manage_cover => 'Обложка';
 
   @override
+  String get manage_fromThisMemory => 'Из этого события';
+
+  @override
+  String get manage_saveVibes => 'Сохранить настроение';
+
+  @override
+  String manage_filmStyleChange(String from, String to) {
+    return 'Стиль фильма: $from → $to';
+  }
+
+  @override
+  String get manage_keptLocked =>
+      'Стиль фильма — часть сохранённого фильма, поэтому настроение и даты не меняются.';
+
+  @override
+  String manage_datesBlocked(String items, String days) {
+    return '$items окажутся вне этих дат ($days). Выберите даты, которые их включают.';
+  }
+
+  @override
+  String manage_and(String first, String second) {
+    return '$first и $second';
+  }
+
+  @override
   String get checklist_title => 'Соберитесь в дорогу';
 
   @override
@@ -1863,6 +1888,23 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get wrapUp_keepForever => 'Сохранить навсегда';
+
+  @override
+  String get wrapUp_draftHint =>
+      'Фильм обновляется, когда вы добавляете фото и заметки. Сохраните его, когда он вам понравится.';
+
+  @override
+  String get wrapUp_keepConfirmTitle => 'Сохранить фильм навсегда?';
+
+  @override
+  String get wrapUp_keepConfirmBody =>
+      'После сохранения фильм станет окончательным. Название можно будет исправить, а фото — убрать.';
+
+  @override
+  String get wrapUp_keepConfirm => 'Сохранить';
+
+  @override
+  String get wrapUp_notYet => 'Не сейчас';
 
   @override
   String get wrapUp_mute => 'Выключить музыку';

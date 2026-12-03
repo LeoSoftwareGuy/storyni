@@ -296,4 +296,27 @@ void main() {
 
     expect(find.byKey(const Key('film-out-of-date-chip')), findsNothing);
   });
+
+  testWidgets('⋯ opens the edit sheet: name and cover, vibes and dates '
+      'locked; closing it reloads the page and the film (#484)', (
+    tester,
+  ) async {
+    final wrapUpRepo = FakeWrapUpRepository();
+    await _pump(tester, wrapUpRepo: wrapUpRepo);
+    final filmLoads = wrapUpRepo.getOrGenerateCallCount;
+
+    await tester.tap(find.byKey(const Key('kept-memory-more')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Edit this memory'), findsOneWidget);
+    expect(find.text('Rename'), findsOneWidget);
+    expect(find.byKey(const Key('manage-kept-locked')), findsOneWidget);
+    expect(find.byKey(const Key('memory-sheet-add-expense')), findsOneWidget);
+
+    await tester.tap(find.text('Done'));
+    await tester.pumpAndSettle();
+
+    // The film is fetched again, so it plays under a new name.
+    expect(wrapUpRepo.getOrGenerateCallCount, greaterThan(filmLoads));
+  });
 }

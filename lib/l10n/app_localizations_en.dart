@@ -752,6 +752,31 @@ class AppLocalizationsEn extends AppLocalizations {
   String get manage_cover => 'Cover';
 
   @override
+  String get manage_fromThisMemory => 'From this memory';
+
+  @override
+  String get manage_saveVibes => 'Save vibes';
+
+  @override
+  String manage_filmStyleChange(String from, String to) {
+    return 'Film style: $from → $to';
+  }
+
+  @override
+  String get manage_keptLocked =>
+      'The film style is part of the kept film, so the vibes and dates stay as they are.';
+
+  @override
+  String manage_datesBlocked(String items, String days) {
+    return '$items would fall outside these dates ($days). Pick dates that include them.';
+  }
+
+  @override
+  String manage_and(String first, String second) {
+    return '$first and $second';
+  }
+
+  @override
   String get checklist_title => 'Pack for the trip';
 
   @override
@@ -1808,6 +1833,23 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get wrapUp_keepForever => 'Keep forever';
+
+  @override
+  String get wrapUp_draftHint =>
+      'This film updates as you add photos and notes. Keep it when it looks right.';
+
+  @override
+  String get wrapUp_keepConfirmTitle => 'Keep this film forever?';
+
+  @override
+  String get wrapUp_keepConfirmBody =>
+      'Keeping makes this film final. You can still fix its title and remove photos later.';
+
+  @override
+  String get wrapUp_keepConfirm => 'Keep';
+
+  @override
+  String get wrapUp_notYet => 'Not yet';
 
   @override
   String get wrapUp_mute => 'Mute music';

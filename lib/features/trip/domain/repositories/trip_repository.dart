@@ -23,12 +23,13 @@ abstract interface class TripRepository {
 
   Future<Either<Failure, void>> deleteTrip(String id);
 
-  /// Plain authenticated update — used for both a rename and a cover
-  /// change. Pass only the field(s) being changed.
+  /// Plain authenticated update — a rename, a cover change, or new vibes
+  /// (#484). Pass only the field(s) being changed.
   Future<Either<Failure, TripEntity>> updateTrip({
     required String id,
     String? name,
     String? coverImagePath,
+    List<String>? vibes,
   });
 
   /// What [setTripDates] with these dates would delete, without changing

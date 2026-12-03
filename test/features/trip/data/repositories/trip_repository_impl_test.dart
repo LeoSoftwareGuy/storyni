@@ -112,6 +112,7 @@ class _FakeTripRemoteDataSource implements TripRemoteDataSource {
     required String id,
     String? name,
     String? coverImagePath,
+    List<String>? vibes,
   }) async {
     if (exception != null) throw exception!;
     return TripModel(

@@ -21,6 +21,7 @@ import '../controllers/plan_controller.dart';
 /// mutations already use.
 final renameMemoryMutation = Mutation<TripCardEntity>();
 final changeCoverMutation = Mutation<TripCardEntity>();
+final changeVibesMutation = Mutation<TripCardEntity>();
 final previewMemoryDatesMutation = Mutation<TripDatesChangeEntity>();
 final editMemoryDatesMutation = Mutation<TripDatesChangeEntity>();
 
@@ -32,6 +33,34 @@ Future<TripCardEntity> runRenameMemory({
   return renameMemoryMutation.run(ref, (tsx) async {
     final repo = tsx.get(tripRepositoryProvider);
     final result = await repo.updateTrip(id: tripId, name: name);
+    return result.fold(
+      (failure) => throw PresentationFailureException(failure),
+      (trip) {
+        final controller = tsx.get(planControllerProvider(tripId).notifier);
+        final current = tsx.get(planControllerProvider(tripId)).value?.trip;
+        final updated =
+            current?.mergeUpdatedTrip(trip) ?? TripCardEntity.fromNewTrip(trip);
+        controller.applyTripUpdated(updated);
+        tsx
+            .get(globalEventBusProvider)
+            .add(TripUpdatedDispatched(trip: updated));
+        return updated;
+      },
+    );
+  });
+}
+
+/// Saves a memory's vibes (#484) — at most 3, checked by the sheet. Not for
+/// a kept film: its film style is part of what was kept. A draft film picks
+/// up the new style on its next open.
+Future<TripCardEntity> runChangeVibes({
+  required WidgetRef ref,
+  required String tripId,
+  required List<String> vibes,
+}) {
+  return changeVibesMutation.run(ref, (tsx) async {
+    final repo = tsx.get(tripRepositoryProvider);
+    final result = await repo.updateTrip(id: tripId, vibes: vibes);
     return result.fold(
       (failure) => throw PresentationFailureException(failure),
       (trip) {

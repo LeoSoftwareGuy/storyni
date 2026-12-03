@@ -39,6 +39,7 @@ class FakeTripRepository implements TripRepository {
   String? lastUpdateTripId;
   String? lastUpdateName;
   String? lastUpdateCoverImagePath;
+  List<String>? lastUpdateVibes;
   String? lastSetDatesTripId;
   DateTime? lastSetStartDate;
   DateTime? lastSetEndDate;
@@ -130,11 +131,13 @@ class FakeTripRepository implements TripRepository {
     required String id,
     String? name,
     String? coverImagePath,
+    List<String>? vibes,
   }) async {
     updateTripCallCount++;
     lastUpdateTripId = id;
     lastUpdateName = name;
     lastUpdateCoverImagePath = coverImagePath;
+    lastUpdateVibes = vibes;
     if (delay > Duration.zero) await Future<void>.delayed(delay);
     return updateTripResult ??
         Right(
@@ -142,6 +145,7 @@ class FakeTripRepository implements TripRepository {
             id: id,
             name: name ?? 'Weekend in the woods',
             coverImagePath: coverImagePath,
+            vibes: vibes ?? const [],
           ),
         );
   }

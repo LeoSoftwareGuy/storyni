@@ -133,7 +133,12 @@ published_at?, ai_fields jsonb? (the classic film's 4 lines)`.
   director run.
 - `published_at` set = **frozen**: returned as stored, never rebuilt. The
   client prunes references to since-deleted photos at playback. Clients can
-  only set `published_at` (column grant), and never back to NULL.
+  only set `published_at` (column grant), and never back to NULL. One
+  exception on the way out (#484): the memory's current name replaces the
+  kept film's title (`keepsake` title lines, `sky.title`,
+  `neon_night.title`, `golden_vows.names`; `kept_name.ts`) — not stored, no
+  AI call, so renaming a kept memory renames its film. A kept memory's
+  vibes and dates can't change in the app.
 Post-MVP: `video_path`, `video_status`.
 - `director jsonb?` (#328, Wrap-Up Film v2): the last director run — the
   `plan_version: 2` film plan or why it fell back, token usage + estimated
