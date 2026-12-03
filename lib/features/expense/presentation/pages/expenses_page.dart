@@ -71,6 +71,15 @@ class _ExpensesContent extends ConsumerWidget {
       children: [
         _ExpensesHeader(
           onCompareTap: () => context.pushNamed(RouteNames.expensesCompare),
+          // Secondary on purpose (#486): the nav's balloon is the screen's
+          // one primary action (create a memory).
+          onAddExpenseTap: state.isEmpty
+              ? null
+              : () => AddExpenseSheet.show(
+                  context,
+                  trips: state.summaries,
+                  initialTripId: state.selectedTripId,
+                ),
         ),
         if (state.isEmpty) ...[
           const SizedBox(height: AppSpacing.xxl),
@@ -151,19 +160,6 @@ class _ExpensesContent extends ConsumerWidget {
             const ExpenseEmptySelectionPanel()
           else
             _SelectedMemoryDetail(state: state, selected: selected),
-          const SizedBox(height: AppSpacing.xl),
-          SizedBox(
-            width: double.infinity,
-            child: ElevatedButton.icon(
-              onPressed: () => AddExpenseSheet.show(
-                context,
-                trips: state.summaries,
-                initialTripId: state.selectedTripId,
-              ),
-              icon: const Icon(Icons.add),
-              label: Text(context.l10n.expense_addExpense),
-            ),
-          ),
         ],
       ],
     );
@@ -171,18 +167,28 @@ class _ExpensesContent extends ConsumerWidget {
 }
 
 class _ExpensesHeader extends StatelessWidget {
-  const _ExpensesHeader({required this.onCompareTap});
+  const _ExpensesHeader({
+    required this.onCompareTap,
+    required this.onAddExpenseTap,
+  });
 
   final VoidCallback onCompareTap;
 
+  /// Null while there's no memory to add an expense to.
+  final VoidCallback? onAddExpenseTap;
+
   @override
   Widget build(BuildContext context) {
+    final onAddExpenseTap = this.onAddExpenseTap;
     return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(
-          context.l10n.expense_eyebrow.toUpperCase(),
-          style: AppTypography.mono,
+        Expanded(
+          child: Text(
+            context.l10n.expense_eyebrow.toUpperCase(),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: AppTypography.mono,
+          ),
         ),
         InkWell(
           onTap: onCompareTap,
@@ -194,7 +200,59 @@ class _ExpensesHeader extends StatelessWidget {
             ),
           ),
         ),
+        if (onAddExpenseTap != null) ...[
+          const SizedBox(width: AppSpacing.base),
+          _AddExpensePill(onTap: onAddExpenseTap),
+        ],
       ],
+    );
+  }
+}
+
+/// "+ Expense": a small tinted pill, so Add expense never competes with the
+/// nav's balloon (#486).
+class _AddExpensePill extends StatelessWidget {
+  const _AddExpensePill({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      container: true,
+      button: true,
+      label: context.l10n.expense_addExpense,
+      excludeSemantics: true,
+      child: InkWell(
+        key: const Key('expenses-add-expense'),
+        onTap: onTap,
+        borderRadius: AppRadius.pillRadius,
+        child: Container(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.md,
+            vertical: AppSpacing.xs + 2,
+          ),
+          decoration: BoxDecoration(
+            color: AppColors.primaryTint,
+            border: Border.all(color: AppColors.tint(AppColors.primary, .4)),
+            borderRadius: AppRadius.pillRadius,
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.add, size: 16, color: AppColors.primary),
+              const SizedBox(width: AppSpacing.xs),
+              Text(
+                context.l10n.expense_addShort,
+                style: AppTypography.chipLabel.copyWith(
+                  color: AppColors.primary,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
@@ -291,13 +349,18 @@ class _SelectedMemoryDetail extends ConsumerWidget {
               const SizedBox(height: AppSpacing.sm),
               ExpenseCategoryBreakdown(totals: state.categoryTotalsSorted),
               const SizedBox(height: AppSpacing.xl),
+              // The heading gives way on narrow phones (iPhone SE, #486).
               Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
-                    context.l10n.expense_allExpenses.toUpperCase(),
-                    style: AppTypography.mono,
+                  Expanded(
+                    child: Text(
+                      context.l10n.expense_allExpenses.toUpperCase(),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTypography.mono,
+                    ),
                   ),
+                  const SizedBox(width: AppSpacing.sm),
                   Text(
                     '${context.l10n.expense_itemCount(selected.itemCount)} · '
                             '${context.l10n.common_dayCount(dayCount)}'

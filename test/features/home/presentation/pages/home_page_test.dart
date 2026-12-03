@@ -42,11 +42,14 @@ Future<void> _pump(
   required FakeTripRepository tripRepo,
   FakeAuthRepository? authRepo,
   FakeProfileRepository? profileRepo,
+  FakeExpenseRepository? expenseRepo,
   GlobalEventBus? bus,
 }) async {
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
+        if (expenseRepo != null)
+          expenseRepositoryProvider.overrideWithValue(expenseRepo),
         profileRepositoryProvider.overrideWithValue(
           profileRepo ?? FakeProfileRepository(),
         ),
@@ -808,9 +811,48 @@ void main() {
         await tester.longPress(find.text('Atlas high road'));
         await tester.pumpAndSettle();
 
-        expect(find.text('Delete this memory'), findsWidgets); // title+button
+        expect(find.text('Delete this memory'), findsOneWidget); // button
         expect(find.text('Edit this memory'), findsNothing);
         expect(find.text('Rename'), findsNothing);
+      },
+    );
+
+    testWidgets(
+      'long-press on a past memory → Add expense opens the sheet with that '
+      'memory chosen and its first day (#486)',
+      (tester) async {
+        final finished = buildTripCard(
+          id: 't1',
+          name: 'Atlas high road',
+          startDate: DateTime(2025, 1, 1),
+          endDate: DateTime(2025, 1, 9),
+          status: TripStatus.finished,
+        );
+        final tripRepo = FakeTripRepository()..tripsResult = Right([finished]);
+        final expenseRepo = FakeExpenseRepository()
+          ..summariesResult = Right([
+            buildExpenseSummaryEntity(tripId: 't0', tripName: 'Other trip'),
+            buildExpenseSummaryEntity(
+              tripId: 't1',
+              tripName: 'Atlas high road',
+              startDate: DateTime(2025, 1, 1),
+              durationDays: 9,
+            ),
+          ]);
+        await _pump(tester, tripRepo: tripRepo, expenseRepo: expenseRepo);
+        await tester.pumpAndSettle();
+
+        await tester.longPress(find.text('Atlas high road'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('memory-sheet-add-expense')));
+        await tester.pumpAndSettle();
+
+        expect(find.text('New expense'), findsOneWidget);
+        expect(find.text('Delete this memory'), findsNothing);
+        // Pre-selected in the dropdown (and on the card behind the sheet).
+        expect(find.text('Atlas high road'), findsWidgets);
+        expect(find.text('Other trip'), findsNothing);
+        expect(find.text('Jan 1, 2025'), findsOneWidget);
       },
     );
 
