@@ -330,7 +330,7 @@ set. Mockup copy showing other numbers is adjusted at implementation.
   `wrap_ups.content`; app renders live; MP4 export post-MVP.
 - **The film comes from the vibes (#433):** Romantic → Golden Vows,
   Nightlife → Neon Night, Adventure / Road trip / Wildlife → Field Notes
-  (content built since #495; Sky Story plays until its player, #494), everything else → Sky Story; with several
+  (content since #495, played since #494), everything else → Sky Story; with several
   vibes Romantic > Nightlife > outdoors > the rest. Code decides it before
   the director runs, and the director only fills that film's plan — never
   another film. Under View wrap-up: "Film style: Neon Night". The chosen
@@ -541,7 +541,7 @@ set. Mockup copy showing other numbers is adjusted at implementation.
   flash. No music yet (silent on a 120 bpm clock). Which memories get
   it, and its content, come with the companion issue; for now it plays
   from the Plan inspector's preview.
-- **Field Notes content (#495, server only; the player is #494):** a
+- **Field Notes content (#495; the player is #494, below):** a
   hand-kept trail journal (`docs/design/field-notes/`) for Adventure,
   Road trip and Wildlife memories. Code cuts it, the director picks its
   words, as the other films. **The cut:** one day group per Journal day
@@ -564,9 +564,27 @@ set. Mockup copy showing other numbers is adjusted at implementation.
   director's own or a phrase of that day's notes, only when the photos
   show it), clothesline titles, the clothesline and campfire lines and the
   note page — each line only in the scene its note belongs to, no words
-  twice. Until #494 the app plays Sky Story with code's words; the Plan
-  inspector shows the cut, route or camp and why, "N / M photos in
-  scenes", the trims, the notes shown nowhere and the rule checks.
+  twice. The Plan inspector shows the cut, route or camp and why, "N / M
+  photos in scenes", the trims, the notes shown nowhere and the rule
+  checks.
+- **Field Notes plays (#494):** the app plays the server's cut as sent —
+  its scenes, beats, words and photos — ported from the design's engine
+  (`field-notes-engine.js`; the engine wins over the spec): the opening
+  print pinned to the trailhead sign, the plan with pencil ticks, the day
+  pages (a route drawn on the painted map with the balloon, or the camp
+  in the day's light), clotheslines panning past, the hero and lake
+  heroes, the blanket board, film strips, the campfire, the film roll,
+  the field-notes page in fountain-pen ink, the mosaic ridge as dusk
+  falls and the balloon rises, the closing card. Every position is a
+  fraction of its background (Green season; Sun and Frost later), a
+  photo's shape is measured after its EXIF rotation, and every frame is
+  the same on every render. It plays before Sky Story, which takes over
+  if it fails. Its fixed words (DAY 3, The plan, ROLL 01, counts, dates)
+  are in the notes' language. Held on the player's clock to min(75 s,
+  40 s + 0.9 s a photo), and at least 46 s up to 20 photos (`FnFit`).
+  Reduce motion (the phone's) holds the camera, sway and drift still.
+  Silent for now (its track comes later). The Plan inspector copies its
+  storyboard and previews the design's example memories.
 - **Golden Vows: code cuts, the director picks (#458, as Neon's #454):**
   code makes the album — one chapter per day (a long day in parts at its
   2 h breaks), at most 4, never dropped (a day too small for 3 prints

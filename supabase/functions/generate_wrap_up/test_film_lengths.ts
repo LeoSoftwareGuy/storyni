@@ -13,6 +13,9 @@ import { skyStoryFilm } from "./sky_film.ts";
 import { withFilmPhotos } from "./film_photos.ts";
 import { filmSecondsOf } from "./film_length.ts";
 import type { PlayedTemplate } from "./film_template.ts";
+
+// The films measured here (Field Notes has its own lengths: fn_examples).
+type LengthFilm = Exclude<PlayedTemplate, "field_notes">;
 import type { TripData } from "./gather.ts";
 import { adeFilmMemory, adePicks } from "./ade_amsterdam.ts";
 import {
@@ -22,13 +25,13 @@ import {
 } from "./budapest_birthday.ts";
 
 export const FIXTURE_PHOTO_COUNTS = [15, 25, 40];
-export const FIXTURE_FILMS: PlayedTemplate[] = [
+export const FIXTURE_FILMS: LengthFilm[] = [
   "sky_story",
   "golden_vows",
   "neon_night",
 ];
 
-const VIBES: Record<PlayedTemplate, string[]> = {
+const VIBES: Record<LengthFilm, string[]> = {
   sky_story: ["Cultural"],
   golden_vows: ["Romantic"],
   neon_night: ["Nightlife"],
@@ -38,7 +41,7 @@ const DAYS = ["2026-09-01", "2026-09-02", "2026-09-03"];
 
 // A three-day memory of [photos] photos, a note a day, a packed checklist
 // and a timed plan.
-export function lengthMemory(film: PlayedTemplate, photos: number): TripData {
+export function lengthMemory(film: LengthFilm, photos: number): TripData {
   const base = directorTripData().photos[0];
   return directorTripData({
     trip: {
@@ -97,7 +100,7 @@ export function lengthMemory(film: PlayedTemplate, photos: number): TripData {
 // What the edge function builds for [film] with [photos] photos, the
 // director off (code's plan).
 export function lengthContent(
-  film: PlayedTemplate,
+  film: LengthFilm,
   photos: number,
 ): Record<string, unknown> {
   const memory = withFilmPhotos(lengthMemory(film, photos), {});
@@ -162,7 +165,7 @@ function skyRealFixture(
 }
 
 type LengthFixture = {
-  film: PlayedTemplate;
+  film: LengthFilm;
   photos: number;
   photo_ids: string[];
   start_date: string;
@@ -173,7 +176,7 @@ type LengthFixture = {
 
 // Every fixture, as film_lengths.json holds them.
 export function filmLengthFixtures(): {
-  film: PlayedTemplate;
+  film: LengthFilm;
   photos: number;
   photo_ids: string[];
   start_date: string;

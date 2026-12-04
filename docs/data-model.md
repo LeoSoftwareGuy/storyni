@@ -540,8 +540,8 @@ Post-MVP: `video_path`, `video_status`.
 - **Field Notes content** (#495, no schema change): a Field Notes memory
   (`chosenTemplate` from the vibes: Adventure, Road trip, Wildlife) gets
   `content.field_notes` and `content.film_style = "field_notes"`; the app
-  keeps playing `content.sky` (built with code's words) until the player
-  (#494). `fn_skeleton.ts` cuts the scenes (a port of the design's
+  plays it since #494 (`content.sky`, built with code's words, stays its
+  safety net). `fn_skeleton.ts` cuts the scenes (a port of the design's
   `planFilm`: Journal-day groups, `groupDaysEvenly` past 5; route / camp
   from `place_text`, else the picked place within 50 km of the photos'
   GPS — `gather.ts` now reads `trips.place_lat/lng` — distinct places
@@ -553,7 +553,9 @@ Post-MVP: `video_path`, `video_status`.
   variant: route|camp, cover_photo_id, counts {days, photos, notes,
   places}, groups [{first_day, last_day, days, place, lat, lng}], quests
   [{text, time, done}], scenes [{type, group, photo_ids, tod, beats,
-  title?, line? {text, note_id}, must?}], finale_photo_ids, seconds}`.
+  title?, line? {text, note_id}, must?}], finale_photo_ids, seconds,
+  photo_scores {photo_id: hero_score}}` (`photo_scores` since #494: the
+  player's photo quality, (score − 1) / 4 — a photo without one is 3).
   One `pick_field_notes_lines` call; `director.field_notes =
   {picks_version: 2, picks}`, re-applied by id on every open, plus
   `fn_slots`, `fn_trims`, `fn_shown {scenes, photos}`, `fn_unlisted`,
