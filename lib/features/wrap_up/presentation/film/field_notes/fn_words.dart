@@ -18,13 +18,16 @@ class FnWords {
   final String _lang;
 
   String get plan => _l10n.fieldNotes_plan;
-  String get roll => _l10n.fieldNotes_roll;
-  String get ring => _l10n.fieldNotes_stampRing;
+  // Stamps are capitals; the ARB keeps copy in sentence case.
+  String get roll => _l10n.fieldNotes_roll.toUpperCase();
+  String get ring => _l10n.fieldNotes_stampRing.toUpperCase();
 
   /// `DAY 3`, or `DAYS 3–4` for a group.
-  String dayStamp(int first, int last) => first == last
-      ? _l10n.fieldNotes_day(first)
-      : _l10n.fieldNotes_days(first, last);
+  String dayStamp(int first, int last) =>
+      (first == last
+              ? _l10n.fieldNotes_day(first)
+              : _l10n.fieldNotes_days(first, last))
+          .toUpperCase();
 
   /// The note page's signature day: `day 3`.
   String noteDay(int day) => _l10n.fieldNotes_noteDay(day);

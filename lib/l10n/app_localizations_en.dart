@@ -3092,16 +3092,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String fieldNotes_day(int day) {
-    return 'DAY $day';
+    return 'Day $day';
   }
 
   @override
   String fieldNotes_days(int first, int last) {
-    return 'DAYS $first–$last';
+    return 'Days $first–$last';
   }
 
   @override
-  String get fieldNotes_roll => 'ROLL 01';
+  String get fieldNotes_roll => 'Roll 01';
 
   @override
   String fieldNotes_noteDay(int day) {
@@ -3153,7 +3153,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get fieldNotes_stampRing => 'STORYNI · FIELD NOTES · ';
+  String get fieldNotes_stampRing => 'Storyni · Field notes · ';
 
   @override
   String fieldNotes_signature(String name, String month) {

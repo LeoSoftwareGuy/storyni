@@ -4585,22 +4585,22 @@ abstract class AppLocalizations {
   /// **'The plan'**
   String get fieldNotes_plan;
 
-  /// Field Notes film (#494): the day stamp on a day transition; capitals.
+  /// Field Notes film (#494): the day stamp on a day transition; shown in capitals.
   ///
   /// In en, this message translates to:
-  /// **'DAY {day}'**
+  /// **'Day {day}'**
   String fieldNotes_day(int day);
 
-  /// Field Notes film (#494): the stamp on a day transition for a group of days; capitals.
+  /// Field Notes film (#494): the stamp on a day transition for a group of days; shown in capitals.
   ///
   /// In en, this message translates to:
-  /// **'DAYS {first}–{last}'**
+  /// **'Days {first}–{last}'**
   String fieldNotes_days(int first, int last);
 
-  /// Field Notes film (#494): the label over the film-roll contact sheet; capitals.
+  /// Field Notes film (#494): the label over the film-roll contact sheet; shown in capitals.
   ///
   /// In en, this message translates to:
-  /// **'ROLL 01'**
+  /// **'Roll 01'**
   String get fieldNotes_roll;
 
   /// Field Notes film (#494): the field-notes page signature's day, after the place.
@@ -4633,10 +4633,10 @@ abstract class AppLocalizations {
   /// **'{count, plural, one{{count} place} other{{count} places}}'**
   String fieldNotes_countPlaces(int count);
 
-  /// Field Notes film (#494): the words around the round ink stamp; the brand, the same in every language.
+  /// Field Notes film (#494): the words around the round ink stamp; the brand, the same in every language; shown in capitals.
   ///
   /// In en, this message translates to:
-  /// **'STORYNI · FIELD NOTES · '**
+  /// **'Storyni · Field notes · '**
   String get fieldNotes_stampRing;
 
   /// Field Notes film (#494): the closing signature: the user's first name and the memory's month.
