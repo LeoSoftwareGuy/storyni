@@ -74,6 +74,15 @@ class SubscriptionSection extends ConsumerWidget {
     });
 
     final isPro = entitlement.isPro;
+    // Pro with no store subscription behind it — granted by hand (an App
+    // Review demo account, #482): no expiry, and the store has no plan
+    // (RevenueCat answers with no period; a store subscription always has
+    // an expiry too). It never renews: no renewal line, nothing to manage.
+    final isGranted =
+        isPro &&
+        entitlement.expiresAt == null &&
+        activeSubscription?.period == null;
+    final metaLine = isGranted ? null : _metaLine(context.l10n, isPro);
     final isRestoring = ref.watch(restoreMutation) is MutationPending;
     final periodLabel = switch (activeSubscription?.period) {
       SubscriptionPeriod.annual => context.l10n.sub_periodAnnual.toUpperCase(),
@@ -123,15 +132,18 @@ class SubscriptionSection extends ConsumerWidget {
                             fontSize: 21,
                           ),
                         ),
-                        const SizedBox(height: AppSpacing.xs),
-                        Text(
-                          _metaLine(context.l10n, isPro),
-                          style: AppTypography.chipLabel.copyWith(
-                            fontSize: 11.5,
-                            height: 1.55,
-                            color: AppColors.textMuted,
+                        if (metaLine != null) ...[
+                          const SizedBox(height: AppSpacing.xs),
+                          Text(
+                            metaLine,
+                            key: const Key('subscription-meta'),
+                            style: AppTypography.chipLabel.copyWith(
+                              fontSize: 11.5,
+                              height: 1.55,
+                              color: AppColors.textMuted,
+                            ),
                           ),
-                        ),
+                        ],
                       ],
                     ),
                   ),
@@ -165,8 +177,10 @@ class SubscriptionSection extends ConsumerWidget {
                           .toDouble(),
                 atCap: !isPro && photosInBusiestMemory >= _photoCap,
               ),
-              const SizedBox(height: AppSpacing.lg),
-              if (isPro) ...[
+              if (isGranted)
+                const SizedBox.shrink()
+              else if (isPro) ...[
+                const SizedBox(height: AppSpacing.lg),
                 _ManageSubscriptionButton(
                   url: activeSubscription?.managementUrl,
                 ),
@@ -179,6 +193,7 @@ class SubscriptionSection extends ConsumerWidget {
                   ),
                 ),
               ] else ...[
+                const SizedBox(height: AppSpacing.lg),
                 _UpgradeButton(
                   onTap: () => context.pushNamed(
                     RouteNames.subscriptionOfferings,

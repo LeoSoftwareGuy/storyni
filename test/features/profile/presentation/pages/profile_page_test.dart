@@ -15,6 +15,7 @@ import 'package:traviato/features/home/presentation/providers/profile_stats_prov
 import 'package:traviato/features/profile/domain/entities/achievement_entity.dart';
 import 'package:traviato/features/profile/presentation/pages/profile_page.dart';
 import 'package:traviato/features/profile/presentation/providers/profile_providers.dart';
+import 'package:traviato/features/subscription/domain/entities/active_subscription_entity.dart';
 import 'package:traviato/features/subscription/domain/entities/entitlement_entity.dart';
 import 'package:traviato/features/subscription/domain/entities/subscription_offering_entity.dart';
 import 'package:traviato/features/subscription/presentation/providers/subscription_providers.dart';
@@ -552,6 +553,49 @@ void main() {
         expect(find.textContaining(r'$44.99'), findsNothing);
       },
     );
+
+    testWidgets(
+      'hand-granted Pro (no expiry, no store subscription): no renewal '
+      'promise, nothing to manage (#482)',
+      (tester) async {
+        final subscriptionRepo = FakeSubscriptionRepository()
+          ..entitlementResult = const Right(
+            EntitlementEntity(tier: SubscriptionTier.pro),
+          )
+          // What RevenueCat answers for an account with no store plan.
+          ..activeSubscriptionResult = const Right(
+            ActiveSubscriptionEntity(period: null, managementUrl: null),
+          );
+        await _pump(
+          tester,
+          profileRepo: FakeProfileRepository(),
+          subscriptionRepo: subscriptionRepo,
+        );
+
+        expect(find.text('UNLIMITED'), findsOneWidget);
+        expect(find.byKey(const Key('subscription-meta')), findsNothing);
+        expect(find.textContaining('Renews'), findsNothing);
+        expect(find.text('Manage subscription'), findsNothing);
+        expect(find.text('Upgrade to Pro'), findsNothing);
+      },
+    );
+
+    testWidgets('a store subscriber with an expiry keeps the renewal line', (
+      tester,
+    ) async {
+      final subscriptionRepo = FakeSubscriptionRepository()
+        ..entitlementResult = Right(
+          buildProEntitlement(expiresAt: DateTime(2027, 3, 15)),
+        );
+      await _pump(
+        tester,
+        profileRepo: FakeProfileRepository(),
+        subscriptionRepo: subscriptionRepo,
+      );
+
+      expect(find.byKey(const Key('subscription-meta')), findsOneWidget);
+      expect(find.text('Manage subscription'), findsOneWidget);
+    });
 
     testWidgets('tapping Manage subscription opens the RevenueCat URL', (
       tester,

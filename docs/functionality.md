@@ -230,7 +230,8 @@ set. Mockup copy showing other numbers is adjusted at implementation.
   memory rows with total, meta, **relative spend bar** (÷ max), "Load 3 more"
   pagination (page size 3).
 - **Selected-memory breakdown**: TOTAL SPENT + PER DAY AVG cards, BIGGEST
-  CATEGORY card, BY CATEGORY bars (÷ largest category), ALL EXPENSES list
+  CATEGORY card, BY CATEGORY bars (÷ largest category; the % label is the
+  category's share of the total since #482), ALL EXPENSES list
   (zebra rows, sorted by amount desc). Empty state prompts selection.
 - Add-expense sheet: memory selector, description, amount (€), 7 category chips
   (Food, Drinks, Transport, Accommodation, Activities, Shopping, Other), date.
@@ -699,6 +700,13 @@ set. Mockup copy showing other numbers is adjusted at implementation.
 - **Text size (#479):** the app follows the phone's text size up to the
   largest regular size (iOS XXXL); the accessibility sizes above it are
   held there, as they split words and clipped numbers.
+- **Achievements are awarded by the database (#482):** every write that
+  can move a metric (a memory, a photo, a note, stars, a picked place)
+  checks the user's badges, so "First Adventure" unlocks with the first
+  memory; accounts that already qualified were awarded once.
+- **Subscription card, hand-granted Pro (#482):** Pro with no expiry and
+  no store plan (e.g. the App Review demo account) shows "Pro" with no
+  renewal line and no "Manage subscription".
 - **Settings → Reduce flashing** (#363, default off): films with flashes (Neon
   Night) play their softer version. Always on while the phone reduces motion.
 
