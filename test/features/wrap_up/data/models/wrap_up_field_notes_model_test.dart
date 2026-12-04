@@ -27,8 +27,8 @@ Map<String, dynamic> _content({Map<String, dynamic> patch = const {}}) => {
       },
     ],
     'quests': [
-      {'text': 'Spot a reindeer', 'time': '09:10', 'done': true},
-      {'text': 'Sunrise', 'time': '25:99', 'done': false},
+      {'text': 'Spot a reindeer', 'time': '09:10', 'done': true, 'day': 2},
+      {'text': 'Sunrise', 'time': '25:99', 'done': false, 'day': 0},
     ],
     'scenes': [
       {
@@ -78,6 +78,8 @@ void main() {
       expect(fn.groups.single.lat, 68.35);
       // A quest with a broken time keeps its text, not the time.
       expect(fn.quests.map((q) => q.time), ['09:10', null]);
+      // A day is a day number from 1, else none (older content has none).
+      expect(fn.quests.map((q) => q.day), [2, null]);
       // Unknown types and scenes without beats are dropped.
       expect(fn.scenes.map((s) => s.type), [
         WrapUpFnSceneType.opening,

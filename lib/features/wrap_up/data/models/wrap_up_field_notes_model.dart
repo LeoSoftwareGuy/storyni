@@ -98,6 +98,10 @@ WrapUpFnQuest? _quest(dynamic json) {
     text: text,
     time: time != null && _clock.hasMatch(time) ? time : null,
     done: json['done'] == true,
+    day: switch (json['day']) {
+      final int d when d >= 1 => d,
+      _ => null,
+    },
   );
 }
 

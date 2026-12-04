@@ -6,7 +6,7 @@ import {
 } from "https://deno.land/std@0.224.0/assert/mod.ts";
 import type { TripData } from "./gather.ts";
 import { fieldNotesFilm, fnLimitSeconds } from "./fn_film.ts";
-import { buildFnSkeleton, clusterize, todOf } from "./fn_skeleton.ts";
+import { buildFnSkeleton, clusterize, placesOf, todOf } from "./fn_skeleton.ts";
 import { buildFnSlots, fnNoteGroups, fnNoteScenes } from "./fn_slots.ts";
 import { CLOCK, DAY_N, hasVerb } from "./film_slots.ts";
 import { sameLine } from "./neon_night.ts";
@@ -92,6 +92,85 @@ Deno.test("the memory's picked place names a stop only near its GPS, never next 
     trip: { ...data.trip, place_lat: 67.99, place_lng: 18.3 },
   };
   assertEquals(film(ex, near).content!.groups[3].place, "Kiruna");
+});
+
+Deno.test("places: every photo's typed place, else its GPS; the stops are the map's (#494)", () => {
+  // The road trip's 9 typed places, though its 5 day groups are 5 stops.
+  const road = film(roadtrip()).content!;
+  assertEquals(road.counts.places, 9);
+  assertEquals(road.groups.length, 5);
+  assertEquals(placesOf(roadtrip().tripData), 9);
+
+  const ex = oneDay();
+  const at = (lat: number, lng: number, i: number) => ({
+    ...ex.tripData.photos[i],
+    place_text: null,
+    lat,
+    lng,
+  });
+  const gps = (trip: Partial<TripData["trip"]>, photos: TripData["photos"]) =>
+    placesOf({
+      ...ex.tripData,
+      trip: { ...ex.tripData.trip, ...trip },
+      photos,
+    });
+  // GPS alone: within 10 km is one place, farther another.
+  assertEquals(gps({}, [at(59.43, 24.75, 0), at(59.44, 24.76, 1)]), 1);
+  assertEquals(gps({}, [at(59.43, 24.75, 0), at(58.38, 26.72, 1)]), 2);
+  // Near the picked place (50 km) GPS is that place, also next to its name.
+  const tallinn = {
+    destination: "Tallinn, Estonia",
+    place_lat: 59.437,
+    place_lng: 24.754,
+  };
+  const named = { ...at(59.40, 24.70, 2), place_text: "Tallinn" };
+  assertEquals(gps(tallinn, [at(59.6, 25.0, 0), named]), 1);
+  // A typed name joins unnamed GPS near it; two names are two places.
+  assertEquals(
+    gps({}, [at(59.43, 24.75, 0), {
+      ...at(59.431, 24.751, 1),
+      place_text: "Old town",
+    }]),
+    1,
+  );
+  assertEquals(
+    gps({}, [{ ...at(59.43, 24.75, 0), place_text: "Old town" }, {
+      ...at(59.431, 24.751, 1),
+      place_text: "Kalamaja",
+    }]),
+    2,
+  );
+  // Nothing on the photos: the picked place is the memory's one place.
+  assertEquals(gps(tallinn, ex.tripData.photos), 1);
+  assertEquals(gps({}, ex.tripData.photos), 0);
+});
+
+Deno.test("quests: timed ones by day and time, then untimed in the user's order (#494)", () => {
+  const ex = hike();
+  const q = (title: string, day: string, time: string | null) => ({
+    title,
+    day_date: day,
+    time,
+    completed_at: null,
+  });
+  // As gather.ts reads them: day, time (untimed last), position.
+  const quests = [
+    q("Pack the stove", "2026-07-20", null),
+    q("Reach Abiskojaure", "2026-07-20", "17:00:00"),
+    q("Spot a reindeer", "2026-07-21", "09:10:00"),
+    q("Swim in a glacier lake", "2026-07-21", "14:20:00"),
+    q("Write a postcard", "2026-07-21", null),
+    q("Train to Abisko", "2026-07-20", "08:30:00"),
+  ];
+  const content = film(ex, { ...ex.tripData, quests }).content!;
+  assertEquals(content.quests.map((x) => [x.text, x.time, x.day]), [
+    ["Train to Abisko", "08:30", 1],
+    ["Reach Abiskojaure", "17:00", 1],
+    ["Spot a reindeer", "09:10", 2],
+    ["Swim in a glacier lake", "14:20", 2],
+    ["Pack the stove", null, 1],
+    ["Write a postcard", null, 2],
+  ]);
 });
 
 Deno.test("days follow the Journal; more than 5 days in pairs, never one dropped (§8.1)", () => {

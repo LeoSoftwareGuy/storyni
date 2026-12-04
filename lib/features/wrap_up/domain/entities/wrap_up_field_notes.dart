@@ -140,7 +140,12 @@ class WrapUpFnGroup extends Equatable {
 }
 
 class WrapUpFnQuest extends Equatable {
-  const WrapUpFnQuest({required this.text, this.time, this.done = false});
+  const WrapUpFnQuest({
+    required this.text,
+    this.time,
+    this.done = false,
+    this.day,
+  });
 
   final String text;
 
@@ -148,8 +153,11 @@ class WrapUpFnQuest extends Equatable {
   final String? time;
   final bool done;
 
+  /// The quest's day number (1 = the memory's first day), or null.
+  final int? day;
+
   @override
-  List<Object?> get props => [text, time, done];
+  List<Object?> get props => [text, time, done, day];
 }
 
 class WrapUpFnScene extends Equatable {

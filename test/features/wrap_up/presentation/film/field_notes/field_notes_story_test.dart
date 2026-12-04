@@ -35,7 +35,14 @@ void main() {
     final hike = FnExamples.hike;
     expect(hike.variant, WrapUpFnVariant.route);
     expect(hike.groups.length, 4);
-    expect(hike.quests.length, 5);
+    // The plan by time (#494): the engine's example listed them unsorted.
+    expect(hike.quests.map((q) => q.time), [
+      '04:30',
+      '09:10',
+      '14:20',
+      '17:45',
+      '19:00',
+    ]);
     // Journal days and hero scores reach the photos.
     expect(hike.finalePhotos.last.day, 4);
     expect(
@@ -119,5 +126,25 @@ void main() {
   test('fnDayOf counts from the first day', () {
     expect(fnDayOf(DateTime(2026, 7, 22), DateTime(2026, 7, 20)), 3);
     expect(fnDayOf(null, DateTime(2026, 7, 20)), 1);
+  });
+
+  test('the plan: timed quests by day and time, then untimed in order', () {
+    const q = WrapUpFnQuest.new;
+    final order = fnPlanOrder([
+      q(text: 'pack', day: 1),
+      q(text: 'train', time: '08:30', day: 1),
+      q(text: 'reindeer', time: '09:10', day: 2),
+      q(text: 'abiskojaure', time: '17:00', day: 1),
+      q(text: 'postcard', day: 2),
+      q(text: 'no day', time: '07:00'),
+    ]);
+    expect(order.map((x) => x.text), [
+      'no day',
+      'train',
+      'abiskojaure',
+      'reindeer',
+      'pack',
+      'postcard',
+    ]);
   });
 }

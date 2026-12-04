@@ -23,7 +23,7 @@ import type { WrapUpLanguage } from "./language.ts";
 import { inclusiveDayCount } from "./assemble.ts";
 import { namesOf, noteAnchors, type SlotPicks } from "./film_slots.ts";
 import { WRAP_UP_LIMITS } from "./wrap_up_limits.ts";
-import { firstNameOf } from "./sky_story.ts";
+import { dayNumberOf, firstNameOf } from "./sky_story.ts";
 import { skyWordGuard } from "./sky_slots.ts";
 import {
   buildFnSkeleton,
@@ -129,7 +129,14 @@ export interface FieldNotesContent {
     lat: number | null;
     lng: number | null;
   }[];
-  quests: { text: string; time: string | null; done: boolean }[];
+  // Timed quests by day and time, then untimed ones in the user's order
+  // (#494); `day` is the quest's day number (1 = start_date), or null.
+  quests: {
+    text: string;
+    time: string | null;
+    done: boolean;
+    day: number | null;
+  }[];
   scenes: FnSceneContent[];
   // Every film photo, in time order: the mosaic finale.
   finale_photo_ids: string[];
@@ -460,13 +467,19 @@ export function fieldNotesFilm(
   const shownNotes = new Set(
     list.flatMap((s) => s.line ? [s.line.note_id] : []),
   );
+  // gather.ts reads them by day, time, then the user's position: a stable
+  // sort keeps that order within each key.
+  const start = tripData.trip.start_date;
   const quests = [...(tripData.quests ?? [])].sort((a, b) =>
-    a.day_date.localeCompare(b.day_date) ||
-    (a.time ?? "99").localeCompare(b.time ?? "99")
+    Number(!a.time) - Number(!b.time) ||
+    (a.time
+      ? a.day_date.localeCompare(b.day_date) || a.time.localeCompare(b.time!)
+      : 0)
   ).map((q) => ({
     text: q.title,
     time: q.time ? q.time.slice(0, 5) : null,
     done: !!q.completed_at,
+    day: start && q.day_date ? dayNumberOf(start, q.day_date) : null,
   }));
   const content: FieldNotesContent | null = skeleton.cover
     ? {

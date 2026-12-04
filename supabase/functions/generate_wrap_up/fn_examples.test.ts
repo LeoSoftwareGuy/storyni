@@ -14,9 +14,9 @@ Deno.test("every example has a film, and the spec's mix of sizes (#494)", () => 
   assertEquals(ex.one_day.content!.groups.length, 1);
   assertEquals(ex.hike.content!.groups.length, 4);
   assertEquals(ex.roadtrip.content!.counts.days, 10);
-  // The engine's example says 8 places; the server counts one stop per
-  // day group (5). Open question for #494 — kept as the server has it.
-  assertEquals(ex.roadtrip.content!.counts.places, 5);
+  // Distinct places of the photos (#494): the road trip's 9 typed places
+  // (the engine's hand-written example says 8), not its 5 day groups.
+  assertEquals(ex.roadtrip.content!.counts.places, 9);
   assertEquals(ex.roadtrip.photos.length, 60);
   assertEquals(ex.quiet.photos.length, 15);
   assertEquals(ex.quiet.content!.counts.notes, 0);

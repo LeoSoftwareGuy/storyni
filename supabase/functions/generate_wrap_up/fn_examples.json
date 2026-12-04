@@ -444,27 +444,32 @@
     {
      "text": "Sunrise from Tjäktja pass",
      "time": "04:30",
-     "done": false
+     "done": false,
+     "day": 1
     },
     {
      "text": "Spot a reindeer",
      "time": "09:10",
-     "done": true
+     "done": true,
+     "day": 1
     },
     {
      "text": "Swim in a glacier lake",
      "time": "14:20",
-     "done": true
+     "done": true,
+     "day": 1
     },
     {
      "text": "Reach Tjäktja hut",
      "time": "17:45",
-     "done": true
+     "done": true,
+     "day": 1
     },
     {
      "text": "Cook on the Trangia every night",
      "time": "19:00",
-     "done": true
+     "done": true,
+     "day": 1
     }
    ],
    "scenes": [
@@ -1051,7 +1056,7 @@
     "days": 10,
     "photos": 60,
     "notes": 15,
-    "places": 5
+    "places": 9
    },
    "groups": [
     {

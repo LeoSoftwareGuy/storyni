@@ -548,7 +548,11 @@ set. Mockup copy showing other numbers is adjusted at implementation.
   (past 5 days, pairs of days, at most 5 groups); **route** when the
   memory spans 2 or more places, else **camp**. Places come only from
   the user: a photo's place, else the picked place near its photos; GPS
-  alone counts a place but never names one. Per group: a day page, a
+  alone counts a place but never names one. The day groups' stops are
+  for the route map only; the opening's and closing's **places count**
+  is the distinct places of the photos (#494) — each photo's typed place,
+  else its GPS (the picked place's within 50 km, else one place per
+  10 km), as the Countries count reads them (#487). Per group: a day page, a
   clothesline of 3–5 photos (8+ photos, never two groups in a row), the
   hours as scenes — a picnic-blanket board (4+ photos in an hour), a film
   strip (a burst), a campfire (an evening hour) — and strong single
@@ -580,7 +584,8 @@ set. Mockup copy showing other numbers is adjusted at implementation.
   photo's shape is measured after its EXIF rotation, and every frame is
   the same on every render. It plays before Sky Story, which takes over
   if it fails. Its fixed words (DAY 3, The plan, ROLL 01, counts, dates)
-  are in the notes' language. Held on the player's clock to min(75 s,
+  are in the notes' language. The plan lists timed quests by day and
+  time, then the untimed ones in the user's order. Held on the player's clock to min(75 s,
   40 s + 0.9 s a photo), and at least 46 s up to 20 photos (`FnFit`).
   Reduce motion (the phone's) holds the camera, sway and drift still.
   Silent for now (its track comes later). The Plan inspector copies its

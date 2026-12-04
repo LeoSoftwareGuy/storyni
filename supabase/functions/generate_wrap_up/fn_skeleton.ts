@@ -136,7 +136,8 @@ export interface FnSkeleton {
   variant: "route" | "camp";
   // Why route or camp (Plan inspector).
   variant_reason: string;
-  // Distinct places (0 = unknown: hidden on the closing).
+  // Distinct places of the memory's photos (0 = unknown: hidden on the
+  // opening and closing); the stops are for the route map only.
   places: number;
   // An hour of 4+ photos exists: a picnic blanket must play.
   needs_board: boolean;
@@ -215,13 +216,13 @@ function pickedPlaceName(tripData: TripData): string | null {
   return first ? first : null;
 }
 
-// Each group's stop and the distinct places among them (#495: names only
-// the user's — their place text, the picked place — never one made up
-// from GPS).
+// Each group's stop for the route map, and which of them are the same
+// place (#495: names only the user's — their place text, the picked
+// place — never one made up from GPS).
 function stopsOf(
   tripData: TripData,
   groups: readonly { photos: Photo[] }[],
-): { stops: FnStop[]; places: number } {
+): FnStop[] {
   const picked = pickedPlaceName(tripData);
   const { place_lat, place_lng } = tripData.trip;
   const pickedAt = typeof place_lat === "number" &&
@@ -284,7 +285,61 @@ function stopsOf(
       reps.push(s);
     }
   }
-  return { stops, places: reps.length };
+  return stops;
+}
+
+// The memory's distinct places (#494), from the same sources as the
+// Countries count (#487): every photo's typed place, else its GPS — near
+// the picked place (FN_PICKED_PLACE_KM) it is that place; else GPS within
+// FN_SAME_PLACE_KM of another place is that place, and two different names
+// are two places. Without a place or GPS on any photo the picked place is
+// the memory's one place; nothing at all is 0.
+export function placesOf(tripData: TripData): number {
+  const picked = pickedPlaceName(tripData);
+  const { place_lat, place_lng } = tripData.trip;
+  const pickedAt = typeof place_lat === "number" &&
+      typeof place_lng === "number"
+    ? { lat: place_lat, lng: place_lng }
+    : null;
+  const gpsOf = (p: Photo) =>
+    typeof p.lat === "number" && typeof p.lng === "number"
+      ? { lat: p.lat, lng: p.lng }
+      : null;
+  type Place = { name: string | null; at: { lat: number; lng: number }[] };
+  const places: Place[] = [];
+  const near = (place: Place, at: { lat: number; lng: number }) =>
+    place.at.some((a) => km(a, at) <= FN_SAME_PLACE_KM);
+  const add = (
+    name: string | null,
+    at: { lat: number; lng: number } | null,
+  ) => {
+    const same = name
+      ? places.find((pl) => pl.name !== null && norm(pl.name) === norm(name)) ??
+        (at ? places.find((pl) => pl.name === null && near(pl, at)) : undefined)
+      : at
+      ? places.find((pl) => near(pl, at))
+      : undefined;
+    if (same) {
+      if (name && same.name === null) same.name = name;
+      if (at) same.at.push(at);
+    } else places.push({ name, at: at ? [at] : [] });
+  };
+  // Named photos first, so a photo with only GPS joins the name it is at.
+  const photos = tripData.photos;
+  for (const p of photos) {
+    const name = p.place_text?.trim();
+    if (name) add(name, gpsOf(p));
+  }
+  for (const p of photos) {
+    if (p.place_text?.trim()) continue;
+    const at = gpsOf(p);
+    if (!at) continue;
+    if (picked && pickedAt && km(at, pickedAt) <= FN_PICKED_PLACE_KM) {
+      add(picked, at);
+    } else add(null, at);
+  }
+  if (places.length === 0 && picked) return 1;
+  return places.length;
 }
 
 // The film's photos on their Journal days, grouped (#468, spec §8.1).
@@ -344,7 +399,8 @@ export function buildFnSkeleton(
 
   const cover = [...photos].sort(byRank)[0] ?? null;
   const rawGroups = groupsOf(tripData, photos);
-  const { stops, places } = stopsOf(tripData, rawGroups);
+  const stops = stopsOf(tripData, rawGroups);
+  const places = placesOf(tripData);
   const start = tripData.trip.start_date;
   const groups: FnGroup[] = rawGroups.map((g, gi) => ({
     days: g.days,

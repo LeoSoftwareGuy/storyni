@@ -247,10 +247,32 @@ FieldNotesStory? fieldNotesFromWrapUp(
     cover: cover,
     counts: fn.counts,
     groups: fn.groups,
-    quests: fn.quests,
+    quests: fnPlanOrder(fn.quests),
     scenes: scenes,
     finalePhotos: finale,
   );
+}
+
+/// The plan's order (#494): timed quests by day and time, then the
+/// untimed ones in the order they came (the user's). A quest without a day
+/// counts as day 0, so the engine's day-less quests go by time alone.
+List<WrapUpFnQuest> fnPlanOrder(List<WrapUpFnQuest> quests) {
+  final indexed = quests.indexed.toList()
+    ..sort((a, b) {
+      final (ia, qa) = a;
+      final (ib, qb) = b;
+      final ta = qa.time;
+      final tb = qb.time;
+      if ((ta == null) != (tb == null)) return ta == null ? 1 : -1;
+      if (ta != null && tb != null) {
+        final byDay = (qa.day ?? 0).compareTo(qb.day ?? 0);
+        if (byDay != 0) return byDay;
+        final byTime = ta.compareTo(tb);
+        if (byTime != 0) return byTime;
+      }
+      return ia.compareTo(ib);
+    });
+  return [for (final (_, q) in indexed) q];
 }
 
 /// The 1-based day [dayDate] is of a memory starting [start].
