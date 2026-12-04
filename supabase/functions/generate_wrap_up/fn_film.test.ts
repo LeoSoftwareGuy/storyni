@@ -1,0 +1,328 @@
+// Field Notes cut by code, words picked (#495): the spec's examples
+// (fn_fixtures.ts, FIELD_NOTES_SPEC.md §9–10) and the shared rules.
+import {
+  assert,
+  assertEquals,
+} from "https://deno.land/std@0.224.0/assert/mod.ts";
+import type { TripData } from "./gather.ts";
+import { fieldNotesFilm, fnLimitSeconds } from "./fn_film.ts";
+import { buildFnSkeleton, clusterize, todOf } from "./fn_skeleton.ts";
+import { buildFnSlots, fnNoteGroups, fnNoteScenes } from "./fn_slots.ts";
+import { CLOCK, DAY_N, hasVerb } from "./film_slots.ts";
+import { sameLine } from "./neon_night.ts";
+import {
+  fishing,
+  type FnExample,
+  hike,
+  oneDay,
+  roadtrip,
+} from "./fn_fixtures.ts";
+
+const film = (ex: FnExample, data: TripData = ex.tripData) =>
+  fieldNotesFilm(data, null, {
+    heroScores: ex.heroScores,
+    orientations: ex.orientations,
+  });
+
+const EXAMPLES: [string, () => FnExample][] = [
+  ["fishing", fishing],
+  ["hike", hike],
+  ["roadtrip", roadtrip],
+  ["one day", oneDay],
+];
+
+Deno.test("the spec's examples pass every rule check (§9)", () => {
+  for (const [name, make] of EXAMPLES) {
+    const f = film(make());
+    for (const c of f.checks) {
+      assert(c.ok, `${name}: ${c.rule} ${c.note ?? ""}`);
+    }
+    assert(f.seconds <= f.limit_seconds + 1e-9, `${name}: ${f.seconds}`);
+    assertEquals(f.content!.seconds, f.seconds);
+  }
+});
+
+Deno.test("lengths follow the photos: near the spec's measured films (§9)", () => {
+  // The spec measured the prototype with user-written chapter titles;
+  // ours are picked from the user's words, so a few seconds either way.
+  const near = (actual: number, spec: number) =>
+    assert(Math.abs(actual - spec) <= 5, `${actual} vs ${spec}`);
+  near(film(fishing()).seconds, 51.9);
+  near(film(hike()).seconds, 70.0);
+  near(film(roadtrip()).seconds, 75.0);
+  assertEquals(fnLimitSeconds(15), 53.5);
+  assertEquals(fnLimitSeconds(60), 75);
+  // The floor: a small film is never under 46 s.
+  assert(film(oneDay()).seconds >= 46);
+});
+
+Deno.test("route with 2+ places, camp at one place or none (§7.3)", () => {
+  assertEquals(film(fishing()).variant.variant, "camp");
+  assertEquals(film(oneDay()).variant.variant, "camp");
+  assertEquals(film(hike()).variant.variant, "route");
+  assertEquals(film(roadtrip()).variant.variant, "route");
+  // The route's stops are the user's place names, in day order.
+  assertEquals(
+    film(hike()).content!.groups.map((g) => g.place),
+    ["Abisko", "Abiskojaure", "Alesjaure", "Tjäktja"],
+  );
+  // Places: hidden (0) when nothing is known.
+  assertEquals(film(oneDay()).content!.counts.places, 0);
+  assertEquals(film(hike()).content!.counts.places, 4);
+});
+
+Deno.test("the memory's picked place names a stop only near its GPS, never next to a photo's place", () => {
+  const ex = hike();
+  const data: TripData = {
+    ...ex.tripData,
+    trip: {
+      ...ex.tripData.trip,
+      destination: "Kiruna, Sweden",
+      place_lat: 67.85,
+      place_lng: 20.22,
+    },
+    photos: ex.tripData.photos.map((p) =>
+      p.day_date === "2026-07-23" ? { ...p, place_text: null } : p
+    ),
+  };
+  // Tjäktja is ~80 km from Kiruna: an unnamed stop, not "Kiruna".
+  assertEquals(film(ex, data).content!.groups[3].place, null);
+  const near: TripData = {
+    ...data,
+    trip: { ...data.trip, place_lat: 67.99, place_lng: 18.3 },
+  };
+  assertEquals(film(ex, near).content!.groups[3].place, "Kiruna");
+});
+
+Deno.test("days follow the Journal; more than 5 days in pairs, never one dropped (§8.1)", () => {
+  const f = film(roadtrip());
+  const groups = f.content!.groups;
+  assertEquals(groups.length, 5);
+  assertEquals(groups.map((g) => g.days.length), [2, 2, 2, 2, 2]);
+  assertEquals(groups.flatMap((g) => g.days).length, 10);
+  const trans = f.content!.scenes.filter((s) => s.type === "daytrans");
+  assertEquals(trans.map((s) => s.group), [0, 1, 2, 3, 4]);
+  // A photo's scene is in its own day group; groups play in order.
+  const groupOf = new Map(
+    f.skeleton.groups.flatMap((g, k) =>
+      g.photos.map((p) => [p.id, k] as const)
+    ),
+  );
+  let last = -1;
+  for (const s of f.content!.scenes) {
+    if (s.group === null) continue;
+    assert(s.group >= last, "groups play in order");
+    last = s.group;
+    for (const id of s.photo_ids) assertEquals(groupOf.get(id), s.group, id);
+  }
+  // A photo the user put on another Journal day plays there (#468).
+  const ex = fishing();
+  const moved = ex.tripData.photos.map((p) =>
+    p.id === "fishing-3" ? { ...p, day_date: "2026-08-16" } : p
+  );
+  const sk = buildFnSkeleton({ ...ex.tripData, photos: moved }, ex);
+  assert(sk.groups[1].photos.some((p) => p.id === "fishing-3"));
+});
+
+Deno.test("scenes show their photos in time order; every film photo is in the finale", () => {
+  for (const [, make] of EXAMPLES) {
+    const ex = make();
+    const f = film(ex);
+    const at = new Map(
+      ex.tripData.photos.map((p) => [p.id, Date.parse(p.taken_at!)]),
+    );
+    for (const s of f.content!.scenes) {
+      const times = s.photo_ids.map((id) => at.get(id)!);
+      assertEquals(times, [...times].sort((a, b) => a - b), s.type);
+    }
+    assertEquals(
+      f.content!.finale_photo_ids.length,
+      ex.tripData.photos.length,
+    );
+  }
+});
+
+Deno.test("the blanket guarantee: an hour of 4+ photos plays a picnic blanket (§8.3.3)", () => {
+  for (const [name, make] of EXAMPLES) {
+    const f = film(make());
+    if (!f.skeleton.needs_board) continue;
+    assert(
+      f.content!.scenes.some((s) => s.type === "specimen"),
+      `${name}: no blanket`,
+    );
+  }
+});
+
+Deno.test("big films get a roll of 12; small ones don't (§8.4)", () => {
+  const road = film(roadtrip()).content!.scenes.filter((s) =>
+    s.type === "roll"
+  );
+  assertEquals(road.length, 1);
+  assertEquals(road[0].photo_ids.length, 12);
+  assertEquals(
+    film(hike()).content!.scenes.some((s) => s.type === "roll"),
+    false,
+  );
+});
+
+Deno.test("the note page plays once, in its note's day group, on its photo", () => {
+  for (const [name, make] of EXAMPLES) {
+    const ex = make();
+    const f = film(ex);
+    const notes = f.content!.scenes.filter((s) => s.type === "note");
+    assertEquals(notes.length, 1, name);
+    const note = notes[0];
+    const groups = fnNoteGroups(ex.tripData, f.skeleton);
+    assertEquals(note.group, groups.get(note.line!.note_id), name);
+    const own = ex.tripData.notes.find((n) => n.id === note.line!.note_id)!;
+    if (own.photo_id) assertEquals(note.photo_ids, [own.photo_id]);
+  }
+});
+
+Deno.test("every line plays on its own scene (#456)", () => {
+  for (const [name, make] of EXAMPLES) {
+    const ex = make();
+    const f = film(ex);
+    const homes = fnNoteScenes(ex.tripData, f.skeleton);
+    const slots = buildFnSlots(ex.tripData, f.skeleton, "en");
+    for (const s of slots.filter((x) => x.kind === "line")) {
+      for (const c of s.candidates) {
+        assertEquals(homes.get(c.note_id!), s.scene, `${name} ${s.slot}`);
+      }
+    }
+  }
+});
+
+Deno.test("no words twice; titles are names, never a clock time or Day N", () => {
+  for (const [name, make] of EXAMPLES) {
+    const ex = make();
+    const f = film(ex);
+    const shown = f.content!.scenes.flatMap((s) => [
+      ...(s.title ? [s.title] : []),
+      ...(s.line ? [s.line.text] : []),
+    ]);
+    shown.forEach((a, i) =>
+      shown.slice(i + 1).forEach((b) =>
+        assert(!sameLine(a, b), `${name}: "${a}" twice`)
+      )
+    );
+    for (const s of f.content!.scenes) {
+      if (!s.title) continue;
+      assert(!hasVerb(s.title), `${name}: "${s.title}" is half a sentence`);
+      assert(!CLOCK.test(s.title) && !DAY_N.test(s.title), s.title);
+      assert(!sameLine(s.title, ex.tripData.trip.name), s.title);
+    }
+  }
+});
+
+Deno.test("a lake hero only for a strong landscape of water or mountains", () => {
+  const ex = fishing();
+  const sk = buildFnSkeleton(ex.tripData, ex);
+  for (const s of sk.scenes.filter((x) => x.type === "lake")) {
+    // The skeleton's lakes (the rhythm rule may turn a second hero later).
+    const p = s.photos[0];
+    assertEquals(ex.orientations[p.id], "landscape");
+    assert(sk.quality(p) >= 0.72);
+    assert(/lake|mountain|sea/.test(p.summary ?? ""));
+  }
+  // No water in the summary: a hero, never a lake.
+  const dry: TripData = {
+    ...ex.tripData,
+    photos: ex.tripData.photos.map((p) => ({ ...p, summary: "a tent" })),
+  };
+  assertEquals(
+    buildFnSkeleton(dry, ex).scenes.some((s) => s.type === "lake"),
+    false,
+  );
+});
+
+Deno.test("hours and bursts: clusters cut at their gaps", () => {
+  const ex = fishing();
+  const day1 = ex.tripData.photos.filter((p) => p.day_date === "2026-08-15");
+  assertEquals(clusterize(day1, 60).map((c) => c.length), [6, 2, 1, 2]);
+  assertEquals(todOf(5.5), "dawn");
+  assertEquals(todOf(20), "fire");
+  assertEquals(todOf(22), "night");
+});
+
+Deno.test("an evening's 'yesterday' note written during the trip goes to the day before", () => {
+  const ex = hike();
+  const data: TripData = {
+    ...ex.tripData,
+    notes: [
+      ...ex.tripData.notes,
+      {
+        id: "yesterday",
+        day_date: "2026-07-22",
+        content: "Yesterday the reindeer came right up to the tent.",
+        taken_at: "2026-07-22T08:00:00Z",
+        utc_offset_minutes: 0,
+      },
+    ],
+  };
+  const sk = buildFnSkeleton(data, ex);
+  assertEquals(fnNoteGroups(data, sk).get("yesterday"), 1);
+});
+
+Deno.test("director picks hold by id; a pick off its slot's list takes code's", () => {
+  const ex = hike();
+  const code = film(ex);
+  const chLine = code.report.find((r) => r.slot.endsWith(".line"))!;
+  const other = chLine.candidates.find((c) => c.id !== chLine.chosen[0]?.id);
+  const picks = {
+    [chLine.slot]: { ids: other ? [`${chLine.slot}/${other.id}`] : [] },
+    note: { ids: ["ch1.line/n:x"] },
+  };
+  const f = fieldNotesFilm(ex.tripData, picks, {
+    heroScores: ex.heroScores,
+    orientations: ex.orientations,
+  });
+  const r = f.report.find((x) => x.slot === chLine.slot)!;
+  if (other) {
+    assertEquals(r.source, "director");
+    assertEquals(r.chosen[0]?.text ?? other.text, other.text);
+  }
+  const note = f.report.find((x) => x.slot === "note")!;
+  assertEquals(note.source, "code");
+  assert(note.reason.includes("valid only there"), note.reason);
+  assertEquals(f.content!.source, "director");
+});
+
+Deno.test("notes shown nowhere say why", () => {
+  const f = film(roadtrip());
+  assert(f.unlisted.length > 0);
+  for (const u of f.unlisted) assert(u.reason.length > 0);
+  const shown = new Set(
+    f.content!.scenes.flatMap((s) => s.line ? [s.line.note_id] : []),
+  );
+  for (const u of f.unlisted) assert(!shown.has(u.note_id));
+});
+
+Deno.test("the film is the same every time (deterministic)", () => {
+  assertEquals(
+    JSON.stringify(film(roadtrip()).content),
+    JSON.stringify(film(roadtrip()).content),
+  );
+});
+
+Deno.test("no film photos: no content", () => {
+  const ex = fishing();
+  const f = film(ex, { ...ex.tripData, photos: [] });
+  assertEquals(f.content, null);
+});
+
+Deno.test("the fixed labels follow the notes' language; counts hide nothing known", () => {
+  const road = film(roadtrip()).content!;
+  assertEquals(road.language, "ru");
+  assertEquals(road.counts.days, 10);
+  assertEquals(road.counts.notes, 15);
+  const hk = film(hike()).content!;
+  assertEquals(hk.language, "en");
+  assertEquals(hk.quests.length, 5);
+  assertEquals(hk.quests.filter((q) => q.done).length, 4);
+  assertEquals(
+    hk.scenes.filter((s) => s.type === "plan").length,
+    1,
+  );
+  assertEquals(film(fishing()).content!.quests, []);
+});
