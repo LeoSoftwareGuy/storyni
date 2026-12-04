@@ -20,6 +20,7 @@ class FakePhotoRepository implements PhotoRepository {
   var addPhotoCallCount = 0;
   Uint8List? lastAddedBytes;
   DateTime? lastAddedDayDate;
+  String? lastAddedCountryCode;
 
   /// Called with each added photo's day (#468: a batch's own days).
   void Function(DateTime? dayDate)? onAddPhoto;
@@ -48,6 +49,7 @@ class FakePhotoRepository implements PhotoRepository {
     String? placeText,
     double? lat,
     double? lng,
+    String? countryCode,
     DateTime? takenAt,
     int? utcOffsetMinutes,
     String? utcOffsetSource,
@@ -56,6 +58,7 @@ class FakePhotoRepository implements PhotoRepository {
     addPhotoCallCount++;
     lastAddedBytes = bytes;
     lastAddedDayDate = dayDate;
+    lastAddedCountryCode = countryCode;
     onAddPhoto?.call(dayDate);
     final queue = addPhotoResultsQueue;
     if (queue != null && callIndex < queue.length) return queue[callIndex];

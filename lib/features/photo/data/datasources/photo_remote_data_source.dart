@@ -16,6 +16,7 @@ abstract interface class PhotoRemoteDataSource {
     String? placeText,
     double? lat,
     double? lng,
+    String? countryCode,
     DateTime? takenAt,
     int? utcOffsetMinutes,
     String? utcOffsetSource,
