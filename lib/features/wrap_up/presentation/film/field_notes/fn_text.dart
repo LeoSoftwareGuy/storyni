@@ -178,7 +178,7 @@ class FnText {
         font,
         px(size),
         c.withValues(alpha: a).toARGB32(),
-        (halo * 100).round(),
+        (halo * ctx.alpha * 100).round(),
       ),
     );
     final base = painter.computeDistanceToActualBaseline(

@@ -8,13 +8,14 @@ import '../sky_story/sky_photo_images.dart';
 import 'field_notes_story.dart';
 import 'fn_photos.dart';
 import 'fn_random.dart';
+import 'fn_scenes.dart';
 import 'fn_tokens.dart';
 
 /// Everything a Field Notes film draws, decoded before its first frame
 /// (#494, spec §11 "Preload"): the backgrounds its scenes use, every photo
 /// once — at the largest size a scene of it shows (at most 1080 px on the
 /// long side) — and the grain tile. Nothing loads mid-film.
-class FnImages implements FnPhotoSource {
+class FnImages implements FnPhotoSource, FnBackgroundSource {
   factory FnImages(
     ImageProvider? Function(String id) photo, {
     required FieldNotesStory story,
@@ -125,6 +126,7 @@ class FnImages implements FnPhotoSource {
   @override
   ui.Image? image(String id) => _photos[id];
 
+  @override
   ui.Image? background(FnBg bg) => _backgrounds[bg.name];
 
   /// Every image has arrived or failed (or [cap] passed).
