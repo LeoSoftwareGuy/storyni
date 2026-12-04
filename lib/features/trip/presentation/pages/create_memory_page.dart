@@ -7,6 +7,8 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/l10n/context_l10n.dart';
 import '../../../../core/l10n/inline_placeholder.dart';
+import '../../../../core/places/place.dart';
+import '../../../../core/places/place_index_provider.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_gradients.dart';
 import '../../../../core/theme/app_radius.dart';
@@ -14,11 +16,13 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/show_failure_snackbar.dart';
 import '../../../notifications/presentation/widgets/notification_permission_prompt.dart';
+import '../../domain/entities/trip_place.dart';
 import '../mutations/trip_mutations.dart';
 import '../widgets/cover_options.dart';
 import '../widgets/cover_picker.dart';
 import '../widgets/create_memory_field.dart';
 import '../widgets/memory_date_range_field.dart';
+import '../widgets/place_suggest_field.dart';
 import '../widgets/vibe_chip_group.dart';
 import 'validate_memory_dates.dart';
 
@@ -33,6 +37,9 @@ class _CreateMemoryPageState extends ConsumerState<CreateMemoryPage> {
   final _formKey = GlobalKey<FormState>();
   final _name = TextEditingController();
   final _destination = TextEditingController();
+
+  /// The place picked from the suggestions, while the text is still it.
+  Place? _place;
   var _autovalidate = AutovalidateMode.disabled;
   DateTime? _startDate;
   DateTime? _endDate;
@@ -76,13 +83,19 @@ class _CreateMemoryPageState extends ConsumerState<CreateMemoryPage> {
     // Both non-null here: a submit validates with requireBoth.
     final startDate = _startDate!;
     final endDate = _endDate!;
+    final destination = _destination.text.trim();
+    // Typed exactly as a listed place ("Tallinn, Estonia") counts as picked.
+    final place =
+        _place ??
+        (destination.isEmpty
+            ? null
+            : ref.read(placeIndexProvider).value?.exactMatch(destination));
     try {
       await runCreateMemory(
         ref: ref,
         name: _name.text.trim(),
-        destination: _destination.text.trim().isEmpty
-            ? null
-            : _destination.text.trim(),
+        destination: destination.isEmpty ? null : destination,
+        place: place == null ? null : TripPlace.fromPlace(place),
         startDate: startDate,
         endDate: endDate,
         vibes: _vibes.toList(),
@@ -174,9 +187,10 @@ class _CreateMemoryPageState extends ConsumerState<CreateMemoryPage> {
                         validator: _validateName,
                       ),
                       const SizedBox(height: AppSpacing.md),
-                      CreateMemoryField(
+                      PlaceSuggestField(
                         label: context.l10n.trip_whereLabel,
                         controller: _destination,
+                        onPicked: (place) => _place = place,
                         hintText: context.l10n.trip_whereHint,
                         textInputAction: TextInputAction.done,
                         trailing: const Icon(

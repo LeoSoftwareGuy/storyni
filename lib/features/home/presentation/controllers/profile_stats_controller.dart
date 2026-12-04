@@ -13,7 +13,8 @@ part 'profile_stats_controller.g.dart';
 /// save, photo add, or bonus-task completion (issue #77) — so the badge
 /// updates live instead of only on the next cold load. Also on
 /// [TripDeletedDispatched]: a deleted memory takes its stars and its
-/// counts with it (#247).
+/// counts with it (#247). And when a memory is created or edited: its
+/// picked place can add a country (#487).
 @riverpod
 class ProfileStatsController extends _$ProfileStatsController {
   @override
@@ -24,7 +25,10 @@ class ProfileStatsController extends _$ProfileStatsController {
   }
 
   void _onEvent(GlobalEvent event) {
-    if (event is StarsAwardedDispatched || event is TripDeletedDispatched) {
+    if (event is StarsAwardedDispatched ||
+        event is TripDeletedDispatched ||
+        event is TripCreatedDispatched ||
+        event is TripUpdatedDispatched) {
       ref.invalidateSelf();
     }
   }

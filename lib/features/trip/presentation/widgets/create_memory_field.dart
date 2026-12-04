@@ -21,6 +21,7 @@ class CreateMemoryField extends StatefulWidget {
     this.textInputAction,
     this.validator,
     this.maxLines = 1,
+    this.focusNode,
     super.key,
   });
 
@@ -40,12 +41,16 @@ class CreateMemoryField extends StatefulWidget {
   /// other caller keeps the single-line default.
   final int maxLines;
 
+  /// The caller's focus node, when it needs to know about focus (the
+  /// place suggestions, #487); else the field owns one.
+  final FocusNode? focusNode;
+
   @override
   State<CreateMemoryField> createState() => _CreateMemoryFieldState();
 }
 
 class _CreateMemoryFieldState extends State<CreateMemoryField> {
-  final _focusNode = FocusNode();
+  late final FocusNode _focusNode = widget.focusNode ?? FocusNode();
 
   @override
   void initState() {
@@ -57,9 +62,8 @@ class _CreateMemoryFieldState extends State<CreateMemoryField> {
 
   @override
   void dispose() {
-    _focusNode
-      ..removeListener(_onFocusChange)
-      ..dispose();
+    _focusNode.removeListener(_onFocusChange);
+    if (widget.focusNode == null) _focusNode.dispose();
     super.dispose();
   }
 

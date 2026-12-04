@@ -11,6 +11,7 @@ import 'package:traviato/features/trip/data/models/trip_model.dart';
 import 'package:traviato/features/trip/data/repositories/trip_repository_impl.dart';
 import 'package:traviato/features/trip/domain/entities/trip_card_entity.dart';
 import 'package:traviato/features/trip/domain/entities/trip_dates_change_entity.dart';
+import 'package:traviato/features/trip/domain/entities/trip_place.dart';
 
 class _FakeTripRemoteDataSource implements TripRemoteDataSource {
   _FakeTripRemoteDataSource({
@@ -27,6 +28,10 @@ class _FakeTripRemoteDataSource implements TripRemoteDataSource {
   bool? lastDryRun;
   final removedPhotoFiles = <String>[];
   String? lastCreateTripId;
+  TripPlace? lastCreatePlace;
+  String? lastPlaceDestination;
+  TripPlace? lastPlace;
+  var placeUpdates = 0;
   String? lastDeletedTripId;
 
   /// Storage objects, as the `trip-photos` bucket would hold them.
@@ -79,6 +84,7 @@ class _FakeTripRemoteDataSource implements TripRemoteDataSource {
     required String id,
     required String name,
     String? destination,
+    TripPlace? place,
     DateTime? startDate,
     DateTime? endDate,
     List<String> vibes = const [],
@@ -86,15 +92,38 @@ class _FakeTripRemoteDataSource implements TripRemoteDataSource {
   }) async {
     if (exception != null) throw exception!;
     lastCreateTripId = id;
+    lastCreatePlace = place;
     return TripModel(
       id: id,
       userId: 'u1',
       name: name,
       destination: destination,
+      countryCode: place?.countryCode,
       startDate: startDate,
       endDate: endDate,
       vibes: vibes,
       coverImagePath: coverImagePath,
+      createdAt: DateTime(2026, 1, 1),
+      updatedAt: DateTime(2026, 1, 1),
+    );
+  }
+
+  @override
+  Future<TripModel> updateTripPlace({
+    required String id,
+    String? destination,
+    TripPlace? place,
+  }) async {
+    if (exception != null) throw exception!;
+    placeUpdates++;
+    lastPlaceDestination = destination;
+    lastPlace = place;
+    return TripModel(
+      id: id,
+      userId: 'u1',
+      name: 'Weekend in the woods',
+      destination: destination,
+      countryCode: place?.countryCode,
       createdAt: DateTime(2026, 1, 1),
       updatedAt: DateTime(2026, 1, 1),
     );
@@ -337,6 +366,66 @@ void main() {
         );
       },
     );
+  });
+
+  group('TripRepositoryImpl places (#487)', () {
+    const tallinn = TripPlace(
+      countryCode: 'EE',
+      city: 'Tallinn',
+      lat: 59.437,
+      lng: 24.754,
+    );
+
+    test('createTrip passes the picked place through', () async {
+      final remote = _FakeTripRemoteDataSource();
+      final repo = TripRepositoryImpl(remote: remote);
+
+      final result = await repo.createTrip(
+        name: 'Baltics',
+        destination: 'Tallinn, Estonia',
+        place: tallinn,
+      );
+
+      expect(remote.lastCreatePlace, tallinn);
+      expect(result.getRight().toNullable()?.countryCode, 'EE');
+    });
+
+    test('updateTripPlace saves the text with the place', () async {
+      final remote = _FakeTripRemoteDataSource();
+      final repo = TripRepositoryImpl(remote: remote);
+
+      final result = await repo.updateTripPlace(
+        id: 't1',
+        destination: '  Tallinn, Estonia ',
+        place: tallinn,
+      );
+
+      expect(remote.lastPlaceDestination, 'Tallinn, Estonia');
+      expect(remote.lastPlace, tallinn);
+      expect(result.getRight().toNullable()?.countryCode, 'EE');
+    });
+
+    test('free text clears the place; blank clears the text', () async {
+      final remote = _FakeTripRemoteDataSource();
+      final repo = TripRepositoryImpl(remote: remote);
+
+      await repo.updateTripPlace(id: 't1', destination: 'Forest by the lake');
+      expect(remote.lastPlaceDestination, 'Forest by the lake');
+      expect(remote.lastPlace, isNull);
+
+      await repo.updateTripPlace(id: 't1', destination: '   ');
+      expect(remote.lastPlaceDestination, isNull);
+    });
+
+    test('maps a network error', () async {
+      final repo = TripRepositoryImpl(
+        remote: _FakeTripRemoteDataSource(exception: const NetworkException()),
+      );
+
+      final result = await repo.updateTripPlace(id: 't1', destination: 'x');
+
+      expect(result.getLeft().toNullable(), isA<NetworkFailure>());
+    });
   });
 
   group('TripRepositoryImpl dates (#271)', () {

@@ -6,6 +6,7 @@ import '../../../../core/errors/failures.dart';
 import '../entities/trip_card_entity.dart';
 import '../entities/trip_dates_change_entity.dart';
 import '../entities/trip_entity.dart';
+import '../entities/trip_place.dart';
 
 abstract interface class TripRepository {
   Future<Either<Failure, List<TripCardEntity>>> getTripCards();
@@ -15,6 +16,7 @@ abstract interface class TripRepository {
   Future<Either<Failure, TripEntity>> createTrip({
     required String name,
     String? destination,
+    TripPlace? place,
     DateTime? startDate,
     DateTime? endDate,
     List<String> vibes,
@@ -22,6 +24,16 @@ abstract interface class TripRepository {
   });
 
   Future<Either<Failure, void>> deleteTrip(String id);
+
+  /// Sets "Where did it happen?" (#487): the text and, when it was picked
+  /// from the place list, the place — a null [place] clears the stored
+  /// city, country and coordinates, so free text never counts as a
+  /// country. A null or blank [destination] clears the text too.
+  Future<Either<Failure, TripEntity>> updateTripPlace({
+    required String id,
+    String? destination,
+    TripPlace? place,
+  });
 
   /// Plain authenticated update — a rename, a cover change, or new vibes
   /// (#484). Pass only the field(s) being changed.

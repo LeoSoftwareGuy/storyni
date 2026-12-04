@@ -7,6 +7,7 @@ import '../../../../core/constants/supabase_constants.dart';
 import '../../../../core/errors/exceptions.dart';
 import '../models/trip_card_model.dart';
 import '../models/trip_dates_change_model.dart';
+import '../../domain/entities/trip_place.dart';
 import '../models/trip_model.dart';
 import 'trip_remote_data_source.dart';
 
@@ -102,6 +103,7 @@ class SupabaseTripRemoteDataSource implements TripRemoteDataSource {
     required String id,
     required String name,
     String? destination,
+    TripPlace? place,
     DateTime? startDate,
     DateTime? endDate,
     List<String> vibes = const [],
@@ -121,6 +123,7 @@ class SupabaseTripRemoteDataSource implements TripRemoteDataSource {
             'user_id': user.id,
             'name': name,
             'destination': destination,
+            ..._placeColumns(place),
             'start_date': _dateOnly(startDate),
             'end_date': _dateOnly(endDate),
             'vibes': vibes,
@@ -167,6 +170,40 @@ class SupabaseTripRemoteDataSource implements TripRemoteDataSource {
             'cover_image_path': ?coverImagePath,
             'vibes': ?vibes,
           })
+          .eq('id', id)
+          .select()
+          .single();
+      return TripModel.fromJson(row);
+    } on PostgrestException catch (e) {
+      if (e.code == PostgresErrors.insufficientPrivilege) {
+        throw PermissionException(message: e.message);
+      }
+      if (e.code == PostgresErrors.moreThanOneOrNoItemsReturned) {
+        throw NotFoundException(message: e.message);
+      }
+      throw DatabaseException(message: e.message);
+    } on SocketException {
+      throw const NetworkException();
+    } catch (e) {
+      throw UnknownException(message: e.toString());
+    }
+  }
+
+  @override
+  Future<TripModel> updateTripPlace({
+    required String id,
+    String? destination,
+    TripPlace? place,
+  }) async {
+    if (_client.auth.currentUser == null) {
+      throw const AuthenticationException(
+        message: 'User is not authenticated',
+      );
+    }
+    try {
+      final row = await _client
+          .from(Tables.trips)
+          .update({'destination': destination, ..._placeColumns(place)})
           .eq('id', id)
           .select()
           .single();
@@ -371,6 +408,14 @@ class SupabaseTripRemoteDataSource implements TripRemoteDataSource {
     }
   }
 }
+
+/// A picked place's columns (#487) — all null for free text.
+Map<String, Object?> _placeColumns(TripPlace? place) => {
+  'country_code': place?.countryCode,
+  'place_city': place?.city,
+  'place_lat': place?.lat,
+  'place_lng': place?.lng,
+};
 
 String? _dateOnly(DateTime? date) {
   if (date == null) return null;

@@ -5,6 +5,7 @@ import 'package:traviato/core/errors/failures.dart';
 import 'package:traviato/features/trip/domain/entities/trip_card_entity.dart';
 import 'package:traviato/features/trip/domain/entities/trip_dates_change_entity.dart';
 import 'package:traviato/features/trip/domain/entities/trip_entity.dart';
+import 'package:traviato/features/trip/domain/entities/trip_place.dart';
 import 'package:traviato/features/trip/domain/repositories/trip_repository.dart';
 
 /// Test double for [TripRepository]. Returns [tripsResult] (defaulting to an
@@ -19,6 +20,7 @@ class FakeTripRepository implements TripRepository {
   List<Either<Failure, TripEntity>> createTripResultQueue = [];
   Either<Failure, void>? deleteTripResult;
   Either<Failure, TripEntity>? updateTripResult;
+  Either<Failure, TripEntity>? updateTripPlaceResult;
   Either<Failure, TripDatesChangeEntity>? previewTripDatesResult;
   Either<Failure, TripDatesChangeEntity>? setTripDatesResult;
   Either<Failure, String>? uploadCoverImageResult;
@@ -29,6 +31,7 @@ class FakeTripRepository implements TripRepository {
   var createTripCallCount = 0;
   var deleteTripCallCount = 0;
   var updateTripCallCount = 0;
+  var updateTripPlaceCallCount = 0;
   var previewTripDatesCallCount = 0;
   var setTripDatesCallCount = 0;
   var uploadCoverImageCallCount = 0;
@@ -36,6 +39,11 @@ class FakeTripRepository implements TripRepository {
   var getCoverImageUrlCallCount = 0;
   String? lastDeletedTripId;
   String? lastCreateTripCoverImagePath;
+  String? lastCreateTripDestination;
+  TripPlace? lastCreateTripPlace;
+  String? lastUpdatePlaceTripId;
+  String? lastUpdateDestination;
+  TripPlace? lastUpdatePlace;
   String? lastUpdateTripId;
   String? lastUpdateName;
   String? lastUpdateCoverImagePath;
@@ -94,6 +102,7 @@ class FakeTripRepository implements TripRepository {
   Future<Either<Failure, TripEntity>> createTrip({
     required String name,
     String? destination,
+    TripPlace? place,
     DateTime? startDate,
     DateTime? endDate,
     List<String> vibes = const [],
@@ -101,6 +110,8 @@ class FakeTripRepository implements TripRepository {
   }) async {
     createTripCallCount++;
     lastCreateTripCoverImagePath = coverImagePath;
+    lastCreateTripDestination = destination;
+    lastCreateTripPlace = place;
     if (delay > Duration.zero) await Future<void>.delayed(delay);
     if (createTripResultQueue.isNotEmpty) {
       return createTripResultQueue.removeAt(0);
@@ -146,6 +157,27 @@ class FakeTripRepository implements TripRepository {
             name: name ?? 'Weekend in the woods',
             coverImagePath: coverImagePath,
             vibes: vibes ?? const [],
+          ),
+        );
+  }
+
+  @override
+  Future<Either<Failure, TripEntity>> updateTripPlace({
+    required String id,
+    String? destination,
+    TripPlace? place,
+  }) async {
+    updateTripPlaceCallCount++;
+    lastUpdatePlaceTripId = id;
+    lastUpdateDestination = destination;
+    lastUpdatePlace = place;
+    if (delay > Duration.zero) await Future<void>.delayed(delay);
+    return updateTripPlaceResult ??
+        Right(
+          buildTripEntity(
+            id: id,
+            destination: destination,
+            countryCode: place?.countryCode,
           ),
         );
   }
@@ -199,6 +231,7 @@ TripEntity buildTripEntity({
   String userId = 'u1',
   String name = 'Weekend in the woods',
   String? destination,
+  String? countryCode,
   DateTime? startDate,
   DateTime? endDate,
   List<String> vibes = const [],
@@ -210,6 +243,7 @@ TripEntity buildTripEntity({
     userId: userId,
     name: name,
     destination: destination,
+    countryCode: countryCode,
     startDate: startDate,
     endDate: endDate,
     vibes: vibes,

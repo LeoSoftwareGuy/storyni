@@ -7,6 +7,8 @@ import 'package:intl/intl.dart';
 
 import '../../../../core/errors/failure_message.dart';
 import '../../../../core/l10n/context_l10n.dart';
+import '../../../../core/places/place.dart';
+import '../../../../core/places/place_index_provider.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -17,19 +19,22 @@ import '../../../journal/presentation/providers/journal_note_providers.dart';
 import '../../../photo/domain/entities/photo_entity.dart';
 import '../../../photo/presentation/providers/photo_providers.dart';
 import '../../../trip/domain/entities/trip_card_entity.dart';
+import '../../../trip/domain/entities/trip_place.dart';
 import '../../../trip/presentation/mutations/trip_mutations.dart';
 import '../../../trip/presentation/widgets/cover_options.dart';
 import '../../../trip/presentation/widgets/cover_picker.dart';
 import '../../../trip/presentation/widgets/create_memory_field.dart';
 import '../../../trip/presentation/widgets/memory_photo_cover_strip.dart';
+import '../../../trip/presentation/widgets/place_suggest_field.dart';
 import '../../../trip/presentation/widgets/vibe_label.dart';
 import '../controllers/plan_controller.dart';
 import '../mutations/manage_memory_mutations.dart';
 import 'edit_memory_dates_section.dart';
 import 'edit_memory_vibes_section.dart';
 
-/// Rename, edit dates and vibes, cover-change, and two-step delete for a
-/// memory. `docs/design/README.md` § Shared: Manage memory sheet.
+/// Rename, "where" (#487), edit dates and vibes, cover-change, and two-step
+/// delete for a memory. `docs/design/README.md` § Shared: Manage memory
+/// sheet.
 ///
 /// The same sheet for every memory (#484), from Plan's ⋯, a long-press on
 /// Home and the Kept Memory page's ⋯:
@@ -69,6 +74,10 @@ class ManageMemorySheet extends ConsumerStatefulWidget {
 
 class _ManageMemorySheetState extends ConsumerState<ManageMemorySheet> {
   late final TextEditingController _name;
+  late final TextEditingController _where;
+
+  /// Picked from the suggestions while [_where] still reads as it.
+  Place? _place;
   var _deleteArmed = false;
   List<PhotoEntity>? _photos;
   int? _noteDaysCount;
@@ -85,6 +94,7 @@ class _ManageMemorySheetState extends ConsumerState<ManageMemorySheet> {
     super.initState();
     final name = _trip?.name;
     _name = TextEditingController(text: name ?? '');
+    _where = TextEditingController(text: _trip?.destination ?? '');
     _nameFilled = name != null;
     _loadDeleteCounts();
   }
@@ -92,6 +102,7 @@ class _ManageMemorySheetState extends ConsumerState<ManageMemorySheet> {
   @override
   void dispose() {
     _name.dispose();
+    _where.dispose();
     super.dispose();
   }
 
@@ -117,6 +128,31 @@ class _ManageMemorySheetState extends ConsumerState<ManageMemorySheet> {
     } catch (_) {
       // Surfaced via the mutation error listener below.
     }
+  }
+
+  /// Saves "where": the picked place, else the text when it names a
+  /// listed place exactly, else free text with no country (#487).
+  Future<void> _saveWhere() async {
+    final text = _where.text.trim();
+    if (text == (_trip?.destination ?? '') && _place == null) return;
+    final place =
+        _place ??
+        (text.isEmpty
+            ? null
+            : ref.read(placeIndexProvider).value?.exactMatch(text));
+    try {
+      await runChangePlace(
+        ref: ref,
+        tripId: widget.tripId,
+        destination: text,
+        place: place == null ? null : TripPlace.fromPlace(place),
+      );
+    } catch (_) {
+      // Surfaced via the mutation error listener below.
+      return;
+    }
+    if (!mounted) return;
+    FocusScope.of(context).unfocus();
   }
 
   Future<void> _changeCover(String coverId) async {
@@ -180,6 +216,7 @@ class _ManageMemorySheetState extends ConsumerState<ManageMemorySheet> {
       renameMemoryMutation,
       changeCoverMutation,
       changeVibesMutation,
+      changePlaceMutation,
       previewMemoryDatesMutation,
       editMemoryDatesMutation,
       deleteMemoryMutation,
@@ -197,6 +234,7 @@ class _ManageMemorySheetState extends ConsumerState<ManageMemorySheet> {
     final trip = ref.watch(planControllerProvider(widget.tripId)).value?.trip;
     if (!_nameFilled && trip != null) {
       _name.text = trip.name;
+      _where.text = trip.destination ?? '';
       _nameFilled = true;
     }
     final isDeleting = ref.watch(deleteMemoryMutation) is MutationPending;
@@ -248,6 +286,18 @@ class _ManageMemorySheetState extends ConsumerState<ManageMemorySheet> {
             trailing: TextButton(
               onPressed: _rename,
               child: Text(l10n.manage_rename),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          PlaceSuggestField(
+            key: const Key('manage-where'),
+            label: l10n.trip_whereLabel,
+            controller: _where,
+            onPicked: (place) => _place = place,
+            hintText: l10n.trip_whereHint,
+            trailing: TextButton(
+              onPressed: _saveWhere,
+              child: Text(l10n.common_save),
             ),
           ),
           const SizedBox(height: AppSpacing.md),

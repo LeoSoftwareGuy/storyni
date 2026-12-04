@@ -10,6 +10,7 @@ import '../../../bonus/presentation/controllers/bonus_tray_controller.dart';
 import '../../../journal/presentation/controllers/journal_controller.dart';
 import '../../../trip/domain/entities/trip_card_entity.dart';
 import '../../../trip/domain/entities/trip_dates_change_entity.dart';
+import '../../../trip/domain/entities/trip_place.dart';
 import '../../../trip/presentation/providers/trip_providers.dart';
 import '../../../trip/presentation/widgets/cover_options.dart';
 import '../controllers/plan_controller.dart';
@@ -22,6 +23,7 @@ import '../controllers/plan_controller.dart';
 final renameMemoryMutation = Mutation<TripCardEntity>();
 final changeCoverMutation = Mutation<TripCardEntity>();
 final changeVibesMutation = Mutation<TripCardEntity>();
+final changePlaceMutation = Mutation<TripCardEntity>();
 final previewMemoryDatesMutation = Mutation<TripDatesChangeEntity>();
 final editMemoryDatesMutation = Mutation<TripDatesChangeEntity>();
 
@@ -33,6 +35,39 @@ Future<TripCardEntity> runRenameMemory({
   return renameMemoryMutation.run(ref, (tsx) async {
     final repo = tsx.get(tripRepositoryProvider);
     final result = await repo.updateTrip(id: tripId, name: name);
+    return result.fold(
+      (failure) => throw PresentationFailureException(failure),
+      (trip) {
+        final controller = tsx.get(planControllerProvider(tripId).notifier);
+        final current = tsx.get(planControllerProvider(tripId)).value?.trip;
+        final updated =
+            current?.mergeUpdatedTrip(trip) ?? TripCardEntity.fromNewTrip(trip);
+        controller.applyTripUpdated(updated);
+        tsx
+            .get(globalEventBusProvider)
+            .add(TripUpdatedDispatched(trip: updated));
+        return updated;
+      },
+    );
+  });
+}
+
+/// Saves "Where did it happen?" (#487): the text and the picked place, or
+/// free text with none (which clears a stored country). Allowed for kept
+/// memories too — it changes the Countries stat, never the kept film.
+Future<TripCardEntity> runChangePlace({
+  required WidgetRef ref,
+  required String tripId,
+  required String destination,
+  TripPlace? place,
+}) {
+  return changePlaceMutation.run(ref, (tsx) async {
+    final repo = tsx.get(tripRepositoryProvider);
+    final result = await repo.updateTripPlace(
+      id: tripId,
+      destination: destination,
+      place: place,
+    );
     return result.fold(
       (failure) => throw PresentationFailureException(failure),
       (trip) {

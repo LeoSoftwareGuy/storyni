@@ -5,12 +5,15 @@ import 'package:fpdart/fpdart.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:traviato/core/config/router/route_constants.dart';
+import 'package:traviato/core/places/place_index_provider.dart';
 import 'package:traviato/core/theme/app_theme.dart';
 import 'package:traviato/features/notifications/presentation/providers/notification_providers.dart';
 import 'package:traviato/features/subscription/presentation/providers/subscription_providers.dart';
+import 'package:traviato/features/trip/domain/entities/trip_place.dart';
 import 'package:traviato/features/trip/presentation/pages/create_memory_page.dart';
 import 'package:traviato/features/trip/presentation/providers/trip_providers.dart';
 
+import '../../../../core/places/place_fixture.dart';
 import '../../../notifications/fakes/fake_bonus_notification_repository.dart';
 import '../../../subscription/fakes/fake_subscription_repository.dart';
 import '../../../trip/fakes/fake_trip_repository.dart';
@@ -21,6 +24,7 @@ Future<FakeTripRepository> _pump(WidgetTester tester) async {
     ProviderScope(
       overrides: [
         tripRepositoryProvider.overrideWithValue(tripRepo),
+        placeIndexProvider.overrideWith((ref) => testPlaceIndex()),
         // Free by default — the memory-limit pre-check is tier-aware (#267).
         subscriptionRepositoryProvider.overrideWithValue(
           FakeSubscriptionRepository(),
@@ -61,6 +65,7 @@ Future<FakeTripRepository> _pumpWithRouter(WidgetTester tester) async {
     ProviderScope(
       overrides: [
         tripRepositoryProvider.overrideWithValue(tripRepo),
+        placeIndexProvider.overrideWith((ref) => testPlaceIndex()),
         // Free by default — the memory-limit pre-check is tier-aware (#267).
         subscriptionRepositoryProvider.overrideWithValue(
           FakeSubscriptionRepository(),
@@ -250,6 +255,83 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(tripRepo.lastCreateTripCoverImagePath, 'asset:hero');
+    });
+  });
+
+  group('where: place suggestions (#487)', () {
+    Finder whereField() => find.byType(TextFormField).at(1);
+
+    testWidgets('typing shows suggestions; picking stores the place', (
+      tester,
+    ) async {
+      final tripRepo = await _pumpWithRouter(tester);
+
+      await tester.ensureVisible(whereField());
+      await tester.tap(whereField());
+      await tester.enterText(whereField(), 'Tall');
+      await tester.pump();
+      expect(find.byKey(const Key('place-suggestions')), findsOneWidget);
+      expect(find.text('Tallinn'), findsOneWidget);
+      expect(find.text('Estonia'), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('place-suggestion-0')));
+      await tester.pump();
+      expect(find.text('Tallinn, Estonia'), findsOneWidget);
+      expect(find.byKey(const Key('place-suggestions')), findsNothing);
+
+      await _nameAndSubmit(tester);
+      await tester.pumpAndSettle();
+
+      expect(tripRepo.lastCreateTripDestination, 'Tallinn, Estonia');
+      expect(
+        tripRepo.lastCreateTripPlace,
+        const TripPlace(
+          countryCode: 'EE',
+          city: 'Tallinn',
+          lat: 59.437,
+          lng: 24.754,
+        ),
+      );
+    });
+
+    testWidgets('free text still saves, with no place', (tester) async {
+      final tripRepo = await _pumpWithRouter(tester);
+
+      await tester.enterText(whereField(), 'Forest by the lake');
+      await _nameAndSubmit(tester);
+      await tester.pumpAndSettle();
+
+      expect(tripRepo.lastCreateTripDestination, 'Forest by the lake');
+      expect(tripRepo.lastCreateTripPlace, isNull);
+    });
+
+    testWidgets('typing over a pick drops it', (tester) async {
+      final tripRepo = await _pumpWithRouter(tester);
+
+      await tester.tap(whereField());
+      await tester.enterText(whereField(), 'Tall');
+      await tester.pump();
+      await tester.tap(find.byKey(const Key('place-suggestion-0')));
+      await tester.pump();
+      await tester.enterText(whereField(), 'Tallinn, our flat');
+      await _nameAndSubmit(tester);
+      await tester.pumpAndSettle();
+
+      expect(tripRepo.lastCreateTripDestination, 'Tallinn, our flat');
+      expect(tripRepo.lastCreateTripPlace, isNull);
+    });
+
+    testWidgets('text typed exactly as a listed place counts as picked', (
+      tester,
+    ) async {
+      final tripRepo = await _pumpWithRouter(tester);
+
+      await tester.enterText(whereField(), 'Worcester, England');
+      await _nameAndSubmit(tester);
+      await tester.pumpAndSettle();
+
+      expect(tripRepo.lastCreateTripPlace?.countryCode, 'GB');
+      expect(tripRepo.lastCreateTripPlace?.city, 'Worcester');
     });
   });
 
