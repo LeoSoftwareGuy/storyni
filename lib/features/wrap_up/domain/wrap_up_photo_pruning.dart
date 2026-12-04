@@ -64,11 +64,12 @@ WrapUpEntity pruneMissingPhotos(
     keepsake: wrapUp.keepsake,
     generatedAt: wrapUp.generatedAt,
     publishedAt: wrapUp.publishedAt,
-    // Sky Story's, Golden Vows' and Neon Night's own photo ids are left
-    // to whatever plays them.
+    // Sky Story's, Golden Vows', Neon Night's and Field Notes' own photo
+    // ids are left to whatever plays them.
     sky: wrapUp.sky,
     goldenVows: wrapUp.goldenVows,
     neonNight: wrapUp.neonNight,
+    fieldNotes: wrapUp.fieldNotes,
     clock: wrapUp.clock,
   );
 }
