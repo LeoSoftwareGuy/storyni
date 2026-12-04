@@ -135,14 +135,27 @@ class FnImages implements FnPhotoSource, FnBackgroundSource {
   @override
   ui.Image? background(FnBg bg) => _backgrounds[bg.name];
 
-  /// Every image has arrived or failed (or [cap] passed).
-  Future<void> ready({Duration cap = const Duration(seconds: 8)}) =>
-      Future.wait([_photos.ready, _backgrounds.ready]).timeout(
-        cap,
-        onTimeout: () => [],
-      );
+  Timer? _cap;
+
+  /// Every image has arrived or failed (or [cap] passed). The cap's timer
+  /// goes with [dispose].
+  Future<void> ready({Duration cap = const Duration(seconds: 8)}) {
+    final done = Completer<void>();
+    _cap?.cancel();
+    _cap = Timer(cap, () {
+      if (!done.isCompleted) done.complete();
+    });
+    unawaited(
+      Future.wait([_photos.ready, _backgrounds.ready]).then((_) {
+        _cap?.cancel();
+        if (!done.isCompleted) done.complete();
+      }),
+    );
+    return done.future;
+  }
 
   void dispose() {
+    _cap?.cancel();
     _photos.dispose();
     _backgrounds.dispose();
   }

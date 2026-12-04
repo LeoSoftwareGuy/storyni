@@ -696,6 +696,10 @@
   "@film_styleSkyStory": {
     "description": "The balloon film's name (#345, #433)."
   },
+  "film_styleFieldNotes": "Field Notes",
+  "@film_styleFieldNotes": {
+    "description": "The trail-journal film's name, for Adventure, Road trip and Wildlife memories (#494)."
+  },
   "journal_wrapUpReqPhotos": "{count} photos in this memory",
   "@journal_wrapUpReqPhotos": {
     "placeholders": {

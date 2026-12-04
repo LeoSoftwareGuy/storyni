@@ -13,6 +13,7 @@ import '../../domain/entities/wrap_up_invitation.dart';
 import '../../domain/kept_film_staleness.dart';
 import '../../domain/wrap_up_date_labels.dart';
 import '../../domain/wrap_up_photo_pruning.dart';
+import '../film/field_notes/field_notes_story.dart';
 import '../film/golden_vows/golden_vows_from_wrap_up.dart';
 import '../film/neon_night/neon_night_from_wrap_up.dart';
 import '../film/sky_story/sky_story.dart';
@@ -135,6 +136,34 @@ class WrapUpController extends _$WrapUpController {
           clock: wrapUp.clock,
           photoIds: photoUrlById.keys.toSet(),
           startDate: trip?.startDate,
+        ),
+        null => null,
+      },
+      fieldNotes: switch (wrapUp.fieldNotes) {
+        final fn? => fieldNotesFromWrapUp(
+          fn,
+          // Only photos the film can show, on the place's clock; the day is
+          // the Journal day the photo shows under.
+          photos: {
+            for (final photo in photos)
+              if (photo.imageUrl != null)
+                photo.id: FnPhoto(
+                  id: photo.id,
+                  caption: photo.caption,
+                  place: photo.placeText,
+                  takenAt: switch (photo.takenAt) {
+                    final at? => wrapUp.clock.photo(photo.id, at),
+                    null => null,
+                  },
+                  day: fnDayOf(
+                    photo.dayDate,
+                    trip?.startDate ?? fn.startDate,
+                  ),
+                ),
+          },
+          seed: tripId,
+          startDate: trip?.startDate,
+          endDate: trip?.endDate,
         ),
         null => null,
       },

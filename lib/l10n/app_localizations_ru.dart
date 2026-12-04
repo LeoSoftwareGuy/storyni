@@ -907,6 +907,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get film_styleSkyStory => 'Sky Story';
 
   @override
+  String get film_styleFieldNotes => 'Field Notes';
+
+  @override
   String journal_wrapUpReqPhotos(int count) {
     return '$count фото в этом событии';
   }

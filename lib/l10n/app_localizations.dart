@@ -1466,6 +1466,12 @@ abstract class AppLocalizations {
   /// **'Sky Story'**
   String get film_styleSkyStory;
 
+  /// The trail-journal film's name, for Adventure, Road trip and Wildlife memories (#494).
+  ///
+  /// In en, this message translates to:
+  /// **'Field Notes'**
+  String get film_styleFieldNotes;
+
   /// No description provided for @journal_wrapUpReqPhotos.
   ///
   /// In en, this message translates to:

@@ -84,6 +84,12 @@ class FilmPlanInspectorPage extends ConsumerWidget {
             icon: const Icon(Icons.nightlife),
           ),
           IconButton(
+            key: const Key('film-plan-field-notes'),
+            tooltip: 'Preview Field Notes',
+            onPressed: () => context.pushNamed(RouteNames.fieldNotesPreview),
+            icon: const Icon(Icons.hiking),
+          ),
+          IconButton(
             key: const Key('film-plan-last-round'),
             tooltip: 'Preview Last Round',
             onPressed: () => context.pushNamed(RouteNames.lastRoundPreview),
@@ -137,7 +143,8 @@ Future<void> _copyStoryboard(
 }
 
 /// The storyboard of the film [state] plays — Golden Vows, else Neon
-/// Night, else Sky Story — then Sky Story's when it's only the safety net.
+/// Night, else Field Notes, else Sky Story — then Sky Story's when it's
+/// only the safety net.
 /// Null without any of them.
 String? filmStoryboardFor(WrapUpState state) {
   final sky = state.skyStory;
@@ -148,7 +155,10 @@ String? filmStoryboardFor(WrapUpState state) {
       takenAt: state.photoTakenAtById,
     ),
     (_, final nn?) => FilmStoryboard.neonNight(nn, memory: nn.title),
-    _ => null,
+    _ => switch (state.fieldNotes) {
+      final fn? => FilmStoryboard.fieldNotes(fn, memory: fn.title),
+      null => null,
+    },
   };
   final skyTable = sky == null
       ? null

@@ -1,4 +1,8 @@
+import '../../domain/entities/wrap_up_field_notes.dart';
 import '../../domain/wrap_up_limits.dart';
+import 'field_notes/field_notes_canvas.dart';
+import 'field_notes/field_notes_story.dart';
+import 'field_notes/fn_timeline.dart';
 import 'golden_vows/golden_vows_scene_spec.dart';
 import 'golden_vows/golden_vows_story.dart';
 import 'golden_vows/golden_vows_timeline.dart';
@@ -203,6 +207,102 @@ abstract final class FilmStoryboard {
   }
 
   static String _lr(LrPhoto photo) => '${photo.takenAt} #${_short(photo.id)}';
+
+  /// Field Notes (#494), as the player plays it: held to [FnFit]'s limits
+  /// on its clock, one row per scene with its day group, photos and words.
+  static String fieldNotes(
+    FieldNotesStory story, {
+    required String memory,
+    FnBeat? beat,
+  }) {
+    final film = FieldNotesCanvas.filmFor(story, beat: beat);
+    final played = film.story;
+    String group(FnScene s) {
+      final g = s.group;
+      if (g == null || g < 0 || g >= played.groups.length) return '';
+      final d = played.groups[g];
+      final days = d.firstDay == d.lastDay
+          ? 'day ${d.firstDay}'
+          : 'days ${d.firstDay}–${d.lastDay}';
+      return ' · $days${d.place == null ? '' : ' · ${d.place}'}';
+    }
+
+    final rows = <_Row>[
+      for (final scene in film.timeline.scenes)
+        () {
+          final s = scene.scene;
+          final name = switch (s.type) {
+            WrapUpFnSceneType.opening => 'Opening · trailhead',
+            WrapUpFnSceneType.plan =>
+              'The plan · ${played.quests.length} quests',
+            WrapUpFnSceneType.daytrans => 'Day page · ${played.variant.name}',
+            WrapUpFnSceneType.chapter => 'Clothesline',
+            WrapUpFnSceneType.hero => 'Hero',
+            WrapUpFnSceneType.lake => 'Lake hero',
+            WrapUpFnSceneType.specimen => 'Blanket board',
+            WrapUpFnSceneType.filmstrip => 'Film strip',
+            WrapUpFnSceneType.note => 'Field notes page',
+            WrapUpFnSceneType.campfire => 'Campfire',
+            WrapUpFnSceneType.roll => 'Film roll',
+            WrapUpFnSceneType.finale =>
+              'Finale · mosaic of ${played.finalePhotos.length}',
+            WrapUpFnSceneType.closing => 'Closing',
+          };
+          final showsPhotos = switch (s.type) {
+            WrapUpFnSceneType.opening ||
+            WrapUpFnSceneType.closing ||
+            WrapUpFnSceneType.finale ||
+            WrapUpFnSceneType.plan ||
+            WrapUpFnSceneType.daytrans => false,
+            _ => true,
+          };
+          return _Row(
+            scene.start,
+            scene.dur,
+            '$name · ${s.tod.name}${group(s)}${s.must ? ' · must' : ''}',
+            photos: [
+              if (showsPhotos)
+                for (final p in s.photos) _fn(p),
+            ],
+            words: [
+              if (s.type == WrapUpFnSceneType.opening ||
+                  s.type == WrapUpFnSceneType.closing)
+                played.title,
+              if (s.type == WrapUpFnSceneType.plan)
+                for (final q in played.quests)
+                  '${q.time ?? ''} ${q.text}${q.done ? ' ✓' : ''}'.trim(),
+              ?s.title,
+              ?s.line,
+              if (showsPhotos)
+                for (final p in s.photos) ?p.caption,
+            ],
+          );
+        }(),
+    ];
+    final inFilm = {for (final p in played.finalePhotos) p.id};
+    final shown = <String>{
+      for (final s in played.scenes)
+        if (s.type != WrapUpFnSceneType.finale)
+          for (final p in s.photos) p.id,
+    };
+    final photos = played.finalePhotos.length;
+    return _table(
+      memory: memory,
+      film: 'Field Notes',
+      total: film.timeline.total,
+      target: null,
+      rows: rows,
+      extra:
+          '${played.variant.name} · ${film.timeline.beat.bpm.round()} bpm · '
+          'max ${FnFit.limitFor(photos).toStringAsFixed(1)} s'
+          '${FnFit.floorFor(photos) > 0 ? ' · min ${FnFit.floorFor(photos).toStringAsFixed(0)} s' : ''}'
+          ' · ${shown.intersection(inFilm).length} / ${inFilm.length} photos '
+          'in scenes',
+    );
+  }
+
+  static String _fn(FnPhoto photo) =>
+      '${photo.clock.isEmpty ? 'untimed' : photo.clock} #${_short(photo.id)}';
 
   /// Sky Story.
   static String skyStory(SkyStory story, {required String memory}) {

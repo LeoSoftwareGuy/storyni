@@ -17,6 +17,8 @@ import '../../../trip/presentation/widgets/cover_options.dart';
 import '../controllers/wrap_up_controller.dart';
 import '../controllers/wrap_up_state.dart';
 import '../film/chrome/wrap_up_film_grain.dart';
+import '../film/field_notes/field_notes_canvas.dart';
+import '../film/field_notes/field_notes_story.dart';
 import '../film/golden_vows/golden_vows_canvas.dart';
 import '../film/golden_vows/golden_vows_story.dart';
 import '../film/neon_night/neon_night_canvas.dart';
@@ -40,6 +42,7 @@ class WrapUpPage extends ConsumerStatefulWidget {
     this.skyMusic = JustAudioFilmMusicPlayer.skyStory,
     this.goldenVowsMusic = JustAudioFilmMusicPlayer.goldenVows,
     this.neonNightMusic = NeonTrack.player,
+    this.fieldNotesMusic,
     super.key,
   });
 
@@ -57,6 +60,9 @@ class WrapUpPage extends ConsumerStatefulWidget {
 
   /// The Neon Night film's music player; tests pass a fake.
   final FilmMusicPlayer Function() neonNightMusic;
+
+  /// Field Notes' track (#494); null plays it silent until it has one.
+  final FilmMusicPlayer Function()? fieldNotesMusic;
 
   @override
   ConsumerState<WrapUpPage> createState() => _WrapUpPageState();
@@ -76,6 +82,7 @@ class WrapUpPage extends ConsumerStatefulWidget {
 class _WrapUpPageState extends ConsumerState<WrapUpPage> {
   bool _goldenVowsFailed = false;
   bool _neonNightFailed = false;
+  bool _fieldNotesFailed = false;
   bool _skyFailed = false;
   bool _muted = false;
 
@@ -143,6 +150,7 @@ class _WrapUpPageState extends ConsumerState<WrapUpPage> {
         data: (state) {
           final goldenVows = _goldenVowsFailed ? null : state.goldenVows;
           final neonNight = _neonNightFailed ? null : state.neonNight;
+          final fieldNotes = _fieldNotesFailed ? null : state.fieldNotes;
           final skyStory = _skyFailed ? null : state.skyStory;
           // The hide timer starts with the film, not while it generates.
           if (!_hudArmed) {
@@ -177,6 +185,15 @@ class _WrapUpPageState extends ConsumerState<WrapUpPage> {
                             muted: _muted,
                             onFailure: () =>
                                 setState(() => _neonNightFailed = true),
+                          )
+                        : fieldNotes != null
+                        ? _FieldNotesFilm(
+                            state: state,
+                            story: fieldNotes,
+                            music: widget.fieldNotesMusic,
+                            muted: _muted,
+                            onFailure: () =>
+                                setState(() => _fieldNotesFailed = true),
                           )
                         : skyStory != null
                         ? _SkyStoryFilm(
@@ -214,9 +231,16 @@ class _WrapUpPageState extends ConsumerState<WrapUpPage> {
                     isOutOfDate: state.isOutOfDate,
                     muted: _muted,
                     onToggleMute:
-                        goldenVows == null &&
-                            neonNight == null &&
-                            skyStory == null
+                        // A silent film (Field Notes until its track) or
+                        // the classic film has nothing to mute.
+                        (goldenVows == null &&
+                                neonNight == null &&
+                                skyStory == null &&
+                                fieldNotes == null) ||
+                            (goldenVows == null &&
+                                neonNight == null &&
+                                fieldNotes != null &&
+                                widget.fieldNotesMusic == null)
                         ? null
                         : () => setState(() => _muted = !_muted),
                   ),
@@ -226,6 +250,49 @@ class _WrapUpPageState extends ConsumerState<WrapUpPage> {
           );
         },
       ),
+    );
+  }
+}
+
+/// The Field Notes film over the memory's photos (#494). Its clock waits
+/// for the backgrounds and photos (at most a few seconds) so no print is
+/// pinned up empty. It holds still while the phone reduces motion.
+class _FieldNotesFilm extends StatefulWidget {
+  const _FieldNotesFilm({
+    required this.state,
+    required this.story,
+    required this.music,
+    required this.muted,
+    required this.onFailure,
+  });
+
+  final WrapUpState state;
+  final FieldNotesStory story;
+  final FilmMusicPlayer Function()? music;
+  final bool muted;
+  final VoidCallback onFailure;
+
+  @override
+  State<_FieldNotesFilm> createState() => _FieldNotesFilmState();
+}
+
+class _FieldNotesFilmState extends State<_FieldNotesFilm> {
+  /// A method tear-off, so it stays equal across rebuilds and the film
+  /// doesn't restart; it reads the latest URLs from the widget.
+  ImageProvider? _photo(String id) {
+    final url = widget.state.imageUrlForPhoto(id);
+    return url == null ? null : WrapUpFilmPhoto.providerFor(url);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return FieldNotesCanvas(
+      story: widget.story,
+      photo: _photo,
+      reduced: MediaQuery.disableAnimationsOf(context),
+      music: widget.music,
+      muted: widget.muted,
+      onFailure: (_, _) => widget.onFailure(),
     );
   }
 }

@@ -38,7 +38,7 @@ void main() {
     expect(FilmTemplate.playedFor(['Nightlife']), FilmTemplate.neonNight);
     expect(FilmTemplate.playedFor(['Romantic']), FilmTemplate.goldenVows);
     expect(FilmTemplate.chosenFor(['Wildlife']), FilmTemplate.fieldNotes);
-    expect(FilmTemplate.playedFor(['Wildlife']), FilmTemplate.skyStory);
+    expect(FilmTemplate.playedFor(['Wildlife']), FilmTemplate.fieldNotes);
     expect(FilmTemplate.playedFor(['Foodie']), FilmTemplate.skyStory);
     expect(FilmTemplate.playedFor(const []), FilmTemplate.skyStory);
     expect(

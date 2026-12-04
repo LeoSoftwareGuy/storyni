@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 
 import '../../domain/entities/wrap_up_entity.dart';
+import '../film/field_notes/field_notes_story.dart';
 import '../film/golden_vows/golden_vows_story.dart';
 import '../film/neon_night/neon_night_story.dart';
 import '../film/sky_story/sky_story.dart';
@@ -14,6 +15,7 @@ class WrapUpState extends Equatable {
     this.skyStory,
     this.goldenVows,
     this.neonNight,
+    this.fieldNotes,
   });
 
   final WrapUpEntity wrapUp;
@@ -42,6 +44,10 @@ class WrapUpState extends Equatable {
   /// memory's photos; it plays after [goldenVows], before [skyStory].
   final NeonNightStory? neonNight;
 
+  /// The Field Notes film (#494), from `content.field_notes` and the
+  /// memory's photos; it plays before [skyStory] when there is one.
+  final FieldNotesStory? fieldNotes;
+
   String? imageUrlForPhoto(String? photoId) =>
       photoId == null ? null : photoUrlById[photoId];
 
@@ -53,6 +59,7 @@ class WrapUpState extends Equatable {
     skyStory: skyStory,
     goldenVows: goldenVows,
     neonNight: neonNight,
+    fieldNotes: fieldNotes,
   );
 
   @override
@@ -64,5 +71,6 @@ class WrapUpState extends Equatable {
     skyStory,
     goldenVows,
     neonNight,
+    fieldNotes,
   ];
 }

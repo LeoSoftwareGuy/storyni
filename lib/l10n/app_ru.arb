@@ -912,6 +912,10 @@
   "@film_styleSkyStory": {
     "x-review": "pending"
   },
+  "film_styleFieldNotes": "Field Notes",
+  "@film_styleFieldNotes": {
+    "x-review": "pending"
+  },
   "journal_wrapUpReqPhotos": "{count} фото в этом событии",
   "@journal_wrapUpReqPhotos": {
     "x-review": "pending"
