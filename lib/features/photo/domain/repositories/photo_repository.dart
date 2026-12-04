@@ -11,6 +11,7 @@ abstract interface class PhotoRepository {
 
   /// Uploads [bytes] to the trip's storage folder, inserts the row, and
   /// awards ✦2 for the trip (award failure does not fail the upload).
+  /// [countryCode] is the country of the photo's GPS (#487).
   Future<Either<Failure, PhotoEntity>> addPhoto({
     required String tripId,
     DateTime? dayDate,
@@ -20,6 +21,7 @@ abstract interface class PhotoRepository {
     String? placeText,
     double? lat,
     double? lng,
+    String? countryCode,
     DateTime? takenAt,
     int? utcOffsetMinutes,
     String? utcOffsetSource,

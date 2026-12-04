@@ -22,6 +22,7 @@ class _FakePhotoRemoteDataSource implements PhotoRemoteDataSource {
   Exception? deleteRowException;
   Exception? removeFileException;
   String? lastAddedId;
+  String? lastAddedCountryCode;
 
   /// Rows and storage objects, as a real backend would hold them.
   final rows = <String>{'p1'};
@@ -82,12 +83,14 @@ class _FakePhotoRemoteDataSource implements PhotoRemoteDataSource {
     String? placeText,
     double? lat,
     double? lng,
+    String? countryCode,
     DateTime? takenAt,
     int? utcOffsetMinutes,
     String? utcOffsetSource,
   }) async {
     if (exception != null) throw exception!;
     lastAddedId = id;
+    lastAddedCountryCode = countryCode;
     return PhotoModel(
       id: id,
       tripId: tripId,
@@ -130,6 +133,21 @@ void main() {
           expect(photo.lng, 12.0);
         },
       );
+    });
+
+    test('passes the GPS country through (#487)', () async {
+      final remote = _FakePhotoRemoteDataSource();
+      final repo = PhotoRepositoryImpl(remote: remote);
+      await repo.addPhoto(
+        tripId: 't1',
+        bytes: Uint8List.fromList([1]),
+        fileExtension: 'jpg',
+        lat: 59.437,
+        lng: 24.754,
+        countryCode: 'EE',
+      );
+
+      expect(remote.lastAddedCountryCode, 'EE');
     });
 
     test('maps a storage failure to UnknownFailure', () async {

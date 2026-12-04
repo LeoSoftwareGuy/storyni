@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
+import 'package:traviato/core/places/place_index_provider.dart';
 import 'package:traviato/features/journal/domain/entities/journal_note_entity.dart';
 import 'package:traviato/features/journal/presentation/providers/journal_note_providers.dart';
 import 'package:traviato/features/photo/domain/entities/photo_entity.dart';
@@ -9,8 +10,10 @@ import 'package:traviato/features/photo/presentation/providers/photo_providers.d
 import 'package:traviato/features/quest/presentation/providers/quest_providers.dart';
 import 'package:traviato/features/quest/presentation/widgets/manage_memory_sheet.dart';
 import 'package:traviato/features/trip/domain/entities/trip_card_entity.dart';
+import 'package:traviato/features/trip/domain/entities/trip_place.dart';
 import 'package:traviato/features/trip/presentation/providers/trip_providers.dart';
 
+import '../../../../core/places/place_fixture.dart';
 import '../../../../helpers/localized_app.dart';
 import '../../../journal/fakes/fake_journal_note_repository.dart';
 import '../../../photo/fakes/fake_photo_repository.dart';
@@ -21,9 +24,11 @@ import '../../fakes/fake_quest_repository.dart';
 TripCardEntity _past({
   DateTime? keptAt,
   List<String> vibes = const ['Chill'],
+  String? destination,
 }) => buildTripCard(
   id: 't1',
   name: 'Arabic retreat',
+  destination: destination,
   startDate: DateTime(2026, 8, 22),
   endDate: DateTime(2026, 8, 26),
   status: TripStatus.finished,
@@ -44,6 +49,7 @@ Future<void> _open(
     ProviderScope(
       overrides: [
         tripRepositoryProvider.overrideWithValue(tripRepo),
+        placeIndexProvider.overrideWith((ref) => testPlaceIndex()),
         questRepositoryProvider.overrideWithValue(
           FakeQuestRepository()..questsResult = const Right([]),
         ),
@@ -238,6 +244,80 @@ void main() {
       );
       await _tap(tester, find.text('Rename'));
       expect(tripRepo.lastUpdateName, 'Oman retreat');
+    });
+  });
+
+  group('where (#487)', () {
+    Finder where() => find.descendant(
+      of: find.byKey(const Key('manage-where')),
+      matching: find.byType(TextFormField),
+    );
+    Finder save() => find.descendant(
+      of: find.byKey(const Key('manage-where')),
+      matching: find.text('Save'),
+    );
+
+    testWidgets("shows the memory's text; a pick saves its place", (
+      tester,
+    ) async {
+      final tripRepo = FakeTripRepository()
+        ..tripCardResult = Right(_past(destination: 'Worcester'));
+      await _open(tester, tripRepo: tripRepo);
+      expect(find.widgetWithText(TextFormField, 'Worcester'), findsOne);
+
+      await tester.tap(where());
+      await tester.enterText(where(), 'Worcester, eng');
+      await tester.pump();
+      await _tap(tester, find.byKey(const Key('place-suggestion-0')));
+      expect(
+        find.widgetWithText(TextFormField, 'Worcester, United Kingdom'),
+        findsOne,
+      );
+      await _tap(tester, save());
+
+      expect(tripRepo.lastUpdateDestination, 'Worcester, United Kingdom');
+      expect(
+        tripRepo.lastUpdatePlace,
+        const TripPlace(
+          countryCode: 'GB',
+          city: 'Worcester',
+          lat: 52.189,
+          lng: -2.22,
+        ),
+      );
+    });
+
+    testWidgets('free text saves with no place', (tester) async {
+      final tripRepo = FakeTripRepository()
+        ..tripCardResult = Right(_past(destination: 'Tallinn, Estonia'));
+      await _open(tester, tripRepo: tripRepo);
+
+      await tester.enterText(where(), "Grandma's cabin");
+      await _tap(tester, save());
+
+      expect(tripRepo.lastUpdateDestination, "Grandma's cabin");
+      expect(tripRepo.lastUpdatePlace, isNull);
+    });
+
+    testWidgets('unchanged text saves nothing', (tester) async {
+      final tripRepo = FakeTripRepository()
+        ..tripCardResult = Right(_past(destination: 'Home'));
+      await _open(tester, tripRepo: tripRepo);
+
+      await _tap(tester, save());
+
+      expect(tripRepo.updateTripPlaceCallCount, 0);
+    });
+
+    testWidgets('a kept memory can change its place too', (tester) async {
+      final tripRepo = FakeTripRepository()
+        ..tripCardResult = Right(_past(keptAt: DateTime(2026, 9, 1)));
+      await _open(tester, tripRepo: tripRepo);
+
+      await tester.enterText(where(), 'Tallinn, Estonia');
+      await _tap(tester, save());
+
+      expect(tripRepo.lastUpdatePlace?.countryCode, 'EE');
     });
   });
 

@@ -1,5 +1,4 @@
-import 'dart:typed_data';
-
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/experimental/mutation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fpdart/fpdart.dart';
@@ -8,6 +7,7 @@ import '../../../../core/errors/failures.dart';
 import '../../../../core/errors/presentation_failure_exception.dart';
 import '../../../../core/events/global_event.dart';
 import '../../../../core/events/global_event_bus.dart';
+import '../../../../core/places/place_index_provider.dart';
 import '../../../journal/presentation/controllers/journal_controller.dart';
 import '../../../subscription/domain/entities/entitlement_entity.dart';
 import '../../../subscription/presentation/controllers/entitlement_controller.dart';
@@ -73,6 +73,9 @@ Future<PhotoEntity> runAddPhoto({
       now: DateTime.now(),
     );
     final compressed = await compressor.compress(rawBytes);
+    final lat = locationPermissionGranted ? exif.lat : null;
+    final lng = locationPermissionGranted ? exif.lng : null;
+    final countryCode = await _countryAt(tsx, lat, lng);
 
     Future<Either<Failure, PhotoEntity>> add() => repo.addPhoto(
       tripId: tripId,
@@ -81,8 +84,9 @@ Future<PhotoEntity> runAddPhoto({
       fileExtension: 'jpg',
       caption: caption,
       placeText: placeText,
-      lat: locationPermissionGranted ? exif.lat : null,
-      lng: locationPermissionGranted ? exif.lng : null,
+      lat: lat,
+      lng: lng,
+      countryCode: countryCode,
       takenAt: captured.takenAt,
       utcOffsetMinutes: captured.utcOffsetMinutes,
       utcOffsetSource: captured.source,
@@ -107,6 +111,24 @@ Future<PhotoEntity> runAddPhoto({
       },
     );
   });
+}
+
+/// The country of a photo's GPS from the offline place list (#487) — null
+/// without GPS, far from any listed city, or when the list can't load (a
+/// photo is never blocked on it).
+Future<String?> _countryAt(
+  MutationTransaction tsx,
+  double? lat,
+  double? lng,
+) async {
+  if (lat == null || lng == null) return null;
+  try {
+    final index = await tsx.get(placeIndexProvider.future);
+    return index.countryAt(lat, lng);
+  } catch (e) {
+    debugPrint('Place list unavailable, photo saved without country: $e');
+    return null;
+  }
 }
 
 /// Whether the server, re-checking RevenueCat (`sync_entitlement`, #267),

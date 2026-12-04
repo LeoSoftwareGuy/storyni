@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 
+import '../../domain/entities/trip_place.dart';
 import '../models/trip_card_model.dart';
 import '../models/trip_dates_change_model.dart';
 import '../models/trip_model.dart';
@@ -13,6 +14,7 @@ abstract interface class TripRemoteDataSource {
     required String id,
     required String name,
     String? destination,
+    TripPlace? place,
     DateTime? startDate,
     DateTime? endDate,
     List<String> vibes,
@@ -20,6 +22,14 @@ abstract interface class TripRemoteDataSource {
   });
 
   Future<void> deleteTrip(String id);
+
+  /// Writes `destination` and the picked place's columns together; a null
+  /// [place] nulls them (#487).
+  Future<TripModel> updateTripPlace({
+    required String id,
+    String? destination,
+    TripPlace? place,
+  });
 
   /// Removes every file under the trip's `trip-photos` folder
   /// (`{user_id}/{trip_id}/` — journal photos and a custom cover). The row

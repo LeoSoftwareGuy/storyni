@@ -10,11 +10,13 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'core/config/router/app_router.dart';
 import 'core/l10n/context_l10n.dart';
+import 'core/places/place_license.dart';
 import 'core/theme/app_theme.dart';
 import 'core/theme/app_typography.dart';
 import 'features/auth/data/datasources/auth_deep_links.dart';
 import 'features/auth/presentation/widgets/auth_link_failure_listener.dart';
 import 'features/notifications/presentation/controllers/bonus_notifications_lifecycle_controller.dart';
+import 'features/place/presentation/controllers/country_backfill_lifecycle_controller.dart';
 import 'features/settings/data/app_language_prefs.dart';
 import 'features/settings/data/dictation_language_prefs.dart';
 import 'features/settings/data/reduce_flashing_prefs.dart';
@@ -27,6 +29,7 @@ import 'features/subscription/presentation/providers/subscription_providers.dart
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  registerPlaceListLicense();
   // Storyni is designed for portrait phones only (#479); Info.plist and the
   // Android manifest lock it too, this keeps both platforms in step.
   await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
@@ -108,6 +111,9 @@ class TraviatoApp extends ConsumerWidget {
     // keepAlive — mirrors the language choice to/from the profile on
     // sign-in (#236).
     ref.watch(languageProfileSyncControllerProvider);
+    // keepAlive — fills countries for memories and photos saved before
+    // #487, once per account after sign-in.
+    ref.watch(countryBackfillLifecycleControllerProvider);
     final locale = ref.watch(appLocaleProvider);
     // Serif per UI language (Literata for Russian, #239) — set before the
     // theme and tree build below read it.

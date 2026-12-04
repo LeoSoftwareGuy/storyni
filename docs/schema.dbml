@@ -96,7 +96,10 @@ Table trips {
   user_id uuid [not null]
   name varchar [not null]
   destination varchar
-  country_code varchar(2) [note: 'ISO-3166-1 alpha-2']
+  country_code varchar(2) [note: 'ISO-3166-1 alpha-2 of the picked place (#487); null for free text']
+  place_city varchar [note: 'picked city, English name (#487)']
+  place_lat double
+  place_lng double
   start_date date
   end_date date [note: 'check: end_date >= start_date']
   vibes "text[]" [not null, default: '{}']
@@ -174,6 +177,7 @@ Table photos {
   caption text
   lat double
   lng double
+  country_code varchar(2) [note: 'country of the GPS, set by the app (#487)']
   place_text varchar
   people_tags "text[]" [default: '{}']
   taken_at timestamp
@@ -296,7 +300,7 @@ Table profile_stats_view {
   user_id uuid [pk]
   memories_count integer
   places_count integer [note: 'distinct place_text across quests ∪ photos']
-  countries_count integer
+  countries_count integer [note: 'distinct country_code across trips ∪ photos (#487)']
   days_logged integer [note: 'distinct day_date across journal_notes ∪ photos']
   stars_total integer
   photos_count integer

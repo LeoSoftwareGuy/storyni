@@ -11,6 +11,7 @@ import '../../../subscription/presentation/controllers/entitlement_controller.da
 import '../../../subscription/presentation/providers/subscription_providers.dart';
 import '../../domain/entities/trip_card_entity.dart';
 import '../../domain/entities/trip_entity.dart';
+import '../../domain/entities/trip_place.dart';
 import '../providers/trip_providers.dart';
 
 const _freeTierMemoryLimit = 3;
@@ -22,6 +23,8 @@ Future<TripCardEntity> runCreateMemory({
   required WidgetRef ref,
   required String name,
   String? destination,
+  // Set when "Where" was picked from the place list (#487).
+  TripPlace? place,
   // Required since #270: `trips.start_date`/`end_date` are `not null`.
   required DateTime startDate,
   required DateTime endDate,
@@ -56,6 +59,7 @@ Future<TripCardEntity> runCreateMemory({
     Future<Either<Failure, TripEntity>> create() => repo.createTrip(
       name: name,
       destination: destination,
+      place: place,
       startDate: startDate,
       endDate: endDate,
       vibes: vibes,

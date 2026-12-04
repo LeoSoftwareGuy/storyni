@@ -176,6 +176,8 @@ flutter:
     - assets/audio/
     - assets/film/last_round/
     - assets/images/brand/
+    # Offline place list for "Where" suggestions and countries (#487).
+    - assets/places/
     - assets/images/guest/
     - assets/images/covers/
     - assets/images/trip/

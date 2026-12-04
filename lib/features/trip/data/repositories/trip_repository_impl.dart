@@ -7,6 +7,7 @@ import '../../../../core/errors/failures.dart';
 import '../../domain/entities/trip_card_entity.dart';
 import '../../domain/entities/trip_dates_change_entity.dart';
 import '../../domain/entities/trip_entity.dart';
+import '../../domain/entities/trip_place.dart';
 import '../../domain/repositories/trip_repository.dart';
 import '../datasources/trip_remote_data_source.dart';
 import '../models/trip_dates_change_model.dart';
@@ -48,6 +49,7 @@ class TripRepositoryImpl implements TripRepository {
   Future<Either<Failure, TripEntity>> createTrip({
     required String name,
     String? destination,
+    TripPlace? place,
     DateTime? startDate,
     DateTime? endDate,
     List<String> vibes = const [],
@@ -59,6 +61,7 @@ class TripRepositoryImpl implements TripRepository {
           id: const Uuid().v4(),
           name: name,
           destination: destination,
+          place: place,
           startDate: startDate,
           endDate: endDate,
           vibes: vibes,
@@ -90,6 +93,30 @@ class TripRepositoryImpl implements TripRepository {
           name: name,
           coverImagePath: coverImagePath,
           vibes: vibes,
+        ),
+      );
+    } on AuthenticationException catch (e) {
+      return Left(AuthenticationFailure(message: e.message));
+    } on NetworkException {
+      return const Left(NetworkFailure());
+    } on AppException catch (e) {
+      return Left(UnknownFailure(message: e.message));
+    }
+  }
+
+  @override
+  Future<Either<Failure, TripEntity>> updateTripPlace({
+    required String id,
+    String? destination,
+    TripPlace? place,
+  }) async {
+    final text = destination?.trim();
+    try {
+      return Right(
+        await _remote.updateTripPlace(
+          id: id,
+          destination: text == null || text.isEmpty ? null : text,
+          place: place,
         ),
       );
     } on AuthenticationException catch (e) {
