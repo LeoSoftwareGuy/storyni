@@ -24,7 +24,9 @@ class FnImages implements FnPhotoSource, FnBackgroundSource {
     final sizes = sizesFor(story);
     final images = FnImages._(
       SkyPhotoImages((id) => sized(photo, id, sizes[id])),
-      SkyPhotoImages((key) => _background(season, FnBg.values.byName(key))),
+      SkyPhotoImages(
+        (key) => backgroundProvider(FnBg.values.byName(key), season),
+      ),
     );
     images._photos.load(sizes.keys);
     images._backgrounds.load([
@@ -61,7 +63,11 @@ class FnImages implements FnPhotoSource, FnBackgroundSource {
     );
   }
 
-  static ImageProvider _background(FnSeason season, FnBg bg) {
+  /// [bg]'s image as the film decodes it.
+  static ImageProvider backgroundProvider(
+    FnBg bg, [
+    FnSeason season = FnSeason.green,
+  ]) {
     final asset = AssetImage(FnBackgrounds.asset(season, bg));
     // The panorama is panned at full height; portrait backgrounds are
     // shown at the frame's width at most.
