@@ -255,6 +255,66 @@ void main() {
       expect(older.filmRepairs, isEmpty);
     });
 
+    test('reads a Field Notes run (#495)', () {
+      final report = FilmDirectorReportModel.fromJson({
+        'status': 'planned',
+        'template': 'field_notes',
+        'field_notes_source': 'director',
+        'fn_slots': [
+          {
+            'slot': 'd1.title',
+            'candidates': [
+              {'id': 'place', 'text': 'Lake Peipsi', 'score': 30},
+            ],
+            'pick': {
+              'ids': ['d1.title/place'],
+              'free_title': null,
+            },
+            'chosen': [
+              {'id': 'place', 'text': 'Lake Peipsi'},
+            ],
+            'source': 'director',
+            'reason': 'the director picked it',
+          },
+        ],
+        'fn_trims': ['specimen of day group 2 left out for length'],
+        'fn_shown': {'scenes': 18, 'photos': 22},
+        'fn_unlisted': [
+          {
+            'note_id': 'n1',
+            'text': 'Rain all day',
+            'reason': 'only generic lines',
+          },
+        ],
+        'fn_variant': {'variant': 'camp', 'reason': 'every day at one place'},
+        'fn_checks': [
+          {'rule': 'Total ≤ 75 s', 'ok': true},
+          {'rule': 'Note page at most once', 'ok': false, 'note': '2 notes'},
+        ],
+      })!;
+      expect(report.template, 'field_notes');
+      expect(report.filmSource, 'director');
+      expect(report.fnSlots.single.slot, 'd1.title');
+      expect(report.fnSlots.single.pickedIds, ['place']);
+      expect(report.fnSlots.single.chosen, ['Lake Peipsi']);
+      expect(report.fnTrims, ['specimen of day group 2 left out for length']);
+      expect(report.fnShownScenes, 18);
+      expect(report.fnShownPhotos, 22);
+      expect(report.fnUnlisted, ['Rain all day — only generic lines']);
+      expect(report.fnVariant, 'camp');
+      expect(report.fnVariantReason, 'every day at one place');
+      expect(report.fnChecks, [
+        '✓ Total ≤ 75 s',
+        '✗ Note page at most once — 2 notes',
+      ]);
+
+      final other = FilmDirectorReportModel.fromJson({'status': 'fallback'})!;
+      expect(other.fnSlots, isEmpty);
+      expect(other.fnShownPhotos, isNull);
+      expect(other.fnVariant, isNull);
+      expect(other.fnChecks, isEmpty);
+    });
+
     test('is null when the director never ran', () {
       expect(FilmDirectorReportModel.fromJson(null), isNull);
       expect(FilmDirectorReportModel.fromJson({'status': 'odd'}), isNull);

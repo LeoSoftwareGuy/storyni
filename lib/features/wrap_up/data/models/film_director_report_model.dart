@@ -26,6 +26,14 @@ class FilmDirectorReportModel extends FilmDirectorReport {
     super.gvShownPhotos,
     super.gvUnlisted,
     super.gvTrigger,
+    super.fnSlots,
+    super.fnTrims,
+    super.fnShownScenes,
+    super.fnShownPhotos,
+    super.fnUnlisted,
+    super.fnVariant,
+    super.fnVariantReason,
+    super.fnChecks,
     super.template,
     super.filmSource,
     super.filmRepairs,
@@ -80,6 +88,22 @@ class FilmDirectorReportModel extends FilmDirectorReport {
       gvShownPhotos: _shown(json['gv_shown'], 'photos'),
       gvUnlisted: _unlisted(json['gv_unlisted']),
       gvTrigger: _trigger(_map(json['gv_trigger'])),
+      // Field Notes (#495): the same slot shape as Neon's.
+      fnSlots: _list(
+        json['fn_slots'],
+      ).map(_neonSlot).whereType<FilmNeonSlot>().toList(),
+      fnTrims: _list(json['fn_trims']).whereType<String>().toList(),
+      fnShownScenes: _shown(json['fn_shown'], 'scenes'),
+      fnShownPhotos: _shown(json['fn_shown'], 'photos'),
+      fnUnlisted: _unlisted(json['fn_unlisted']),
+      fnVariant: _string(_map(json['fn_variant'])['variant']),
+      fnVariantReason: _string(_map(json['fn_variant'])['reason']),
+      fnChecks: [
+        for (final c in _list(json['fn_checks']).map(_map))
+          if (_string(c['rule']) case final rule?)
+            '${c['ok'] == true ? '✓' : '✗'} $rule'
+                '${_string(c['note']) == null ? '' : ' — ${_string(c['note'])}'}',
+      ],
       template: _string(json['template']),
       filmSource: _string(json['${_string(json['template'])}_source']),
       filmRepairs: _list(

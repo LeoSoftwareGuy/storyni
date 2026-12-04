@@ -438,6 +438,77 @@ void main() {
       },
     );
 
+    testWidgets(
+      'Field Notes: variant, photos in scenes, trims, rules, slots (#495)',
+      (tester) async {
+        final repo = FakeFilmDirectorRepository()
+          ..inspectionResult = const Right(
+            FilmPlanInspection(
+              report: FilmDirectorReport(
+                isPlanned: true,
+                template: 'field_notes',
+                fnSlots: [
+                  FilmNeonSlot(
+                    slot: 'd1.title',
+                    candidates: [
+                      FilmNeonCandidate(
+                        id: 'place',
+                        text: 'Lake Peipsi',
+                        score: 30,
+                      ),
+                    ],
+                    pickedIds: ['place'],
+                    chosenIds: ['place'],
+                    chosen: ['Lake Peipsi'],
+                    source: 'director',
+                    reason: "director's pick",
+                  ),
+                ],
+                fnTrims: ['specimen of day group 2 left out for length'],
+                fnShownScenes: 18,
+                fnShownPhotos: 22,
+                fnUnlisted: ['Rain all day — only generic lines'],
+                fnVariant: 'camp',
+                fnVariantReason: 'every day at one place',
+                fnChecks: ['✓ Total ≤ 75 s', '✗ Note page at most once'],
+              ),
+            ),
+          );
+        await _pump(tester, repo);
+        await tester.pumpAndSettle();
+
+        await scrollTo(tester, find.byKey(const Key('film-plan-fn-trims')));
+        expect(find.byKey(const Key('film-plan-fn-pending')), findsOneWidget);
+        expect(
+          find.textContaining(
+            'camp · every day at one place',
+            findRichText: true,
+          ),
+          findsOneWidget,
+        );
+        expect(
+          find.textContaining('18 / 22 photos in scenes', findRichText: true),
+          findsOneWidget,
+        );
+        expect(
+          find.textContaining(
+            'specimen of day group 2 left out for length',
+            findRichText: true,
+          ),
+          findsOneWidget,
+        );
+        expect(find.text('✗ Note page at most once'), findsOneWidget);
+        await scrollTo(
+          tester,
+          find.byKey(const Key('film-plan-fn-slot-d1.title')),
+        );
+        expect(
+          find.textContaining('Lake Peipsi', findRichText: true),
+          findsWidgets,
+        );
+      },
+    );
+
     testWidgets('shows every slot: candidates, the pick, what plays (#454)', (
       tester,
     ) async {
