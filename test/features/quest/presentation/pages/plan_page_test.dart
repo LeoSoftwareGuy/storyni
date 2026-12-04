@@ -531,6 +531,8 @@ void main() {
       await tester.tap(find.byKey(const Key('plan-manage-action')));
       await tester.pumpAndSettle();
 
+      // The sheet scrolls since it gained Where (#487).
+      await tester.ensureVisible(find.text('Delete this memory'));
       await tester.tap(find.text('Delete this memory'));
       await tester.pumpAndSettle();
 
@@ -555,8 +557,11 @@ void main() {
       await tester.tap(find.byKey(const Key('plan-manage-action')));
       await tester.pumpAndSettle();
 
+      // The sheet scrolls since it gained Where (#487).
+      await tester.ensureVisible(find.text('Delete this memory'));
       await tester.tap(find.text('Delete this memory'));
       await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Yes! Delete it forever'));
       await tester.tap(find.text('Yes! Delete it forever'));
       await tester.pumpAndSettle();
 
@@ -573,10 +578,13 @@ void main() {
 
       await tester.tap(find.byKey(const Key('plan-manage-action')));
       await tester.pumpAndSettle();
+      // The sheet scrolls since it gained Where (#487).
+      await tester.ensureVisible(find.text('Delete this memory'));
       await tester.tap(find.text('Delete this memory'));
       await tester.pumpAndSettle();
       expect(find.text('Yes! Delete it forever'), findsOneWidget);
 
+      await tester.ensureVisible(find.text('Done'));
       await tester.tap(find.text('Done'));
       await tester.pumpAndSettle();
 
