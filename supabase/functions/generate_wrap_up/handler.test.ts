@@ -10,6 +10,7 @@ import { DIRECTOR_VERSION, type DirectorRecord } from "./director.ts";
 import {
   analysisFor,
   directorTripData,
+  fnPicks,
   gvPicks,
   neonPicks,
   skyPicks,
@@ -1238,4 +1239,132 @@ Deno.test("a kept film under the minimum is still returned as stored (#432)", as
   );
   assertEquals(res.status, 200);
   assertEquals((await res.json()).content, validWrapUpContent);
+});
+
+// --- Field Notes (#495) ---
+
+function fieldNotesRecord(): DirectorRecord {
+  const data = directorTripData();
+  return {
+    ...plannedRecord(),
+    sky: null,
+    field_notes: {
+      picks_version: 2,
+      picks: fnPicks({
+        ...data,
+        trip: { ...data.trip, vibes: ["Adventure"] },
+      }),
+    },
+  };
+}
+
+function keptOutdoorClient(content: Record<string, unknown>) {
+  const data = directorTripData();
+  return fakeSupabaseClient({
+    trips: [{
+      id: TRIP_ID,
+      user_id: OWNER_ID,
+      ...data.trip,
+      vibes: ["Adventure"],
+    }],
+    wrap_ups: [{
+      content: { ...validWrapUpContent, ...content },
+      generated_at: "2026-09-05T00:00:00Z",
+      published_at: "2026-09-06T00:00:00Z",
+      ai_fields: validAiFields,
+      director: fieldNotesRecord(),
+    }],
+    journal_notes: data.notes,
+    photos: data.photos,
+    photo_analysis: data.photos.map((p) => ({
+      ...analysisFor(p.id),
+      trip_id: TRIP_ID,
+      storage_path: p.storage_path,
+      model: "claude-sonnet-5",
+    })),
+    bonus_task_assignments: [],
+    points_ledger: [],
+    user_achievements: [],
+  });
+}
+
+Deno.test("an Adventure draft gets content.field_notes from the director's picks (#495)", async () => {
+  const client = directorClient([], ["Adventure"]);
+  const { deps } = directorDeps(client, { record: fieldNotesRecord() });
+
+  const json = await (await handleRequest(request({ trip_id: TRIP_ID }), deps))
+    .json();
+
+  const fn = json.content.field_notes;
+  assertEquals(fn.fn_version, 1);
+  assertEquals(fn.title, "Amsterdam");
+  assertEquals(fn.variant, "camp");
+  // One day transition per Journal day, in order.
+  const days = fn.scenes.filter((s: { type: string }) => s.type === "daytrans");
+  assertEquals(days.length, 3);
+  // The director's own day title holds.
+  assertEquals(days[0].title, "Bikes");
+  // Every film photo is in the mosaic finale.
+  assertEquals(fn.finale_photo_ids.length, 12);
+  assertEquals(json.content.film_style, "field_notes");
+  const report = json.content.film_report;
+  assertEquals(report.source, "director");
+  assertEquals(report.repairs, []);
+  assertEquals(report.variant.variant, "camp");
+  assert(report.checks.every((c: { ok: boolean }) => c.ok));
+  // Sky Story's code-picked pages: what the app plays until #494.
+  assertEquals(json.content.sky.source, "code");
+  assertEquals(client.writes[0].values.content.field_notes, fn);
+});
+
+Deno.test("an outdoor memory always gets Field Notes: no picks, director off (#495)", async () => {
+  for (const enabled of [true, false]) {
+    const json = await (await handleRequest(
+      request({ trip_id: TRIP_ID }),
+      directorDeps(directorClient([], ["Wildlife"]), {
+        enabled,
+        record: plannedRecord(),
+      }).deps,
+    )).json();
+    assertEquals(json.content.film_style, "field_notes");
+    assertEquals(json.content.film_report.source, "code");
+    assert(json.content.field_notes.scenes.length > 0);
+    assertEquals("golden_vows" in json.content, false);
+  }
+});
+
+Deno.test("kept films stay as they are: a kept Sky Story never gains Field Notes (#495)", async () => {
+  const client = keptOutdoorClient({ sky: { pages: [] } });
+  const { runs, deps } = directorDeps(client);
+  const json = await (await handleRequest(
+    request({ trip_id: TRIP_ID, rebuild: true }),
+    deps,
+  )).json();
+  assertEquals(runs, []);
+  assertEquals("field_notes" in json.content, false);
+  assert(json.content.sky);
+});
+
+Deno.test("rebuilding a film kept as Field Notes keeps Field Notes (#495)", async () => {
+  const client = keptOutdoorClient({
+    sky: { pages: [] },
+    field_notes: { fn_version: 1 },
+    film_style: "field_notes",
+  });
+  const { runs, deps } = directorDeps(client);
+  const json = await (await handleRequest(
+    request({ trip_id: TRIP_ID, rebuild: true }),
+    deps,
+  )).json();
+  assertEquals(runs, []);
+  assertEquals(json.content.film_style, "field_notes");
+  assertEquals(json.content.field_notes.fn_version, 1);
+  // Its stored picks play again, no AI call.
+  assertEquals(
+    json.content.field_notes.scenes.find((s: { type: string }) =>
+      s.type === "daytrans"
+    ).title,
+    "Bikes",
+  );
+  assertEquals(json.content.film_report.source, "director");
 });
