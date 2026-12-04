@@ -193,6 +193,13 @@ class _InspectionBody extends ConsumerWidget {
         _SummaryCard(report: report),
         _GoldenVowsCard(tripId: tripId, report: report),
         _NeonNightCard(tripId: tripId, report: report),
+        if (report.template == 'field_notes') _FieldNotesCard(report: report),
+        if (report.fnSlots.isNotEmpty)
+          _SlotsCard(
+            title: 'Field Notes slots',
+            keyPrefix: 'film-plan-fn-slot',
+            slots: report.fnSlots,
+          ),
         if (report.gvSlots.isNotEmpty)
           _SlotsCard(
             title: 'Golden Vows slots',
@@ -699,6 +706,59 @@ class _ProblemLine extends StatelessWidget {
     '• $problem',
     style: AppTypography.caption.copyWith(color: AppColors.accentCoral),
   );
+}
+
+/// Field Notes as code cut it (#495), from the director record: route or
+/// camp and why, the photos in scenes, what it gave up for its length,
+/// the notes shown nowhere and the design's rhythm rules. Until its player
+/// (#494) ships, the memory plays the Sky Story below with code's words.
+class _FieldNotesCard extends StatelessWidget {
+  const _FieldNotesCard({required this.report});
+
+  final FilmDirectorReport report;
+
+  @override
+  Widget build(BuildContext context) {
+    return _Card(
+      title: 'Field Notes',
+      children: [
+        const Text(
+          'Built on the server; the app plays Sky Story until the '
+          'Field Notes player ships.',
+          key: Key('film-plan-fn-pending'),
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        if (report.fnVariant case final variant?)
+          _Line(
+            'Variant',
+            '$variant · ${report.fnVariantReason ?? '—'}',
+            key: const Key('film-plan-fn-variant'),
+          ),
+        if (report.fnShownPhotos case final total?)
+          _Line(
+            'Shown',
+            '${report.fnShownScenes} / $total photos in scenes '
+                '(the finale holds them all)',
+            key: const Key('film-plan-fn-shown'),
+          ),
+        _Line(
+          'For length',
+          report.fnTrims.isEmpty ? 'nothing' : report.fnTrims.join(' · '),
+          key: const Key('film-plan-fn-trims'),
+        ),
+        for (final note in report.fnUnlisted) _Line('Shown nowhere', note),
+        for (final check in report.fnChecks)
+          Text(
+            check,
+            style: AppTypography.caption.copyWith(
+              color: check.startsWith('✗')
+                  ? AppColors.accentCoral
+                  : AppColors.textSecondary,
+            ),
+          ),
+      ],
+    );
+  }
 }
 
 /// Sky Story's pages as the film will play them (#345, #463): from the

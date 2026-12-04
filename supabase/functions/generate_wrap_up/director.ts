@@ -10,10 +10,11 @@
 //
 // The film's template comes from the memory's vibes, in code, before the
 // director runs (#433) — the director can never change it. Every film is
-// cut by code — Neon Night (#454), Golden Vows (#458), Sky Story (#463):
-// pages or chapters, scenes, length — and one call after the photo
-// analysis only picks its words from code's candidates (pick_neon_lines,
-// pick_golden_vows_lines, pick_sky_lines); a pick that isn't in its
+// cut by code — Neon Night (#454), Golden Vows (#458), Sky Story (#463),
+// Field Notes (#495): pages or chapters, scenes, length — and one call
+// after the photo analysis only picks its words from code's candidates
+// (pick_neon_lines, pick_golden_vows_lines, pick_sky_lines,
+// pick_field_notes_lines); a pick that isn't in its
 // slot's list takes code's top candidate. One AI call per film. Since
 // #463 there is no classic plan call (emit_film_plan) and no call for the
 // classic film's four lines: those come from the notes (code_lines.ts).
@@ -57,7 +58,14 @@ import {
   pickNeonLinesTool,
 } from "./neon_slots.ts";
 import { neonNightFilm, type NnSlotReport } from "./neon_film.ts";
-import { type PlayedTemplate, playedTemplate } from "./film_template.ts";
+import { chosenTemplate, type FilmTemplate } from "./film_template.ts";
+import { fieldNotesFilm, type FnSlotReport } from "./fn_film.ts";
+import {
+  buildFnPickInput,
+  buildFnPickSystemPrompt,
+  fnLanguage,
+  pickFieldNotesLinesTool,
+} from "./fn_slots.ts";
 import { withFilmPhotos } from "./film_photos.ts";
 import {
   analysePhotos,
@@ -92,7 +100,7 @@ export const MAX_DIRECTOR_RUNS = 4;
 // is the film's day; #469: readable clauses of run-on notes, headlines
 // that match their page). A record made under older rules runs again
 // once, within MAX_DIRECTOR_RUNS.
-export const DIRECTOR_VERSION = 11;
+export const DIRECTOR_VERSION = 12;
 
 export type DirectorCall = TokenUsage & {
   call: "analysis" | "plan" | "section";
@@ -158,11 +166,25 @@ export interface DirectorRecord {
   // the director's pick, what plays and why.
   neon_slots?: NnSlotReport[];
   neon_night_problems?: string[];
+  // Field Notes' words (#495): the director's picks by slot, or null (code
+  // picks every slot); every slot when it ran, what the film gave up for
+  // its rhythm and length, its photos in scenes, the notes shown nowhere,
+  // route or camp and why, and the spec's rule checks (Plan inspector).
+  field_notes?: { picks_version: 2; picks: SlotPicks } | null;
+  field_notes_source?: "director" | "code";
+  field_notes_repairs?: string[];
+  fn_slots?: FnSlotReport[];
+  fn_trims?: string[];
+  fn_shown?: { scenes: number; photos: number };
+  fn_unlisted?: { note_id: string; text: string; reason: string }[];
+  fn_variant?: { variant: "route" | "camp"; reason: string };
+  fn_checks?: { rule: string; ok: boolean; note?: string }[];
   // Before #433: which occasion film the plan call chose. Kept so older
   // records still read.
   special_film?: string | null;
-  // The film this memory plays, from its vibes (#433).
-  template?: PlayedTemplate;
+  // The film this memory's vibes chose (#433; #495: field_notes too —
+  // the app plays it as Sky Story until its player ships).
+  template?: FilmTemplate;
   // The section call's attempts, when one ran.
   section_attempts?: number;
   // Where the played section came from (#433): the director's, repaired,
@@ -221,7 +243,7 @@ async function pickLines(
   deps: DirectorDeps,
   calls: DirectorCall[],
   tripId: string,
-  film: "neon_night" | "golden_vows" | "sky_story",
+  film: "neon_night" | "golden_vows" | "sky_story" | "field_notes",
   call: { system: string; input: unknown; tool: ToolDefinition },
 ): Promise<{ picks: SlotPicks | null; problems: string[]; attempts: number }> {
   const log = deps.log ?? console.error;
@@ -261,7 +283,12 @@ async function pickLines(
 // What the inspector lists as put right (#454): each slot where the
 // director's pick didn't hold.
 function pickRepairs(
-  report: readonly (NnSlotReport | GvSlotReport | SkySlotReport)[],
+  report: readonly (
+    | NnSlotReport
+    | GvSlotReport
+    | SkySlotReport
+    | FnSlotReport
+  )[],
 ): string[] {
   return report.filter((r) => r.pick && r.source === "code").map((r) =>
     `${r.slot}: ${r.reason}`
@@ -279,7 +306,7 @@ export async function runDirector(
   const log = deps.log ?? console.error;
   const calls: DirectorCall[] = [];
   // Decided in code, before anything runs (#433); never changed below.
-  const template = playedTemplate(tripData.trip.vibes);
+  const template = chosenTemplate(tripData.trip.vibes);
   const record: DirectorRecord = {
     director_version: DIRECTOR_VERSION,
     template,
@@ -395,7 +422,54 @@ export async function runDirector(
           ...record.problems,
           "the film plays code's plan",
         ];
+      } else if (template === "field_notes") {
+        record.field_notes_source = "code";
+        record.field_notes_repairs = [
+          ...record.problems,
+          "the film plays code's words",
+        ];
       }
+      return record;
+    }
+
+    if (template === "field_notes") {
+      // Code cuts the film; one call picks its words (#495).
+      const options = {
+        heroScores: record.hero_scores,
+        orientations: record.orientations,
+        summaries: new Map([...analyses].map(([id, a]) => [id, a.summary])),
+        language,
+      };
+      const cut = fieldNotesFilm(seen, null, options);
+      const outcome = await pickLines(deps, calls, tripId, "field_notes", {
+        system: buildFnPickSystemPrompt(fnLanguage(seen, language)),
+        input: buildFnPickInput(
+          seen,
+          cut.skeleton,
+          cut.slots,
+          analyses,
+          (iso, item) => localClock(iso, seen, item),
+        ),
+        tool: pickFieldNotesLinesTool,
+      });
+      record.section_attempts = outcome.attempts;
+      const played = fieldNotesFilm(seen, outcome.picks, options);
+      record.field_notes = outcome.picks
+        ? { picks_version: 2, picks: outcome.picks }
+        : null;
+      record.fn_slots = played.report;
+      record.fn_trims = played.trims;
+      record.fn_shown = played.shown;
+      record.fn_unlisted = played.unlisted;
+      record.fn_variant = played.variant;
+      record.fn_checks = played.checks;
+      record.field_notes_source = outcome.picks ? "director" : "code";
+      record.field_notes_repairs = outcome.picks
+        ? pickRepairs(played.report)
+        : [...outcome.problems, "code picked every slot"];
+      // Sky Story's words are code's (no call): the app plays them until
+      // the Field Notes player ships (#494), and after as its safety net.
+      record.sky_problems = [`${template} memory: code-picked words`];
       return record;
     }
 
@@ -596,6 +670,19 @@ export function currentGoldenVows(
   return isPicksRecord(stored)
     ? { picks: stored.picks, source: "director", summaries }
     : { picks: null, source: "code", summaries };
+}
+
+// The Field Notes words a Field Notes memory plays now (#495): the
+// director's stored picks, re-applied by id to the film code cuts from the
+// memory as it is now (a gone or reworded line takes code's top
+// candidate), else none (code picks every slot).
+export function currentFieldNotes(
+  record: unknown,
+): { picks: SlotPicks | null; source: "director" | "code" } {
+  const stored = isDirectorRecord(record) ? record.field_notes ?? null : null;
+  return isPicksRecord(stored)
+    ? { picks: stored.picks, source: "director" }
+    : { picks: null, source: "code" };
 }
 
 // The Neon Night words a Neon Night memory plays now (#454): the

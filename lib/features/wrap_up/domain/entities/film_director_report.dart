@@ -27,6 +27,14 @@ class FilmDirectorReport extends Equatable {
     this.gvShownPhotos,
     this.gvUnlisted = const [],
     this.gvTrigger,
+    this.fnSlots = const [],
+    this.fnTrims = const [],
+    this.fnShownScenes,
+    this.fnShownPhotos,
+    this.fnUnlisted = const [],
+    this.fnVariant,
+    this.fnVariantReason,
+    this.fnChecks = const [],
     this.template,
     this.filmSource,
     this.filmRepairs = const [],
@@ -103,8 +111,29 @@ class FilmDirectorReport extends Equatable {
   /// = romance (nothing did).
   final String? gvTrigger;
 
+  /// Every Field Notes slot (#495), as [neonSlots]. Empty unless the
+  /// memory's film is Field Notes.
+  final List<FilmNeonSlot> fnSlots;
+
+  /// What Field Notes gave up for its length (#495), in order.
+  final List<String> fnTrims;
+
+  /// "N / M photos in scenes" (the finale's mosaic holds them all).
+  final int? fnShownScenes;
+  final int? fnShownPhotos;
+
+  /// Notes shown nowhere in the film, each "its text — why".
+  final List<String> fnUnlisted;
+
+  /// `route` or `camp`, and why code chose it.
+  final String? fnVariant;
+  final String? fnVariantReason;
+
+  /// The design's rhythm rules, each "✓ rule" or "✗ rule — note".
+  final List<String> fnChecks;
+
   /// The film the memory's vibes chose (#433): `golden_vows`,
-  /// `neon_night` or `sky_story`; null for a run from before.
+  /// `neon_night`, `field_notes` or `sky_story`; null for a run from before.
   final String? template;
 
   /// Where that film's section came from: `director` (repaired where it
@@ -148,6 +177,14 @@ class FilmDirectorReport extends Equatable {
     gvShownPhotos,
     gvUnlisted,
     gvTrigger,
+    fnSlots,
+    fnTrims,
+    fnShownScenes,
+    fnShownPhotos,
+    fnUnlisted,
+    fnVariant,
+    fnVariantReason,
+    fnChecks,
     template,
     filmSource,
     filmRepairs,

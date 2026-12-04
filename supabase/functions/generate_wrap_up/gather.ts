@@ -34,6 +34,10 @@ export interface TripData {
     cover_image_path: string | null;
     // The memory's IANA zone once resolved (#461), else null.
     time_zone?: string | null;
+    // The picked place's coordinates (#487), else null: Field Notes names
+    // a stop by the memory's place only near them (#495).
+    place_lat?: number | null;
+    place_lng?: number | null;
   };
   // created_at: when the note was first written — places a one-sentence
   // note in its day for collage captions (#302). Never sent to the AI.
@@ -129,7 +133,7 @@ export async function gatherTripData(
   const { data: trip, error: tripError } = await client
     .from("trips")
     .select(
-      "name, destination, country_code, start_date, end_date, vibes, cover_image_path, time_zone, user_id",
+      "name, destination, country_code, start_date, end_date, vibes, cover_image_path, time_zone, place_lat, place_lng, user_id",
     )
     .eq("id", tripId)
     .single();
@@ -233,6 +237,8 @@ export async function gatherTripData(
       vibes: trip.vibes ?? [],
       cover_image_path: trip.cover_image_path ?? null,
       time_zone: (trip.time_zone as string | null) ?? null,
+      place_lat: (trip.place_lat as number | null) ?? null,
+      place_lng: (trip.place_lng as number | null) ?? null,
     },
     notes: (notesRes.data ?? []).map((n: Record<string, unknown>) => ({
       ...(typeof n.id === "string" ? { id: n.id } : {}),

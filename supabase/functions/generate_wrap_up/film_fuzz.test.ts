@@ -19,6 +19,8 @@ import {
   MIN_GV_HEROES,
 } from "./golden_vows.ts";
 import { goldenVowsFilm, gvShortestSeconds } from "./gv_film.ts";
+import { fieldNotesFilm } from "./fn_film.ts";
+import { FN_TITLE_CHARS } from "./fn_slots.ts";
 import { parsePicks } from "./film_slots.ts";
 import { WRAP_UP_LIMITS } from "./wrap_up_limits.ts";
 import { BANNED_PHRASES } from "./banned_phrases.ts";
@@ -389,5 +391,62 @@ Deno.test(`Golden Vows: ${RUNS} random memories and broken picks all play (#458)
         content.heroes.length <= MIN_GV_HEROES,
       `seed ${seed}: ${gvShortestSeconds(content)}`,
     );
+  }
+});
+
+Deno.test(`Field Notes: ${RUNS} random memories and broken picks all play (#495)`, () => {
+  for (let seed = 1; seed <= RUNS; seed++) {
+    const r = rng(seed * 6271);
+    const trip = withFilmPhotos(randomTrip(r));
+    const filmPhotos = trip.photos.filter((p) =>
+      p.use_in_wrap_up !== false && p.day_date
+    );
+    if (filmPhotos.length < 5) continue;
+    const cut = fieldNotesFilm(trip, null);
+    const picks = parsePicks(randomPicks(r, cut.slots));
+    const f = fieldNotesFilm(trip, picks, {
+      language: pick(r, ["en", "ru"] as const),
+    });
+    const content = f.content!;
+    // Never a day group lost; every rule holds; within 75 s.
+    assertEquals(
+      content.scenes.filter((s) => s.type === "daytrans").length,
+      content.groups.length,
+      `seed ${seed}`,
+    );
+    for (const c of f.checks) {
+      if (c.rule.startsWith("15–20 photos")) continue;
+      assert(c.ok, `seed ${seed}: ${c.rule} ${c.note ?? ""}`);
+    }
+    assert(f.seconds <= WRAP_UP_LIMITS.longestFilmSeconds + 0.01);
+    assertEquals(content.finale_photo_ids.length, filmPhotos.length);
+    // Every pick from its own list (or checked words of the director's).
+    for (const x of f.report) {
+      for (const c of x.chosen) {
+        if (c.id === "free") continue;
+        assert(
+          x.candidates.some((k) => k.id === c.id),
+          `seed ${seed}: ${x.slot} ${c.id}`,
+        );
+      }
+    }
+    // No words twice, nothing about drugs, titles short.
+    const shown = content.scenes.flatMap((s) => [
+      ...(s.title ? [s.title] : []),
+      ...(s.line ? [s.line.text] : []),
+    ]);
+    for (let i = 0; i < shown.length; i++) {
+      assertEquals(isDrugReference(shown[i]), false, `seed ${seed}`);
+      for (let j = i + 1; j < shown.length; j++) {
+        assertEquals(
+          sameLine(shown[i], shown[j]),
+          false,
+          `seed ${seed}: ${shown[i]} / ${shown[j]}`,
+        );
+      }
+    }
+    for (const s of content.scenes) {
+      if (s.title) assert([...s.title].length <= FN_TITLE_CHARS, s.title);
+    }
   }
 });

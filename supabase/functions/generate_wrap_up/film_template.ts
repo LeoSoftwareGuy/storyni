@@ -15,6 +15,9 @@ export const FILM_TEMPLATES = [
 export type FilmTemplate = typeof FILM_TEMPLATES[number];
 
 // The templates the app can play today: what a chosen template plays as.
+// The server builds every chosen template (#495: Field Notes included,
+// with Sky Story's pages as the app's safety net); `playsAs` is what the
+// app plays until a template's player ships (Field Notes: #494).
 export type PlayedTemplate = "golden_vows" | "neon_night" | "sky_story";
 
 // The template [vibes] choose, by priority: the first rule with a vibe of
@@ -30,8 +33,8 @@ export function chosenTemplate(vibes: readonly string[]): FilmTemplate {
   return config.default as FilmTemplate;
 }
 
-// What the chosen template plays as today (Field Notes → Sky Story until
-// it ships).
+// What the chosen template plays as in the app today (Field Notes → Sky
+// Story until its player ships, #494).
 export function playedTemplate(vibes: readonly string[]): PlayedTemplate {
   const chosen = chosenTemplate(vibes);
   return ((config.playsAs as Record<string, string>)[chosen] ??

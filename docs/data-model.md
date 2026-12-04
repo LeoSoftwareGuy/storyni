@@ -537,6 +537,31 @@ Post-MVP: `video_path`, `video_status`.
   `utc_offset_source = 'user'` (new allowed value) — a known offset the
   films never re-resolve. Whether a photo is "added later" is derived in
   the app (its local time vs `day_date`), never stored.
+- **Field Notes content** (#495, no schema change): a Field Notes memory
+  (`chosenTemplate` from the vibes: Adventure, Road trip, Wildlife) gets
+  `content.field_notes` and `content.film_style = "field_notes"`; the app
+  keeps playing `content.sky` (built with code's words) until the player
+  (#494). `fn_skeleton.ts` cuts the scenes (a port of the design's
+  `planFilm`: Journal-day groups, `groupDaysEvenly` past 5; route / camp
+  from `place_text`, else the picked place within 50 km of the photos'
+  GPS — `gather.ts` now reads `trips.place_lat/lng` — distinct places
+  10 km apart; the lake hero from `photo_analysis.summary`),
+  `fn_slots.ts` lists candidates per slot (`note`, `chN.line`,
+  `cfN.line`, `dK.title`, `chN.title`, on `film_slots.ts`), `fn_film.ts`
+  builds the content and trims it. `content.field_notes` = `{fn_version:
+  1, source, bpm: 96, title, first_name, language, start_date, end_date,
+  variant: route|camp, cover_photo_id, counts {days, photos, notes,
+  places}, groups [{first_day, last_day, days, place, lat, lng}], quests
+  [{text, time, done}], scenes [{type, group, photo_ids, tod, beats,
+  title?, line? {text, note_id}, must?}], finale_photo_ids, seconds}`.
+  One `pick_field_notes_lines` call; `director.field_notes =
+  {picks_version: 2, picks}`, re-applied by id on every open, plus
+  `fn_slots`, `fn_trims`, `fn_shown {scenes, photos}`, `fn_unlisted`,
+  `fn_variant {variant, reason}` and `fn_checks [{rule, ok, note?}]` for
+  the Plan inspector. A film kept as Field Notes rebuilds with its stored
+  picks; no kept film gains one. `DIRECTOR_VERSION` 12.
+  `tools/record_field_notes_picks.ts` records a real answer (`--dry`
+  prints code's cut without a call).
 
 ### `photo_analysis` (#328)
 `photo_id PK/FK photos cascade, trip_id FK cascade, storage_path (the file

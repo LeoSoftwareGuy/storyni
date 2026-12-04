@@ -6,6 +6,7 @@ import type { SlotPicks } from "./film_slots.ts";
 import type { PhotoAnalysis } from "./photo_analysis.ts";
 import { skyStoryFilm } from "./sky_film.ts";
 import { neonNightFilm } from "./neon_film.ts";
+import { fieldNotesFilm } from "./fn_film.ts";
 import type { NnPicks } from "./neon_slots.ts";
 
 export const DIRECTOR_PHOTO_IDS = Array.from(
@@ -192,6 +193,35 @@ export function gvPicks(
 ): SlotPicks {
   return Object.fromEntries(
     gvPicksAnswer(data, summaries).picks.map((p) => [p.slot, {
+      ids: p.ids,
+      free_title: p.free_title,
+    }]),
+  );
+}
+
+// A pick_field_notes_lines answer for [data] (#495): code's own choices,
+// day 1's title written by the director.
+export function fnPicksAnswer(data: TripData): {
+  picks: { slot: string; ids: string[]; free_title: string | null }[];
+} {
+  const { report } = fieldNotesFilm(data, null);
+  return {
+    picks: report.map((r) => ({
+      slot: r.slot,
+      ids: r.slot === "d1.title"
+        ? []
+        : r.chosen.length === 0
+        ? r.candidates.slice(0, 1).map((c) => c.id)
+        : r.chosen.map((c) => c.id),
+      free_title: r.slot === "d1.title" ? "Bikes" : null,
+    })),
+  };
+}
+
+// [fnPicksAnswer] as the director record stores it.
+export function fnPicks(data: TripData): SlotPicks {
+  return Object.fromEntries(
+    fnPicksAnswer(data).picks.map((p) => [p.slot, {
       ids: p.ids,
       free_title: p.free_title,
     }]),

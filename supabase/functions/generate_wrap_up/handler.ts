@@ -32,13 +32,17 @@
 // out, from the director's section while it still fits. The app plays it
 // after Golden Vows and before Sky Story. The app sends its UTC offset
 // (`utc_offset_minutes`) so the director sees local photo times.
+//
+// Field Notes (#495): an Adventure, Road trip or Wildlife memory gets
+// `content.field_notes`, cut by code with the director's stored picks. The
+// app plays its Sky Story until the Field Notes player ships (#494).
 
 import { filmSecondsOf } from "./film_length.ts";
 import { loadCachedAnalysis } from "./photo_analysis.ts";
 import { gatherTripData, type TripData } from "./gather.ts";
 import { localTimesOf, withLocalTimes } from "./time_zones.ts";
 import { wrapUpMissing } from "./wrap_up_limits.ts";
-import { type PlayedTemplate, playedTemplate } from "./film_template.ts";
+import { chosenTemplate, type FilmTemplate } from "./film_template.ts";
 import { withFilmPhotos } from "./film_photos.ts";
 import {
   assembleWrapUpContent,
@@ -53,6 +57,7 @@ import { codeAiFields } from "./code_lines.ts";
 import { parseWrapUpLanguage, type WrapUpLanguage } from "./language.ts";
 import { logEvent, type LogLike } from "./anthropic.ts";
 import {
+  currentFieldNotes,
   currentGoldenVows,
   currentNeonNight,
   currentSkyStory,
@@ -64,6 +69,7 @@ import { alwaysWithoutPage } from "./sky_story.ts";
 import { type SkyFilm, skyStoryFilm } from "./sky_film.ts";
 import { type GoldenVowsFilm, goldenVowsFilm } from "./gv_film.ts";
 import { neonNightFilm } from "./neon_film.ts";
+import { type FieldNotesFilm, fieldNotesFilm } from "./fn_film.ts";
 import { withMemoryName } from "./kept_name.ts";
 
 // deno-lint-ignore no-explicit-any
@@ -250,7 +256,7 @@ export async function handleRequest(
   const template = assembleWrapUpContent(tripData, aiFields, slots);
   // The film this memory plays, from its vibes (#433) — never changed by
   // the director — and the film's photos (at most 60).
-  const played = playedTemplate(tripData.trip.vibes);
+  const played = chosenTemplate(tripData.trip.vibes);
   const heroScores = isDirectorRecord(director)
     ? director.hero_scores ?? {}
     : {};
@@ -410,13 +416,15 @@ async function rebuildKept(
   const sky = skyFilm?.content ?? null;
   // A kept film keeps its film (#433: never another one — a section that
   // no longer fits is healed, else code builds the same film). No kept
-  // film gains Golden Vows or Neon Night.
-  const keptAs: PlayedTemplate | null = !keptAsSky
+  // film gains Golden Vows, Neon Night or Field Notes (#495).
+  const keptAs: FilmTemplate | null = !keptAsSky
     ? null
     : "golden_vows" in kept
     ? "golden_vows"
     : "neon_night" in kept
     ? "neon_night"
+    : "field_notes" in kept
+    ? "field_notes"
     : null;
   const section = keptAs
     ? sectionContentFor(keptAs, existing.director, film, language)
@@ -467,7 +475,7 @@ function skyReport(sky: SkyFilm, source: "director" | "code") {
 // plan — never missing. A Sky Story memory has none (its pages are
 // content.sky). The report says where it came from, for the inspector.
 function sectionContentFor(
-  played: PlayedTemplate,
+  played: FilmTemplate,
   director: unknown,
   film: TripData,
   language: WrapUpLanguage,
@@ -480,15 +488,49 @@ function sectionContentFor(
     // and what plays.
     slots?:
       | ReturnType<typeof neonNightFilm>["report"]
-      | GoldenVowsFilm["report"];
+      | GoldenVowsFilm["report"]
+      | FieldNotesFilm["report"];
     // Golden Vows (#458): what it gave up for its length, its photos on
     // pages, notes on no page, the word that made it a wedding.
     trims?: string[];
-    shown?: GoldenVowsFilm["shown"];
+    shown?: GoldenVowsFilm["shown"] | FieldNotesFilm["shown"];
     unlisted?: GoldenVowsFilm["unlisted"];
     trigger?: GoldenVowsFilm["trigger"];
+    // Field Notes (#495): route or camp and why, the rule checks, its
+    // estimated length and ceiling.
+    variant?: FieldNotesFilm["variant"];
+    checks?: FieldNotesFilm["checks"];
+    seconds?: number;
+    limit_seconds?: number;
   } | null;
 } {
+  if (played === "field_notes") {
+    // Code cuts the film; the director's stored picks choose its words
+    // (#495).
+    const current = currentFieldNotes(director);
+    const record = isDirectorRecord(director) ? director : null;
+    const fn = fieldNotesFilm(film, current.picks, {
+      heroScores: record?.hero_scores ?? {},
+      orientations: record?.orientations ?? {},
+      language,
+    });
+    return {
+      content: fn.content ? { field_notes: fn.content } : {},
+      report: {
+        source: current.source,
+        repairs: fn.report.filter((r) => r.pick && r.source === "code")
+          .map((r) => `${r.slot}: ${r.reason}`),
+        slots: fn.report,
+        trims: fn.trims,
+        shown: fn.shown,
+        unlisted: fn.unlisted,
+        variant: fn.variant,
+        checks: fn.checks,
+        seconds: fn.seconds,
+        limit_seconds: fn.limit_seconds,
+      },
+    };
+  }
   if (played === "golden_vows") {
     // Code cuts the album; the director's stored picks choose its words
     // (#458).

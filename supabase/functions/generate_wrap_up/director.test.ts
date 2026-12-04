@@ -4,6 +4,7 @@ import {
   assertStringIncludes,
 } from "https://deno.land/std@0.224.0/assert/mod.ts";
 import {
+  currentFieldNotes,
   currentGoldenVows,
   currentNeonNight,
   currentSkyStory,
@@ -20,6 +21,8 @@ import {
   analysisFor,
   DIRECTOR_PHOTO_IDS,
   directorTripData,
+  fnPicks,
+  fnPicksAnswer,
   gvPicksAnswer,
   neonPicks,
   neonPicksAnswer,
@@ -213,6 +216,7 @@ Deno.test("runDirector sends strict tools: closed objects, no unsupported keywor
       [fakeAnthropic([skyAnswer()]), directorTripData()],
       [golden(gvPicksAnswer(romantic())), romantic()],
       [neon(neonPicksAnswer(nightlife())), nightlife()],
+      [fieldNotes(fnPicksAnswer(outdoors())), outdoors()],
     ] as const
   ) {
     await runDirector(
@@ -227,6 +231,7 @@ Deno.test("runDirector sends strict tools: closed objects, no unsupported keywor
     [...new Set(sent.map((s) => s.tool))].sort(),
     [
       "emit_photo_analysis",
+      "pick_field_notes_lines",
       "pick_golden_vows_lines",
       "pick_neon_lines",
       "pick_sky_lines",
@@ -472,6 +477,15 @@ function neon(...answers: unknown[]) {
   return fakeAnthropic([], { pick_neon_lines: answers });
 }
 
+const outdoors = (vibes = ["Adventure"]) =>
+  directorTripData({
+    trip: { ...directorTripData().trip, vibes },
+  });
+
+function fieldNotes(...answers: unknown[]) {
+  return fakeAnthropic([], { pick_field_notes_lines: answers });
+}
+
 const calledTools = (anthropic: ReturnType<typeof fakeAnthropic>) =>
   anthropic.sent.filter((s) => s.tool !== "emit_photo_analysis").map((s) =>
     s.tool
@@ -628,8 +642,8 @@ Deno.test("currentGoldenVows: the stored picks, else none; older sections aren't
   assertEquals(currentGoldenVows(null).source, "code");
 });
 
-Deno.test("an older record runs again once (#469: DIRECTOR_VERSION 11)", () => {
-  assertEquals(DIRECTOR_VERSION, 11);
+Deno.test("an older record runs again once (#495: DIRECTOR_VERSION 12)", () => {
+  assertEquals(DIRECTOR_VERSION, 12);
   const record = {
     status: "fallback",
     plan: null,
@@ -771,4 +785,116 @@ Deno.test("currentNeonNight: stored picks, never a plan from before #454", () =>
     "code",
   );
   assertEquals(currentNeonNight({ ...record, neon_night: null }).picks, null);
+});
+
+// --- Field Notes: code cuts, the director picks (#495) ---
+
+Deno.test("an Adventure memory: one pick_field_notes_lines call, its picks kept (#495)", async () => {
+  const data = outdoors();
+  const anthropic = fieldNotes(fnPicksAnswer(data));
+  const record = await runDirector(
+    deps(anthropic.fetchImpl).deps,
+    TRIP_ID,
+    data,
+    "en",
+  );
+  assertEquals(record.template, "field_notes");
+  assertEquals(calledTools(anthropic), ["pick_field_notes_lines"]);
+  assertEquals(record.field_notes, { picks_version: 2, picks: fnPicks(data) });
+  assertEquals(record.field_notes_source, "director");
+  assertEquals(record.field_notes_repairs, []);
+  assertEquals(record.sky, null);
+  // The director's own day title plays (the user's words, its photos).
+  const title = record.fn_slots!.find((r) => r.slot === "d1.title")!;
+  assertEquals(title.source, "director");
+  assertEquals(title.chosen.map((c) => c.text), ["Bikes"]);
+  // The inspector's facts.
+  assertEquals(record.fn_variant!.variant, "camp");
+  assertEquals(record.fn_shown!.photos, 12);
+  assert(
+    record.fn_checks!.every((c) => c.ok),
+    JSON.stringify(record.fn_checks),
+  );
+  // The film's input lists the scenes and every slot, scoped.
+  const pick = anthropic.sent.find((s) => s.tool === "pick_field_notes_lines")!;
+  const text = (pick.body.messages as { content: string }[])[0].content;
+  const input = JSON.parse(text.slice(text.indexOf("{")));
+  assert(input.scenes.length > 0);
+  for (const slot of input.slots) {
+    for (const c of slot.candidates) {
+      assert(c.id.startsWith(`${slot.slot}/`), c.id);
+    }
+  }
+});
+
+Deno.test("Road trip and Wildlife play Field Notes; Romantic and Nightlife win over them", async () => {
+  for (const vibes of [["Road trip"], ["Wildlife", "Chill"]]) {
+    const data = outdoors(vibes);
+    const anthropic = fieldNotes(fnPicksAnswer(data));
+    const record = await runDirector(
+      deps(anthropic.fetchImpl).deps,
+      TRIP_ID,
+      data,
+      "en",
+    );
+    assertEquals(record.template, "field_notes");
+  }
+  const night = outdoors(["Adventure", "Nightlife"]);
+  const anthropic = neon(neonPicksAnswer(night));
+  const record = await runDirector(
+    deps(anthropic.fetchImpl).deps,
+    TRIP_ID,
+    night,
+    "en",
+  );
+  assertEquals(record.template, "neon_night");
+  assertEquals(calledTools(anthropic), ["pick_neon_lines"]);
+});
+
+Deno.test("Field Notes: a pick off its list or a free title that names nothing take code's", async () => {
+  const data = outdoors();
+  const answer = fnPicksAnswer(data);
+  answer.picks.find((p) => p.slot === "note")!.ids = ["n:made-up"];
+  answer.picks.find((p) => p.slot === "d1.title")!.free_title =
+    "Volcano summit";
+  const record = await runDirector(
+    deps(fieldNotes(answer).fetchImpl).deps,
+    TRIP_ID,
+    data,
+    "en",
+  );
+  const note = record.fn_slots!.find((r) => r.slot === "note")!;
+  assertEquals(note.source, "code");
+  assertStringIncludes(note.reason, "n:made-up: not in this slot's list");
+  const title = record.fn_slots!.find((r) => r.slot === "d1.title")!;
+  assert(title.source !== "director");
+  assertStringIncludes(title.reason, "Volcano summit");
+  assert(record.field_notes_repairs!.some((r) => r.startsWith("note: ")));
+});
+
+Deno.test("Field Notes: a failed pick call → code picks every slot", async () => {
+  const data = outdoors();
+  const anthropic = fieldNotes(new Error("bad"), new Error("bad"));
+  const record = await runDirector(
+    deps(anthropic.fetchImpl).deps,
+    TRIP_ID,
+    data,
+    "en",
+  );
+  assertEquals(record.field_notes, null);
+  assertEquals(record.field_notes_source, "code");
+  assert(record.field_notes_repairs!.includes("code picked every slot"));
+  assertEquals(currentFieldNotes(record).source, "code");
+});
+
+Deno.test("currentFieldNotes: the stored picks, else none", () => {
+  const picks = fnPicks(outdoors());
+  const stored = {
+    status: "fallback",
+    problems: [],
+    failed_ids: [],
+    field_notes: { picks_version: 2, picks },
+  } as unknown as DirectorRecord;
+  assertEquals(currentFieldNotes(stored), { picks, source: "director" });
+  assertEquals(currentFieldNotes(null), { picks: null, source: "code" });
 });
