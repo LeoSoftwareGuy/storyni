@@ -157,7 +157,9 @@ by the `handle_new_user()` trigger.
 
 ### `trips`
 `id` (client-generated) · `user_id` FK → profiles cascade · `name` · `destination` ·
-`country_code` (ISO-3166-1 alpha-2) · `start_date`/`end_date` (check end≥start) ·
+`country_code` (ISO-3166-1 alpha-2) + `place_city` / `place_lat` / `place_lng` —
+set only when "where" was picked from the app's offline place list (#487) ·
+`start_date`/`end_date` (check end≥start) ·
 `vibes text[]` default `{}` · `cover_image_path` (`asset:<id>` bundled cover,
 or a `trip-photos` storage path — see Storage section) ·
 `created_at`/`updated_at` (auto via trigger).
@@ -189,7 +191,7 @@ day. Owner-via-parent-trip, all ops; an update trigger keeps `trip_id`,
 ### `photos`
 `id` (client-generated, drives storage path `{user_id}/{trip_id}/{photo_id}.{ext}`) ·
 `trip_id` FK cascade · `day_date` · `storage_path` · `caption` · `lat`/`lng` ·
-`place_text` · `people_tags text[]` · `taken_at` · `created_at`.
+`country_code` (of the GPS, set by the app, #487) · `place_text` · `people_tags text[]` · `taken_at` · `created_at`.
 Owner-via-parent-trip, all ops.
 > No `use_in_wrap_up` column exists — that M3-8 idea was abandoned (see
 > memory), docs describing it are stale.
@@ -256,7 +258,8 @@ RLS: select-own; update-own grant is **column-scoped to `published_at` only**
   per-card `questCountForTripProvider`, which fetched every full quest row
   just to count them).
 - **`profile_stats_view`** — per profile: `memories_count`, `places_count`
-  (distinct place_text across quests ∪ photos), `countries_count`,
+  (distinct place_text across quests ∪ photos), `countries_count` (distinct
+  country_code across trips ∪ photos, `user_country_count()`, #487),
   `days_logged` (distinct day_date across journal_notes ∪ photos), `stars_total`,
   `photos_count`, `notes_count`.
 - **`expense_summary_view`** — per trip: `total_amount`, `item_count`.

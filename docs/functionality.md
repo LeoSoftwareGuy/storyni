@@ -81,10 +81,22 @@ set. Mockup copy showing other numbers is adjusted at implementation.
   or **auto-suggestion from the first selected vibe** (mapping in handoff);
   empty-state slot shows "Choose a cover / or we'll pick one that suits the vibe".
   Custom photo upload for covers: see open questions.
+- **Where — place suggestions (#487):** while typing "Where did it
+  happen?" up to 6 cities and countries appear from a bundled offline list
+  (GeoNames cities ≥ 15k people + every country, English and Russian
+  names; ~0.8 MB, no network call): names starting with the text first,
+  countries before cities, bigger cities first; "Worcester, eng" keeps
+  that country's cities. A pick fills "Tallinn, Estonia" (in the UI
+  language) and stores the city, its country and coordinates; typing over
+  it drops the pick. Free text still saves ("Home", "Forest by the lake")
+  and never counts as a country — unless it names a listed place exactly
+  ("Tallinn, Estonia", "Estonia", "Worcester, England").
 
 ## 5. Manage memory ✅ — NEW (sheet, from Plan)
 
-- Rename; **edit dates** — the Starts/Ends cards open the date picker; quests
+- Rename; **Where** with the same place suggestions as Create (#487),
+  for every memory, kept ones too (it changes Countries, never the film);
+  **edit dates** — the Starts/Ends cards open the date picker; quests
   move with the start date, notes/photos/bonus tasks keep their calendar date,
   and anything left outside the new range is deleted after a two-step warning
   with exact counts (#271; the old ±1-day tap is gone); change cover (same
@@ -677,6 +689,13 @@ set. Mockup copy showing other numbers is adjusted at implementation.
   names are placeholders where they differ). Each row of two cards is as
   tall as its taller card; a title shrinks until its longest word fits and
   never splits a word (#479).
+- **Countries (#487)** = distinct countries over every memory's picked
+  place and its photos' GPS (nearest listed city within 100 km — a photo
+  right on a border can count the neighbour); free text alone never
+  counts. A memory with photos in two countries counts both. The same
+  number drives "World Wanderer". Memories and photos saved before are
+  filled once per account after sign-in (photo GPS, "where" text matched
+  exactly), then the badges are re-checked.
 - **Text size (#479):** the app follows the phone's text size up to the
   largest regular size (iOS XXXL); the accessibility sizes above it are
   held there, as they split words and clipped numbers.

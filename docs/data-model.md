@@ -34,9 +34,15 @@ RLS: select/update own; insert via trigger.
 
 ### `trips`
 `id uuid PK (client-generated), user_id FK, name, destination?, country_code?
-(ISO-3166-1 alpha-2), start_date, end_date (required since #270; check >= start), vibes text[]
+(ISO-3166-1 alpha-2), place_city?, place_lat?, place_lng?, start_date, end_date (required since #270; check >= start), vibes text[]
 default {}, cover_image_path?, created_at, updated_at`.
 RLS owner-only, all ops. Free-tier 3-memory limit app-side.
+**Picked place** (#487): `destination` stays free text; `country_code`,
+`place_city` (English name, null for a country) and the city's coordinates
+are written only when the user picks a suggestion from the app's offline
+place list (`assets/places/places.tsv.gz`, GeoNames cities ≥ 15k + every
+country, EN + RU, built by `tool/build_places.dart`) — or types a listed
+place exactly ("Tallinn, Estonia"). Free text writes none of them.
 **Manage sheet edit dates** (#271): `set_trip_dates` RPC — quests move with the
 start date; notes/photos/bonus assignments keep their `day_date`; rows outside
 the new range are deleted after a two-step warning. No schema change.
@@ -68,7 +74,8 @@ same id** (ledger rows, director plans and kept films keep pointing at it),
 
 ### `photos`
 `id (client-generated), trip_id (cascade), day_date?, storage_path, caption?,
-lat?, lng?, place_text?, people_tags text[] default {}, taken_at?, created_at`.
+lat?, lng?, country_code? (#487: the GPS's country — nearest listed city
+within 100 km, decided by the app at upload), place_text?, people_tags text[] default {}, taken_at?, created_at`.
 Photo detail's tagging edits `place_text` / `people_tags` / `caption` — no new
 columns. **Film pick** (#294): `use_in_wrap_up bool?` — null = Auto (the
 generator decides), true = Always (a main moment first), false = Leave out
@@ -547,13 +554,22 @@ service-role writes.
 Checklist suggestions (5 categories, essentials flagged); bonus templates;
 8 achievement templates.
 
+## Countries (#487)
+
+The Countries stat (`profile_stats_view.countries_count`) and the
+`countries` achievement metric ("World Wanderer") are
+`user_country_count(user)`: distinct codes over the user's
+`trips.country_code` ∪ `photos.country_code`. Free text alone never
+counts. Rows saved before #487 are filled once per account by the app
+(`CountryBackfillLifecycleController`: photos by GPS, "where" text by an
+exact match), which then calls `check_achievements()`; it runs again when
+the bundled list's version changes.
+
 ## Open questions
 
-1. Country derivation for `country_code` (free-text "where" → code): user picks /
-   geocode / nullable-MVP fallback. Globetrotter counts non-null codes.
-2. Cover photo upload at creation (design's "Upload photo" pill) — in MVP or
+1. Cover photo upload at creation (design's "Upload photo" pill) — in MVP or
    bundled-assets-only + "Set as cover" later?
-3. EUR-only confirmed acceptable for launch market?
+2. EUR-only confirmed acceptable for launch market?
 
 ## Resolved (v4 additions first)
 
