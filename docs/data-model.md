@@ -17,7 +17,10 @@ as below. Compare and the expenses breakdown are fully derived client-side.
 4. Owner-only access everywhere (no sharing in MVP).
 5. Vibes as `text[]` (fixed 10: Romantic, Adventure, Cultural, Chill, Foodie,
    Road trip, Wellness, Wildlife, Nightlife, Photography).
-6. Achievements server-awarded (`check_achievements` RPC), idempotent.
+6. Achievements server-awarded, idempotent: `check_achievements_for(user)`,
+   run by statement-level triggers after writes to trips, photos,
+   journal_notes and points_ledger (#482); `check_achievements()` RPC
+   (auth.uid()) stays for the app.
 7. Expenses are plain owner rows; totals/compare derived, not stored.
 8. **Cover images**: `trips.cover_image_path` holds either a bundled-asset id
    (`asset:<name>` — MVP cover picker) or a storage path (photo "Set as cover").
