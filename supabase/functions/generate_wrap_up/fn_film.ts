@@ -133,6 +133,9 @@ export interface FieldNotesContent {
   scenes: FnSceneContent[];
   // Every film photo, in time order: the mosaic finale.
   finale_photo_ids: string[];
+  // Each film photo's hero score, 1–5 (3 without an analysis): the film
+  // roll circles its strongest frame (#494).
+  photo_scores: Record<string, number>;
   // The estimated length (s).
   seconds: number;
 }
@@ -510,6 +513,9 @@ export function fieldNotesFilm(
         ...(s.must ? { must: true } : {}),
       })),
       finale_photo_ids: skeleton.photos.map((p) => p.id),
+      photo_scores: Object.fromEntries(
+        skeleton.photos.map((p) => [p.id, options.heroScores?.[p.id] ?? 3]),
+      ),
       seconds,
     }
     : null;

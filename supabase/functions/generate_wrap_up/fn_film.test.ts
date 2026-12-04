@@ -326,3 +326,18 @@ Deno.test("the fixed labels follow the notes' language; counts hide nothing know
   );
   assertEquals(film(fishing()).content!.quests, []);
 });
+
+Deno.test("every film photo carries its hero score for the film roll (#494)", () => {
+  const ex = roadtrip();
+  const content = film(ex).content!;
+  assertEquals(
+    Object.keys(content.photo_scores).sort(),
+    [...content.finale_photo_ids].sort(),
+  );
+  for (const id of content.finale_photo_ids) {
+    assertEquals(content.photo_scores[id], ex.heroScores[id] ?? 3);
+  }
+  // Without an analysis: 3.
+  const bare = fieldNotesFilm(ex.tripData, null, {}).content!;
+  assert(Object.values(bare.photo_scores).every((s) => s === 3));
+});

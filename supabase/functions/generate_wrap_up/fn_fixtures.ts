@@ -439,3 +439,14 @@ export const oneDay = (): FnExample => {
     },
   };
 };
+
+// The smallest film: the fishing weekend's first 15 photos, no notes, no
+// quests (#494: 15 photos, no notes).
+export const quiet = (): FnExample => {
+  const ex = fishing();
+  const photos = ex.tripData.photos.slice(0, 15);
+  return {
+    ...ex,
+    tripData: { ...ex.tripData, photos, notes: [], quests: [] },
+  };
+};
