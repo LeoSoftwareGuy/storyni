@@ -330,7 +330,7 @@ set. Mockup copy showing other numbers is adjusted at implementation.
   `wrap_ups.content`; app renders live; MP4 export post-MVP.
 - **The film comes from the vibes (#433):** Romantic → Golden Vows,
   Nightlife → Neon Night, Adventure / Road trip / Wildlife → Field Notes
-  (Sky Story until it ships), everything else → Sky Story; with several
+  (content built since #495; Sky Story plays until its player, #494), everything else → Sky Story; with several
   vibes Romantic > Nightlife > outdoors > the rest. Code decides it before
   the director runs, and the director only fills that film's plan — never
   another film. Under View wrap-up: "Film style: Neon Night". The chosen
@@ -541,6 +541,32 @@ set. Mockup copy showing other numbers is adjusted at implementation.
   flash. No music yet (silent on a 120 bpm clock). Which memories get
   it, and its content, come with the companion issue; for now it plays
   from the Plan inspector's preview.
+- **Field Notes content (#495, server only; the player is #494):** a
+  hand-kept trail journal (`docs/design/field-notes/`) for Adventure,
+  Road trip and Wildlife memories. Code cuts it, the director picks its
+  words, as the other films. **The cut:** one day group per Journal day
+  (past 5 days, pairs of days, at most 5 groups); **route** when the
+  memory spans 2 or more places, else **camp**. Places come only from
+  the user: a photo's place, else the picked place near its photos; GPS
+  alone counts a place but never names one. Per group: a day page, a
+  clothesline of 3–5 photos (8+ photos, never two groups in a row), the
+  hours as scenes — a picnic-blanket board (4+ photos in an hour), a film
+  strip (a burst), a campfire (an evening hour) — and strong single
+  photos as a hero, or a lake hero when the analysis saw water or
+  mountains. Every day group shows at least one moment. One field-notes
+  page for the best note, in its own day's group; a film roll at 40+
+  photos; a mosaic of every photo; the closing card. **Timing:** 96 bpm,
+  words at their reading time (0.8 s + 1 s per 12 characters), between
+  46 s (up to 20 photos) and min(75 s, 40 s + 0.9 s a photo); past it
+  optional scenes go in the design's order, then day pages and
+  clotheslines shorten. The design's rhythm rules are checked on every
+  cut. **The words:** day titles (the place in a camp film, else the
+  director's own or a phrase of that day's notes, only when the photos
+  show it), clothesline titles, the clothesline and campfire lines and the
+  note page — each line only in the scene its note belongs to, no words
+  twice. Until #494 the app plays Sky Story with code's words; the Plan
+  inspector shows the cut, route or camp and why, "N / M photos in
+  scenes", the trims, the notes shown nowhere and the rule checks.
 - **Golden Vows: code cuts, the director picks (#458, as Neon's #454):**
   code makes the album — one chapter per day (a long day in parts at its
   2 h breaks), at most 4, never dropped (a day too small for 3 prints

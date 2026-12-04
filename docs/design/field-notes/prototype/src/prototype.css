@@ -1,0 +1,52 @@
+:root{--bg:#ece4d4;--panel:#f6f0e3;--ink:#2a2723;--ink2:#5b5248;--blue:#1f3247;--rust:#93392a;--line:#d7cbb4;--moss:#3f5a3a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "FN Label",ui-monospace,monospace}
+button{font:inherit;color:inherit}
+.loading{padding:40px;font-size:18px}
+.app{max-width:1280px;margin:0 auto;padding:20px 24px 40px}
+header{display:flex;flex-wrap:wrap;gap:16px 28px;align-items:center;justify-content:space-between;margin-bottom:18px}
+.brand{display:flex;align-items:center;gap:10px;color:var(--blue);font:600 22px/1 "FN Stamp",sans-serif;letter-spacing:.06em;text-transform:uppercase}
+.brand em{font:700 34px/1 "FN Hand Bold",cursive;letter-spacing:0;text-transform:none;color:var(--rust)}
+nav{display:flex;flex-wrap:wrap;gap:8px}
+nav button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:48px;padding:8px 14px;border:1.5px solid var(--line);border-radius:10px;background:var(--panel);cursor:pointer;text-align:left}
+nav button strong{font:700 22px/1.05 "FN Hand Bold",cursive;color:var(--blue)}
+nav button small{font-size:12px;color:var(--ink2)}
+nav button.on{border-color:var(--rust);box-shadow:inset 0 0 0 1.5px var(--rust)}
+nav button:focus-visible,.bar:focus-visible,.play:focus-visible,.scenes button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+main{display:flex;flex-wrap:wrap;gap:28px;align-items:flex-start}
+.stage{flex:0 1 460px;min-width:300px}
+.phone{background:#151311;border-radius:34px;padding:12px;box-shadow:0 20px 50px rgba(40,28,12,.28)}
+.phone canvas{display:block;width:100%;height:auto;aspect-ratio:9/16;border-radius:24px}
+.transport{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-top:14px}
+.play{width:52px;height:52px;border-radius:50%;border:0;background:var(--rust);color:#fbf6ec;display:grid;place-items:center;cursor:pointer}
+.time{font-size:14px;color:var(--ink2);display:flex;flex-direction:column}
+.time b{color:var(--ink);font-size:18px}
+.time span{font-size:12px}
+.tog{display:flex;align-items:center;gap:6px;font-size:13px;min-height:44px;cursor:pointer}
+.tog input{width:18px;height:18px;accent-color:var(--rust)}
+.bar{position:relative;height:30px;margin-top:10px;border-radius:6px;overflow:hidden;background:var(--line);cursor:pointer}
+.bar i{position:absolute;top:0;bottom:0;border-right:2px solid var(--bg)}
+.bar b{position:absolute;top:-2px;bottom:-2px;width:3px;margin-left:-1.5px;background:#fff;box-shadow:0 0 0 1.5px var(--ink)}
+.now{font-size:13px;color:var(--ink2);margin:10px 0 0}
+.now strong{color:var(--ink)}
+aside{flex:999 1 420px;min-width:0;background:var(--panel);border:1.5px solid var(--line);border-radius:16px;padding:20px 22px}
+aside h2{margin:0;font:700 40px/1.05 "FN Hand Bold",cursive;color:var(--blue)}
+aside h3{margin:22px 0 8px;font:600 15px/1 "FN Stamp",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--rust)}
+.meta{margin:6px 0 14px;color:var(--ink2);font-size:13px}
+.scenes{list-style:none;margin:0;padding:0;columns:2;column-gap:12px}
+.scenes li{break-inside:avoid;margin-bottom:2px}
+.ix{flex:none;width:20px;color:var(--ink2);font-size:12px}
+.scenes button{width:100%;display:flex;align-items:center;gap:8px;min-height:36px;padding:4px 8px;border:0;border-radius:8px;background:transparent;cursor:pointer;text-align:left;font-size:13px}
+.scenes button:hover{background:#ece3d0}
+.scenes li.cur button{background:#e6d9bf}
+.sw{flex:none;width:12px;height:12px;border-radius:3px}
+.nm{flex:1;min-width:0}
+.nm em{font-style:normal;color:var(--ink2)}
+.dt{color:var(--ink2);font-size:12px;white-space:nowrap}
+.checks{list-style:none;margin:0;padding:0;font-size:13px;display:grid;gap:4px}
+.checks li span{display:inline-block;width:18px;font-weight:700}
+.checks .ok span{color:var(--moss)}
+.checks .bad span{color:var(--rust)}
+.checks em{font-style:normal;color:var(--ink2)}
+.fine{margin:18px 0 0;font-size:12px;color:var(--ink2)}
+@media (max-width:640px){.scenes{columns:1}.app{padding:14px}}
