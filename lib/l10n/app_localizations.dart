@@ -4572,6 +4572,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Total: one great night'**
   String get lastRound_receiptTotal;
+
+  /// Field Notes film (#494): the heading over the memory's quests on the notebook page.
+  ///
+  /// In en, this message translates to:
+  /// **'The plan'**
+  String get fieldNotes_plan;
+
+  /// Field Notes film (#494): the day stamp on a day transition; capitals.
+  ///
+  /// In en, this message translates to:
+  /// **'DAY {day}'**
+  String fieldNotes_day(int day);
+
+  /// Field Notes film (#494): the stamp on a day transition for a group of days; capitals.
+  ///
+  /// In en, this message translates to:
+  /// **'DAYS {first}–{last}'**
+  String fieldNotes_days(int first, int last);
+
+  /// Field Notes film (#494): the label over the film-roll contact sheet; capitals.
+  ///
+  /// In en, this message translates to:
+  /// **'ROLL 01'**
+  String get fieldNotes_roll;
+
+  /// Field Notes film (#494): the field-notes page signature's day, after the place.
+  ///
+  /// In en, this message translates to:
+  /// **'day {day}'**
+  String fieldNotes_noteDay(int day);
+
+  /// Field Notes film (#494): a count on the opening and closing.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} day} other{{count} days}}'**
+  String fieldNotes_countDays(int count);
+
+  /// Field Notes film (#494): a count on the closing.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} photo} other{{count} photos}}'**
+  String fieldNotes_countPhotos(int count);
+
+  /// Field Notes film (#494): a count on the closing.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} note} other{{count} notes}}'**
+  String fieldNotes_countNotes(int count);
+
+  /// Field Notes film (#494): a count on the opening and closing.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} place} other{{count} places}}'**
+  String fieldNotes_countPlaces(int count);
+
+  /// Field Notes film (#494): the words around the round ink stamp; the brand, the same in every language.
+  ///
+  /// In en, this message translates to:
+  /// **'STORYNI · FIELD NOTES · '**
+  String get fieldNotes_stampRing;
+
+  /// Field Notes film (#494): the closing signature: the user's first name and the memory's month.
+  ///
+  /// In en, this message translates to:
+  /// **'Storyni · {name} · {month}'**
+  String fieldNotes_signature(String name, String month);
+
+  /// Field Notes film (#494): the closing signature without a first name.
+  ///
+  /// In en, this message translates to:
+  /// **'Storyni · {month}'**
+  String fieldNotes_signatureNoName(String month);
 }
 
 class _AppLocalizationsDelegate
