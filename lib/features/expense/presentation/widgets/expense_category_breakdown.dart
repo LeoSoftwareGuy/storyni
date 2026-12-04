@@ -10,8 +10,11 @@ import 'expense_category_style.dart';
 import 'expense_labels.dart';
 import 'expense_money_format.dart';
 
-/// "By category" section: one bar row per category, sorted descending,
-/// proportional to the largest category total (`docs/design/README.md` § 8).
+/// "By category" section: one bar row per category, sorted descending. The
+/// bar is proportional to the largest category (`docs/design/README.md`
+/// § 8); the label is the category's share of the memory's total, so the
+/// labels add up to about 100 % (#482: "Transport 89 %, Food 11 %", not
+/// "100 %, 13 %").
 class ExpenseCategoryBreakdown extends StatelessWidget {
   const ExpenseCategoryBreakdown({required this.totals, super.key});
 
@@ -23,6 +26,7 @@ class ExpenseCategoryBreakdown extends StatelessWidget {
     final maxTotal = totals.isEmpty
         ? 0.0
         : totals.map((e) => e.value).reduce((a, b) => a > b ? a : b);
+    final sum = totals.fold(0.0, (total, e) => total + e.value);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -32,6 +36,7 @@ class ExpenseCategoryBreakdown extends StatelessWidget {
             category: entry.key,
             amount: entry.value,
             maxTotal: maxTotal,
+            sum: sum,
           ),
           const SizedBox(height: AppSpacing.sm),
         ],
@@ -45,16 +50,20 @@ class _CategoryRow extends StatelessWidget {
     required this.category,
     required this.amount,
     required this.maxTotal,
+    required this.sum,
   });
 
   final ExpenseCategory category;
   final double amount;
   final double maxTotal;
 
+  /// Every category's total together — the memory's total spent.
+  final double sum;
+
   @override
   Widget build(BuildContext context) {
     final proportion = maxTotal <= 0 ? 0.0 : (amount / maxTotal).clamp(0, 1);
-    final percent = maxTotal <= 0 ? 0 : (proportion * 100).round();
+    final percent = sum <= 0 ? 0 : (amount / sum * 100).round();
     final color = expenseCategoryColor(category);
 
     return Column(
