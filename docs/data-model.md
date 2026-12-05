@@ -586,6 +586,23 @@ Post-MVP: `video_path`, `video_status`.
   never share a photo. New checks: singles in a row, neighbours, coverage,
   a line per day. `DIRECTOR_VERSION` unchanged: stored picks re-apply by
   id, new slots take code's top candidate.
+- **Variety first** (#503, no schema change): `scene_variety.ts`
+  (`pickVaried`; the app's `SceneVariety`) picks, among the scene types a
+  group of photos fits, the one the film has used least (the template's
+  preference on a tie, never the one before while another fits). Used by
+  `fn_skeleton.ts` (a day of 4–6 lone spread photos: chapter / specimen /
+  filmstrip; hours, loose photos, lake / hero), `momentFor` (burst /
+  split, `NnVariety`), `gv_skeleton.ts` (`chapterLayoutFits`: A / B / C)
+  and `skyLayouts` (sky_film.ts, as `SkyPageLayout.forPages`); Last
+  Round's `cardKinds` and `LrVariety` in the app. `director.scene_variety`:
+  per scene of the played film, which types fitted and why
+  (`fnVariety`, `nnVariety`, `gvVariety`; Plan inspector). Field Notes:
+  a hero's line only from a note on its photo or written within
+  `SCENE_NEAR_MINUTES` of it (`noteBelongsToPhoto`), and never one naming
+  another part of the day (`lineFitsHour`). Titles in every film pass
+  `notAName` (`hasVerb` now knows common irregular pasts outside a
+  title-case name; `isInterjection`). `DIRECTOR_VERSION` unchanged: stored
+  picks re-apply by id.
 
 ### `photo_analysis` (#328)
 `photo_id PK/FK photos cascade, trip_id FK cascade, storage_path (the file
