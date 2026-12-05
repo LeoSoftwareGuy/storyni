@@ -209,6 +209,8 @@ class _InspectionBody extends ConsumerWidget {
         _GoldenVowsCard(tripId: tripId, report: report),
         _NeonNightCard(tripId: tripId, report: report),
         if (report.template == 'field_notes') _FieldNotesCard(report: report),
+        if (report.sceneVariety.isNotEmpty)
+          _SceneVarietyCard(lines: report.sceneVariety),
         if (report.fnSlots.isNotEmpty)
           _SlotsCard(
             title: 'Field Notes slots',
@@ -776,6 +778,29 @@ class _FieldNotesCard extends StatelessWidget {
   }
 }
 
+/// The played film's scene choices (#503, variety first): per scene, which
+/// types fitted its photos and why this one.
+class _SceneVarietyCard extends StatelessWidget {
+  const _SceneVarietyCard({required this.lines});
+
+  final List<String> lines;
+
+  @override
+  Widget build(BuildContext context) {
+    return _Card(
+      title: 'Scene variety',
+      children: [
+        for (final (i, line) in lines.indexed)
+          Padding(
+            key: Key('film-plan-variety-$i'),
+            padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+            child: Text(line, style: AppTypography.caption),
+          ),
+      ],
+    );
+  }
+}
+
 /// Sky Story's pages as the film will play them (#345, #463): from the
 /// draft's `content.sky` with the memory's photos, its photos on pages,
 /// what it gave up for its length and the notes on no page.
@@ -855,6 +880,13 @@ class _SkyStoryCard extends ConsumerWidget {
                 page: page,
                 layout: story.layouts[i],
                 urls: data.photoUrlById,
+              ),
+            // Why each page has its layout (#503, variety first).
+            for (final (i, why) in story.layoutWhy.indexed)
+              _Line(
+                'p${i + 1} ${story.layouts[i].name}',
+                why,
+                key: Key('film-plan-sky-layout-$i'),
               ),
             const SizedBox(height: AppSpacing.sm),
             FilledButton.icon(

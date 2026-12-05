@@ -471,6 +471,9 @@ void main() {
                 fnVariant: 'camp',
                 fnVariantReason: 'every day at one place',
                 fnChecks: ['✓ Total ≤ 75 s', '✗ Note page at most once'],
+                sceneVariety: [
+                  'specimen · day 2: fits specimen/filmstrip → specimen',
+                ],
               ),
             ),
           );
@@ -498,6 +501,12 @@ void main() {
           findsOneWidget,
         );
         expect(find.text('✗ Note page at most once'), findsOneWidget);
+        // Why each scene is what it is (#503).
+        await scrollTo(tester, find.byKey(const Key('film-plan-variety-0')));
+        expect(
+          find.text('specimen · day 2: fits specimen/filmstrip → specimen'),
+          findsOneWidget,
+        );
         await scrollTo(
           tester,
           find.byKey(const Key('film-plan-fn-slot-d1.title')),

@@ -34,6 +34,7 @@ class FilmDirectorReportModel extends FilmDirectorReport {
     super.fnVariant,
     super.fnVariantReason,
     super.fnChecks,
+    super.sceneVariety,
     super.template,
     super.filmSource,
     super.filmRepairs,
@@ -104,6 +105,9 @@ class FilmDirectorReportModel extends FilmDirectorReport {
             '${c['ok'] == true ? '✓' : '✗'} $rule'
                 '${_string(c['note']) == null ? '' : ' — ${_string(c['note'])}'}',
       ],
+      sceneVariety: _list(
+        json['scene_variety'],
+      ).whereType<String>().toList(),
       template: _string(json['template']),
       filmSource: _string(json['${_string(json['template'])}_source']),
       filmRepairs: _list(
