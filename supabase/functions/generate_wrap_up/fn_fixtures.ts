@@ -535,3 +535,38 @@ export const thorofareReal = (): FnExample =>
     })),
     47,
   );
+
+// Thorofare's words (#505), made up in the shape of a trip report: long
+// sentences with clauses after "and", run-ons, and one note a day — the
+// real export stays out of git.
+export const thorofareWords = (): FnExample => {
+  const ex = thorofareReal();
+  const texts: [string, number, number][] = [
+    [
+      "Left the trailhead at first light with the packs far too heavy. " +
+      "The river crossing was colder than anyone admitted and we laughed about it for an hour.",
+      8,
+      0,
+    ],
+    [
+      "Lost the trail twice in the old burn and found a way through by noon. " +
+      "Sunset that evening was really something else.",
+      10,
+      20,
+    ],
+    [
+      "Camped by the meadow and found one of the more stunning night skies " +
+      "any of us had seen. Elk at the edge of the trees at dawn.",
+      21,
+      30,
+    ],
+  ];
+  const notes = ex.tripData.notes.map((n, i) => {
+    const [content, h, m] = texts[i];
+    const at = `${n.day_date}T${String(h).padStart(2, "0")}:${
+      String(m).padStart(2, "0")
+    }:00.000Z`;
+    return { ...n, content, taken_at: at, created_at: at };
+  });
+  return { ...ex, tripData: { ...ex.tripData, notes } };
+};

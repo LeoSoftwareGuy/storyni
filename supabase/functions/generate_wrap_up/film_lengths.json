@@ -2960,17 +2960,17 @@
     "moment_count": 29,
     "mosaic_photo_ids": [
      "39fea9d3-4931-4605-8f22-94c1714fa2e8",
-     "7b9eee86-d27a-4263-ae02-cdb2d829e792",
+     "ac6c43bb-a98f-4c77-9a52-d84d0abb16f9",
      "a3cc4c86-5ac2-4200-8bc8-1e303d6c594e",
+     "1325f261-7d4b-48d5-a9e7-dbc4e6cc423b",
      "34542056-43ea-4798-b5e4-18944e0c539a",
-     "cd74fdc4-2cb8-46e8-a3fc-8d1baa910293",
-     "10af0193-e773-4ffc-8b86-1066f3fe1530",
-     "1e84d7df-ead0-4193-abd0-3592e4cecd59",
+     "2bd9809d-ae25-452e-b250-1c6397d7a674",
      "620303b8-4aa3-4b7c-8c11-fe813dfd62a1",
-     "e5be04ce-b606-415f-9b03-70c08b0fe4a3",
+     "02d9ee87-6b80-457f-ab8f-c4c1bd67f73a",
      "f3d3f0b4-d645-45fd-a946-2aa8998df1cd",
-     "9a9ccc19-f7b1-491d-a502-96217f7ca55c",
-     "da8f273e-2961-411b-b8e5-e286047a5e72"
+     "4b028163-05eb-4808-8995-2332f0e2e7a5",
+     "da8f273e-2961-411b-b8e5-e286047a5e72",
+     "a6ffe1ff-b299-45c8-9136-3c3b82f0d0fc"
     ],
     "pages": [
      {
@@ -3002,14 +3002,37 @@
       "last_day": null,
       "date": "2026-10-23",
       "end_date": null,
-      "photo_count": 9,
+      "photo_count": 5,
       "headline": null,
       "hero_photo_id": "2bd9809d-ae25-452e-b250-1c6397d7a674",
       "extra_photo_ids": [
        "6eca4520-d5b4-4e2a-aed2-7760f35a40f5",
+       "cd74fdc4-2cb8-46e8-a3fc-8d1baa910293",
        "10af0193-e773-4ffc-8b86-1066f3fe1530",
-       "764ecd51-0180-4683-b777-200e375078ed",
-       "02d9ee87-6b80-457f-ab8f-c4c1bd67f73a"
+       "1e84d7df-ead0-4193-abd0-3592e4cecd59"
+      ],
+      "note_id": "6dc91f10-5646-4d6b-9859-839838d849eb",
+      "note": "Сидим в баре скоро принесут полтора метра ребер это 4.5kg мяса. Ну и конечно же взяли пиво!",
+      "excerpts": [
+       {
+        "note_id": "6dc91f10-5646-4d6b-9859-839838d849eb",
+        "text": "Сидим в баре скоро принесут полтора метра ребер это 4.5kg мяса."
+       }
+      ],
+      "sky_line": null
+     },
+     {
+      "first_day": 1,
+      "last_day": null,
+      "date": "2026-10-23",
+      "end_date": null,
+      "photo_count": 4,
+      "headline": "На Куко Unreal",
+      "hero_photo_id": "764ecd51-0180-4683-b777-200e375078ed",
+      "extra_photo_ids": [
+       "620303b8-4aa3-4b7c-8c11-fe813dfd62a1",
+       "02d9ee87-6b80-457f-ab8f-c4c1bd67f73a",
+       "e5be04ce-b606-415f-9b03-70c08b0fe4a3"
       ],
       "note_id": "e2528865-8652-4b44-a65e-f698f5e30db0",
       "note": "Это самый крутой сет который я слышал или это М?",
@@ -3017,10 +3040,6 @@
        {
         "note_id": "e2528865-8652-4b44-a65e-f698f5e30db0",
         "text": "Это самый крутой сет который я слышал или это М?"
-       },
-       {
-        "note_id": "695a05ea-8fc3-4e4c-b64f-0733c3f79911",
-        "text": "сначало были на Куко Unreal"
        }
       ],
       "sky_line": null
@@ -3062,12 +3081,12 @@
        "9a9ccc19-f7b1-491d-a502-96217f7ca55c",
        "8513fe91-5136-43bb-8d93-d930f1cecf54"
       ],
-      "note_id": "7b1c21ed-fe19-4c70-a6bd-d85f1c502768",
-      "note": "Проснулись собрались с силами и позавтракали, едем в аэропорт в Брюсель но подороге остановимся покушать и выпить вкусного бельгийского пиво на дорожку",
+      "note_id": "9c2f7347-5352-4a47-8dcf-222090ed53a9",
+      "note": "Наелись и похмелились пора домой, Брюссель не меняется отличное пиво и вкусная еда.",
       "excerpts": [
        {
-        "note_id": "7b1c21ed-fe19-4c70-a6bd-d85f1c502768",
-        "text": "выпить вкусного бельгийского пиво на дорожку"
+        "note_id": "9c2f7347-5352-4a47-8dcf-222090ed53a9",
+        "text": "Наелись и похмелились пора домой"
        }
       ],
       "sky_line": null
@@ -3591,17 +3610,17 @@
     "moment_count": 29,
     "mosaic_photo_ids": [
      "39fea9d3-4931-4605-8f22-94c1714fa2e8",
-     "7b9eee86-d27a-4263-ae02-cdb2d829e792",
+     "ac6c43bb-a98f-4c77-9a52-d84d0abb16f9",
      "a3cc4c86-5ac2-4200-8bc8-1e303d6c594e",
+     "1325f261-7d4b-48d5-a9e7-dbc4e6cc423b",
      "34542056-43ea-4798-b5e4-18944e0c539a",
-     "cd74fdc4-2cb8-46e8-a3fc-8d1baa910293",
-     "10af0193-e773-4ffc-8b86-1066f3fe1530",
-     "1e84d7df-ead0-4193-abd0-3592e4cecd59",
+     "2bd9809d-ae25-452e-b250-1c6397d7a674",
      "620303b8-4aa3-4b7c-8c11-fe813dfd62a1",
-     "e5be04ce-b606-415f-9b03-70c08b0fe4a3",
+     "02d9ee87-6b80-457f-ab8f-c4c1bd67f73a",
      "f3d3f0b4-d645-45fd-a946-2aa8998df1cd",
-     "9a9ccc19-f7b1-491d-a502-96217f7ca55c",
-     "da8f273e-2961-411b-b8e5-e286047a5e72"
+     "4b028163-05eb-4808-8995-2332f0e2e7a5",
+     "da8f273e-2961-411b-b8e5-e286047a5e72",
+     "a6ffe1ff-b299-45c8-9136-3c3b82f0d0fc"
     ],
     "pages": [
      {
@@ -3633,14 +3652,37 @@
       "last_day": null,
       "date": "2026-10-23",
       "end_date": null,
-      "photo_count": 9,
+      "photo_count": 5,
       "headline": null,
       "hero_photo_id": "2bd9809d-ae25-452e-b250-1c6397d7a674",
       "extra_photo_ids": [
        "6eca4520-d5b4-4e2a-aed2-7760f35a40f5",
+       "cd74fdc4-2cb8-46e8-a3fc-8d1baa910293",
        "10af0193-e773-4ffc-8b86-1066f3fe1530",
-       "764ecd51-0180-4683-b777-200e375078ed",
-       "02d9ee87-6b80-457f-ab8f-c4c1bd67f73a"
+       "1e84d7df-ead0-4193-abd0-3592e4cecd59"
+      ],
+      "note_id": "6dc91f10-5646-4d6b-9859-839838d849eb",
+      "note": "Сидим в баре скоро принесут полтора метра ребер это 4.5kg мяса. Ну и конечно же взяли пиво!",
+      "excerpts": [
+       {
+        "note_id": "6dc91f10-5646-4d6b-9859-839838d849eb",
+        "text": "Сидим в баре скоро принесут полтора метра ребер это 4.5kg мяса."
+       }
+      ],
+      "sky_line": null
+     },
+     {
+      "first_day": 1,
+      "last_day": null,
+      "date": "2026-10-23",
+      "end_date": null,
+      "photo_count": 4,
+      "headline": "На Куко Unreal",
+      "hero_photo_id": "764ecd51-0180-4683-b777-200e375078ed",
+      "extra_photo_ids": [
+       "620303b8-4aa3-4b7c-8c11-fe813dfd62a1",
+       "02d9ee87-6b80-457f-ab8f-c4c1bd67f73a",
+       "e5be04ce-b606-415f-9b03-70c08b0fe4a3"
       ],
       "note_id": "e2528865-8652-4b44-a65e-f698f5e30db0",
       "note": "Это самый крутой сет который я слышал или это М?",
@@ -3648,10 +3690,6 @@
        {
         "note_id": "e2528865-8652-4b44-a65e-f698f5e30db0",
         "text": "Это самый крутой сет который я слышал или это М?"
-       },
-       {
-        "note_id": "695a05ea-8fc3-4e4c-b64f-0733c3f79911",
-        "text": "сначало были на Куко Unreal"
        }
       ],
       "sky_line": null
@@ -3693,19 +3731,19 @@
        "9a9ccc19-f7b1-491d-a502-96217f7ca55c",
        "8513fe91-5136-43bb-8d93-d930f1cecf54"
       ],
-      "note_id": "7b1c21ed-fe19-4c70-a6bd-d85f1c502768",
-      "note": "Проснулись собрались с силами и позавтракали, едем в аэропорт в Брюсель но подороге остановимся покушать и выпить вкусного бельгийского пиво на дорожку",
+      "note_id": "9c2f7347-5352-4a47-8dcf-222090ed53a9",
+      "note": "Наелись и похмелились пора домой, Брюссель не меняется отличное пиво и вкусная еда.",
       "excerpts": [
        {
-        "note_id": "7b1c21ed-fe19-4c70-a6bd-d85f1c502768",
-        "text": "выпить вкусного бельгийского пиво на дорожку"
+        "note_id": "9c2f7347-5352-4a47-8dcf-222090ed53a9",
+        "text": "Наелись и похмелились пора домой"
        }
       ],
       "sky_line": null
      }
     ]
    },
-   "sky_estimate_seconds": 66.5,
+   "sky_estimate_seconds": 75,
    "photo_captions": {
     "cd16a50b-3981-465d-ba60-33078d7f4eef": "fast check-in",
     "39fea9d3-4931-4605-8f22-94c1714fa2e8": "Did not expect that many people in the airport, have 15m before boarding",
@@ -3829,7 +3867,7 @@
       "excerpts": [
        {
         "note_id": "2a28c39a-d3f8-44a2-8921-d5fece183c84",
-        "text": "absolute delight."
+        "text": "Prices are good too"
        },
        {
         "note_id": "ebac3e6c-9d6c-457d-9a69-9c31ce4f2955",
@@ -3857,7 +3895,7 @@
       "excerpts": [
        {
         "note_id": "e8178b1a-6561-4781-bd65-d0444f6f2699",
-        "text": "This particular is called Szimpla Kert it has 2 floors and has lots of rooms"
+        "text": "Had a lovely meal and decided to check out famous bars."
        }
       ],
       "sky_line": null
@@ -3882,17 +3920,13 @@
        {
         "note_id": "6c51e5b4-74d9-42d1-87cd-1e4d690c38d6",
         "text": "Today is Elmas birthday so we decided to start our day with famous spas."
-       },
-       {
-        "note_id": "f4271f40-3440-487f-a6ef-2438f54332ae",
-        "text": "needles to say"
        }
       ],
       "sky_line": null
      }
     ]
    },
-   "sky_estimate_seconds": 69.2,
+   "sky_estimate_seconds": 68,
    "photo_captions": {
     "a95bd32e-1ff4-4c1d-8656-17a276c06893": "most beautiful parlament building i have seen"
    }
