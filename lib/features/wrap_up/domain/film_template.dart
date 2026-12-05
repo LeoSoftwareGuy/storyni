@@ -24,8 +24,9 @@ enum FilmTemplate {
   /// No rule matched.
   static const fallback = FilmTemplate.skyStory;
 
-  /// What a template plays as until it ships.
-  static const playsAs = {FilmTemplate.fieldNotes: FilmTemplate.skyStory};
+  /// What a template plays as until its player ships: none since Field
+  /// Notes' (#494).
+  static const playsAs = <FilmTemplate, FilmTemplate>{};
 
   /// The template [vibes] choose. Vibes match ignoring case and spacing.
   static FilmTemplate chosenFor(Iterable<String> vibes) {
@@ -36,7 +37,7 @@ enum FilmTemplate {
     return fallback;
   }
 
-  /// The film [vibes] play today (Field Notes → Sky Story until it ships).
+  /// The film [vibes] play today.
   static FilmTemplate playedFor(Iterable<String> vibes) {
     final chosen = chosenFor(vibes);
     return playsAs[chosen] ?? chosen;

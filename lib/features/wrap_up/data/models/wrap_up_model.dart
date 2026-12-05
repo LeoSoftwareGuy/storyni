@@ -11,6 +11,7 @@ import '../../domain/entities/wrap_up_moment.dart';
 import '../../domain/entities/wrap_up_photo_ref.dart';
 import '../../domain/entities/wrap_up_unlock.dart';
 import 'film_clock_model.dart';
+import 'wrap_up_field_notes_model.dart';
 import 'wrap_up_golden_vows_model.dart';
 import 'wrap_up_neon_night_model.dart';
 import 'wrap_up_sky_model.dart';
@@ -38,6 +39,7 @@ class WrapUpModel extends WrapUpEntity {
     super.sky,
     super.goldenVows,
     super.neonNight,
+    super.fieldNotes,
     super.clock,
   });
 
@@ -67,6 +69,7 @@ class WrapUpModel extends WrapUpEntity {
       sky: parseWrapUpSky(contentMap),
       goldenVows: parseWrapUpGoldenVows(contentMap),
       neonNight: parseWrapUpNeonNight(contentMap),
+      fieldNotes: parseWrapUpFieldNotes(contentMap),
       clock: parseFilmClock(contentMap),
     );
   }

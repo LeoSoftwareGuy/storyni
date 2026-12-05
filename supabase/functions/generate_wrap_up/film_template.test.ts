@@ -6,8 +6,8 @@ Deno.test("each vibe maps to its template (#433)", () => {
   assertEquals(playedTemplate(["Romantic"]), "golden_vows");
   for (const vibe of ["Adventure", "Road trip", "Wildlife"]) {
     assertEquals(chosenTemplate([vibe]), "field_notes");
-    // Until Field Notes ships.
-    assertEquals(playedTemplate([vibe]), "sky_story");
+    // Its player shipped in #494.
+    assertEquals(playedTemplate([vibe]), "field_notes");
   }
   for (
     const vibe of ["Cultural", "Chill", "Foodie", "Wellness", "Photography"]

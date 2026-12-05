@@ -170,10 +170,30 @@ flutter:
           weight: 600
         - asset: assets/fonts/IBMPlexMono-Bold.ttf
           weight: 700
+    # The Field Notes film's type (#494; OFL, licence in
+    # assets/fonts/FieldNotes-OFL.txt): the design's merged Latin +
+    # Cyrillic faces — Caveat 500/700 (hand), Neucha (pencil), IBM Plex
+    # Mono 500 (labels), Oswald 600 (stamps) — so no Russian fallback.
+    - family: FNHand
+      fonts:
+        - asset: assets/fonts/FieldHand-Caveat-500.ttf
+    - family: FNHandBold
+      fonts:
+        - asset: assets/fonts/FieldHand-Caveat-700.ttf
+    - family: FNPencil
+      fonts:
+        - asset: assets/fonts/FieldPencil-Neucha-400.ttf
+    - family: FNLabel
+      fonts:
+        - asset: assets/fonts/FieldLabel-PlexMono-500.ttf
+    - family: FNStamp
+      fonts:
+        - asset: assets/fonts/FieldStamp-Oswald-600.ttf
 
   assets:
     - .env
     - assets/audio/
+    - assets/film/field_notes/green/
     - assets/film/last_round/
     - assets/images/brand/
     # Offline place list for "Where" suggestions and countries (#487).

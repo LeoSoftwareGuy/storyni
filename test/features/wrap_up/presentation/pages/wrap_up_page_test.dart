@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -16,6 +18,9 @@ import 'package:traviato/features/wrap_up/domain/entities/wrap_up_moment.dart';
 import 'package:traviato/features/wrap_up/domain/entities/wrap_up_golden_vows.dart';
 import 'package:traviato/features/wrap_up/domain/entities/wrap_up_neon_night.dart';
 import 'package:traviato/features/wrap_up/domain/entities/wrap_up_sky.dart';
+import 'package:traviato/features/wrap_up/data/models/wrap_up_field_notes_model.dart';
+import 'package:traviato/features/wrap_up/presentation/film/field_notes/field_notes_canvas.dart';
+import 'package:traviato/features/wrap_up/presentation/film/field_notes/fn_examples_data.dart';
 import 'package:traviato/features/wrap_up/presentation/film/film_loop.dart';
 import 'package:traviato/features/wrap_up/presentation/film/golden_vows/golden_vows_canvas.dart';
 import 'package:traviato/features/wrap_up/presentation/film/neon_night/neon_night_canvas.dart';
@@ -823,6 +828,104 @@ void main() {
 
       expect(find.byType(NeonNightCanvas), findsNothing);
       expect(find.byType(SkyStoryCanvas), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+    });
+  });
+
+  group('Field Notes plays for outdoor memories (#494)', () {
+    // The server's own cut of the 4-day hike (fn_examples.json).
+    final hike = (jsonDecode(fnExamplesJson) as List)
+        .cast<Map<String, dynamic>>()
+        .firstWhere((e) => e['name'] == 'hike');
+    final fieldNotes = parseWrapUpFieldNotes({
+      'field_notes': hike['content'],
+    })!;
+    final photos = FakePhotoRepository()
+      ..photosResult = Right([
+        for (final p in (hike['photos'] as List).cast<Map<String, dynamic>>())
+          buildPhotoEntity(
+            id: p['id'] as String,
+            imageUrl: 'https://x/${p['id']}.jpg',
+            dayDate: DateTime.parse(p['day_date'] as String),
+            takenAt: DateTime.parse(p['taken_at'] as String),
+            caption: p['caption'] as String?,
+          ),
+      ]);
+    final sky = WrapUpSky(
+      isFromDirector: false,
+      title: 'Kungsleden',
+      pages: [
+        WrapUpSkyPage(
+          firstDay: 1,
+          date: DateTime(2026, 7, 20),
+          photoCount: 1,
+          heroPhotoId: 'hike-1',
+        ),
+      ],
+    );
+
+    testWidgets('it plays before Sky Story, silent: no speaker', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        wrapUpRepo: FakeWrapUpRepository()
+          ..getOrGenerateResult = Right(
+            buildWrapUpEntity(
+              coverPhoto: const WrapUpCoverPhoto(),
+              sky: sky,
+              fieldNotes: fieldNotes,
+            ),
+          ),
+        photoRepo: photos,
+      );
+      await _settle(tester);
+
+      expect(find.byType(FieldNotesCanvas), findsOneWidget);
+      expect(find.byType(SkyStoryCanvas), findsNothing);
+      expect(find.byKey(const Key('wrap-up-hud-mute')), findsNothing);
+      expect(find.text('Keep forever'), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('if it fails, Sky Story plays instead', (tester) async {
+      await _pump(
+        tester,
+        wrapUpRepo: FakeWrapUpRepository()
+          ..getOrGenerateResult = Right(
+            buildWrapUpEntity(
+              coverPhoto: const WrapUpCoverPhoto(),
+              sky: sky,
+              fieldNotes: fieldNotes,
+            ),
+          ),
+        photoRepo: photos,
+      );
+      await _settle(tester);
+      tester.widget<FieldNotesCanvas>(find.byType(FieldNotesCanvas)).onFailure!(
+        StateError('boom'),
+        StackTrace.empty,
+      );
+      await tester.pump();
+      expect(find.byType(FieldNotesCanvas), findsNothing);
+      expect(find.byType(SkyStoryCanvas), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets("without the memory's photos it never plays", (tester) async {
+      await _pump(
+        tester,
+        wrapUpRepo: FakeWrapUpRepository()
+          ..getOrGenerateResult = Right(
+            buildWrapUpEntity(
+              coverPhoto: const WrapUpCoverPhoto(),
+              sky: sky,
+              fieldNotes: fieldNotes,
+            ),
+          ),
+      );
+      await _settle(tester);
+      expect(find.byType(FieldNotesCanvas), findsNothing);
       await tester.pumpWidget(const SizedBox());
     });
   });

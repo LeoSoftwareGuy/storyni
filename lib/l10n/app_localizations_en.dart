@@ -882,6 +882,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get film_styleSkyStory => 'Sky Story';
 
   @override
+  String get film_styleFieldNotes => 'Field Notes';
+
+  @override
   String journal_wrapUpReqPhotos(int count) {
     return '$count photos in this memory';
   }
@@ -3083,4 +3086,82 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get lastRound_receiptTotal => 'Total: one great night';
+
+  @override
+  String get fieldNotes_plan => 'The plan';
+
+  @override
+  String fieldNotes_day(int day) {
+    return 'Day $day';
+  }
+
+  @override
+  String fieldNotes_days(int first, int last) {
+    return 'Days $first–$last';
+  }
+
+  @override
+  String get fieldNotes_roll => 'Roll 01';
+
+  @override
+  String fieldNotes_noteDay(int day) {
+    return 'day $day';
+  }
+
+  @override
+  String fieldNotes_countDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '$count day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String fieldNotes_countPhotos(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count photos',
+      one: '$count photo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String fieldNotes_countNotes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count notes',
+      one: '$count note',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String fieldNotes_countPlaces(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count places',
+      one: '$count place',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get fieldNotes_stampRing => 'Storyni · Field notes · ';
+
+  @override
+  String fieldNotes_signature(String name, String month) {
+    return 'Storyni · $name · $month';
+  }
+
+  @override
+  String fieldNotes_signatureNoName(String month) {
+    return 'Storyni · $month';
+  }
 }

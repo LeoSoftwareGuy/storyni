@@ -540,8 +540,8 @@ Post-MVP: `video_path`, `video_status`.
 - **Field Notes content** (#495, no schema change): a Field Notes memory
   (`chosenTemplate` from the vibes: Adventure, Road trip, Wildlife) gets
   `content.field_notes` and `content.film_style = "field_notes"`; the app
-  keeps playing `content.sky` (built with code's words) until the player
-  (#494). `fn_skeleton.ts` cuts the scenes (a port of the design's
+  plays it since #494 (`content.sky`, built with code's words, stays its
+  safety net). `fn_skeleton.ts` cuts the scenes (a port of the design's
   `planFilm`: Journal-day groups, `groupDaysEvenly` past 5; route / camp
   from `place_text`, else the picked place within 50 km of the photos'
   GPS — `gather.ts` now reads `trips.place_lat/lng` — distinct places
@@ -552,8 +552,17 @@ Post-MVP: `video_path`, `video_status`.
   1, source, bpm: 96, title, first_name, language, start_date, end_date,
   variant: route|camp, cover_photo_id, counts {days, photos, notes,
   places}, groups [{first_day, last_day, days, place, lat, lng}], quests
-  [{text, time, done}], scenes [{type, group, photo_ids, tod, beats,
-  title?, line? {text, note_id}, must?}], finale_photo_ids, seconds}`.
+  [{text, time, done, day}], scenes [{type, group, photo_ids, tod, beats,
+  title?, line? {text, note_id}, must?}], finale_photo_ids, seconds,
+  photo_scores {photo_id: hero_score}}` (`photo_scores` since #494: the
+  player's photo quality, (score − 1) / 4 — a photo without one is 3).
+  Since #494 `counts.places` is `placesOf` (fn_skeleton.ts): the
+  distinct places over every photo — its `place_text`, else its GPS (the
+  picked place within `FN_PICKED_PLACE_KM`, else clusters of
+  `FN_SAME_PLACE_KM`), the picked place alone when no photo has either;
+  the groups' stops stay the route map's. `quests` are timed ones by day
+  and time, then untimed in the user's order, each with its `day` number
+  (the app orders them the same way, `fnPlanOrder`).
   One `pick_field_notes_lines` call; `director.field_notes =
   {picks_version: 2, picks}`, re-applied by id on every open, plus
   `fn_slots`, `fn_trims`, `fn_shown {scenes, photos}`, `fn_unlisted`,

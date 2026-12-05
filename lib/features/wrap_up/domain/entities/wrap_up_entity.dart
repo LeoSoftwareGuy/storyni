@@ -10,6 +10,7 @@ import 'wrap_up_invitation.dart';
 import 'wrap_up_keepsake.dart';
 import 'wrap_up_moment.dart';
 import 'wrap_up_photo_ref.dart';
+import 'wrap_up_field_notes.dart';
 import 'wrap_up_golden_vows.dart';
 import 'wrap_up_neon_night.dart';
 import 'wrap_up_sky.dart';
@@ -37,6 +38,7 @@ class WrapUpEntity extends Equatable {
     this.sky,
     this.goldenVows,
     this.neonNight,
+    this.fieldNotes,
     this.clock = FilmClock.phone,
   });
 
@@ -80,6 +82,11 @@ class WrapUpEntity extends Equatable {
   /// concert or night out. Plays after [goldenVows], before [sky].
   final WrapUpNeonNight? neonNight;
 
+  /// The Field Notes trail journal (#494), from `content.field_notes`:
+  /// only for an Adventure, Road trip or Wildlife memory. Plays instead of
+  /// [sky] when there is one.
+  final WrapUpFieldNotes? fieldNotes;
+
   bool get isPublished => publishedAt != null;
 
   /// Pre-#151 wrap-ups carry no resolved Flurry lists, so the player keeps
@@ -117,6 +124,7 @@ class WrapUpEntity extends Equatable {
     sky: sky,
     goldenVows: goldenVows,
     neonNight: neonNight,
+    fieldNotes: fieldNotes,
     clock: clock,
   );
 
@@ -138,6 +146,7 @@ class WrapUpEntity extends Equatable {
     sky,
     goldenVows,
     neonNight,
+    fieldNotes,
     clock,
   ];
 }

@@ -2,6 +2,7 @@ import 'package:fpdart/fpdart.dart';
 import 'package:traviato/core/errors/failures.dart';
 import 'package:traviato/features/wrap_up/domain/entities/wrap_up_cover_photo.dart';
 import 'package:traviato/features/wrap_up/domain/entities/wrap_up_dates.dart';
+import 'package:traviato/features/wrap_up/domain/entities/wrap_up_field_notes.dart';
 import 'package:traviato/features/wrap_up/domain/entities/wrap_up_entity.dart';
 import 'package:traviato/features/wrap_up/domain/entities/wrap_up_film_cut.dart';
 import 'package:traviato/features/wrap_up/domain/entities/wrap_up_flurry_leftovers.dart';
@@ -72,6 +73,7 @@ WrapUpEntity buildWrapUpEntity({
   WrapUpSky? sky,
   WrapUpGoldenVows? goldenVows,
   WrapUpNeonNight? neonNight,
+  WrapUpFieldNotes? fieldNotes,
 }) {
   return WrapUpEntity(
     cut: cut,
@@ -100,5 +102,6 @@ WrapUpEntity buildWrapUpEntity({
     sky: sky,
     goldenVows: goldenVows,
     neonNight: neonNight,
+    fieldNotes: fieldNotes,
   );
 }

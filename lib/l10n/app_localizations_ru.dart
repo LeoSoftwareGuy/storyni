@@ -907,6 +907,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get film_styleSkyStory => 'Sky Story';
 
   @override
+  String get film_styleFieldNotes => 'Field Notes';
+
+  @override
   String journal_wrapUpReqPhotos(int count) {
     return '$count фото в этом событии';
   }
@@ -3155,4 +3158,90 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get lastRound_receiptTotal => 'Итого: отличный вечер';
+
+  @override
+  String get fieldNotes_plan => 'План';
+
+  @override
+  String fieldNotes_day(int day) {
+    return 'День $day';
+  }
+
+  @override
+  String fieldNotes_days(int first, int last) {
+    return 'Дни $first–$last';
+  }
+
+  @override
+  String get fieldNotes_roll => 'Плёнка 01';
+
+  @override
+  String fieldNotes_noteDay(int day) {
+    return 'день $day';
+  }
+
+  @override
+  String fieldNotes_countDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count дня',
+      many: '$count дней',
+      few: '$count дня',
+      one: '$count день',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String fieldNotes_countPhotos(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count фото',
+      many: '$count фото',
+      few: '$count фото',
+      one: '$count фото',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String fieldNotes_countNotes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count заметки',
+      many: '$count заметок',
+      few: '$count заметки',
+      one: '$count заметка',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String fieldNotes_countPlaces(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count места',
+      many: '$count мест',
+      few: '$count места',
+      one: '$count место',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get fieldNotes_stampRing => 'Storyni · Field notes · ';
+
+  @override
+  String fieldNotes_signature(String name, String month) {
+    return 'Storyni · $name · $month';
+  }
+
+  @override
+  String fieldNotes_signatureNoName(String month) {
+    return 'Storyni · $month';
+  }
 }

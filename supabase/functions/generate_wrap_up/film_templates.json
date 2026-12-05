@@ -5,5 +5,5 @@
     { "template": "field_notes", "vibes": ["Adventure", "Road trip", "Wildlife"] }
   ],
   "default": "sky_story",
-  "playsAs": { "field_notes": "sky_story" }
+  "playsAs": {}
 }

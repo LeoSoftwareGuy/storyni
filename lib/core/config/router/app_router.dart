@@ -28,6 +28,7 @@ import '../../../features/subscription/presentation/pages/paywall_page.dart';
 import '../../../features/trip/presentation/pages/create_memory_page.dart';
 import '../../../features/wrap_up/presentation/pages/film_plan_inspector_page.dart';
 import '../../../features/wrap_up/presentation/pages/golden_vows_preview_page.dart';
+import '../../../features/wrap_up/presentation/pages/field_notes_preview_page.dart';
 import '../../../features/wrap_up/presentation/pages/last_round_preview_page.dart';
 import '../../../features/wrap_up/presentation/pages/neon_night_preview_page.dart';
 import '../../../features/wrap_up/presentation/pages/sky_story_preview_page.dart';
@@ -241,6 +242,13 @@ GoRouter router(Ref ref) {
           path: RoutePaths.lastRoundPreview,
           name: RouteNames.lastRoundPreview,
           builder: (context, state) => const LastRoundPreviewPage(),
+        ),
+      // The Field Notes film preview (#494) — never routed in release.
+      if (kDebugMode)
+        GoRoute(
+          path: RoutePaths.fieldNotesPreview,
+          name: RouteNames.fieldNotesPreview,
+          builder: (context, state) => const FieldNotesPreviewPage(),
         ),
       GoRoute(
         path: RoutePaths.subscriptionOfferings,
