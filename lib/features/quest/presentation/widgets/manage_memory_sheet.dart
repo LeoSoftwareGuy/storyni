@@ -24,7 +24,6 @@ import '../../../trip/presentation/mutations/trip_mutations.dart';
 import '../../../trip/presentation/widgets/cover_options.dart';
 import '../../../trip/presentation/widgets/cover_picker.dart';
 import '../../../trip/presentation/widgets/create_memory_field.dart';
-import '../../../trip/presentation/widgets/memory_photo_cover_strip.dart';
 import '../../../trip/presentation/widgets/place_suggest_field.dart';
 import '../../../trip/presentation/widgets/vibe_label.dart';
 import '../controllers/plan_controller.dart';
@@ -43,7 +42,8 @@ import 'edit_memory_vibes_section.dart';
 /// - past: dates only when every photo and note stays inside (#484);
 /// - film kept forever: name and cover only — the vibes and dates are part
 ///   of the kept film, shown locked with the reason.
-/// Covers come from the bundled set, an upload, or the memory's own photos.
+/// Covers come from the bundled set or an upload (#499: no "From this
+/// memory" row).
 /// With [onAddExpense] (Home, Kept Memory) it offers "Add expense" (#486).
 ///
 /// Resolves to `true` if the memory was deleted, so the caller can navigate
@@ -161,19 +161,6 @@ class _ManageMemorySheetState extends ConsumerState<ManageMemorySheet> {
         ref: ref,
         tripId: widget.tripId,
         coverImagePath: assetCoverImagePath(coverId),
-      );
-    } catch (_) {
-      // Surfaced via the mutation error listener below.
-    }
-  }
-
-  /// One of the memory's own photos as the cover (#484).
-  Future<void> _choosePhotoCover(String storagePath) async {
-    try {
-      await runChangeCover(
-        ref: ref,
-        tripId: widget.tripId,
-        coverImagePath: storagePath,
       );
     } catch (_) {
       // Surfaced via the mutation error listener below.
@@ -319,14 +306,6 @@ class _ManageMemorySheetState extends ConsumerState<ManageMemorySheet> {
             onSelect: _changeCover,
             onUploadCustom: _uploadCover,
           ),
-          if (photos.isNotEmpty) ...[
-            const SizedBox(height: AppSpacing.md),
-            MemoryPhotoCoverStrip(
-              photos: photos,
-              selectedPath: trip?.coverImagePath,
-              onSelect: _choosePhotoCover,
-            ),
-          ],
           const SizedBox(height: AppSpacing.xl),
           SizedBox(
             width: double.infinity,

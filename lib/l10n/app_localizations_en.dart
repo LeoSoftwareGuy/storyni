@@ -752,9 +752,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get manage_cover => 'Cover';
 
   @override
-  String get manage_fromThisMemory => 'From this memory';
-
-  @override
   String get manage_saveVibes => 'Save vibes';
 
   @override

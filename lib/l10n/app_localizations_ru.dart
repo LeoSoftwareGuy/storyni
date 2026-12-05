@@ -779,9 +779,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get manage_cover => 'Обложка';
 
   @override
-  String get manage_fromThisMemory => 'Из этого события';
-
-  @override
   String get manage_saveVibes => 'Сохранить настроение';
 
   @override

@@ -546,10 +546,6 @@
   "@manage_cover": {
     "description": "Mono eyebrow, uppercased in code."
   },
-  "manage_fromThisMemory": "From this memory",
-  "@manage_fromThisMemory": {
-    "description": "Label above the strip of the memory's own photos to pick a cover from (#484)."
-  },
   "manage_saveVibes": "Save vibes",
   "manage_filmStyleChange": "Film style: {from} → {to}",
   "@manage_filmStyleChange": {

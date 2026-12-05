@@ -784,10 +784,6 @@
   "@manage_cover": {
     "x-review": "pending"
   },
-  "manage_fromThisMemory": "Из этого события",
-  "@manage_fromThisMemory": {
-    "x-review": "pending"
-  },
   "manage_saveVibes": "Сохранить настроение",
   "@manage_saveVibes": {
     "x-review": "pending"
