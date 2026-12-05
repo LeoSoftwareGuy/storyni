@@ -31,8 +31,9 @@ import { tripLogicalDays } from "./logical_day.ts";
 import { sortPhotosChronologically, spreadEvenly } from "./assemble.ts";
 import { filmPhotoIds } from "./film_photos.ts";
 import { noteAnchors, photoRank, spreadPicks } from "./film_slots.ts";
+import { pickVaried } from "./scene_variety.ts";
 import {
-  chapterLayout,
+  chapterLayoutFits,
   GV_CHAPTER_PHOTOS,
   type GvLayout,
   type GvOccasion,
@@ -67,7 +68,7 @@ export interface GvSkeletonChapter {
   days: string[];
   // Its prints (2–6), in time order, and their pages: 1 or 2.
   prints: string[];
-  pages: { prints: string[]; layout: GvLayout }[];
+  pages: { prints: string[]; layout: GvLayout; why?: string }[];
   // Its first page's arrangement.
   layout: GvLayout;
 }
@@ -311,7 +312,8 @@ export function buildGvSkeleton(
   const order = new Map(photos.map((p, i) => [p.id, i]));
   mains.sort((a, b) => order.get(a.photo_id)! - order.get(b.photo_id)!);
 
-  const chapters: GvSkeletonChapter[] = groups.map((g, i) => {
+  const layoutsSoFar: GvLayout[] = [];
+  const chapters: GvSkeletonChapter[] = groups.map((g) => {
     const rest = g.filter((p) => !main.has(p.id));
     const prints = printsOf(
       rest,
@@ -319,9 +321,17 @@ export function buildGvSkeleton(
       rank,
     ).map((p) => p.id);
     let at = 0;
-    const pages = pageSizes(prints.length).map((n, k) => {
+    const pages = pageSizes(prints.length).map((n) => {
       const ids = prints.slice(at, at += n);
-      return { prints: ids, layout: chapterLayout(ids, orientations, i + k) };
+      // Variety first (#503): of the layouts its prints fit, the album's
+      // least used so far (never B2, which only 2 prints take).
+      const pick = pickVaried(
+        chapterLayoutFits(ids, orientations),
+        layoutsSoFar,
+        layoutsSoFar[layoutsSoFar.length - 1] ?? null,
+      );
+      if (pick.type !== "B2") layoutsSoFar.push(pick.type);
+      return { prints: ids, layout: pick.type, why: pick.why };
     });
     return {
       photos: g,
@@ -381,4 +391,14 @@ export function buildGvSkeleton(
     carousel: carousel.length >= MIN_GV_CAROUSEL ? carousel : [],
     sequence,
   };
+}
+
+// "ch1.p1 A: fits A/C (used: A 0, C 0) → A: …" for every page of prints
+// (#503, Plan inspector).
+export function gvVariety(skeleton: Pick<GvSkeleton, "chapters">): string[] {
+  return skeleton.chapters.flatMap((c, i) =>
+    c.pages.map((p, k) =>
+      `ch${i + 1}.p${k + 1} ${p.layout}: ${p.why ?? "set by code"}`
+    )
+  );
 }

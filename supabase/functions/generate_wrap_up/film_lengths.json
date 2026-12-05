@@ -664,7 +664,7 @@
        "p11",
        "p12"
       ],
-      "layout": "C",
+      "layout": "A",
       "pages": [
        {
         "photo_ids": [
@@ -672,7 +672,7 @@
          "p11",
          "p12"
         ],
-        "layout": "C",
+        "layout": "A",
         "order": 6,
         "note": "Our last sunset at Miradouro da Senhora do Monte."
        }
@@ -954,7 +954,7 @@
        "p14",
        "p15"
       ],
-      "layout": "B",
+      "layout": "C",
       "pages": [
        {
         "photo_ids": [
@@ -962,7 +962,7 @@
          "p11",
          "p12"
         ],
-        "layout": "B",
+        "layout": "C",
         "order": 4,
         "note": null
        },
@@ -972,7 +972,7 @@
          "p14",
          "p15"
         ],
-        "layout": "C",
+        "layout": "A",
         "order": 6,
         "note": "Pastéis de nata at Manteigaria"
        }
@@ -989,7 +989,7 @@
        "p23",
        "p24"
       ],
-      "layout": "C",
+      "layout": "B",
       "pages": [
        {
         "photo_ids": [
@@ -997,7 +997,7 @@
          "p20",
          "p21"
         ],
-        "layout": "C",
+        "layout": "B",
         "order": 7,
         "note": null
        },
@@ -1007,7 +1007,7 @@
          "p23",
          "p24"
         ],
-        "layout": "A",
+        "layout": "C",
         "order": 9,
         "note": null
        }
@@ -1327,7 +1327,7 @@
        "p17",
        "p19"
       ],
-      "layout": "B",
+      "layout": "C",
       "pages": [
        {
         "photo_ids": [
@@ -1335,7 +1335,7 @@
          "p17",
          "p19"
         ],
-        "layout": "B",
+        "layout": "C",
         "order": 5,
         "note": null
        }
@@ -1349,7 +1349,7 @@
        "p31",
        "p33"
       ],
-      "layout": "C",
+      "layout": "B",
       "pages": [
        {
         "photo_ids": [
@@ -1357,7 +1357,7 @@
          "p31",
          "p33"
         ],
-        "layout": "C",
+        "layout": "B",
         "order": 7,
         "note": null
        }

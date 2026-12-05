@@ -141,6 +141,24 @@ export function chapterLayout(
   return "B";
 }
 
+// Every layout a page of [photoIds] fits (#503), in the album's
+// preference order: A when its first print is wide, C when its last is,
+// B when its first can stand tall (not wide). Unknown orientations fit all
+// three. A page of 2 prints is B2 alone.
+export function chapterLayoutFits(
+  photoIds: string[],
+  orientations: Readonly<Record<string, string>>,
+): GvLayout[] {
+  if (photoIds.length < GV_CHAPTER_PHOTOS) return ["B2"];
+  const shapes = photoIds.map((id) => orientations[id]);
+  if (shapes.some((s) => s === undefined)) return ["A", "B", "C"];
+  const fits: GvLayout[] = [];
+  if (shapes[0] === "landscape") fits.push("A");
+  if (shapes[shapes.length - 1] === "landscape") fits.push("C");
+  if (shapes[0] !== "landscape") fits.push("B");
+  return fits;
+}
+
 export function packingOf(tripData: TripData): GoldenVowsContent["packing"] {
   const checklist = tripData.checklist ?? [];
   const checked = checklist.filter((i) => i.is_checked && i.title.trim());
