@@ -18,6 +18,7 @@ import '../controllers/wrap_up_controller.dart';
 import '../controllers/wrap_up_state.dart';
 import '../film/chrome/wrap_up_film_grain.dart';
 import '../film/field_notes/field_notes_canvas.dart';
+import '../film/field_notes/fn_track.dart';
 import '../film/field_notes/field_notes_story.dart';
 import '../film/golden_vows/golden_vows_canvas.dart';
 import '../film/golden_vows/golden_vows_story.dart';
@@ -42,7 +43,7 @@ class WrapUpPage extends ConsumerStatefulWidget {
     this.skyMusic = JustAudioFilmMusicPlayer.skyStory,
     this.goldenVowsMusic = JustAudioFilmMusicPlayer.goldenVows,
     this.neonNightMusic = NeonTrack.player,
-    this.fieldNotesMusic,
+    this.fieldNotesMusic = FnTrack.player,
     super.key,
   });
 
@@ -61,8 +62,8 @@ class WrapUpPage extends ConsumerStatefulWidget {
   /// The Neon Night film's music player; tests pass a fake.
   final FilmMusicPlayer Function() neonNightMusic;
 
-  /// Field Notes' track (#494); null plays it silent until it has one.
-  final FilmMusicPlayer Function()? fieldNotesMusic;
+  /// The Field Notes film's music player; tests pass a fake.
+  final FilmMusicPlayer Function() fieldNotesMusic;
 
   @override
   ConsumerState<WrapUpPage> createState() => _WrapUpPageState();
@@ -231,16 +232,11 @@ class _WrapUpPageState extends ConsumerState<WrapUpPage> {
                     isOutOfDate: state.isOutOfDate,
                     muted: _muted,
                     onToggleMute:
-                        // A silent film (Field Notes until its track) or
-                        // the classic film has nothing to mute.
-                        (goldenVows == null &&
-                                neonNight == null &&
-                                skyStory == null &&
-                                fieldNotes == null) ||
-                            (goldenVows == null &&
-                                neonNight == null &&
-                                fieldNotes != null &&
-                                widget.fieldNotesMusic == null)
+                        // The classic film has no music to mute.
+                        goldenVows == null &&
+                            neonNight == null &&
+                            skyStory == null &&
+                            fieldNotes == null
                         ? null
                         : () => setState(() => _muted = !_muted),
                   ),
@@ -268,7 +264,7 @@ class _FieldNotesFilm extends StatefulWidget {
 
   final WrapUpState state;
   final FieldNotesStory story;
-  final FilmMusicPlayer Function()? music;
+  final FilmMusicPlayer Function() music;
   final bool muted;
   final VoidCallback onFailure;
 
@@ -290,6 +286,8 @@ class _FieldNotesFilmState extends State<_FieldNotesFilm> {
       story: widget.story,
       photo: _photo,
       reduced: MediaQuery.disableAnimationsOf(context),
+      // On its track's clock (99 bpm): the music's beats are the film's.
+      beat: FnTrack.beat,
       music: widget.music,
       muted: widget.muted,
       onFailure: (_, _) => widget.onFailure(),
