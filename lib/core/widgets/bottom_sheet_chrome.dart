@@ -65,8 +65,14 @@ class BottomSheetChrome extends StatelessWidget {
   }
 }
 
+/// The gap between a full-height sheet's top and the safe area (status
+/// bar, notch, Dynamic Island) (#499).
+const appSheetTopGap = AppSpacing.xxl;
+
 /// Convenience wrapper around [showModalBottomSheet] that applies
-/// [BottomSheetChrome] around [builder]'s content.
+/// [BottomSheetChrome] around [builder]'s content. A tall sheet stops
+/// [appSheetTopGap] below the safe area, so its grab handle and title never
+/// sit under the status bar (#499); a short one is unchanged.
 Future<T?> showAppBottomSheet<T>({
   required BuildContext context,
   required WidgetBuilder builder,
@@ -75,7 +81,20 @@ Future<T?> showAppBottomSheet<T>({
   return showModalBottomSheet<T>(
     context: context,
     isScrollControlled: isScrollControlled,
+    useSafeArea: true,
     backgroundColor: Colors.transparent,
-    builder: (context) => BottomSheetChrome(child: builder(context)),
+    builder: (context) {
+      final sheet = BottomSheetChrome(child: builder(context));
+      if (!isScrollControlled) return sheet;
+      // The route's height is already below the safe area.
+      return LayoutBuilder(
+        builder: (context, constraints) => ConstrainedBox(
+          constraints: BoxConstraints(
+            maxHeight: constraints.maxHeight - appSheetTopGap,
+          ),
+          child: sheet,
+        ),
+      );
+    },
   );
 }

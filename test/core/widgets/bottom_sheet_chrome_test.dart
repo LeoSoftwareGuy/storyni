@@ -40,4 +40,71 @@ void main() {
     expect(find.text('sheet content'), findsOneWidget);
     expect(find.byType(BottomSheetChrome), findsOneWidget);
   });
+
+  // #499: a tall sheet stops below the status bar / Dynamic Island plus the
+  // gap; a short one keeps its height.
+  for (final (name, size, top) in [
+    ('iPhone SE', const Size(375, 667), 20.0),
+    ('iPhone Pro Max', const Size(430, 932), 59.0),
+    ('Android', const Size(412, 915), 24.0),
+  ]) {
+    testWidgets('a tall sheet clears the top safe area on $name', (
+      tester,
+    ) async {
+      tester.view.physicalSize = size * 3;
+      tester.view.devicePixelRatio = 3;
+      tester.view.padding = FakeViewPadding(top: top * 3);
+      tester.view.viewPadding = FakeViewPadding(top: top * 3);
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Builder(
+            builder: (context) => Scaffold(
+              body: Center(
+                child: ElevatedButton(
+                  onPressed: () => showAppBottomSheet(
+                    context: context,
+                    builder: (_) => const SingleChildScrollView(
+                      child: SizedBox(height: 3000, child: Text('tall')),
+                    ),
+                  ),
+                  child: const Text('open'),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+
+      final sheetTop = tester.getTopLeft(find.byType(BottomSheetChrome)).dy;
+      expect(sheetTop, closeTo(top + appSheetTopGap, 0.5));
+    });
+  }
+
+  testWidgets('a short sheet keeps its own height (#499)', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: ElevatedButton(
+              onPressed: () => showAppBottomSheet(
+                context: context,
+                builder: (_) => const SizedBox(height: 120),
+              ),
+              child: const Text('open'),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+
+    expect(
+      tester.getSize(find.byType(BottomSheetChrome)).height,
+      lessThan(300),
+    );
+  });
 }

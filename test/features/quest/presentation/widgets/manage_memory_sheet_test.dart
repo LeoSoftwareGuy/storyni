@@ -12,6 +12,7 @@ import 'package:traviato/features/quest/presentation/widgets/manage_memory_sheet
 import 'package:traviato/features/trip/domain/entities/trip_card_entity.dart';
 import 'package:traviato/features/trip/domain/entities/trip_place.dart';
 import 'package:traviato/features/trip/presentation/providers/trip_providers.dart';
+import 'package:traviato/features/trip/presentation/widgets/cover_picker.dart';
 
 import '../../../../core/places/place_fixture.dart';
 import '../../../../helpers/localized_app.dart';
@@ -181,9 +182,8 @@ void main() {
       expect(find.byKey(const Key('manage-save-vibes')), findsOneWidget);
     });
 
-    testWidgets('a cover can be one of the memory\'s own photos', (
-      tester,
-    ) async {
+    testWidgets('no "From this memory" row: covers are bundled or uploaded '
+        '(#499)', (tester) async {
       final tripRepo = FakeTripRepository()..tripCardResult = Right(_past());
       await _open(
         tester,
@@ -197,10 +197,9 @@ void main() {
         ],
       );
 
-      expect(find.text('From this memory'), findsOneWidget);
-      await _tap(tester, find.byKey(const Key('cover-photo-p1')));
-
-      expect(tripRepo.lastUpdateCoverImagePath, 'u1/t1/p1.jpg');
+      expect(find.text('From this memory'), findsNothing);
+      expect(find.byKey(const Key('cover-photo-p1')), findsNothing);
+      expect(find.byType(CoverThumbnailStrip), findsOneWidget);
     });
 
     testWidgets('Add expense closes the sheet and hands over', (tester) async {

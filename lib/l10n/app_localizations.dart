@@ -1274,12 +1274,6 @@ abstract class AppLocalizations {
   /// **'Cover'**
   String get manage_cover;
 
-  /// Label above the strip of the memory's own photos to pick a cover from (#484).
-  ///
-  /// In en, this message translates to:
-  /// **'From this memory'**
-  String get manage_fromThisMemory;
-
   /// No description provided for @manage_saveVibes.
   ///
   /// In en, this message translates to:
