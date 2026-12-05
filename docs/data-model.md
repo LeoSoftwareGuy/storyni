@@ -606,6 +606,22 @@ Post-MVP: `video_path`, `video_status`.
   title-case name; `isInterjection`). `DIRECTOR_VERSION` unchanged: stored
   picks re-apply by id.
 
+- **Words that read as sentences** (#505, no schema change):
+  `isCleanClause` (excerpts.ts) — a line opens its sentence
+  (`Line.opens`, from `linesOf`), with a capital or its subject
+  (`SUBJECT_OPENER`), and ends on neither a connector nor a bare number;
+  `fn_slots.ts` and `sky_slots.ts` list only such lines. `sentencesOf`
+  also splits "word.Next". Sky: one note's lines in their order, never two
+  of one sentence on a page; a free headline must pass `notAName`; a
+  rejected free word shows in the slot's reason. `sky_film.ts` trims
+  toward `filmSecondsOf` after the box fit (a shorter clause, else a
+  second line; undone when it doesn't shorten the film; stops at a line a
+  page): trims say "toward the target". Field Notes day titles fall back
+  to the group's place, then the memory's name (fresh words first, else
+  "again"), noted in the slot's reason ("no usable title: …").
+  `DIRECTOR_VERSION` unchanged. Tests: `thorofare_words.test.ts` on
+  `thorofareWords()` (made-up words in Thorofare's shape).
+
 ### `photo_analysis` (#328)
 `photo_id PK/FK photos cascade, trip_id FK cascade, storage_path (the file
 analysed — a new path means re-analyse), summary (≤12 words, visible only),

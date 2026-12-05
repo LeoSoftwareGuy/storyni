@@ -497,6 +497,9 @@ export interface Line {
   tier: Tier;
   // Its place in the note: lines keep the note's order on ties.
   k: number;
+  // It opens a sentence of its note (#505), and that sentence's index.
+  opens: boolean;
+  sentence: number;
 }
 
 export function tierOf(text: string, score: number): Tier {
@@ -554,7 +557,7 @@ export function isNameOnly(text: string): boolean {
 export function linesOf(note: Note, theme: LineTheme | null): Line[] {
   const out: Line[] = [];
   const seen = new Set<string>();
-  for (const sentence of sentencesOf(note.content)) {
+  for (const [si, sentence] of sentencesOf(note.content).entries()) {
     if (isDrugReference(sentence)) continue;
     const pieces = [
       ...([...sentence].length <= MAX_EXCERPT_CHARS ? [sentence] : []),
@@ -563,13 +566,27 @@ export function linesOf(note: Note, theme: LineTheme | null): Line[] {
     for (const piece of pieces) {
       // A list's bullet isn't the user's words (#468: "• Weight: …"), nor
       // a connector a clause opens on (#469).
-      const text = withoutConnector(piece.replace(/^[•·*–—\s-]+/u, ""));
+      const bare = piece.replace(/^[•·*–—\s-]+/u, "");
+      const text = withoutConnector(bare);
+      // It opens its sentence, past a connector the line drops ("Then we
+      // decided…" opens with "we decided…").
+      const opens = withoutConnector(
+        sentence.replace(/^[•·*–—\s-]+/u, ""),
+      ).startsWith(text);
       if (text.split(/\s+/u).length < 2 && !isNameOnly(text)) continue;
       if (!text || endsOnNumber(text) || isNameOnly(text)) continue;
       if (seen.has(text) || [...text].length > MAX_EXCERPT_CHARS) continue;
       seen.add(text);
       const score = excerptScore(text, theme);
-      out.push({ note, text, score, tier: tierOf(text, score), k: out.length });
+      out.push({
+        note,
+        text,
+        score,
+        tier: tierOf(text, score),
+        k: out.length,
+        opens,
+        sentence: si,
+      });
     }
   }
   return out;

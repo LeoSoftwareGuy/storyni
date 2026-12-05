@@ -19,6 +19,7 @@
 // The player (#494) fits the film again on its own timeline (FnFit).
 
 import type { TripData } from "./gather.ts";
+import { sameLine } from "./neon_night.ts";
 
 type Photo = TripData["photos"][number];
 import type { WrapUpLanguage } from "./language.ts";
@@ -42,6 +43,7 @@ import {
 } from "./fn_skeleton.ts";
 import {
   buildFnSlots,
+  FN_TITLE_CHARS,
   fnHoldsLine,
   fnLanguage,
   fnNoteGroups,
@@ -280,6 +282,33 @@ export function fieldNotesFilm(
     ): i is number => i !== null),
   );
 
+  // A day page is never blank (#505): with no usable title, the day's
+  // place, then the memory's name — each the first time it would show
+  // words the film doesn't show yet, else the place (the day's stamp tells
+  // the pages apart).
+  const fallbacks = new Map<string, string>();
+  const usedWords = [...resolved.values()].flatMap((r) =>
+    r.chosen.map((c) => c.text)
+  );
+  const fallbackTitle = (slot: string, group: number): string | null => {
+    const place = skeleton.groups[group]?.stop.name?.trim() || null;
+    const name = tripData.trip.name?.trim() || null;
+    const fits = (t: string | null) => !!t && [...t].length <= FN_TITLE_CHARS;
+    const fresh = (t: string | null) =>
+      fits(t) && !usedWords.some((u) => sameLine(u, t!));
+    const [t, why] = fresh(place)
+      ? [place, "the day's place"]
+      : fresh(name)
+      ? [name, "the memory's name"]
+      : fits(place) || !fits(name) && place
+      ? [place, "the day's place, again"]
+      : [name, "the memory's name, again"];
+    if (!t) return null;
+    usedWords.push(t);
+    fallbacks.set(slot, `no usable title: ${why}`);
+    return t;
+  };
+
   // The skeleton's scenes with their words.
   let ch = 0;
   let cf = 0;
@@ -295,7 +324,7 @@ export function fieldNotesFilm(
     };
     if (s.type === "daytrans") {
       const slot = `d${s.group + 1}.title`;
-      w.title = wordOf(slot)?.text ?? null;
+      w.title = wordOf(slot)?.text ?? fallbackTitle(slot, s.group);
       w.slots = [slot];
     } else if (s.type === "chapter") {
       const name = `ch${++ch}`;
@@ -827,7 +856,11 @@ export function fieldNotesFilm(
           : null,
         chosen: gone ? [] : r.chosen.map((c) => ({ id: c.id, text: c.text })),
         source: r.source,
-        reason: gone ? `${r.reason}; ${gone}: not shown` : r.reason,
+        reason: gone
+          ? `${r.reason}; ${gone}: not shown`
+          : fallbacks.has(s.slot)
+          ? `${r.reason}; ${fallbacks.get(s.slot)}`
+          : r.reason,
       };
     }),
     trims,

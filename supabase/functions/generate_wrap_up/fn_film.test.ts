@@ -280,8 +280,23 @@ Deno.test("no words twice; titles are names, never a clock time or Day N", () =>
   for (const [name, make] of EXAMPLES) {
     const ex = make();
     const f = film(ex);
+    // A day page's fallback title may repeat (#505: never blank) and may
+    // be the memory's name.
+    const fallback = new Set(
+      f.report.filter((x) => x.reason.includes("no usable title")).map((x) =>
+        x.slot
+      ),
+    );
+    const isFallback = (s: { type: string; group: number | null }) =>
+      s.type === "daytrans" && fallback.has(`d${s.group! + 1}.title`);
+    const again = new Set(
+      f.report.filter((x) => x.reason.includes(", again")).map((x) => x.slot),
+    );
     const shown = f.content!.scenes.flatMap((s) => [
-      ...(s.title ? [s.title] : []),
+      ...(s.title &&
+          !(s.type === "daytrans" && again.has(`d${s.group! + 1}.title`))
+        ? [s.title]
+        : []),
       ...(s.line ? [s.line.text] : []),
     ]);
     shown.forEach((a, i) =>
@@ -293,7 +308,9 @@ Deno.test("no words twice; titles are names, never a clock time or Day N", () =>
       if (!s.title) continue;
       assert(!hasVerb(s.title), `${name}: "${s.title}" is half a sentence`);
       assert(!CLOCK.test(s.title) && !DAY_N.test(s.title), s.title);
-      assert(!sameLine(s.title, ex.tripData.trip.name), s.title);
+      if (!isFallback(s)) {
+        assert(!sameLine(s.title, ex.tripData.trip.name), s.title);
+      }
     }
   }
 });

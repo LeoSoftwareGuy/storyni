@@ -19,6 +19,7 @@ import type { WrapUpLanguage } from "./language.ts";
 import { decorativePhotos } from "./decorative.ts";
 import { filmSecondsOf, readingSeconds } from "./film_length.ts";
 import { namesOf, type SlotPicks } from "./film_slots.ts";
+import { sentencesOf } from "./excerpts.ts";
 import { timeOf } from "./neon_night.ts";
 import { WRAP_UP_LIMITS } from "./wrap_up_limits.ts";
 import {
@@ -260,6 +261,14 @@ export function skyStoryFilm(
   const notes = new Map(
     tripData.notes.filter((n) => n.id).map((n) => [n.id!, n]),
   );
+  // Where [text] sits in its note, and which of the note's sentences it
+  // is from (#505).
+  const positionIn = (id: string, text: string) =>
+    notes.get(id)?.content.indexOf(text) ?? 0;
+  const sentenceIn = (id: string, text: string) =>
+    sentencesOf(notes.get(id)?.content ?? "").findIndex((x) =>
+      x.includes(text)
+    );
   const noteAt = (id: string) => {
     const n = notes.get(id);
     const t = n && !n.legacy ? Date.parse(n.taken_at ?? n.created_at ?? "") : 0;
@@ -281,7 +290,21 @@ export function skyStoryFilm(
           }]
           : []
       )
-    ).sort((a, b) => a.day.localeCompare(b.day) || a.at - b.at);
+    ).sort((a, b) =>
+      a.day.localeCompare(b.day) || a.at - b.at ||
+      // One note's lines in its own order (#505: never a later sentence
+      // before an earlier one).
+      (a.note_id === b.note_id
+        ? positionIn(a.note_id, a.text) - positionIn(b.note_id, b.text)
+        : 0)
+    ).filter((l, i, all) =>
+      // Never two pieces of one sentence on a page (#505): together they
+      // read as one sentence spliced.
+      !all.slice(0, i).some((o) =>
+        o.note_id === l.note_id &&
+        sentenceIn(o.note_id, o.text) === sentenceIn(l.note_id, l.text)
+      )
+    );
     const sky = of("sky_line")[0];
     const skyText = sky ? resolved.get(sky.slot)?.chosen[0]?.text : undefined;
     const head = resolved.get(`p${k + 1}.headline`)?.chosen[0]?.text ?? null;
@@ -411,6 +434,60 @@ export function skyStoryFilm(
       }
     }
   });
+
+  // Toward the target (#505): a goal, not a cap. A page with two or more
+  // lines whose words hold it past its reference length, the last page
+  // first: its longest line to a shorter clause of its note that reads as
+  // a sentence on its own (every candidate does — sky_slots.ts) and loses
+  // nothing in kind, else its last line goes. A step that doesn't shorten
+  // the film is undone; trimming stops once every page is down to one
+  // line.
+  const settled = new Set<number>();
+  for (let guard = 0; guard < 40 && seconds() > target + 1e-9; guard++) {
+    const k = work.findLastIndex((w, i) =>
+      w.lines.length > 1 && !settled.has(i)
+    );
+    if (k < 0) break;
+    const w = work[k];
+    const before = seconds();
+    const shorterOf = (l: WorkPage["lines"][number]) =>
+      slots.find((x) => x.slot === l.slot)!.candidates
+        .filter((c) =>
+          c.note_id === l.note_id &&
+          [...c.text].length < [...l.text].length &&
+          rank(c.score) >= rank(scoreOf(l)) &&
+          !work.some((o) =>
+            o.lines.some((x) => x !== l && x.text === c.text)
+          ) &&
+          !w.lines.some((x) =>
+            x !== l && x.note_id === c.note_id &&
+            sentenceIn(x.note_id, x.text) === sentenceIn(c.note_id!, c.text)
+          )
+        )
+        .sort((a, b) => b.score - a.score)[0];
+    const longest = [...w.lines].sort((a, b) =>
+      [...b.text].length - [...a.text].length
+    ).find((l) => shorterOf(l));
+    const shorter = longest ? shorterOf(longest) : undefined;
+    if (longest && shorter) {
+      const was = longest.text;
+      longest.text = shorter.text;
+      if (seconds() < before - 1e-9) {
+        shortened.set(longest.slot, shorter.text);
+        trims.push(`p${k + 1}: a line to a shorter clause, toward the target`);
+        continue;
+      }
+      longest.text = was;
+    }
+    const l = w.lines.pop()!;
+    if (seconds() < before - 1e-9) {
+      dropped.set(l.slot, "toward the target");
+      trims.push(`p${k + 1}: a second line left out, toward the target`);
+      continue;
+    }
+    w.lines.push(l);
+    settled.add(k);
+  }
 
   // 2–4. Past 75 s only: first a split day fewer, then the user's words,
   // the last page first.

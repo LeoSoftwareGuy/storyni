@@ -631,6 +631,21 @@ set. Mockup copy showing other numbers is adjusted at implementation.
   through") and no exclamation ("Wow"). The Plan inspector lists, per
   scene, which types fitted and why this one ("Scene variety"; Sky Story
   per page).
+- **Words that read as sentences (#505, after Thorofare on the phone):**
+  a line in Field Notes and Sky Story opens its sentence (past a leading
+  "and" / "then"), with a capital, or with its subject ("we laughed…" in
+  a dictated note) — never mid-sentence on a verb ("found one of the more
+  stunning night skies…"), and never stopping on "and" or a bare number.
+  "…out.The…" typed without a space is two sentences. A Sky page never
+  shows two pieces of one sentence, and one note's lines keep its order.
+  A headline the director writes is a name (never "found a way through",
+  never "Wow"). A Field Notes day page is never blank: without a usable
+  title it shows the day's place, then the memory's name. **Sky Story
+  toward its target:** past its target length, a page with two lines
+  gives its longest one a shorter clause that still reads as a sentence,
+  else its second line — only while that shortens the film, and never
+  below a line a page (the target is a goal: 15 photos may land near
+  40–55 s). The Plan inspector names each step and fallback.
 - **Golden Vows: code cuts, the director picks (#458, as Neon's #454):**
   code makes the album — one chapter per day (a long day in parts at its
   2 h breaks), at most 4, never dropped (a day too small for 3 prints

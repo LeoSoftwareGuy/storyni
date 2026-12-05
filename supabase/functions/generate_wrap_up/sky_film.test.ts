@@ -436,7 +436,7 @@ Deno.test("past 75 s the second lines go first, the last page first; never a day
     // last page's second line.
     const forLength = film.trims.filter((t) => !t.includes("fit the page"));
     if (forLength.length > 0) {
-      assertEquals(forLength[0], "p5: a second line left out");
+      assert(forLength[0].startsWith("p5: a second line left out"));
     }
     // Every page keeps a line.
     assert(film.content!.pages.every((p) => p.excerpts.length >= 1));
