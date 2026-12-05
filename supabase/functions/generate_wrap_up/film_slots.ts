@@ -646,12 +646,67 @@ export const EN_VERB =
   /^(?:\p{L}+(?:ed|ing)|went|got|had|was|were|is|are|ate|came|took|saw|did|go|get|have|has|made|felt|left)$/u;
 export const RU_NOT_VERB = new Set(["пиво", "село", "тепло", "рубли", "шлем"]);
 
+// Common irregular past forms (#503: "found a way through"). They name
+// places too ("Lost Lake", "Broken Hill"), so they count as a verb only
+// outside a title-case name.
+export const EN_IRREGULAR_PAST =
+  /^(?:found|met|ran|swam|sat|stood|bought|brought|caught|thought|told|said|kept|lost|won|fell|flew|drove|rode|wrote|spent|slept|woke|began|became|gave|knew|heard|built|sent|hit|led|lit|paid|put|read|set|shot|sang|spoke|threw|tried|wore|forgot|climbed|reached)$/u;
+
 export function hasVerb(text: string): boolean {
-  return (text.toLowerCase().match(/\p{L}+/gu) ?? []).some((w) =>
+  const raw = text.match(/\p{L}+/gu) ?? [];
+  // Every word of 4+ letters capitalised: a name ("Lost Lake").
+  const titleCase = raw.length > 0 &&
+    raw.every((w) => [...w].length < 4 || /^\p{Lu}/u.test(w));
+  return raw.map((w) => w.toLowerCase()).some((w) =>
     /\p{Script=Cyrillic}/u.test(w)
       ? w.length >= 4 && RU_VERB.test(w) && !RU_NOT_VERB.has(w)
-      : EN_VERB.test(w)
+      : EN_VERB.test(w) || (!titleCase && EN_IRREGULAR_PAST.test(w))
   );
+}
+
+// Words that only exclaim (#503: "Wow"): never a title on their own.
+export const INTERJECTIONS = new Set([
+  "wow",
+  "omg",
+  "yay",
+  "yes",
+  "no",
+  "oh",
+  "ah",
+  "ooh",
+  "whoa",
+  "woah",
+  "haha",
+  "lol",
+  "cool",
+  "nice",
+  "amazing",
+  "awesome",
+  "great",
+  "finally",
+  "вау",
+  "ура",
+  "ого",
+  "ух",
+  "ах",
+  "ох",
+  "класс",
+  "круто",
+  "наконец",
+  "офигеть",
+  "супер",
+]);
+
+// [text] is only exclamations ("Wow!", "Oh wow", "Ура!").
+export function isInterjection(text: string): boolean {
+  const words = text.toLowerCase().match(/\p{L}+/gu) ?? [];
+  return words.length > 0 && words.every((w) => INTERJECTIONS.has(w));
+}
+
+// A title names a place, an event or a moment (#454, #503): never half a
+// sentence, never an exclamation.
+export function notAName(text: string): boolean {
+  return hasVerb(text) || isInterjection(text);
 }
 
 // A complaint or a low (#454): never the headline, the film's peak
@@ -948,6 +1003,48 @@ export function placeOf(photos: readonly Photo[]): string | null {
 // A note belongs to the scene whose photos it was written among (#456):
 // the share of the scene's photos taken within this many minutes of it.
 export const SCENE_NEAR_MINUTES = 90;
+
+// A line's time of day (#503: "Sunset that evening…" is no line for a
+// 10:00 photo): the words that name a part of the day, and the local hours
+// (from, to; to past 24 wraps over midnight) a photo it goes with is in.
+const LINE_HOURS: [RegExp, number, number][] = [
+  [
+    /\b(sunset|dusk|evening|tonight|dinner|supper|golden hour)\b|закат|вечер|ужин/iu,
+    16,
+    27,
+  ],
+  [
+    /\b(night|midnight|stars|starry|campfire)\b|ночь|ночью|полночь|звёзд|звезд|костёр|костер/iu,
+    18,
+    29,
+  ],
+  [
+    /\b(sunrise|dawn|morning|breakfast)\b|рассвет|утр[оаеу]|утром|завтрак/iu,
+    4,
+    12,
+  ],
+  [/\b(lunch|noon|midday)\b|обед|полдень/iu, 11, 16],
+];
+
+// [text] names no part of the day, or one that [hour] (local, 0–24) is in.
+export function lineFitsHour(text: string, hour: number): boolean {
+  const named = LINE_HOURS.filter(([re]) => re.test(text));
+  if (named.length === 0) return true;
+  return named.some(([, from, to]) =>
+    (hour >= from && hour < to) || (hour + 24 >= from && hour + 24 < to)
+  );
+}
+
+// [n] belongs to photo [p] (#503, a single photo's line): it is the note's
+// own photo, else it was written within SCENE_NEAR_MINUTES of it.
+export function noteBelongsToPhoto(n: Note, p: Photo): boolean {
+  if (n.photo_id === p.id) return true;
+  if (n.photo_id) return false;
+  const t = noteTime(n);
+  const at = timeOf(p);
+  return !Number.isNaN(t) && at > 0 &&
+    Math.abs(t - at) <= SCENE_NEAR_MINUTES * 60_000;
+}
 
 // Which of [scenes] (each its photos) note [n] belongs to (#456, a hard
 // filter): the scene with its photo; else the largest share of a scene's

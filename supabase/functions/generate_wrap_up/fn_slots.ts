@@ -43,16 +43,18 @@ import {
   choose,
   freeTextProblem,
   hash,
-  hasVerb,
   isBackfilled,
   isNameOnly,
+  lineFitsHour,
   linesOf,
   matchesPhotos,
   namePhrases,
   namesOf,
   nearestDayChapter,
   norm,
+  notAName,
   noteAboutDay,
+  noteBelongsToPhoto,
   noteLineId,
   notePhrases,
   noteScene,
@@ -159,7 +161,7 @@ export function fnNoteGroups(
 function lineScenes(
   skeleton: FnSkeleton,
   group: number,
-): { scene: number; photos: Photo[] }[] {
+): { scene: number; photos: Photo[]; single: boolean }[] {
   const scenes = skeleton.scenes.flatMap((s, i) =>
     s.group === group &&
       (s.type === "chapter" || s.type === "campfire" || fnHoldsLine(s))
@@ -173,6 +175,7 @@ function lineScenes(
   );
   return scenes.map((s) => ({
     scene: s.scene,
+    single: s.type === "hero" || s.type === "lake",
     photos: s.type === "chapter"
       ? skeleton.groups[group].photos.filter((p) => !fire.has(p.id))
       : s.photos,
@@ -191,7 +194,11 @@ export function fnNoteScenes(
   for (const n of tripData.notes) {
     if (!n.id || !groups.has(n.id)) continue;
     const g = groups.get(n.id);
-    const scenes = g === null || g === undefined ? [] : lineScenes(skeleton, g);
+    // A hero's line belongs to its photo (#503): the note's own, else one
+    // it was written within 90 minutes of.
+    const scenes =
+      (g === null || g === undefined ? [] : lineScenes(skeleton, g))
+        .filter((s) => !s.single || noteBelongsToPhoto(n, s.photos[0]));
     out.set(
       n.id,
       scenes.length === 0
@@ -266,7 +273,7 @@ export function buildFnSlots(
     );
     // Never the memory's name (the opening writes it), never a fragment
     // of a sentence: titles name things.
-    return t && !sameLine(t, memoryName) && !hasVerb(t) ? t : null;
+    return t && !sameLine(t, memoryName) && !notAName(t) ? t : null;
   };
   // A title's candidates from [photos] and the notes of [own] (#469:
   // words of a note only when its photos show what they name).
@@ -385,7 +392,11 @@ export function buildFnSlots(
       : s.type === "chapter"
       ? FN_CHAPTER_LINE_CHARS
       : FN_HERO_LINE_CHARS;
-    const candidates = lineCandidates(own, max);
+    // A hero's line names no other part of the day than its photo's
+    // (#503: an evening line never goes under a 10:00 photo).
+    const candidates = lineCandidates(own, max).filter((c) =>
+      !fnHoldsLine(s) || lineFitsHour(c.text, skeleton.hour(s.photos[0]))
+    );
     if (candidates.length > 0) {
       slots.push({
         slot: `${name}.line`,
@@ -489,7 +500,9 @@ export function resolveFnSlots(
         ? (text) =>
           freeTextProblem(text, options, FN_TITLE_CHARS, false) ??
             (options.guard ? skyWordsProblem(text, options.guard) : null) ??
-            (hasVerb(text) ? "half a sentence, not a name" : null) ??
+            (notAName(text)
+              ? "half a sentence or an exclamation, not a name"
+              : null) ??
             (slot.seen && !matchesPhotos(text, slot.seen)
               ? "names nothing its photos show"
               : null) ??
