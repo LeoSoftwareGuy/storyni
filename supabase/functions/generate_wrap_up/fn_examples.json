@@ -606,17 +606,18 @@
      "title": "At the top of the pass"
     },
     {
-     "type": "hero",
+     "type": "filmstrip",
      "group": 3,
      "photo_ids": [
-      "hike-30"
+      "hike-28",
+      "hike-29",
+      "hike-30",
+      "hike-32",
+      "hike-33",
+      "hike-35"
      ],
      "tod": "morning",
-     "beats": 8,
-     "line": {
-      "note_id": "hike-note-6",
-      "text": "Wind at the pass took my hat and my breath."
-     }
+     "beats": 6
     },
     {
      "type": "note",
@@ -632,18 +633,17 @@
      }
     },
     {
-     "type": "filmstrip",
+     "type": "hero",
      "group": 3,
      "photo_ids": [
-      "hike-28",
-      "hike-29",
-      "hike-32",
-      "hike-33",
-      "hike-34",
-      "hike-35"
+      "hike-34"
      ],
      "tod": "noon",
-     "beats": 6
+     "beats": 8,
+     "line": {
+      "note_id": "hike-note-6",
+      "text": "Wind at the pass took my hat and my breath."
+     }
     },
     {
      "type": "finale",
@@ -1164,7 +1164,7 @@
       "road-12"
      ],
      "tod": "noon",
-     "beats": 7,
+     "beats": 8,
      "title": null,
      "line": {
       "note_id": "road-note-1",
@@ -1193,34 +1193,10 @@
      }
     },
     {
-     "type": "lake",
+     "type": "hero",
      "group": 1,
      "photo_ids": [
-      "road-21"
-     ],
-     "tod": "morning",
-     "beats": 10,
-     "line": {
-      "note_id": "road-note-3",
-      "text": "Серпантин, туман, коровы на дороге — и абсолютное счастье."
-     }
-    },
-    {
-     "type": "roll",
-     "group": null,
-     "photo_ids": [
-      "road-2",
-      "road-3",
-      "road-6",
-      "road-7",
-      "road-8",
-      "road-10",
-      "road-15",
-      "road-17",
-      "road-23",
-      "road-24",
-      "road-27",
-      "road-29"
+      "road-15"
      ],
      "tod": "noon",
      "beats": 6
@@ -1244,7 +1220,7 @@
       "road-36"
      ],
      "tod": "noon",
-     "beats": 8,
+     "beats": 11,
      "title": null,
      "line": {
       "note_id": "road-note-6",
@@ -1266,6 +1242,26 @@
      "must": true
     },
     {
+     "type": "roll",
+     "group": null,
+     "photo_ids": [
+      "road-2",
+      "road-3",
+      "road-7",
+      "road-8",
+      "road-13",
+      "road-14",
+      "road-18",
+      "road-19",
+      "road-27",
+      "road-29",
+      "road-41",
+      "road-47"
+     ],
+     "tod": "noon",
+     "beats": 6
+    },
+    {
      "type": "daytrans",
      "group": 3,
      "photo_ids": [],
@@ -1277,13 +1273,13 @@
      "type": "hero",
      "group": 3,
      "photo_ids": [
-      "road-37"
+      "road-40"
      ],
-     "tod": "morning",
-     "beats": 9,
+     "tod": "noon",
+     "beats": 8,
      "line": {
-      "note_id": "road-note-10",
-      "text": "Каньон Мартвили — бирюза, которую не передать фото."
+      "note_id": "road-note-9",
+      "text": "Kutaisi market, bought too many spices again."
      }
     },
     {
@@ -1477,7 +1473,7 @@
     "road-59": 3,
     "road-60": 4.12
    },
-   "seconds": 75
+   "seconds": 74.38
   },
   "photos": [
    {

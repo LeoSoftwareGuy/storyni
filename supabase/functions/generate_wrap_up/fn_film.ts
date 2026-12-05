@@ -194,6 +194,9 @@ export interface FieldNotesFilm {
   variant: { variant: "route" | "camp"; reason: string };
   // The spec's rule checks (the prototype's list).
   checks: FnCheck[];
+  // Per moment scene: which types fitted its photos and why this one
+  // (#503).
+  variety: string[];
   seconds: number;
   limit_seconds: number;
 }
@@ -213,6 +216,9 @@ interface WorkScene extends FnSkeletonScene {
   // The slots whose words it shows.
   slots: string[];
   stretched?: number;
+  // Its type as the cut chose it (#503), before the rhythm and length
+  // rules.
+  chosenType?: FnSceneType;
 }
 
 const NO_PRIORITY = new Set<FnSceneType>([
@@ -267,7 +273,14 @@ export function fieldNotesFilm(
   let cf = 0;
   let h = 0;
   let list: WorkScene[] = skeleton.scenes.map((s) => {
-    const w: WorkScene = { ...s, beats: 0, title: null, line: null, slots: [] };
+    const w: WorkScene = {
+      ...s,
+      beats: 0,
+      title: null,
+      line: null,
+      slots: [],
+      chosenType: s.type,
+    };
     if (s.type === "daytrans") {
       const slot = `d${s.group + 1}.title`;
       w.title = wordOf(slot)?.text ?? null;
@@ -807,6 +820,7 @@ export function fieldNotesFilm(
     unlisted: fnUnshownNotes(tripData, skeleton, slots, shownNotes),
     variant: { variant: skeleton.variant, reason: skeleton.variant_reason },
     checks,
+    variety: fnVariety(list),
     seconds,
     limit_seconds: limit,
   };
@@ -1081,4 +1095,29 @@ function fnChecks(
     });
   }
   return out;
+}
+
+const MOMENTS = new Set<FnSceneType>([
+  "chapter",
+  "specimen",
+  "filmstrip",
+  "campfire",
+  "hero",
+  "lake",
+]);
+
+// "specimen · day 2: fits chapter/specimen/filmstrip … → specimen: not
+// used yet" for every moment scene, in film order (#503, Plan inspector).
+export function fnVariety(list: readonly WorkScene[]): string[] {
+  return list.filter((s) => MOMENTS.has(s.type)).map((s) => {
+    const at = `${s.type} · day ${s.group + 1}`;
+    const why = s.why ??
+      (s.lineKeep
+        ? "a hero for its day's note line"
+        : "made by the rhythm or length rules");
+    const changed = s.chosenType && s.chosenType !== s.type
+      ? ` — was ${s.chosenType}, changed by the rhythm or length rules`
+      : "";
+    return `${at}: ${why}${changed}`;
+  });
 }

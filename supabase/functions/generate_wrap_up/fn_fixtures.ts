@@ -39,6 +39,8 @@ interface ExampleNote {
   text: string;
   day: number;
   photoId?: string;
+  // When it was written on its day; noon by default.
+  at?: [number, number];
 }
 
 interface Example {
@@ -131,8 +133,8 @@ function build(
     id: `${id}-note-${i + 1}`,
     day_date: day(days[n.day - 1].date),
     content: n.text,
-    taken_at: iso(days[n.day - 1].date, 12, 0),
-    created_at: iso(days[n.day - 1].date, 12, 0),
+    taken_at: iso(days[n.day - 1].date, n.at?.[0] ?? 12, n.at?.[1] ?? 0),
+    created_at: iso(days[n.day - 1].date, n.at?.[0] ?? 12, n.at?.[1] ?? 0),
     photo_id: n.photoId ?? null,
     utc_offset_minutes: 0,
   }));
@@ -491,4 +493,45 @@ export const thorofare = (): FnExample =>
       ][],
     })),
     31,
+  );
+
+// The real Thorofare's shape (#503): 3 days of 5 lone photos, day 2 at
+// 06:00, 10:00, 14:00, 17:00 and 17:20, and its note about the sunset
+// written mid-morning — the film played two clotheslines, no blanket, 12
+// of 15 photos, and that line under the 10:00 photo.
+export const thorofareReal = (): FnExample =>
+  build(
+    "thor2",
+    {
+      name: "Thorofare",
+      destination: "Thorofare",
+      quests: [],
+      notes: [
+        {
+          text: "Packs on at dawn, the trail all ours. Cold hands, big grins.",
+          day: 1,
+          at: [8, 0],
+        },
+        {
+          text: "Sunset that evening was really something else.",
+          day: 2,
+          at: [10, 20],
+        },
+        {
+          text: "Elk at the edge of the meadow, then the long way home.",
+          day: 3,
+          at: [13, 0],
+        },
+      ],
+    },
+    [
+      [[7, 40, 1], [10, 15, 1], [12, 50, 1], [15, 30, 1], [18, 10, 1]],
+      [[6, 0, 1], [10, 0, 1], [14, 0, 1], [17, 0, 1], [17, 20, 1]],
+      [[8, 10, 1], [11, 0, 1], [13, 20, 1], [16, 0, 1], [19, 0, 1]],
+    ].map((clusters, k) => ({
+      date: [2026, 9, 8 + k] as [number, number, number],
+      kinds: ["forest", "mountain", "lake", "wildlife"],
+      clusters: clusters as [number, number, number][],
+    })),
+    47,
   );
