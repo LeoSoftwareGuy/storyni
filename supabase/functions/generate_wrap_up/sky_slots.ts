@@ -41,7 +41,6 @@ import {
   choose,
   freeTextProblem,
   hash,
-  hasVerb,
   isBackfilled,
   isNameOnly,
   linesOf,
@@ -50,6 +49,7 @@ import {
   namesOf,
   nearestDayChapter,
   norm,
+  notAName,
   noteAboutDay,
   noteLineId,
   notePhrases,
@@ -187,7 +187,7 @@ export function buildSkySlots(
       theme,
     );
     // Never the memory's name: the opening shows it.
-    return t && !sameLine(t, memoryName) && !hasVerb(t) ? t : null;
+    return t && !sameLine(t, memoryName) && !notAName(t) ? t : null;
   };
   const lineCandidates = (own: readonly Note[]) => {
     const lines = own.flatMap((n) => linesOf(n, theme))

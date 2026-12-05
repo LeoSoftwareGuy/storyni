@@ -35,6 +35,7 @@ class FilmDirectorReport extends Equatable {
     this.fnVariant,
     this.fnVariantReason,
     this.fnChecks = const [],
+    this.sceneVariety = const [],
     this.template,
     this.filmSource,
     this.filmRepairs = const [],
@@ -132,6 +133,10 @@ class FilmDirectorReport extends Equatable {
   /// The design's rhythm rules, each "✓ rule" or "✗ rule — note".
   final List<String> fnChecks;
 
+  /// The played film's scene choices (#503): per scene, which types fitted
+  /// its photos and why this one ("specimen · day 2: fits …").
+  final List<String> sceneVariety;
+
   /// The film the memory's vibes chose (#433): `golden_vows`,
   /// `neon_night`, `field_notes` or `sky_story`; null for a run from before.
   final String? template;
@@ -185,6 +190,7 @@ class FilmDirectorReport extends Equatable {
     fnVariant,
     fnVariantReason,
     fnChecks,
+    sceneVariety,
     template,
     filmSource,
     filmRepairs,

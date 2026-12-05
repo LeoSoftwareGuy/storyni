@@ -32,13 +32,13 @@ import {
   dayTitleFor,
   freeTextProblem,
   hash,
-  hasVerb,
   isBackfilled,
   isNegative,
   linesOf,
   MAX_SLOT_CANDIDATES,
   namePhrases,
   namesOf,
+  notAName,
   noteChapters,
   noteLineId,
   notePhrases,
@@ -350,7 +350,7 @@ export function buildGvSlots(
         // Several words: a lone capitalised word is a sentence's opener or
         // an inflected name ("Утро", "Монмартру") more often than a title.
         const t = titleText(phrase, max, language, names, true, false, THEME);
-        if (!t || hasVerb(t)) continue;
+        if (!t || notAName(t)) continue;
         const seen = out.get(t.toLowerCase());
         if (seen) seen.score += 5;
         else {
@@ -537,7 +537,7 @@ export function buildGvSlots(
           MAX_GV_TITLE_CHARS,
           false,
         );
-        return t && !hasVerb(t)
+        return t && !notAName(t)
           ? [{
             id: noteLineId(n.id!, t),
             text: t,
@@ -576,7 +576,7 @@ export function buildGvSlots(
         ...phraseTitles(own),
         ...c.photos.flatMap((p) => {
           const t = p.caption && title(p.caption, MAX_GV_TITLE_CHARS);
-          return t && !hasVerb(t)
+          return t && !notAName(t)
             ? [{
               id: `c:${p.id}`,
               text: t,

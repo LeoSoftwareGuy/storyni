@@ -49,6 +49,7 @@ import {
   nnChapterStarts,
   nnCheckContext,
   nnPhotos,
+  type NnVariety,
   overlaps,
   repeatsTitle,
   sameLine,
@@ -72,6 +73,7 @@ import {
   namesOf,
   nearestPhoto,
   norm,
+  notAName,
   noteChapters,
   noteLineId,
   noteScene,
@@ -175,6 +177,8 @@ export interface NnSkeletonChapter {
   moments: ContentMoment[];
   // Its logical days, 'YYYY-MM-DD'.
   days: string[];
+  // Per moment: which types fitted its photos and why this one (#503).
+  momentWhy?: string[];
 }
 
 // The film's chapters with every scene's photos (#454 step 1): one per
@@ -218,8 +222,15 @@ export function buildNeonSkeleton(
         ),
       ].sort(),
     };
-    dealChapter(chapter, null, heroScores);
-    if (varied.has(chapters.length)) varyChapter(chapter, heroScores);
+    const variety: NnVariety = {
+      types: chapters.flatMap((c) => c.moments.map((m) => m.type)),
+      why: [],
+    };
+    dealChapter(chapter, null, heroScores, variety);
+    if (varied.has(chapters.length)) {
+      varyChapter(chapter, heroScores, variety);
+    }
+    chapter.momentWhy = variety.why.slice(-chapter.moments.length);
     chapters.push(chapter);
   });
   // For the film's length: a chapter's two moments play as one, the last
@@ -229,7 +240,18 @@ export function buildNeonSkeleton(
     const c = chapters[i];
     if (c.moments.length < 2) continue;
     const ids = new Set(c.moments.flatMap((m) => m.photo_ids));
-    c.moments = [momentFor(c.photos.filter((p) => ids.has(p.id)), heroScores)];
+    const variety: NnVariety = {
+      types: chapters.flatMap((o) =>
+        o === c ? [] : o.moments.map((m) => m.type)
+      ),
+      why: [],
+    };
+    c.moments = [
+      momentFor(c.photos.filter((p) => ids.has(p.id)), heroScores, variety),
+    ];
+    c.momentWhy = variety.why.map((w) =>
+      `two moments as one, for length: ${w}`
+    );
     merges--;
   }
   return chapters;
@@ -246,6 +268,7 @@ export const NN_VARY_PHOTOS: [number, number] = [3, 4];
 export function varyChapter(
   chapter: NnSkeletonChapter,
   heroScores: Readonly<Record<string, number>> = {},
+  variety?: NnVariety,
 ): void {
   const n = chapter.card.length;
   if (
@@ -254,7 +277,7 @@ export function varyChapter(
   ) return;
   const pool = chapter.photos.filter((p) => chapter.card.includes(p.id));
   chapter.card = pool.slice(0, n - 2).map((p) => p.id);
-  chapter.moments = [momentFor(pool.slice(n - 2), heroScores)];
+  chapter.moments = [momentFor(pool.slice(n - 2), heroScores, variety)];
 }
 
 // The card photos whose captions its zooms show (#446), as the app picks
@@ -491,7 +514,7 @@ export function buildNeonSlots(
     for (const p of chapter.photos) {
       const t = p.caption &&
         titleText(p.caption, MAX_NN_TITLE_CHARS, language, names, false);
-      if (!t || hasVerb(t)) continue;
+      if (!t || notAName(t)) continue;
       titles.push({
         id: `c:${p.id}`,
         text: t,
@@ -536,7 +559,7 @@ export function buildNeonSlots(
     // "AMF"), never "Amsterdam".
     const latinWord = language === "ru" &&
       /^\p{Script=Latin}+$/u.test(h ?? "");
-    return h && !hasVerb(h) && !/^\d+$/u.test(h) &&
+    return h && !notAName(h) && !/^\d+$/u.test(h) &&
         (!latinWord || /^\p{Lu}{2,5}$/u.test(h)) &&
         // A first name alone is no headline ("Петр").
         !FIRST_NAMES.has(norm(h))

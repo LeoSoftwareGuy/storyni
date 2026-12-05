@@ -6,6 +6,7 @@ import {
 } from "https://deno.land/std@0.224.0/assert/mod.ts";
 import { dealChapter, momentFor } from "./neon_night.ts";
 import { buildNeonNightContent } from "./neon_film.ts";
+import { buildNeonSkeleton, fullShape } from "./neon_slots.ts";
 import { directorTripData } from "./director_fixtures.ts";
 import type { TripData } from "./gather.ts";
 
@@ -246,4 +247,32 @@ Deno.test("a full moment keeps its best photos: the heart gets the lowest-rated 
   );
   // Without scores: an even spread, as before.
   assertEquals(momentFor(photos).photo_ids.length, 6);
+});
+
+// --- Variety first (#503) ---
+
+Deno.test("Neon: chapters whose moments fit a burst or a split take each before repeating (#503)", () => {
+  // Three nights: a card of 4, then 3 photos a minute apart — a burst or a
+  // split alike.
+  const photos = [10, 11, 12].flatMap((d) => [
+    ...run(`c${d}-`, `2026-10-${d}T20:00:00Z`, 4, 30),
+    ...run(`m${d}-`, `2026-10-${d}T22:30:00Z`, 3, 1),
+  ]);
+  const tripData = {
+    ...directorTripData(),
+    photos,
+    notes: [],
+    quests: [],
+  } as TripData;
+  const chapters = buildNeonSkeleton(tripData, {}, fullShape(false));
+  const types = chapters.flatMap((c) => c.moments.map((m) => m.type));
+  assertEquals(types, ["burst", "split", "burst"]);
+  assert(chapters[1].momentWhy![0].includes("fits burst/split"));
+  // A moment hours apart is a split only: the content limit holds.
+  const variety = { types: ["split"], why: [] as string[] };
+  assertEquals(
+    momentFor(run("x", "2026-10-10T20:00:00Z", 3, 60), {}, variety).type,
+    "split",
+  );
+  assertEquals(variety.why, ["only split fits"]);
 });

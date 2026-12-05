@@ -291,6 +291,10 @@ void main() {
           {'rule': 'Total ≤ 75 s', 'ok': true},
           {'rule': 'Note page at most once', 'ok': false, 'note': '2 notes'},
         ],
+        'scene_variety': [
+          'specimen · day 2: fits specimen/filmstrip (used: specimen 0, '
+              'filmstrip 0) → specimen: not used yet',
+        ],
       })!;
       expect(report.template, 'field_notes');
       expect(report.filmSource, 'director');
@@ -307,12 +311,14 @@ void main() {
         '✓ Total ≤ 75 s',
         '✗ Note page at most once — 2 notes',
       ]);
+      expect(report.sceneVariety.single, startsWith('specimen · day 2'));
 
       final other = FilmDirectorReportModel.fromJson({'status': 'fallback'})!;
       expect(other.fnSlots, isEmpty);
       expect(other.fnShownPhotos, isNull);
       expect(other.fnVariant, isNull);
       expect(other.fnChecks, isEmpty);
+      expect(other.sceneVariety, isEmpty);
     });
 
     test('is null when the director never ran', () {

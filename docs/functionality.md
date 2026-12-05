@@ -607,6 +607,30 @@ set. Mockup copy showing other numbers is adjusted at implementation.
   shows a line besides the note page — on its clothesline, campfire, or
   written under a hero whose photo has no caption — unless every line of
   its notes already plays.
+- **Variety first, every film (#503, after Thorofare again):** where a
+  group of photos fits several scene types, the film plays the one it has
+  used least so far, so it shows each fitting type once before repeating
+  one (ties: the film's own preference; never the same type twice in a
+  row while another fits; each type's own limits still apply). Field
+  Notes: a day of 4–6 lone photos spread over the day is a clothesline, a
+  picnic blanket or a film strip alike; an hour of 4+ photos a blanket or
+  a strip; the day's loose photos strips or boards; a strong water or
+  mountain shot a lake hero or a hero. Neon Night: 3–4 photos within
+  2 min a burst or a split. Golden Vows: a page of prints A (wide first),
+  C (wide last) or B (tall first). Sky Story: a page between the first
+  and the last taped (2+ photos besides its hero) or a fan. Last Round: a
+  middle chapter's card the wall of shame (4+ photos) or a chalkboard;
+  the moment that breaks a run of cards taped prints or a pile. Thorofare
+  now plays a clothesline, a blanket and a strip, 15 / 15 photos.
+  **A hero's line belongs to its photo:** its own note, else one written
+  within 90 min of it — and a line naming a part of the day ("Sunset that
+  evening…") goes only under a photo from that part, else nowhere. The
+  rule drops the line, never the scene: the hero still plays, with its
+  caption, else its time and place.
+  **Titles are names** in every film: no verb fragment ("found a way
+  through") and no exclamation ("Wow"). The Plan inspector lists, per
+  scene, which types fitted and why this one ("Scene variety"; Sky Story
+  per page).
 - **Golden Vows: code cuts, the director picks (#458, as Neon's #454):**
   code makes the album — one chapter per day (a long day in parts at its
   2 h breaks), at most 4, never dropped (a day too small for 3 prints

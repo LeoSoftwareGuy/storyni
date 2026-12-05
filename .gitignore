@@ -49,3 +49,6 @@ app.*.map.json
 docs/design/sky-story/*.mp4
 # Golden Vows reference film (#346): 23 MB, kept local; the stills are committed
 docs/design/golden-vows/*.mp4
+# The real Thorofare memory (#503): its text is someone else's trip report —
+# exported for local runs only, never committed.
+supabase/functions/generate_wrap_up/fixtures/thorofare*.json

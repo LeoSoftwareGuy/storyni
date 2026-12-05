@@ -612,11 +612,7 @@
       "hike-30"
      ],
      "tod": "morning",
-     "beats": 8,
-     "line": {
-      "note_id": "hike-note-6",
-      "text": "Wind at the pass took my hat and my breath."
-     }
+     "beats": 4
     },
     {
      "type": "note",
@@ -736,7 +732,7 @@
     "hike-34": 3.64,
     "hike-35": 4.12
    },
-   "seconds": 71.25
+   "seconds": 68.75
   },
   "photos": [
    {
@@ -1164,7 +1160,7 @@
       "road-12"
      ],
      "tod": "noon",
-     "beats": 7,
+     "beats": 8,
      "title": null,
      "line": {
       "note_id": "road-note-1",
@@ -1193,17 +1189,22 @@
      }
     },
     {
+     "type": "hero",
+     "group": 1,
+     "photo_ids": [
+      "road-15"
+     ],
+     "tod": "noon",
+     "beats": 6
+    },
+    {
      "type": "lake",
      "group": 1,
      "photo_ids": [
       "road-21"
      ],
      "tod": "morning",
-     "beats": 10,
-     "line": {
-      "note_id": "road-note-3",
-      "text": "Серпантин, туман, коровы на дороге — и абсолютное счастье."
-     }
+     "beats": 5
     },
     {
      "type": "roll",
@@ -1215,7 +1216,7 @@
       "road-7",
       "road-8",
       "road-10",
-      "road-15",
+      "road-13",
       "road-17",
       "road-23",
       "road-24",
@@ -1244,7 +1245,7 @@
       "road-36"
      ],
      "tod": "noon",
-     "beats": 8,
+     "beats": 11,
      "title": null,
      "line": {
       "note_id": "road-note-6",
@@ -1280,11 +1281,7 @@
       "road-37"
      ],
      "tod": "morning",
-     "beats": 9,
-     "line": {
-      "note_id": "road-note-10",
-      "text": "Каньон Мартвили — бирюза, которую не передать фото."
-     }
+     "beats": 4
     },
     {
      "type": "daytrans",

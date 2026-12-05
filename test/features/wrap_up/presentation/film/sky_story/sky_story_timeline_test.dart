@@ -55,15 +55,17 @@ void main() {
       SkyPageLayout.taped,
       SkyPageLayout.flyOut,
     ]);
-    // Page 2 has one photo besides its hero: a fan, not taped.
+    // Page 2 has one photo besides its hero: a fan, not taped; page 3
+    // then takes the layout not used yet (#503), page 4 not the one before.
     final sparse = _story([3, 1, 3, 2, 0]);
     expect(sparse.layouts, [
       SkyPageLayout.fan,
       SkyPageLayout.fan,
-      SkyPageLayout.fan,
       SkyPageLayout.taped,
+      SkyPageLayout.fan,
       SkyPageLayout.flyOut,
     ]);
+    expect(sparse.layoutWhy[2], contains('fits taped/fan'));
     expect(_specLayouts(sparse), sparse.layouts);
   });
 

@@ -31,7 +31,9 @@ void main() {
     test("the examples play at the server's length (spec §9)", () {
       const seconds = {
         'fishing': 52.5,
-        'hike': 71.25,
+        // #503: its hero's line was written hours from the photo — the
+        // hero plays without it.
+        'hike': 68.75,
         'roadtrip': 75,
         'one_day': 46.25,
         'quiet': 46.25,
@@ -125,7 +127,8 @@ void main() {
     });
 
     test("a hero's line counts like a caption (#500)", () {
-      final story = FnExamples.hike;
+      // #503: a hero's line belongs to its photo; fishing keeps one.
+      final story = FnExamples.fishing;
       final lined = story.scenes.firstWhere(
         (s) =>
             (s.type == WrapUpFnSceneType.hero ||

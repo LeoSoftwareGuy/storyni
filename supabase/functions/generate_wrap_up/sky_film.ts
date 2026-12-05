@@ -13,6 +13,7 @@
 //   page's last line — the last page first.
 // Never a day, a caption or the memory's name.
 
+import { pickVaried } from "./scene_variety.ts";
 import type { TripData } from "./gather.ts";
 import type { WrapUpLanguage } from "./language.ts";
 import { decorativePhotos } from "./decorative.ts";
@@ -100,7 +101,25 @@ const MIN_TAPED_EXTRAS = 2;
 
 type Layout = "fan" | "taped" | "flyOut";
 
-// SkyPageLayout.forPage.
+// Every page's layout, as SkyPageLayout.forPages (#503): the first a fan,
+// the last flies out; a page between takes the less used of taped (it
+// needs MIN_TAPED_EXTRAS photos besides its hero) and fan, never the one
+// before it while the other fits — taped on a tie.
+export function skyLayouts(extras: readonly number[]): Layout[] {
+  const out: Layout[] = [];
+  extras.forEach((n, i) => {
+    if (i === 0) out.push("fan");
+    else if (i === extras.length - 1) out.push("flyOut");
+    else {
+      const fits: Layout[] = n >= MIN_TAPED_EXTRAS ? ["taped", "fan"] : ["fan"];
+      out.push(pickVaried(fits, out, out[i - 1]).type);
+    }
+  });
+  return out;
+}
+
+// A page's layout by its place alone: only the first (fan) and the last
+// (flyOut) are certain; see skyLayouts.
 export function skyLayout(i: number, count: number, extras: number): Layout {
   const layout: Layout = i === 0
     ? "fan"
@@ -155,9 +174,8 @@ export function skySecondsAt(
 ): number {
   const count = pages.length;
   if (count === 0) return 0;
-  const mins = pages.map((p, i) =>
-    readingOf(p, skyLayout(i, count, p.extras), i === count - 1)
-  );
+  const layouts = skyLayouts(pages.map((p) => p.extras));
+  const mins = pages.map((p, i) => readingOf(p, layouts[i], i === count - 1));
   let fixed = OPENING + GATHER + OUTRO;
   for (let i = 0; i < count; i++) {
     fixed += i === 0

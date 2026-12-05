@@ -45,6 +45,7 @@ import {
   fnHoldsLine,
   fnLanguage,
   fnNoteGroups,
+  fnNoteScenes,
   type FnSlot,
   type FnSlotResult,
   fnUnshownNotes,
@@ -194,6 +195,9 @@ export interface FieldNotesFilm {
   variant: { variant: "route" | "camp"; reason: string };
   // The spec's rule checks (the prototype's list).
   checks: FnCheck[];
+  // Per moment scene: which types fitted its photos and why this one
+  // (#503).
+  variety: string[];
   seconds: number;
   limit_seconds: number;
 }
@@ -213,6 +217,13 @@ interface WorkScene extends FnSkeletonScene {
   // The slots whose words it shows.
   slots: string[];
   stretched?: number;
+  // Its type as the cut chose it (#503), before the rhythm and length
+  // rules.
+  chosenType?: FnSceneType;
+  // A hero that would hold its day's line but for the line rule (#503):
+  // the trims keep it as if it did — the rule drops the line, not the
+  // scene.
+  heldLine?: boolean;
 }
 
 const NO_PRIORITY = new Set<FnSceneType>([
@@ -262,12 +273,26 @@ export function fieldNotesFilm(
     return c?.note_id ? { note_id: c.note_id, text: c.text } : null;
   };
 
+  // Scenes a note's line would go to but for the line rule (#503).
+  const loose = new Set(
+    [...fnNoteScenes(tripData, skeleton, false).values()].filter((
+      i,
+    ): i is number => i !== null),
+  );
+
   // The skeleton's scenes with their words.
   let ch = 0;
   let cf = 0;
   let h = 0;
   let list: WorkScene[] = skeleton.scenes.map((s) => {
-    const w: WorkScene = { ...s, beats: 0, title: null, line: null, slots: [] };
+    const w: WorkScene = {
+      ...s,
+      beats: 0,
+      title: null,
+      line: null,
+      slots: [],
+      chosenType: s.type,
+    };
     if (s.type === "daytrans") {
       const slot = `d${s.group + 1}.title`;
       w.title = wordOf(slot)?.text ?? null;
@@ -287,6 +312,11 @@ export function fieldNotesFilm(
       w.slots = [`${name}.line`];
     }
     return w;
+  });
+  skeleton.scenes.forEach((s, i) => {
+    if (fnHoldsLine(s) && !list[i].line && loose.has(i)) {
+      list[i].heldLine = true;
+    }
   });
 
   const trims: string[] = [];
@@ -584,10 +614,11 @@ export function fieldNotesFilm(
     !list.some((x) =>
       x !== roll && x.type !== "finale" && x.photos.includes(p)
     );
+  const lined = (s: WorkScene) => !!s.line || !!s.heldLine;
   const soleLine = (s: WorkScene) =>
-    s.type !== "note" && !!s.line &&
+    s.type !== "note" && lined(s) &&
     !list.some((x) =>
-      x !== s && x.type !== "note" && x.group === s.group && !!x.line
+      x !== s && x.type !== "note" && x.group === s.group && lined(x)
     );
   while (total(list) > limit + 1e-9) {
     const prioritized = (s: WorkScene) => FN_PRIORITY[s.type] !== undefined;
@@ -807,6 +838,7 @@ export function fieldNotesFilm(
     unlisted: fnUnshownNotes(tripData, skeleton, slots, shownNotes),
     variant: { variant: skeleton.variant, reason: skeleton.variant_reason },
     checks,
+    variety: fnVariety(list),
     seconds,
     limit_seconds: limit,
   };
@@ -1081,4 +1113,29 @@ function fnChecks(
     });
   }
   return out;
+}
+
+const MOMENTS = new Set<FnSceneType>([
+  "chapter",
+  "specimen",
+  "filmstrip",
+  "campfire",
+  "hero",
+  "lake",
+]);
+
+// "specimen · day 2: fits chapter/specimen/filmstrip … → specimen: not
+// used yet" for every moment scene, in film order (#503, Plan inspector).
+export function fnVariety(list: readonly WorkScene[]): string[] {
+  return list.filter((s) => MOMENTS.has(s.type)).map((s) => {
+    const at = `${s.type} · day ${s.group + 1}`;
+    const why = s.why ??
+      (s.lineKeep
+        ? "a hero for its day's note line"
+        : "made by the rhythm or length rules");
+    const changed = s.chosenType && s.chosenType !== s.type
+      ? ` — was ${s.chosenType}, changed by the rhythm or length rules`
+      : "";
+    return `${at}: ${why}${changed}`;
+  });
 }

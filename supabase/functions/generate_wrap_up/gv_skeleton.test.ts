@@ -2,7 +2,7 @@ import {
   assert,
   assertEquals,
 } from "https://deno.land/std@0.224.0/assert/mod.ts";
-import { buildGvSkeleton, gvOccasionOf } from "./gv_skeleton.ts";
+import { buildGvSkeleton, gvOccasionOf, gvVariety } from "./gv_skeleton.ts";
 import { gvHeroScores, gvMemory } from "./gv_fixtures.ts";
 import type { TripData } from "./gather.ts";
 import {
@@ -171,4 +171,32 @@ Deno.test("the occasion and the word that set it", () => {
   const other = gvMemory();
   other.notes[0].content = "Took the dog to the groomer.";
   assertEquals(gvOccasionOf(other).occasion, "romance");
+});
+
+// --- Variety first (#503) ---
+
+Deno.test("Golden Vows: pages of prints take each fitting layout before repeating (#503)", () => {
+  const data = daysMemory(4, 6);
+  const layouts = (o: Record<string, string>) =>
+    buildGvSkeleton(data, {}, o).chapters.flatMap((c) =>
+      c.pages.map((p) => p.layout)
+    ).filter((l) => l !== "B2");
+  // Unknown shapes fit A, B and C: each once before any repeats.
+  const unknown = layouts({});
+  assertEquals(
+    new Set(unknown.slice(0, 3)).size,
+    Math.min(3, unknown.length),
+    unknown.join(","),
+  );
+  // Every print wide: A (wide first) and C (wide last) both fit, B never;
+  // they take turns.
+  const wide = Object.fromEntries(data.photos.map((p) => [p.id, "landscape"]));
+  const all = layouts(wide);
+  assert(all.length >= 2, all.join(","));
+  assert(!all.includes("B"), all.join(","));
+  all.forEach((l, i) => {
+    if (i > 0) assert(l !== all[i - 1], all.join(","));
+  });
+  const s = buildGvSkeleton(data, {}, wide);
+  assert(gvVariety(s).some((v) => v.includes("fits A/C")), gvVariety(s)[0]);
 });
