@@ -18,6 +18,7 @@ import '../../domain/entities/film_director_report.dart';
 import '../../domain/entities/film_plan_inspection.dart';
 import '../controllers/wrap_up_controller.dart';
 import '../controllers/wrap_up_state.dart';
+import '../film/field_notes/fn_track.dart';
 import '../film/film_storyboard.dart';
 import '../film/golden_vows/golden_vows_timeline.dart';
 import '../../domain/entities/wrap_up_neon_night.dart';
@@ -156,7 +157,11 @@ String? filmStoryboardFor(WrapUpState state) {
     ),
     (_, final nn?) => FilmStoryboard.neonNight(nn, memory: nn.title),
     _ => switch (state.fieldNotes) {
-      final fn? => FilmStoryboard.fieldNotes(fn, memory: fn.title),
+      final fn? => FilmStoryboard.fieldNotes(
+        fn,
+        memory: fn.title,
+        beat: FnTrack.beat,
+      ),
       null => null,
     },
   };

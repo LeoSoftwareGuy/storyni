@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../film/field_notes/field_notes_canvas.dart';
 import '../film/field_notes/fn_examples.dart';
 import '../film/field_notes/fn_placeholder_photo.dart';
+import '../film/field_notes/fn_track.dart';
 import '../film/film_storyboard.dart';
 
 /// Debug builds only (#494): plays the Field Notes film full screen on the
@@ -11,8 +12,8 @@ import '../film/film_storyboard.dart';
 /// (`fn_examples.json`) — with placeholder photos. The example button
 /// cycles them (the fishing weekend at camp, the 4-day hike, the Georgian
 /// road trip in Russian, one day, a quiet 15 photos). It starts still when
-/// the phone reduces motion; "Still"/"Full" overrides that. The film has
-/// no music yet: it plays silent on its 96 bpm clock. The list button
+/// the phone reduces motion; "Still"/"Full" overrides that. It plays with
+/// its music, on the track's clock (99 bpm). The list button
 /// copies the example's storyboard. Reached from the Plan inspector; never
 /// routed in release.
 class FieldNotesPreviewPage extends StatefulWidget {
@@ -34,7 +35,11 @@ class _FieldNotesPreviewPageState extends State<FieldNotesPreviewPage> {
     final story = FnExamples.byName(_name);
     await Clipboard.setData(
       ClipboardData(
-        text: FilmStoryboard.fieldNotes(story, memory: story.title),
+        text: FilmStoryboard.fieldNotes(
+          story,
+          memory: story.title,
+          beat: FnTrack.beat,
+        ),
       ),
     );
     messenger.showSnackBar(const SnackBar(content: Text('Storyboard copied')));
@@ -57,6 +62,8 @@ class _FieldNotesPreviewPageState extends State<FieldNotesPreviewPage> {
                 orientationOf: FnExamples.orientationOf,
               ),
               reduced: reduced,
+              beat: FnTrack.beat,
+              music: FnTrack.player,
             ),
           ),
           SafeArea(

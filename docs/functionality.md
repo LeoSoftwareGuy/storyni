@@ -588,7 +588,10 @@ set. Mockup copy showing other numbers is adjusted at implementation.
   time, then the untimed ones in the user's order. Held on the player's clock to min(75 s,
   40 s + 0.9 s a photo), and at least 46 s up to 20 photos (`FnFit`).
   Reduce motion (the phone's) holds the camera, sway and drift still.
-  Silent for now (its track comes later). The Plan inspector copies its
+  Music: "Folk Hip Hop" (vibehorn, 99 bpm) as one continuous cut from
+  its first downbeat; the film runs on the track's beat (the server's cut
+  plays as sent, every scene ~3 % quicker), speaker button in the
+  controls. The Plan inspector copies its
   storyboard and previews the design's example memories.
 - **Golden Vows: code cuts, the director picks (#458, as Neon's #454):**
   code makes the album — one chapter per day (a long day in parts at its
