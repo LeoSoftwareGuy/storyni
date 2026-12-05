@@ -606,18 +606,13 @@
      "title": "At the top of the pass"
     },
     {
-     "type": "filmstrip",
+     "type": "hero",
      "group": 3,
      "photo_ids": [
-      "hike-28",
-      "hike-29",
-      "hike-30",
-      "hike-32",
-      "hike-33",
-      "hike-35"
+      "hike-30"
      ],
      "tod": "morning",
-     "beats": 6
+     "beats": 4
     },
     {
      "type": "note",
@@ -633,17 +628,18 @@
      }
     },
     {
-     "type": "hero",
+     "type": "filmstrip",
      "group": 3,
      "photo_ids": [
-      "hike-34"
+      "hike-28",
+      "hike-29",
+      "hike-32",
+      "hike-33",
+      "hike-34",
+      "hike-35"
      ],
      "tod": "noon",
-     "beats": 8,
-     "line": {
-      "note_id": "hike-note-6",
-      "text": "Wind at the pass took my hat and my breath."
-     }
+     "beats": 6
     },
     {
      "type": "finale",
@@ -736,7 +732,7 @@
     "hike-34": 3.64,
     "hike-35": 4.12
    },
-   "seconds": 71.25
+   "seconds": 68.75
   },
   "photos": [
    {
@@ -1202,6 +1198,35 @@
      "beats": 6
     },
     {
+     "type": "lake",
+     "group": 1,
+     "photo_ids": [
+      "road-21"
+     ],
+     "tod": "morning",
+     "beats": 5
+    },
+    {
+     "type": "roll",
+     "group": null,
+     "photo_ids": [
+      "road-2",
+      "road-3",
+      "road-6",
+      "road-7",
+      "road-8",
+      "road-10",
+      "road-13",
+      "road-17",
+      "road-23",
+      "road-24",
+      "road-27",
+      "road-29"
+     ],
+     "tod": "noon",
+     "beats": 6
+    },
+    {
      "type": "daytrans",
      "group": 2,
      "photo_ids": [],
@@ -1242,26 +1267,6 @@
      "must": true
     },
     {
-     "type": "roll",
-     "group": null,
-     "photo_ids": [
-      "road-2",
-      "road-3",
-      "road-7",
-      "road-8",
-      "road-13",
-      "road-14",
-      "road-18",
-      "road-19",
-      "road-27",
-      "road-29",
-      "road-41",
-      "road-47"
-     ],
-     "tod": "noon",
-     "beats": 6
-    },
-    {
      "type": "daytrans",
      "group": 3,
      "photo_ids": [],
@@ -1273,14 +1278,10 @@
      "type": "hero",
      "group": 3,
      "photo_ids": [
-      "road-40"
+      "road-37"
      ],
-     "tod": "noon",
-     "beats": 8,
-     "line": {
-      "note_id": "road-note-9",
-      "text": "Kutaisi market, bought too many spices again."
-     }
+     "tod": "morning",
+     "beats": 4
     },
     {
      "type": "daytrans",
@@ -1473,7 +1474,7 @@
     "road-59": 3,
     "road-60": 4.12
    },
-   "seconds": 74.38
+   "seconds": 75
   },
   "photos": [
    {

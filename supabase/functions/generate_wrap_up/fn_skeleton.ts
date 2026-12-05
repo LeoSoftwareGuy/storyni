@@ -32,14 +32,7 @@ import { localMs } from "./time_zones.ts";
 import { tripLogicalDays } from "./logical_day.ts";
 import { sortPhotosChronologically } from "./assemble.ts";
 import { timeOf } from "./neon_night.ts";
-import {
-  lineFitsHour,
-  norm,
-  noteAnchors,
-  noteBelongsToPhoto,
-  photoRank,
-  placeOf,
-} from "./film_slots.ts";
+import { norm, noteAnchors, photoRank, placeOf } from "./film_slots.ts";
 import { groupDaysEvenly } from "./sky_skeleton.ts";
 import { dayNumberOf } from "./sky_story.ts";
 import { fnHoldsLine, fnNoteGroups } from "./fn_slots.ts";
@@ -851,12 +844,9 @@ export function buildFnSkeleton(
         noteGroups.get(n.id!) === gi
       );
       const own = dayNotes.flatMap((n) => [n.photo_id, anchorsAll.get(n.id!)]);
-      // Only a photo a note of the day belongs to, at a time of day its
-      // words allow (#503): else the line has nowhere to go.
-      const belongs = (p: Photo) =>
-        dayNotes.some((n) =>
-          noteBelongsToPhoto(n, p) && lineFitsHour(n.content, hour(p))
-        );
+      // The hero is chosen as before; the line rule (#503: a note on its
+      // photo or written within 90 min, at a part of the day its words
+      // allow) drops the line in fn_slots.ts, never the scene.
       // From the day's photos no scene shows, a strip of 3+ or a board of
       // 5+ (never the blanket below 5).
       const spare = (s: FnSkeletonScene) =>
@@ -867,7 +857,7 @@ export function buildFnSkeleton(
         ...local.filter(spare).flatMap((s) =>
           s.photos.map((p) => ({ s: s as FnSkeletonScene | null, p }))
         ),
-      ].filter((o) => !o.p.caption?.trim() && belongs(o.p)).sort((a, b) =>
+      ].filter((o) => !o.p.caption?.trim()).sort((a, b) =>
         Number(own.includes(b.p.id)) - Number(own.includes(a.p.id)) ||
         Number(a.s !== null) - Number(b.s !== null) || byRank(a.p, b.p)
       );

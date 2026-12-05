@@ -481,6 +481,41 @@ Deno.test("the real Thorofare: clothesline, blanket and film strip; 15 / 15; no 
   assert(day2?.includes("fits chapter") || day2?.includes("fits specimen"));
 });
 
+Deno.test("the line rule drops the line, never the scene: the road trip keeps its 6 scene types (#503)", () => {
+  const ex = roadtrip();
+  const f = film(ex);
+  const scenes = f.content!.scenes;
+  const moments = new Set(
+    scenes.map((s) => s.type).filter((t) =>
+      ["chapter", "specimen", "filmstrip", "campfire", "hero", "lake"]
+        .includes(t)
+    ),
+  );
+  assertEquals(moments.size, 6, [...moments].join(","));
+  assertEquals(f.seconds, 75);
+  // Its lake hero's note was written the day before: no line, still there
+  // — the app writes the photo's time (and place) under it instead.
+  const photos = new Map(ex.tripData.photos.map((p) => [p.id, p]));
+  const lake = scenes.find((s) => s.type === "lake")!;
+  assertEquals(lake.line ?? null, null);
+  assert(!photos.get(lake.photo_ids[0])!.caption);
+  // Every hero line that does show belongs to its photo.
+  for (const s of scenes) {
+    if ((s.type === "hero" || s.type === "lake") && s.line) {
+      const p = photos.get(s.photo_ids[0])!;
+      const n = ex.tripData.notes.find((x) => x.id === s.line!.note_id)!;
+      const gap = Math.abs(Date.parse(n.taken_at!) - Date.parse(p.taken_at!));
+      assert(n.photo_id === p.id || gap <= 90 * 60_000, s.line.text);
+    }
+  }
+  // The real Thorofare's day 2: the 10:00 hero plays, without the sunset
+  // line.
+  const thor = film(thorofareReal()).content!.scenes;
+  const day2 = thor.filter((s) => s.group === 1 && s.type === "hero");
+  assertEquals(day2.length, 1);
+  assertEquals(day2[0].line ?? null, null);
+});
+
 Deno.test("titles are names: no verb fragment, no interjection (#503)", () => {
   for (const bad of ["found a way through", "Wow", "Wow!", "Oh wow", "Ура!"]) {
     assert(notAName(bad), bad);

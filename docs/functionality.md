@@ -624,7 +624,9 @@ set. Mockup copy showing other numbers is adjusted at implementation.
   now plays a clothesline, a blanket and a strip, 15 / 15 photos.
   **A hero's line belongs to its photo:** its own note, else one written
   within 90 min of it — and a line naming a part of the day ("Sunset that
-  evening…") goes only under a photo from that part, else nowhere.
+  evening…") goes only under a photo from that part, else nowhere. The
+  rule drops the line, never the scene: the hero still plays, with its
+  caption, else its time and place.
   **Titles are names** in every film: no verb fragment ("found a way
   through") and no exclamation ("Wow"). The Plan inspector lists, per
   scene, which types fitted and why this one ("Scene variety"; Sky Story

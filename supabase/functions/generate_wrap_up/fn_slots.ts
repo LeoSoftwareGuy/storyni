@@ -188,6 +188,9 @@ function lineScenes(
 export function fnNoteScenes(
   tripData: TripData,
   skeleton: FnSkeleton,
+  // false: as before the line rule (#503) — what the cut is decided on,
+  // so the rule drops a line, never a scene.
+  strict = true,
 ): Map<string, number | null> {
   const groups = fnNoteGroups(tripData, skeleton);
   const out = new Map<string, number | null>();
@@ -198,7 +201,9 @@ export function fnNoteScenes(
     // it was written within 90 minutes of.
     const scenes =
       (g === null || g === undefined ? [] : lineScenes(skeleton, g))
-        .filter((s) => !s.single || noteBelongsToPhoto(n, s.photos[0]));
+        .filter((s) =>
+          !strict || !s.single || noteBelongsToPhoto(n, s.photos[0])
+        );
     out.set(
       n.id,
       scenes.length === 0

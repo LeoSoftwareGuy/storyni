@@ -599,7 +599,9 @@ Post-MVP: `video_path`, `video_status`.
   (`fnVariety`, `nnVariety`, `gvVariety`; Plan inspector). Field Notes:
   a hero's line only from a note on its photo or written within
   `SCENE_NEAR_MINUTES` of it (`noteBelongsToPhoto`), and never one naming
-  another part of the day (`lineFitsHour`). Titles in every film pass
+  another part of the day (`lineFitsHour`) — the line goes, the hero
+  stays: the cut and the trims are decided as before the rule
+  (`fnNoteScenes(…, strict = false)`, `heldLine`). Titles in every film pass
   `notAName` (`hasVerb` now knows common irregular pasts outside a
   title-case name; `isInterjection`). `DIRECTOR_VERSION` unchanged: stored
   picks re-apply by id.

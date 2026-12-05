@@ -45,6 +45,7 @@ import {
   fnHoldsLine,
   fnLanguage,
   fnNoteGroups,
+  fnNoteScenes,
   type FnSlot,
   type FnSlotResult,
   fnUnshownNotes,
@@ -219,6 +220,10 @@ interface WorkScene extends FnSkeletonScene {
   // Its type as the cut chose it (#503), before the rhythm and length
   // rules.
   chosenType?: FnSceneType;
+  // A hero that would hold its day's line but for the line rule (#503):
+  // the trims keep it as if it did — the rule drops the line, not the
+  // scene.
+  heldLine?: boolean;
 }
 
 const NO_PRIORITY = new Set<FnSceneType>([
@@ -268,6 +273,13 @@ export function fieldNotesFilm(
     return c?.note_id ? { note_id: c.note_id, text: c.text } : null;
   };
 
+  // Scenes a note's line would go to but for the line rule (#503).
+  const loose = new Set(
+    [...fnNoteScenes(tripData, skeleton, false).values()].filter((
+      i,
+    ): i is number => i !== null),
+  );
+
   // The skeleton's scenes with their words.
   let ch = 0;
   let cf = 0;
@@ -300,6 +312,11 @@ export function fieldNotesFilm(
       w.slots = [`${name}.line`];
     }
     return w;
+  });
+  skeleton.scenes.forEach((s, i) => {
+    if (fnHoldsLine(s) && !list[i].line && loose.has(i)) {
+      list[i].heldLine = true;
+    }
   });
 
   const trims: string[] = [];
@@ -597,10 +614,11 @@ export function fieldNotesFilm(
     !list.some((x) =>
       x !== roll && x.type !== "finale" && x.photos.includes(p)
     );
+  const lined = (s: WorkScene) => !!s.line || !!s.heldLine;
   const soleLine = (s: WorkScene) =>
-    s.type !== "note" && !!s.line &&
+    s.type !== "note" && lined(s) &&
     !list.some((x) =>
-      x !== s && x.type !== "note" && x.group === s.group && !!x.line
+      x !== s && x.type !== "note" && x.group === s.group && lined(x)
     );
   while (total(list) > limit + 1e-9) {
     const prioritized = (s: WorkScene) => FN_PRIORITY[s.type] !== undefined;
