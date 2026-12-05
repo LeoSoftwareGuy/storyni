@@ -1,5 +1,7 @@
 import 'package:equatable/equatable.dart';
 
+import '../scene_variety.dart';
+
 /// What one Sky Story film shows (#345): the opening title and one page per
 /// chapter. Raw data only; the copy is composed in the film's language at
 /// render time (`SkyStoryCopy`). Built from a wrap-up's `content.sky`
@@ -33,8 +35,18 @@ class SkyStory extends Equatable {
 
   /// How each page lays out its photos, in order.
   List<SkyPageLayout> get layouts => [
-    for (final (i, page) in pages.indexed)
-      SkyPageLayout.forPage(i, pages.length, extras: page.extras.length),
+    for (final p in SkyPageLayout.forPages([
+      for (final page in pages) page.extras.length,
+    ]))
+      p.type,
+  ];
+
+  /// Why each page has its layout (#503, Plan inspector).
+  List<String> get layoutWhy => [
+    for (final p in SkyPageLayout.forPages([
+      for (final page in pages) page.extras.length,
+    ]))
+      p.why,
   ];
 
   /// Every photo of the memory: the closing `{N} moments`.
@@ -193,4 +205,33 @@ enum SkyPageLayout {
   }
 
   static const minTapedExtras = 2;
+
+  /// Every page's layout for pages with [extras] photos around their
+  /// heroes (#503, variety first; `skyLayouts` on the server): the first a
+  /// fan, the last flies out; a page between takes the less used of taped
+  /// (with [minTapedExtras]) and fan, never the one before it while the
+  /// other fits — taped on a tie.
+  static List<VariedPick<SkyPageLayout>> forPages(List<int> extras) {
+    final out = <VariedPick<SkyPageLayout>>[];
+    for (final (i, n) in extras.indexed) {
+      if (i == 0) {
+        out.add((type: fan, fits: const [fan], why: 'the first page: a fan'));
+      } else if (i == extras.length - 1) {
+        out.add((
+          type: flyOut,
+          fits: const [flyOut],
+          why: 'the last page: fly-out',
+        ));
+      } else {
+        out.add(
+          SceneVariety.pick(
+            n >= minTapedExtras ? const [taped, fan] : const [fan],
+            [for (final p in out) p.type],
+            prev: out.last.type,
+          ),
+        );
+      }
+    }
+    return out;
+  }
 }

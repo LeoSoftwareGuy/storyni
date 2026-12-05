@@ -1,5 +1,7 @@
 import 'package:equatable/equatable.dart';
 
+import '../scene_variety.dart';
+
 /// One row of "Tonight's specials" (#476): a quest with a time, ticked if
 /// it was done.
 class LrSpecial extends Equatable {
@@ -318,16 +320,41 @@ class LastRoundStory extends Equatable {
   }
 
   /// The card look of chapter [i]: its own, else a chalkboard for the
-  /// first and the last chapter and the wall of shame between them on
-  /// every other chapter (the reference: board, wall, board). A wall needs
-  /// 4 photos to look like one.
-  LrCardKind cardKindOf(int i) {
-    final c = chapters[i];
-    if (c.kind case final kind?) return kind;
-    if (i == 0 || i == chapters.length - 1) return LrCardKind.chalkboard;
-    return i.isOdd && c.cardPhotos.length >= 4
-        ? LrCardKind.wall
-        : LrCardKind.chalkboard;
+  /// first and the last chapter (the reference: board, wall, board); a
+  /// chapter between takes the less used of the wall of shame (it needs 4
+  /// photos to look like one) and the chalkboard, never the card before
+  /// it while the other fits — the wall on a tie (#503, variety first).
+  LrCardKind cardKindOf(int i) => cardKinds[i].type;
+
+  /// Every chapter's card look, and why (#503, Plan inspector).
+  List<VariedPick<LrCardKind>> get cardKinds {
+    final out = <VariedPick<LrCardKind>>[];
+    for (final (i, c) in chapters.indexed) {
+      final shown = [for (final p in out) p.type];
+      if (c.kind case final kind?) {
+        out.add((type: kind, fits: [kind], why: 'its own look'));
+      } else if (i == 0 || i == chapters.length - 1) {
+        out.add((
+          type: LrCardKind.chalkboard,
+          fits: const [LrCardKind.chalkboard],
+          why: i == 0
+              ? 'the first chapter: a chalkboard'
+              : 'the last '
+                    'chapter: a chalkboard',
+        ));
+      } else {
+        out.add(
+          SceneVariety.pick(
+            c.cardPhotos.length >= 4
+                ? const [LrCardKind.wall, LrCardKind.chalkboard]
+                : const [LrCardKind.chalkboard],
+            shown,
+            prev: shown.last,
+          ),
+        );
+      }
+    }
+    return out;
   }
 
   /// [totals], or what the story itself has.

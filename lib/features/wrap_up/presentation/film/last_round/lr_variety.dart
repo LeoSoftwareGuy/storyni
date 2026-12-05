@@ -1,10 +1,12 @@
+import '../scene_variety.dart';
 import 'last_round_story.dart';
 import 'last_round_timeline.dart';
 
 /// Never 3 scenes of one kind in a row (#473, #476). The Note goes where
 /// it breaks a run up ([LastRoundTimeline.noteAfter]); when that's not
-/// enough, a card-alone chapter of 3+ photos plays as a card and taped
-/// prints of its last 2, the latest such chapter in a run first. The
+/// enough, a card-alone chapter of 3+ photos plays as a card and a moment
+/// of its last 2 — taped prints or a pile, the one the film has used less
+/// (#503, taped on a tie) — the latest such chapter in a run first. The
 /// content side should already have done this; the player makes sure.
 abstract final class LrVariety {
   static LastRoundStory vary(LastRoundStory story) {
@@ -49,6 +51,17 @@ abstract final class LrVariety {
     final c = s.chapters[i];
     final card = c.cardPhotos;
     if (card.length < 3 || c.moments.isNotEmpty) return null;
+    final last2 = card.sublist(card.length - 2);
+    final kind = SceneVariety.pick(
+      const [
+        LrMomentType.taped,
+        LrMomentType.pile,
+      ],
+      [
+        for (final other in s.chapters)
+          for (final m in other.moments) m.type,
+      ],
+    ).type;
     final chapter = LrChapter(
       title: c.title,
       from: c.from,
@@ -58,7 +71,7 @@ abstract final class LrVariety {
       line: c.line,
       kind: c.kind,
       zooms: c.zooms,
-      moments: [LrTaped(card.sublist(card.length - 2))],
+      moments: [kind == LrMomentType.pile ? LrPile(last2) : LrTaped(last2)],
     );
     return LastRoundStory(
       title: s.title,
