@@ -47,7 +47,7 @@ import {
   gvLanguage,
   pickGoldenVowsLinesTool,
 } from "./gv_slots.ts";
-import type { GvOccasionTrigger } from "./gv_skeleton.ts";
+import { type GvOccasionTrigger, gvVariety } from "./gv_skeleton.ts";
 import { parsePicks, type SlotPicks } from "./film_slots.ts";
 import {
   buildNeonPickInput,
@@ -57,7 +57,7 @@ import {
   type NnPicks,
   pickNeonLinesTool,
 } from "./neon_slots.ts";
-import { neonNightFilm, type NnSlotReport } from "./neon_film.ts";
+import { neonNightFilm, type NnSlotReport, nnVariety } from "./neon_film.ts";
 import { chosenTemplate, type FilmTemplate } from "./film_template.ts";
 import { fieldNotesFilm, type FnSlotReport } from "./fn_film.ts";
 import {
@@ -179,6 +179,9 @@ export interface DirectorRecord {
   fn_unlisted?: { note_id: string; text: string; reason: string }[];
   fn_variant?: { variant: "route" | "camp"; reason: string };
   fn_checks?: { rule: string; ok: boolean; note?: string }[];
+  // The played film's scene choices (#503, Plan inspector): per scene,
+  // which types fitted its photos and why this one.
+  scene_variety?: string[];
   // Before #433: which occasion film the plan call chose. Kept so older
   // records still read.
   special_film?: string | null;
@@ -463,6 +466,7 @@ export async function runDirector(
       record.fn_unlisted = played.unlisted;
       record.fn_variant = played.variant;
       record.fn_checks = played.checks;
+      record.scene_variety = played.variety;
       record.field_notes_source = outcome.picks ? "director" : "code";
       record.field_notes_repairs = outcome.picks
         ? pickRepairs(played.report)
@@ -493,6 +497,7 @@ export async function runDirector(
         ? { picks_version: 2, picks: outcome.picks }
         : null;
       record.neon_slots = played.report;
+      record.scene_variety = nnVariety(played.chapters);
       record.neon_night_source = outcome.picks ? "director" : "code";
       record.neon_night_repairs = outcome.picks
         ? pickRepairs(played.report)
@@ -530,6 +535,7 @@ export async function runDirector(
         ? { picks_version: 2, picks: outcome.picks }
         : null;
       record.gv_slots = played.report;
+      record.scene_variety = gvVariety(played.skeleton);
       record.gv_trims = played.trims;
       record.gv_shown = played.shown;
       record.gv_unlisted = played.unlisted;
