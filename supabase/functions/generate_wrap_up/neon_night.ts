@@ -9,6 +9,7 @@
 // What code fills in, never the AI: the plan rows (the user's quests with
 // times), every photo and its time, the totals, the signature.
 
+import { pickVaried } from "./scene_variety.ts";
 import { localMs } from "./time_zones.ts";
 import type { TripData } from "./gather.ts";
 import { sortPhotosChronologically, spreadEvenly } from "./assemble.ts";
@@ -466,9 +467,18 @@ export function timeOf(p: Photo): number {
 export function momentFor(
   photos: Photo[],
   heroScores: Readonly<Record<string, number>> = {},
+  // The film's moment types so far (#503): a type it fits and used less
+  // plays first; the pick and why are added.
+  variety?: NnVariety,
 ): ContentMoment {
   const room = NN_TIMELINE_ROOM;
   if (photos.length > NN_SCENE_PHOTOS[1]) {
+    variety?.types.push("timeline");
+    variety?.why.push(
+      `only timeline fits: ${photos.length} photos (a split or burst holds ${
+        NN_SCENE_PHOTOS[1]
+      })`,
+    );
     const spread = new Set(spreadEvenly(photos, room).map((p) => p.id));
     const rank = (p: Photo) =>
       (p.use_in_wrap_up === true ? 1000 : 0) +
@@ -486,12 +496,22 @@ export function momentFor(
     };
   }
   const spread = timeOf(photos[photos.length - 1]) - timeOf(photos[0]);
-  return {
-    // Hours apart but only 3–4 photos: a split too — a timeline of 3–4
-    // leaves its columns half empty (#390).
-    type: spread <= NN_BURST_SPREAD_MS ? "burst" : "split",
-    photo_ids: photos.map((p) => p.id),
-  };
+  // Hours apart but only 3–4 photos: a split — a timeline of 3–4 leaves
+  // its columns half empty (#390). Within NN_BURST_SPREAD_MS a burst fits
+  // too: the one the film has used less plays (#503), a burst on a tie.
+  const fits: ("burst" | "split")[] = spread <= NN_BURST_SPREAD_MS
+    ? ["burst", "split"]
+    : ["split"];
+  const pick = pickVaried(fits, variety?.types ?? []);
+  variety?.types.push(pick.type);
+  variety?.why.push(pick.why);
+  return { type: pick.type, photo_ids: photos.map((p) => p.id) };
+}
+
+// The moment types a Neon film has dealt so far, and why each (#503).
+export interface NnVariety {
+  types: string[];
+  why: string[];
 }
 
 // Where [photos] (time order) split into two runs: at the longest gap
@@ -526,6 +546,7 @@ export function dealChapter(
   chapter: DealtChapter,
   notePhoto: string | null,
   heroScores: Readonly<Record<string, number>> = {},
+  variety?: NnVariety,
 ): void {
   const photos = chapter.photos.filter((p) => p.id !== notePhoto);
   const pool = photos.length >= NN_SCENE_PHOTOS[0] ? photos : chapter.photos;
@@ -548,7 +569,7 @@ export function dealChapter(
   }
   if (n < MIN_NN_CARD_PHOTOS + NN_SCENE_PHOTOS[0]) {
     chapter.card = pool.slice(0, 3).map((p) => p.id);
-    chapter.moments = [momentFor(pool.slice(3), heroScores)];
+    chapter.moments = [momentFor(pool.slice(3), heroScores, variety)];
     return;
   }
   chapter.card = pool.slice(0, cardSize).map((p) => p.id);
@@ -556,11 +577,11 @@ export function dealChapter(
   if (rest.length >= NN_TWO_MOMENTS_FROM) {
     const at = splitAtGap(rest);
     chapter.moments = [
-      momentFor(rest.slice(0, at), heroScores),
-      momentFor(rest.slice(at), heroScores),
+      momentFor(rest.slice(0, at), heroScores, variety),
+      momentFor(rest.slice(at), heroScores, variety),
     ];
   } else {
-    chapter.moments = [momentFor(rest, heroScores)];
+    chapter.moments = [momentFor(rest, heroScores, variety)];
   }
 }
 

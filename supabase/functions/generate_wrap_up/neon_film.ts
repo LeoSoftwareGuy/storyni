@@ -335,3 +335,13 @@ export function buildNeonNightContent(
 ): NeonNightContent {
   return neonNightFilm(tripData, picks, heroScores).content;
 }
+
+// "ch2.m1 burst: fits burst/split (used: …) → burst: not used yet" for
+// every moment, in film order (#503, Plan inspector).
+export function nnVariety(chapters: readonly NnSkeletonChapter[]): string[] {
+  return chapters.flatMap((c, i) =>
+    c.moments.map((m, j) =>
+      `ch${i + 1}.m${j + 1} ${m.type}: ${c.momentWhy?.[j] ?? "dealt by code"}`
+    )
+  );
+}
