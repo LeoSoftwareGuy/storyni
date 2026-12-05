@@ -33,6 +33,7 @@ import type { ToolDefinition } from "./anthropic_tool.ts";
 import type { WrapUpLanguage } from "./language.ts";
 import {
   excerptScore,
+  isCleanClause,
   isDrugReference,
   isGeneric,
   isMeasurement,
@@ -248,7 +249,10 @@ export function buildFnSlots(
 
   const lineCandidates = (own: readonly Note[], max: number) => {
     const lines = own.flatMap((n) => linesOf(n, theme))
-      .filter((l) => [...l.text].length <= max);
+      .filter((l) => [...l.text].length <= max)
+      // A line opens a sentence or with a capital, never mid-sentence
+      // (#505: "found one of the more stunning night skies…").
+      .filter((l) => isCleanClause(l.text, l.opens));
     const specific = lines.some((l) => l.tier !== "generic");
     const candidates = lines.filter((l) => !specific || l.tier !== "generic")
       .map((l) => ({

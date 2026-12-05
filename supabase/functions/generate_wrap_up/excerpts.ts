@@ -16,10 +16,12 @@ function collapse(text: string): string {
 // [text]'s sentences, exactly as written: each ends at . ! ? … followed by
 // a space, or at a line break.
 export function sentencesOf(text: string): string[] {
-  // A bullet starts one too (#469: "Carpet of wonder.• Size: …").
-  return text.split(/(?<=[.!?…])\s+|\n+|\s*(?=•)/u).map(collapse).filter((s) =>
-    s.length > 0
-  );
+  // A bullet starts one too (#469: "Carpet of wonder.• Size: …"), and so
+  // does a capitalised word right after a word's full stop (#505: "We
+  // hiked out.The ranger…" is two sentences — never "U.S.", "St.Ives").
+  return text.split(
+    /(?<=[.!?…])\s+|\n+|\s*(?=•)|(?<=\p{Ll}{3}[.!?…])(?=\p{Lu}\p{Ll})/u,
+  ).map(collapse).filter((s) => s.length > 0);
 }
 
 // A number as its own word ("4", "1/2", "4,343", "60.90") — a unit or a
@@ -219,6 +221,29 @@ export function runOnPieces(text: string, max: number): string[] {
 const CONNECTOR = /^(?:(?:and|then|so|because|which|и|а|потом|но)(?:\s+|$))+/iu;
 export function withoutConnector(text: string): string {
   return text.replace(CONNECTOR, "").trim();
+}
+
+// A connector a clause can't stop on (#505: "…went up and").
+const TRAILING_CONNECTOR =
+  /(?:^|\s)(?:and|but|or|then|so|because|which|that|with|to|of|и|а|но|или|потом|что|чтобы|с|в|на)[,;:]?$/iu;
+
+// A clause of a dictated run-on that opens on its subject ("we decided…",
+// "it's really old…") reads as a sentence; one that opens on a verb
+// ("found one of…") doesn't.
+const SUBJECT_OPENER =
+  /^(?:i|i'm|i've|we|we're|we've|you|he|she|it|it's|they|they're|that's|there|this|мы|я|ты|он|она|оно|они|это|там)(?=\s|$)/iu;
+
+// [text] reads as a sentence on its own (#505): it opens a sentence of its
+// note ([opens]), with a capital or with its subject, and stops neither on
+// a bare number nor on a connector.
+export function isCleanClause(text: string, opens: boolean): boolean {
+  const t = text.trim();
+  if (!t) return false;
+  if (
+    !opens && !/^[\p{Lu}\p{N}"«“'(]/u.test(t) &&
+    !SUBJECT_OPENER.test(t.replace(/’/gu, "'"))
+  ) return false;
+  return !endsOnNumber(t) && !TRAILING_CONNECTOR.test(t);
 }
 
 // A measurement or a list's "Label: value" (#469: "Size: Measures
