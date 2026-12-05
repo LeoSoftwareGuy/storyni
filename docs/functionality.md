@@ -106,9 +106,10 @@ set. Mockup copy showing other numbers is adjusted at implementation.
 - **Every memory, one sheet (#484):** from Plan's ⋯, a long-press on any
   Home card, and the Kept Memory page's ⋯. It also edits **vibes** (at most
   3; when the change switches the film it says "Film style: Sky Story →
-  Neon Night"), and the cover can be one of the memory's **own photos**
-  ("From this memory"). From Home and the Kept Memory page it offers **Add
-  expense** (#486).
+  Neon Night"). The cover is a bundled one or an upload — the "From this
+  memory" photo row was removed (#499). From Home and the Kept Memory page
+  it offers **Add expense** (#486). Every app sheet that grows tall stops
+  below the status bar / Dynamic Island plus a 32 pt gap (#499).
   - **Past memory, film not kept:** name, cover, vibes and dates. New dates
     save only when every photo and note stays inside (by its Journal day);
     otherwise the sheet says how many fall out and on which days ("2 photos
