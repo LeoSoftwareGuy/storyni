@@ -27,9 +27,13 @@
   128 kbps, 48 kHz. It opens with 2 quiet bars; the drop is bar 3
   (3.75 s).
 - `field_notes_folk_hip_hop.m4a` — the Field Notes film's music (#494).
-  "Folk Hip Hop" by vibehorn, supplied by the project owner as
-  `vibehorn-folk-hip-hop-424987.mp3` (by its name, Pixabay track id
-  424987; 128.6 s). 99 bpm, 4/4. The film plays one continuous cut: from
+  "Folk Hip Hop" by vibehorn, from Pixabay:
+  https://pixabay.com/music/beats-folk-hip-hop-424987/ (track id 424987;
+  downloaded 2026-12-05 as `vibehorn-folk-hip-hop-424987.mp3`, 128.6 s).
+  Pixabay Content License
+  (https://pixabay.com/service/license-summary/): free use, no
+  attribution required, modifying allowed; used here inside the generated
+  film rather than distributed on its own. 99 bpm, 4/4. The film plays one continuous cut: from
   0.025 s (the first downbeat, so the film's beat 0 is one) for 80 s
   (33 bars, longer than the 75 s longest film), 3 s fade out, re-encoded
   to AAC 128 kbps, 44.1 kHz. It opens with 4 quiet bars; the band comes
