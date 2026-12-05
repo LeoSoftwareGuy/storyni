@@ -571,6 +571,21 @@ Post-MVP: `video_path`, `video_status`.
   picks; no kept film gains one. `DIRECTOR_VERSION` 12.
   `tools/record_field_notes_picks.ts` records a real answer (`--dry`
   prints code's cut without a call).
+- **Field Notes coverage** (#500, no schema change): `fn_skeleton.ts`
+  plays a clothesline for a day spread over its hours (`isSpread`:
+  `FN_SPREAD_PHOTOS` 4 over `FN_SPREAD_HOURS` 2), groups a day's loose
+  single photos into strips and boards by day, holds heroes to
+  `FN_MAX_SINGLES_IN_A_ROW` 2, and keeps a hero without a caption on a
+  day with notes. A hero or lake hero without a caption may carry a line:
+  slot `hK.line` (`FN_HERO_LINE_CHARS` 64), and its scene a `line` in
+  `content.field_notes.scenes` (the app writes it where a caption goes).
+  `fn_film.ts` trims never below `fnMustShow` (every photo under
+  `FN_ALL_SHOWN_BELOW` 30, else `FN_MIN_SHOWN` 70 %) — a trimmed scene's
+  photos fold into a strip, board or the roll — and never a day's only
+  line; repeats move, change kind or split before they merge; neighbours
+  never share a photo. New checks: singles in a row, neighbours, coverage,
+  a line per day. `DIRECTOR_VERSION` unchanged: stored picks re-apply by
+  id, new slots take code's top candidate.
 
 ### `photo_analysis` (#328)
 `photo_id PK/FK photos cascade, trip_id FK cascade, storage_path (the file
