@@ -19,6 +19,8 @@
 // The player (#494) fits the film again on its own timeline (FnFit).
 
 import type { TripData } from "./gather.ts";
+
+type Photo = TripData["photos"][number];
 import type { WrapUpLanguage } from "./language.ts";
 import { inclusiveDayCount } from "./assemble.ts";
 import { namesOf, noteAnchors, type SlotPicks } from "./film_slots.ts";
@@ -27,7 +29,11 @@ import { dayNumberOf, firstNameOf } from "./sky_story.ts";
 import { skyWordGuard } from "./sky_slots.ts";
 import {
   buildFnSkeleton,
+  FN_ALL_SHOWN_BELOW,
+  FN_MAX_SINGLES_IN_A_ROW,
+  FN_MIN_SHOWN,
   FN_PRIORITY,
+  FN_STRIP_MAX,
   type FnSceneType,
   type FnSkeleton,
   type FnSkeletonScene,
@@ -36,6 +42,7 @@ import {
 } from "./fn_skeleton.ts";
 import {
   buildFnSlots,
+  fnHoldsLine,
   fnLanguage,
   fnNoteGroups,
   type FnSlot,
@@ -78,6 +85,14 @@ export function fnLimitSeconds(photos: number): number {
   );
 }
 
+// How many film photos a film of [photos] shows in scenes at least (#500):
+// every one below FN_ALL_SHOWN_BELOW, else FN_MIN_SHOWN of them.
+export function fnMustShow(photos: number): number {
+  return photos < FN_ALL_SHOWN_BELOW
+    ? photos
+    : Math.ceil(photos * FN_MIN_SHOWN);
+}
+
 // The reading time of [text] (spec §5): 0.8 s + 1 s per 12 characters.
 export function fnReadSeconds(text: string | null | undefined): number {
   return text ? 0.8 + [...text].length / 12 : 0;
@@ -99,7 +114,8 @@ export interface FnSceneContent {
   beats: number;
   // A day transition's and a clothesline's title, or null.
   title?: string | null;
-  // A clothesline's, a campfire's and the note page's line, or null.
+  // A clothesline's, a campfire's, the note page's and (#500) a hero's
+  // without a caption line, or null.
   line?: FnLine | null;
   // The trims never drop it (the blanket board).
   must?: boolean;
@@ -249,6 +265,7 @@ export function fieldNotesFilm(
   // The skeleton's scenes with their words.
   let ch = 0;
   let cf = 0;
+  let h = 0;
   let list: WorkScene[] = skeleton.scenes.map((s) => {
     const w: WorkScene = { ...s, beats: 0, title: null, line: null, slots: [] };
     if (s.type === "daytrans") {
@@ -264,9 +281,19 @@ export function fieldNotesFilm(
       const name = `cf${++cf}`;
       w.line = lineOf(`${name}.line`);
       w.slots = [`${name}.line`];
+    } else if (fnHoldsLine(s)) {
+      const name = `h${++h}`;
+      w.line = lineOf(`${name}.line`);
+      w.slots = [`${name}.line`];
     }
     return w;
   });
+
+  const trims: string[] = [];
+  const dropped = new Map<string, string>();
+  const drop = (s: WorkScene, why: string) => {
+    for (const slot of s.slots) dropped.set(slot, why);
+  };
 
   // The field notes page: in its note's group, after the group's first one
   // or two moments, on the note's photo.
@@ -284,7 +311,45 @@ export function fieldNotesFilm(
         s.type === "daytrans" && s.group === group
       );
       const local = list.filter((s, i) => i > d && s.group === group).length;
-      list.splice(d + 1 + Math.min(local, 2), 0, {
+      // After the group's first one or two moments — never next to a scene
+      // showing its photo (#500): another place in the group, else a hero
+      // of that photo gives way (the page shows it).
+      const shows = (i: number) => list[i]?.photos.includes(photo) ?? false;
+      const at = [
+        Math.min(local, 2),
+        ...Array.from(
+          { length: local + 1 },
+          (_, k) => k,
+        ),
+      ].map((k) => d + 1 + k).find((i) => !shows(i - 1) && !shows(i));
+      // A hero carrying its day's line on that photo takes another now,
+      // while the day's strips and boards are all there (#500).
+      for (const x of list) {
+        if (
+          x.group === group && isSingle(x) && x.line && x.photos[0] === photo
+        ) rephoto(list, x, photo);
+      }
+      let pos = at ?? d + 1 + Math.min(local, 2);
+      if (at === undefined) {
+        for (const i of [pos, pos - 1]) {
+          const x = list[i];
+          if (
+            x && x.group === group &&
+            (x.type === "hero" || x.type === "lake") &&
+            x.photos[0] === photo
+          ) {
+            if (rephoto(list, x, photo)) {
+              trims.push("a hero of the note page's photo takes another");
+              continue;
+            }
+            drop(x, "its photo is the note page's");
+            trims.push("a hero of the note page's photo gave way to it");
+            list.splice(i, 1);
+            if (i < pos) pos--;
+          }
+        }
+      }
+      list.splice(pos, 0, {
         type: "note",
         group,
         photos: [photo],
@@ -298,11 +363,6 @@ export function fieldNotesFilm(
     }
   }
 
-  const trims: string[] = [];
-  const dropped = new Map<string, string>();
-  const drop = (s: WorkScene, why: string) => {
-    for (const slot of s.slots) dropped.set(slot, why);
-  };
   const groupCount = skeleton.groups.length;
   const durOf = (s: WorkScene): number => {
     switch (s.type) {
@@ -318,7 +378,7 @@ export function fieldNotesFilm(
         );
       case "hero":
       case "lake": {
-        const cap = s.photos[0].caption?.trim();
+        const cap = s.photos[0].caption?.trim() || s.line?.text;
         return beatsFor(
           Math.max(
             s.type === "lake" ? 2.8 : 2.4,
@@ -346,7 +406,7 @@ export function fieldNotesFilm(
 
   // 1. Never the same scene type twice in a row.
   const fixRepeats = (l: WorkScene[]) => {
-    for (let pass = 0; pass < 4; pass++) {
+    for (let pass = 0; pass < 8; pass++) {
       for (let i = 1; i < l.length; i++) {
         if (l[i].type !== l[i - 1].type) continue;
         // A day transition is never dropped (one per day group).
@@ -362,14 +422,91 @@ export function fieldNotesFilm(
         }
         const a = l[i - 1];
         const b = l[i];
+        const cap = a.type === "filmstrip"
+          ? FN_STRIP_MAX
+          : a.type === "campfire"
+          ? 4
+          : 8;
+        // Two that would overflow when merged (#500: photos would leave
+        // the scenes): the second moves to another place in its group.
+        if (a.photos.length + b.photos.length > cap) {
+          const from = l.findIndex((s) =>
+            s.type === "daytrans" && s.group === b.group
+          );
+          const rest = l.filter((_, k) => k !== i);
+          const slots: number[] = [];
+          // Only when leaving doesn't make a pair of its own.
+          const leaves = l[i + 1]?.type !== a.type;
+          for (let k = from + 1; leaves && k <= rest.length; k++) {
+            if (k > from + 1 && rest[k - 1].group !== b.group) break;
+            if (
+              rest[k - 1].type !== b.type &&
+              (k >= rest.length || rest[k].type !== b.type)
+            ) slots.push(k);
+          }
+          const to = slots.sort((x, y) => Math.abs(x - i) - Math.abs(y - i))[0];
+          if (to !== undefined) {
+            rest.splice(to, 0, b);
+            l.splice(0, l.length, ...rest);
+            i = 0;
+            continue;
+          }
+          // Nowhere to move: one of them plays as the other kind of
+          // photo scene (a board of 6 or fewer as a strip, a strip as a
+          // board; never the blanket), else a board too big for a strip
+          // splits into a board of 4 and a strip, the strip on the side of
+          // the other (the blanket stays a board).
+          const kindFor = (x: WorkScene): FnSceneType | null => {
+            const k = l.indexOf(x);
+            const kind: FnSceneType | null = x.must
+              ? null
+              : x.type === "specimen"
+              ? (x.photos.length <= FN_STRIP_MAX ? "filmstrip" : null)
+              : x.type === "filmstrip"
+              ? "specimen"
+              : null;
+            return kind && l[k - 1]?.type !== kind && l[k + 1]?.type !== kind
+              ? kind
+              : null;
+          };
+          const retype = [b, a].find((x) => kindFor(x));
+          if (retype) {
+            const kind = kindFor(retype)!;
+            trims.push(`a ${retype.type} plays as a ${kind}: two in a row`);
+            retype.type = kind;
+            retype.beats = durOf(retype);
+            continue;
+          }
+          const split = [b, a].find((x) =>
+            x.type === "specimen" && x.photos.length >= 7
+          );
+          if (split) {
+            const k = l.indexOf(split);
+            const board = split === b
+              ? split.photos.slice(-4)
+              : split.photos.slice(0, 4);
+            const rest = split.photos.filter((p) => !board.includes(p));
+            const strip: WorkScene = {
+              ...split,
+              type: "filmstrip",
+              photos: rest,
+              line: null,
+              slots: [],
+              must: false,
+            };
+            strip.beats = durOf(strip);
+            split.photos = board;
+            split.beats = durOf(split);
+            l.splice(split === b ? k : k + 1, 0, strip);
+            trims.push("a board split into a strip and a board: two in a row");
+            continue;
+          }
+        }
         if (
           a.type === "filmstrip" || a.type === "specimen" ||
           a.type === "campfire"
         ) {
-          a.photos = a.photos.concat(b.photos).slice(
-            0,
-            a.type === "filmstrip" ? 6 : a.type === "campfire" ? 4 : 8,
-          );
+          a.photos = a.photos.concat(b.photos).slice(0, cap);
           a.must = a.must || b.must;
           if (!a.line && b.line) {
             a.line = b.line;
@@ -404,15 +541,67 @@ export function fieldNotesFilm(
   };
   list = fixRepeats(list);
 
-  // 2. The ceiling: the weakest optional scenes go.
+  // 2. The ceiling: the weakest optional scenes go — never below the
+  // photos a film must show in scenes (#500: all under 30 photos, else
+  // 70 %; a scene's photos fold into a strip or board of its day with room
+  // instead), and never a day's only line besides the note page.
   const filmPhotos = skeleton.photos.length;
   const limit = fnLimitSeconds(filmPhotos);
+  const mustShow = fnMustShow(filmPhotos);
+  const shownBy = (l: readonly WorkScene[]) =>
+    new Set(
+      l.filter((s) => s.type !== "finale").flatMap((s) =>
+        s.photos.map((p) => p.id)
+      ),
+    );
+  const ROOM: Partial<Record<FnSceneType, number>> = {
+    filmstrip: FN_STRIP_MAX,
+    specimen: 8,
+  };
+  // Where [s]'s photos shown nowhere else could go instead, or null.
+  const foldFor = (s: WorkScene) => {
+    const others = shownBy(list.filter((x) => x !== s));
+    const lost = s.photos.filter((p) => !others.has(p.id));
+    if (lost.length === 0) return { into: null, lost };
+    // Its day's strip or board with room, else the roll in place of
+    // frames shown elsewhere.
+    const roll = list.find((x) => x.type === "roll" && x !== s);
+    const into =
+      list.find((x) =>
+        x !== s && x.group === s.group && x.group >= 0 &&
+        ROOM[x.type] !== undefined &&
+        x.photos.length + lost.length <= ROOM[x.type]!
+      ) ??
+        (roll &&
+            roll.photos.filter((p) => others.has(p.id) && !rollOnly(p, roll))
+                .length >= lost.length
+          ? roll
+          : null);
+    return { into, lost };
+  };
+  // A roll frame no other scene shows.
+  const rollOnly = (p: Photo, roll: WorkScene) =>
+    !list.some((x) =>
+      x !== roll && x.type !== "finale" && x.photos.includes(p)
+    );
+  const soleLine = (s: WorkScene) =>
+    s.type !== "note" && !!s.line &&
+    !list.some((x) =>
+      x !== s && x.type !== "note" && x.group === s.group && !!x.line
+    );
   while (total(list) > limit + 1e-9) {
     const prioritized = (s: WorkScene) => FN_PRIORITY[s.type] !== undefined;
-    const optional = list.map((s, i) => ({ s, i })).filter((o) =>
-      prioritized(o.s) && o.s.type !== "note" && !o.s.must &&
-      list.filter((x) => x.group === o.s.group && prioritized(x)).length > 1
-    );
+    const shownNow = shownBy(list).size;
+    const optional = list.map((s, i) => ({ s, i })).filter((o) => {
+      if (
+        !prioritized(o.s) || o.s.type === "note" || o.s.must ||
+        soleLine(o.s) ||
+        list.filter((x) => x.group === o.s.group && prioritized(x)).length <= 1
+      ) return false;
+      if (makesSingleRun(list, o.i)) return false;
+      const { into, lost } = foldFor(o.s);
+      return into !== null || shownNow - lost.length >= mustShow;
+    });
     if (optional.length === 0) {
       const dt = list.find((s) => s.type === "daytrans" && s.beats > 4) ??
         list.find((s) => s.type === "chapter" && s.beats > 7);
@@ -427,14 +616,59 @@ export function fieldNotesFilm(
       (o.s.pr ?? 0) - 1.5 * ((count[o.s.type] ?? 1) - 1);
     optional.sort((a, b) => score(a) - score(b));
     const gone = list[optional[0].i];
+    const { into, lost } = foldFor(gone);
     drop(gone, "scene left out for length");
+    if (into && lost.length > 0) {
+      const out = into.type === "roll"
+        ? new Set(
+          into.photos.filter((p) => !rollOnly(p, into) && !lost.includes(p))
+            .sort((a, b) => skeleton.rank(a) - skeleton.rank(b))
+            .slice(0, lost.length),
+        )
+        : new Set<Photo>();
+      into.photos = [...into.photos.filter((p) => !out.has(p)), ...lost]
+        .sort((a, b) =>
+          skeleton.photos.indexOf(a) - skeleton.photos.indexOf(b)
+        );
+      into.beats = durOf(into);
+    }
     trims.push(
       `${gone.type}${
         gone.group >= 0 ? ` of day group ${gone.group + 1}` : ""
-      } left out for length`,
+      } left out for length${
+        into && lost.length > 0 ? `, its photos join the ${into.type}` : ""
+      }`,
     );
     list.splice(optional[0].i, 1);
     list = fixRepeats(list);
+  }
+
+  // No photo in two scenes back to back (#500), after the moves above.
+  unstick(list, skeleton, drop, trims, durOf);
+  // The roll takes the photos no scene shows (#500), in place of frames
+  // shown elsewhere — never next to their own scene.
+  const roll = list.find((s) => s.type === "roll");
+  if (roll) {
+    const k = list.indexOf(roll);
+    const near = new Set(
+      [list[k - 1], list[k + 1]].flatMap((s) =>
+        s && s.type !== "finale" && s.type !== "opening" ? s.photos : []
+      ),
+    );
+    const elsewhere = shownBy(list.filter((s) => s !== roll));
+    const missing = skeleton.photos.filter((p) =>
+      !elsewhere.has(p.id) && !roll.photos.includes(p) && !near.has(p)
+    );
+    const swappable = roll.photos.filter((p) => elsewhere.has(p.id))
+      .sort((a, b) => skeleton.rank(a) - skeleton.rank(b));
+    const out = new Set(swappable.slice(0, missing.length));
+    if (out.size > 0) {
+      roll.photos = [
+        ...roll.photos.filter((p) => !out.has(p)),
+        ...missing.slice(0, out.size),
+      ].sort((a, b) => skeleton.photos.indexOf(a) - skeleton.photos.indexOf(b));
+      trims.push(`the roll shows ${out.size} photo(s) no scene shows`);
+    }
   }
 
   // 3. The floor for small films.
@@ -457,7 +691,16 @@ export function fieldNotesFilm(
   }
 
   const seconds = Math.round(total(list) * 100) / 100;
-  const checks = fnChecks(list, skeleton, seconds);
+  const checks = fnChecks(
+    list,
+    skeleton,
+    seconds,
+    fnNoteGroups(tripData, skeleton),
+    slots.filter((s) => s.kind === "line").map((s) => ({
+      group: s.group,
+      chosen: (resolved.get(s.slot)?.chosen.length ?? 0) > 0,
+    })),
+  );
   const photosById = new Map(skeleton.photos.map((p) => [p.id, p]));
   const shownIds = new Set(
     list.filter((s) => s.type !== "finale").flatMap((s) =>
@@ -520,7 +763,8 @@ export function fieldNotesFilm(
         ...(s.type === "daytrans" || s.type === "chapter"
           ? { title: s.title }
           : {}),
-        ...(s.type === "chapter" || s.type === "campfire" || s.type === "note"
+        ...(s.type === "chapter" || s.type === "campfire" ||
+            s.type === "note" || (s.line && fnHoldsLine(s))
           ? { line: s.line }
           : {}),
         ...(s.must ? { must: true } : {}),
@@ -568,17 +812,222 @@ export function fieldNotesFilm(
   };
 }
 
+// A hero showing the note page's photo next to it: when it carries a line
+// it takes another photo without a caption from a strip or board of its
+// group with photos to spare (#500); false when there is none.
+function rephoto(list: WorkScene[], hero: WorkScene, avoid: Photo): boolean {
+  if (!hero.line) return false;
+  const near = new Set(
+    [list[list.indexOf(hero) - 1], list[list.indexOf(hero) + 1]].flatMap((
+      s,
+    ) => s?.type === "finale" ? [] : s?.photos ?? []),
+  );
+  for (const s of list) {
+    if (s.group !== hero.group || s === hero) continue;
+    if (s.photos.length <= (FEWEST[s.type] ?? Infinity)) continue;
+    const p = s.photos.find((x) =>
+      x !== avoid && !x.caption?.trim() && !near.has(x)
+    );
+    if (!p) continue;
+    s.photos = s.photos.filter((x) => x !== p);
+    hero.photos = [p];
+    return true;
+  }
+  return false;
+}
+
+// The fewest photos a scene plays with.
+const FEWEST: Partial<Record<FnSceneType, number>> = {
+  chapter: 3,
+  specimen: 3,
+  filmstrip: 2,
+  campfire: 2,
+};
+
+const isSingle = (s: { type: FnSceneType }) =>
+  s.type === "hero" || s.type === "lake";
+
+// Whether leaving out scene [i] puts more than FN_MAX_SINGLES_IN_A_ROW
+// heroes in a row (#500).
+function makesSingleRun(list: readonly WorkScene[], i: number): boolean {
+  if (isSingle(list[i])) return false;
+  let run = 0;
+  for (let k = i - 1; k >= 0 && isSingle(list[k]); k--) run++;
+  for (let k = i + 1; k < list.length && isSingle(list[k]); k++) run++;
+  return run > FN_MAX_SINGLES_IN_A_ROW;
+}
+
+// Neighbours that share a photo (#500): the roll trades it for one shown
+// elsewhere; the note page moves to another place in its group, else a hero
+// of its photo gives way.
+function unstick(
+  list: WorkScene[],
+  skeleton: FnSkeleton,
+  drop: (s: WorkScene, why: string) => void,
+  trims: string[],
+  durOf: (s: WorkScene) => number,
+) {
+  const ends = new Set<FnSceneType>(["opening", "closing", "finale"]);
+  const shares = (a?: WorkScene, b?: WorkScene) =>
+    !!a && !!b && !ends.has(a.type) && !ends.has(b.type) &&
+    a.photos.some((p) => b.photos.includes(p));
+  for (let guard = 0; guard < 20; guard++) {
+    const i = list.findIndex((s, k) => k > 0 && shares(list[k - 1], s));
+    if (i < 0) return;
+    const pair = [list[i - 1], list[i]];
+    const roll = pair.find((s) => s.type === "roll");
+    if (roll) {
+      const k = list.indexOf(roll);
+      const near = new Set(
+        [list[k - 1], list[k + 1]].flatMap((s) =>
+          s && !ends.has(s.type) ? s.photos : []
+        ),
+      );
+      const spare = skeleton.photos.filter((p) =>
+        !near.has(p) && !roll.photos.includes(p) && p !== skeleton.cover
+      ).sort((a, b) => skeleton.rank(a) - skeleton.rank(b));
+      roll.photos = roll.photos.flatMap((p) =>
+        near.has(p) ? (spare.length ? [spare.shift()!] : []) : [p]
+      ).sort((a, b) => skeleton.photos.indexOf(a) - skeleton.photos.indexOf(b));
+      continue;
+    }
+    const note = pair.find((s) => s.type === "note");
+    if (!note) return;
+    const other = pair.find((s) => s !== note)!;
+    const rest = list.filter((s) => s !== note);
+    const from = rest.findIndex((s) =>
+      s.type === "daytrans" && s.group === note.group
+    );
+    let to: number | undefined;
+    // Only when leaving doesn't join its neighbours into a repeat or a run
+    // of heroes.
+    const at = list.indexOf(note);
+    const leaves = list[at - 1]?.type !== list[at + 1]?.type &&
+      !makesSingleRun(list, at);
+    for (let k = from + 1; leaves && k <= rest.length; k++) {
+      if (k > from + 1 && rest[k - 1].group !== note.group) break;
+      if (
+        !shares(rest[k - 1], note) && !shares(rest[k], note) &&
+        rest[k - 1].type !== "note" && rest[k]?.type !== "note"
+      ) {
+        to = k;
+        break;
+      }
+    }
+    if (to !== undefined) {
+      rest.splice(to, 0, note);
+      list.splice(0, list.length, ...rest);
+      continue;
+    }
+    if (isSingle(other) && other.photos.length === 1) {
+      if (rephoto(list, other, note.photos[0])) {
+        trims.push("a hero of the note page's photo takes another");
+        continue;
+      }
+      drop(other, "its photo is the note page's");
+      trims.push("a hero of the note page's photo gave way to it");
+      list.splice(list.indexOf(other), 1);
+      continue;
+    }
+    // Nowhere else to go: the scene beside it lets the note page show the
+    // photo, when it keeps enough of its own.
+    if (other.photos.length > (FEWEST[other.type] ?? Infinity)) {
+      other.photos = other.photos.filter((p) => !note.photos.includes(p));
+      other.beats = durOf(other);
+      trims.push(`the note page's photo leaves the ${other.type} beside it`);
+      continue;
+    }
+    // A strip or campfire of two: its other photo plays as a hero.
+    if (
+      (other.type === "filmstrip" || other.type === "campfire") &&
+      other.photos.length === 2
+    ) {
+      trims.push(`the note page's photo leaves the ${other.type} beside it`);
+      other.type = "hero";
+      other.photos = other.photos.filter((p) => !note.photos.includes(p));
+      // Its line stays under the print when the photo has no caption.
+      if (!fnHoldsLine(other)) {
+        drop(other, "its other photo plays as a hero");
+        other.line = null;
+        other.slots = [];
+      }
+      other.beats = durOf(other);
+      continue;
+    }
+    return;
+  }
+}
+
 // The spec's rule checks (the prototype's `checkRules`), for the inspector
 // and the tests.
 function fnChecks(
   list: readonly WorkScene[],
   skeleton: FnSkeleton,
   seconds: number,
+  noteGroups: ReadonlyMap<string, number | null>,
+  // Each line slot's group and whether it had a line to show.
+  lineSlots: readonly { group: number | null; chosen: boolean }[],
 ): FnCheck[] {
   const out: FnCheck[] = [];
   out.push({
     rule: "No scene type twice in a row",
     ok: list.every((x, i) => !i || x.type !== list[i - 1].type),
+  });
+  const single = (x: WorkScene) => x.type === "hero" || x.type === "lake";
+  out.push({
+    rule: `At most ${FN_MAX_SINGLES_IN_A_ROW} single-photo scenes in a row`,
+    ok: list.every((_, i) =>
+      i < FN_MAX_SINGLES_IN_A_ROW ||
+      !list.slice(i - FN_MAX_SINGLES_IN_A_ROW, i + 1).every(single)
+    ),
+  });
+  out.push({
+    rule: "No photo in two scenes back to back",
+    ok: list.every((x, i) =>
+      !i || x.type === "finale" || list[i - 1].type === "finale" ||
+      !x.photos.some((p) => list[i - 1].photos.includes(p))
+    ),
+  });
+  const shown = new Set(
+    list.filter((x) => x.type !== "finale").flatMap((x) =>
+      x.photos.map((p) => p.id)
+    ),
+  ).size;
+  const must = fnMustShow(skeleton.photos.length);
+  out.push({
+    rule: skeleton.photos.length < FN_ALL_SHOWN_BELOW
+      ? "Every photo in a scene"
+      : `At least ${Math.round(FN_MIN_SHOWN * 100)} % of the photos in scenes`,
+    ok: shown >= must,
+    note: `${shown} / ${skeleton.photos.length}`,
+  });
+  // A day's line is lost when a slot of its group had one and no scene
+  // shows a line now; a day whose notes have nothing left to show (every
+  // line already in the film, or no photo without a caption) is noted.
+  const withNotes = new Set(
+    [...noteGroups.values()].filter((g): g is number => g !== null),
+  );
+  const lined = new Set(
+    list.filter((x) => x.type !== "note" && x.line).map((x) => x.group),
+  );
+  // (A day whose one photo is the note page's has no other scene for it.)
+  const lost = [...withNotes].filter((g) =>
+    !lined.has(g) && lineSlots.some((s) => s.group === g && s.chosen) &&
+    list.some((x) => x.group === g && x.type !== "note" && x.photos.length)
+  );
+  const quiet = [...withNotes].filter((g) =>
+    !lined.has(g) && !lost.includes(g)
+  );
+  out.push({
+    rule: "Every day group with notes shows a line besides the note page",
+    ok: lost.length === 0,
+    note: lost.length
+      ? `lost on day group ${lost.map((g) => g + 1).join(", ")}`
+      : quiet.length
+      ? `nothing left to show on day group ${
+        quiet.map((g) => g + 1).join(", ")
+      }`
+      : undefined,
   });
   let at = 0;
   const starts = list.map((s) => {
@@ -609,10 +1058,13 @@ function fnChecks(
     ok: list.filter((x) => x.type === "note").length <= 1,
   });
   out.push({
-    rule: "Single photo ≤ 3 s unless its caption needs reading time",
+    rule: "Single photo ≤ 3 s unless its caption or line needs reading time",
     ok: list.filter((x) => x.type === "hero" || x.type === "lake").every((x) =>
       x.beats * FN_BEAT <=
-        Math.max(3, fnReadSeconds(x.photos[0].caption?.trim()) + 0.4) +
+        Math.max(
+            3,
+            fnReadSeconds(x.photos[0].caption?.trim() || x.line?.text) + 0.4,
+          ) +
           FN_BEAT + 1e-9
     ),
   });

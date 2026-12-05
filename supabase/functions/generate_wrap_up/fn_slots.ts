@@ -22,6 +22,8 @@
 //   own photo's scene, else the scene of its group whose photos it was
 //   written among (#456, a hard filter).
 // - cfK.line (≤ 70): a campfire's line, by the same rule.
+// - hK.line (≤ 64): a line under hero K whose photo has no caption (#500),
+//   by the same rule — so a day of single photos still shows its notes.
 // Captions are the user's as written: a hero, a print or a frame shows its
 // own (never its time), so they're no slots. The opening and the closing
 // show the memory's name, dates and counts: no slots.
@@ -83,11 +85,19 @@ export const FN_NOTE_CHARS = 90;
 export const FN_CHAPTER_LINE_CHARS = 90;
 // A campfire's line sits on a slip at the top (spec §8.3.5).
 export const FN_CAMPFIRE_LINE_CHARS = 70;
+// A hero's line is written under the print, where a caption goes (#500).
+export const FN_HERO_LINE_CHARS = 64;
+
+// A hero or lake hero whose photo has no caption: it may show a line.
+export function fnHoldsLine(s: { type: string; photos: readonly Photo[] }) {
+  return (s.type === "hero" || s.type === "lake") &&
+    !s.photos[0]?.caption?.trim();
+}
 
 export type FnSlotKind = "note" | "line" | "title";
 
 export interface FnSlot {
-  // "note", "d1.title", "ch1.title", "ch1.line", "cf1.line".
+  // "note", "d1.title", "ch1.title", "ch1.line", "cf1.line", "h1.line".
   slot: string;
   kind: FnSlotKind;
   // Its day group (none for the note page).
@@ -116,7 +126,9 @@ export function fnLanguage(
 // nearest its day; null without groups.
 export function fnNoteGroups(
   tripData: TripData,
-  skeleton: FnSkeleton,
+  skeleton: {
+    groups: readonly { days: readonly string[]; photos: readonly Photo[] }[];
+  },
 ): Map<string, number | null> {
   const days = tripLogicalDays(tripData);
   const out = new Map<string, number | null>();
@@ -142,18 +154,20 @@ export function fnNoteGroups(
 }
 
 // The scenes of a group that hold a note's line: its clothesline (all the
-// group's photos but the campfires') and its campfires.
+// group's photos but the other line scenes'), its campfires and its heroes
+// without a caption (#500).
 function lineScenes(
   skeleton: FnSkeleton,
   group: number,
 ): { scene: number; photos: Photo[] }[] {
   const scenes = skeleton.scenes.flatMap((s, i) =>
-    s.group === group && (s.type === "chapter" || s.type === "campfire")
+    s.group === group &&
+      (s.type === "chapter" || s.type === "campfire" || fnHoldsLine(s))
       ? [{ scene: i, type: s.type, photos: s.photos }]
       : []
   );
   const fire = new Set(
-    scenes.filter((s) => s.type === "campfire").flatMap((s) =>
+    scenes.filter((s) => s.type !== "chapter").flatMap((s) =>
       s.photos.map((p) => p.id)
     ),
   );
@@ -188,15 +202,19 @@ export function fnNoteScenes(
   return out;
 }
 
-// The slots' names: day groups, cloth lines and campfires numbered from 1
-// in film order.
-export function fnSceneSlotNames(skeleton: FnSkeleton): Map<number, string> {
+// The slots' names: clotheslines, campfires and heroes without a caption
+// numbered from 1 in film order.
+export function fnSceneSlotNames(
+  skeleton: Pick<FnSkeleton, "scenes">,
+): Map<number, string> {
   const names = new Map<number, string>();
   let ch = 0;
   let cf = 0;
+  let h = 0;
   skeleton.scenes.forEach((s, i) => {
     if (s.type === "chapter") names.set(i, `ch${++ch}`);
     if (s.type === "campfire") names.set(i, `cf${++cf}`);
+    if (fnHoldsLine(s)) names.set(i, `h${++h}`);
   });
   return names;
 }
@@ -364,7 +382,9 @@ export function buildFnSlots(
     const own = notes.filter((n) => sceneOf.get(n.id!) === i);
     const max = s.type === "campfire"
       ? FN_CAMPFIRE_LINE_CHARS
-      : FN_CHAPTER_LINE_CHARS;
+      : s.type === "chapter"
+      ? FN_CHAPTER_LINE_CHARS
+      : FN_HERO_LINE_CHARS;
     const candidates = lineCandidates(own, max);
     if (candidates.length > 0) {
       slots.push({
@@ -545,7 +565,7 @@ export function fnUnshownNotes(
         ? "only generic lines, and other notes have specific ones"
         : `no line fits (≤ ${FN_NOTE_CHARS} chars)`
       : sceneOf.get(n.id!) === null
-      ? "its day has no clothesline or campfire, and another note is the note page"
+      ? "its day has no clothesline, campfire or uncaptioned hero, and another note is the note page"
       : "its scene shows another note's line";
     return { note_id: n.id!, text: n.content, reason };
   });
@@ -602,8 +622,9 @@ export function buildFnPickSystemPrompt(language: "ru" | "en"): string {
     "- note: the film's heart — one line written large on a notebook page. ",
     "Pick the line that best tells this memory: a feeling or a vivid ",
     "moment first.\n",
-    "- chK.line and cfK.line: a line under a clothesline of prints, or on ",
-    "a campfire's sky. Feelings first, then specific details (places, ",
+    "- chK.line, cfK.line and hK.line: a line under a clothesline of ",
+    "prints, on a campfire's sky, or under a single print. Feelings first, ",
+    "then specific details (places, ",
     "animals, food, weather, firsts). A generic line only when nothing ",
     "else is there.\n",
     "- dK.title names day group K, chK.title a clothesline: a place, event ",

@@ -5,7 +5,7 @@ import {
   assertEquals,
 } from "https://deno.land/std@0.224.0/assert/mod.ts";
 import type { TripData } from "./gather.ts";
-import { fieldNotesFilm, fnLimitSeconds } from "./fn_film.ts";
+import { fieldNotesFilm, fnLimitSeconds, fnMustShow } from "./fn_film.ts";
 import { buildFnSkeleton, clusterize, placesOf, todOf } from "./fn_skeleton.ts";
 import { buildFnSlots, fnNoteGroups, fnNoteScenes } from "./fn_slots.ts";
 import { CLOCK, DAY_N, hasVerb } from "./film_slots.ts";
@@ -16,6 +16,7 @@ import {
   hike,
   oneDay,
   roadtrip,
+  thorofare,
 } from "./fn_fixtures.ts";
 
 const film = (ex: FnExample, data: TripData = ex.tripData) =>
@@ -29,6 +30,7 @@ const EXAMPLES: [string, () => FnExample][] = [
   ["hike", hike],
   ["roadtrip", roadtrip],
   ["one day", oneDay],
+  ["thorofare", thorofare],
 ];
 
 Deno.test("the spec's examples pass every rule check (§9)", () => {
@@ -419,4 +421,83 @@ Deno.test("every film photo carries its hero score for the film roll (#494)", ()
   // Without an analysis: 3.
   const bare = fieldNotesFilm(ex.tripData, null, {}).content!;
   assert(Object.values(bare.photo_scores).every((s) => s === 3));
+});
+
+// --- After Thorofare (#500) ---
+
+Deno.test("Thorofare: every photo in a scene, spread-out days as clotheslines, a line every day (#500)", () => {
+  const ex = thorofare();
+  const f = film(ex);
+  const scenes = f.content!.scenes;
+  // Was 7 / 15: now every photo plays in a scene.
+  assertEquals(f.shown, { scenes: 15, photos: 15 });
+  // Days of 5 photos spread from morning to evening play a clothesline,
+  // never two days in a row: days 1 and 3.
+  assertEquals(
+    scenes.filter((s) => s.type === "chapter").map((s) => s.group),
+    [0, 2],
+  );
+  // Day 2's single photos: a strip of the day, not 4 heroes in a row.
+  assert(
+    scenes.some((s) =>
+      s.type === "filmstrip" && s.group === 1 && s.photo_ids.length >= 2
+    ),
+  );
+  // Each day shows a line besides the note page (was 1 line in the film).
+  for (const g of [0, 1, 2]) {
+    assert(
+      scenes.some((s) => s.group === g && s.type !== "note" && s.line),
+      `day group ${g + 1}`,
+    );
+  }
+  for (const c of f.checks) assert(c.ok, `${c.rule} ${c.note ?? ""}`);
+});
+
+Deno.test("big films show at least 70 % of their photos in scenes (#500)", () => {
+  for (const make of [hike, roadtrip]) {
+    const f = film(make());
+    assert(
+      f.shown.scenes >= fnMustShow(f.shown.photos),
+      `${f.shown.scenes} / ${f.shown.photos}`,
+    );
+  }
+  assertEquals(fnMustShow(15), 15);
+  assertEquals(fnMustShow(29), 29);
+  assertEquals(fnMustShow(30), 21);
+  assertEquals(fnMustShow(60), 42);
+});
+
+Deno.test("no more than 2 single photos in a row; no photo in neighbouring scenes (#500)", () => {
+  for (const [name, make] of EXAMPLES) {
+    const scenes = film(make()).content!.scenes;
+    const single = (t: string) => t === "hero" || t === "lake";
+    scenes.forEach((s, i) => {
+      if (i < 2) return;
+      assert(
+        !(single(s.type) && single(scenes[i - 1].type) &&
+          single(scenes[i - 2].type)),
+        `${name}: 3 singles at ${i}`,
+      );
+      const prev = scenes[i - 1];
+      if (
+        s.type === "finale" || prev.type === "finale" || s.type === "closing"
+      ) return;
+      assert(
+        !s.photo_ids.some((id) => prev.photo_ids.includes(id)),
+        `${name}: ${prev.type} and ${s.type} share a photo`,
+      );
+    });
+  }
+});
+
+Deno.test("a hero shows a line only when its photo has no caption (#500)", () => {
+  for (const [name, make] of EXAMPLES) {
+    const ex = make();
+    const caption = new Map(ex.tripData.photos.map((p) => [p.id, p.caption]));
+    for (const s of film(ex).content!.scenes) {
+      if ((s.type === "hero" || s.type === "lake") && s.line) {
+        assert(!caption.get(s.photo_ids[0])?.trim(), name);
+      }
+    }
+  }
 });
