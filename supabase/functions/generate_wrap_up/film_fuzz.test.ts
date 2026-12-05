@@ -431,8 +431,15 @@ Deno.test(`Field Notes: ${RUNS} random memories and broken picks all play (#495)
       }
     }
     // No words twice, nothing about drugs, titles short.
+    // A day page's fallback title may repeat (#505: never blank).
+    const again = new Set(
+      f.report.filter((x) => x.reason.includes(", again")).map((x) => x.slot),
+    );
     const shown = content.scenes.flatMap((s) => [
-      ...(s.title ? [s.title] : []),
+      ...(s.title &&
+          !(s.type === "daytrans" && again.has(`d${s.group! + 1}.title`))
+        ? [s.title]
+        : []),
       ...(s.line ? [s.line.text] : []),
     ]);
     for (let i = 0; i < shown.length; i++) {
