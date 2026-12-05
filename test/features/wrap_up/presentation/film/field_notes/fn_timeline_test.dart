@@ -30,9 +30,9 @@ void main() {
 
     test("the examples play at the server's length (spec §9)", () {
       const seconds = {
-        'fishing': 48.13,
-        'hike': 69.38,
-        'roadtrip': 72.5,
+        'fishing': 52.5,
+        'hike': 71.25,
+        'roadtrip': 75,
         'one_day': 46.25,
         'quiet': 46.25,
       };
@@ -54,15 +54,15 @@ void main() {
         'daytrans',
         'chapter',
         'daytrans',
-        'campfire',
         'hero',
+        'campfire',
         'daytrans',
         'chapter',
         'specimen',
         'daytrans',
+        'hero',
         'note',
         'filmstrip',
-        'hero',
         'finale',
         'closing',
       ]);
@@ -122,6 +122,39 @@ void main() {
       final fitted = FnFit.toLimit(long);
       expect(FnFit.measure(fitted), lessThanOrEqualTo(75 + 1e-6));
       expect(fitted.scenes.length, lessThan(long.scenes.length));
+    });
+
+    test("a hero's line counts like a caption (#500)", () {
+      final story = FnExamples.hike;
+      final lined = story.scenes.firstWhere(
+        (s) =>
+            (s.type == WrapUpFnSceneType.hero ||
+                s.type == WrapUpFnSceneType.lake) &&
+            s.line != null,
+      );
+      expect(lined.photos.first.caption, isNull);
+      final bare = FnScene(
+        type: WrapUpFnSceneType.lake,
+        tod: lined.tod,
+        beats: 1,
+        photos: lined.photos,
+      );
+      final withLine = FnScene(
+        type: WrapUpFnSceneType.lake,
+        tod: lined.tod,
+        beats: 1,
+        photos: lined.photos,
+        line: lined.line,
+      );
+      const beat = FnBeat(96);
+      expect(
+        FnFit.beatsOf(withLine, beat),
+        greaterThan(FnFit.beatsOf(bare, beat)),
+      );
+      expect(
+        FnFit.priorityOf(withLine),
+        greaterThan(FnFit.priorityOf(bare)),
+      );
     });
 
     test('a short film stretches its holds up to the floor', () {

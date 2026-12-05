@@ -115,7 +115,8 @@ abstract final class FnFit {
     WrapUpFnSceneType.specimen => s.must ? 20 : 5 + s.photos.length / 10,
     WrapUpFnSceneType.filmstrip => 4 + s.photos.length / 10,
     WrapUpFnSceneType.hero || WrapUpFnSceneType.lake =>
-      (s.photos.first.caption != null ? 6 : 4) + s.photos.first.quality,
+      (s.photos.first.caption != null || s.line != null ? 6 : 4) +
+          s.photos.first.quality,
     _ => _priority[s.type] ?? 0,
   };
 
@@ -127,12 +128,13 @@ abstract final class FnFit {
       6,
       beat.beatsFor(FnMotion.readSec(s.line) + 1),
     ),
+    // Its caption's reading time, else its line's (#500).
     WrapUpFnSceneType.lake => beat.beatsFor(
       math.max(
         2.8,
-        s.photos.first.caption == null
+        (s.photos.first.caption ?? s.line) == null
             ? 0
-            : FnMotion.readSec(s.photos.first.caption) + 0.4,
+            : FnMotion.readSec(s.photos.first.caption ?? s.line) + 0.4,
       ),
     ),
     _ => s.beats,

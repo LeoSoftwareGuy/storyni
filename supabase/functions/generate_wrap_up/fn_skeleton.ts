@@ -35,6 +35,7 @@ import { timeOf } from "./neon_night.ts";
 import { norm, noteAnchors, photoRank, placeOf } from "./film_slots.ts";
 import { groupDaysEvenly } from "./sky_skeleton.ts";
 import { dayNumberOf } from "./sky_story.ts";
+import { fnHoldsLine, fnNoteGroups } from "./fn_slots.ts";
 
 type Photo = TripData["photos"][number];
 
@@ -61,6 +62,23 @@ export const FN_MAX_GROUPS = 5;
 export const FN_PAIR_DAYS_PAST = 5;
 // A group with this many photos opens with a clothesline chapter.
 export const FN_CHAPTER_PHOTOS = 8;
+// A clothesline holds 3 to this many prints; a film strip up to
+// FN_STRIP_MAX frames.
+export const FN_CHAPTER_MAX = 5;
+export const FN_STRIP_MAX = 6;
+// A picnic blanket board holds up to this many prints.
+export const FN_BOARD_MAX = 8;
+// A day of this many photos spread over its hours (2+ hour clusters over
+// FN_SPREAD_HOURS or more) plays a clothesline below FN_CHAPTER_PHOTOS
+// (#500).
+export const FN_SPREAD_PHOTOS = 4;
+export const FN_SPREAD_HOURS = 2;
+// At most this many single-photo scenes (hero, lake hero) in a row (#500).
+export const FN_MAX_SINGLES_IN_A_ROW = 2;
+// Films below this many photos show every photo in a scene, bigger ones at
+// least FN_MIN_SHOWN of them (#500); the mosaic holds every one anyway.
+export const FN_ALL_SHOWN_BELOW = 30;
+export const FN_MIN_SHOWN = 0.7;
 // A roll of contact prints for memories with this many photos.
 export const FN_ROLL_PHOTOS = 40;
 export const FN_ROLL_FRAMES = 12;
@@ -125,6 +143,8 @@ export interface FnSkeletonScene {
   must?: boolean;
   // Its priority for the trims.
   pr?: number;
+  // A hero kept for its day's note line (#500): never merged into a strip.
+  lineKeep?: boolean;
 }
 
 export interface FnSkeleton {
@@ -396,6 +416,75 @@ export function buildFnSkeleton(
     rank(b) - rank(a) || timeOf(a) - timeOf(b);
   const byTime = (a: Photo, b: Photo) => timeOf(a) - timeOf(b);
   const todFor = (list: readonly Photo[]) => todOf(median(list.map(hour)));
+  const strip = (group: number, ph: Photo[]): FnSkeletonScene => ({
+    type: "filmstrip",
+    group,
+    photos: ph,
+    tod: todFor(ph),
+    pr: FN_PRIORITY.filmstrip! + ph.length / 10,
+  });
+  const single = (group: number, p: Photo): FnSkeletonScene => ({
+    type: isLake(p, quality, orientations) ? "lake" : "hero",
+    group,
+    photos: [p],
+    tod: todFor([p]),
+    pr: (p.caption?.trim() ? FN_PRIORITY.hero! : FN_PRIORITY.hero! - 2) +
+      quality(p),
+  });
+  const isSingle = (s: FnSkeletonScene) =>
+    s.type === "hero" || s.type === "lake";
+  // At most FN_MAX_SINGLES_IN_A_ROW heroes in a row (#500): the weakest of
+  // a longer run joins the day's strip with room, else it and its weaker
+  // neighbour become a strip of two.
+  const limitSingles = (local: FnSkeletonScene[]) => {
+    for (let guard = 0; guard < 40; guard++) {
+      let run: number[] = [];
+      let found: number[] | null = null;
+      local.forEach((s, i) => {
+        run = isSingle(s) ? [...run, i] : [];
+        if (!found && run.length > FN_MAX_SINGLES_IN_A_ROW) found = run;
+      });
+      if (!found) return;
+      const ids: number[] = found;
+      // Keep the whole run in view: extend it to its end.
+      for (let k = ids[ids.length - 1] + 1; k < local.length; k++) {
+        if (!isSingle(local[k])) break;
+        ids.push(k);
+      }
+      const weak = (i: number) =>
+        (local[i].photos[0].caption?.trim() ? 1000 : 0) +
+        rank(local[i].photos[0]);
+      const movable = ids.filter((i) => !local[i].lineKeep)
+        .sort((a, b) => weak(a) - weak(b));
+      if (!movable.length) return;
+      const v = movable[0];
+      const p = local[v].photos[0];
+      const room = local.filter((s) =>
+        s.type === "filmstrip" && s.photos.length < FN_STRIP_MAX
+      ).sort((a, b) =>
+        Math.abs(timeOf(a.photos[0]) - timeOf(p)) -
+        Math.abs(timeOf(b.photos[0]) - timeOf(p))
+      )[0];
+      if (room) {
+        room.photos = [...room.photos, p].sort(byTime);
+        room.pr = FN_PRIORITY.filmstrip! + room.photos.length / 10;
+        local.splice(v, 1);
+        continue;
+      }
+      const next = [v - 1, v + 1].filter((i) =>
+        ids.includes(i) && !local[i].lineKeep
+      ).sort((a, b) =>
+        weak(a) - weak(b)
+      )[0];
+      if (next === undefined) return;
+      const a = Math.min(v, next);
+      local.splice(
+        a,
+        2,
+        strip(local[a].group, [local[a].photos[0], local[a + 1].photos[0]]),
+      );
+    }
+  };
 
   const cover = [...photos].sort(byRank)[0] ?? null;
   const rawGroups = groupsOf(tripData, photos);
@@ -472,6 +561,9 @@ export function buildFnSkeleton(
   const reserved = new Set(reserve ? reserve.c.map((p) => p.id) : []);
 
   const avg = photos.length / Math.max(1, groups.length);
+  // Each note's day group (#500: a day with notes keeps a scene for a line).
+  const noteGroups = fnNoteGroups(tripData, { groups });
+  const anchorsAll = noteAnchors(tripData, photos);
   groups.forEach((g, gi) => {
     const gp = g.photos;
     scenes.push({
@@ -481,31 +573,37 @@ export function buildFnSkeleton(
       tod: todOf(gp.length ? hour(gp[0]) : 8),
     });
     const local: FnSkeletonScene[] = [];
-    const clusters = clusterize(gp, FN_HOUR_GAP).map((c) =>
-      clusterize(c, FN_BURST_GAP)
-    );
-    // A clothesline for a day with many photos (spec §7.4): never two in
-    // a row, unless the second day is much fuller.
+    const hours = clusterize(gp, FN_HOUR_GAP);
+    const clusters = hours.map((c) => clusterize(c, FN_BURST_GAP));
+    // A clothesline for a day with many photos (spec §7.4), or (#500) one
+    // whose photos are spread over its hours — the day's progression: never
+    // two in a row, unless the second day is much fuller.
     const prevChapter = scenes.some((s) =>
       s.type === "chapter" && s.group === gi - 1
     );
     const free = gp.filter((p) => !reserved.has(p.id) && !used.has(p.id));
     if (
-      gp.length >= FN_CHAPTER_PHOTOS && free.length >= 3 &&
-      (!prevChapter || gp.length >= avg * 1.5)
+      (gp.length >= FN_CHAPTER_PHOTOS || isSpread(gp, hours)) &&
+      free.length >= 3 && (!prevChapter || gp.length >= avg * 1.5)
     ) {
-      const pick: Photo[] = [];
+      const best: Photo[] = [];
       for (const cl of clusters) {
-        const best = cl.flat().filter((p) => free.includes(p)).sort(byRank)[0];
-        if (best) pick.push(best);
+        const b = cl.flat().filter((p) => free.includes(p)).sort(byRank)[0];
+        if (b) best.push(b);
       }
+      // The best of each hour, spread evenly over the day when more than
+      // 5, topped up by rank; shown in time order.
+      const pick = best.length > FN_CHAPTER_MAX
+        ? Array.from(
+          { length: FN_CHAPTER_MAX },
+          (_, i) =>
+            best[Math.round(i * (best.length - 1) / (FN_CHAPTER_MAX - 1))],
+        )
+        : best;
       for (const p of [...free].sort(byRank)) {
-        if (pick.length < 5 && !pick.includes(p)) pick.push(p);
+        if (pick.length < FN_CHAPTER_MAX && !pick.includes(p)) pick.push(p);
       }
-      // The best of each hour first (the earliest hours when more than 5),
-      // topped up by rank; shown in time order.
-      const chosen = pick.slice(0, Math.max(3, Math.min(5, pick.length)))
-        .sort(byTime);
+      const chosen = pick.sort(byTime);
       chosen.forEach((p) => used.add(p.id));
       local.push({
         type: "chapter",
@@ -515,6 +613,8 @@ export function buildFnSkeleton(
         pr: FN_PRIORITY.chapter,
       });
     }
+    // Single photos no hero takes: grouped into film strips by day (#500).
+    const loose: Photo[] = [];
     for (const hourCl of clusters) {
       const flat = hourCl.flat().filter((p) => !used.has(p.id));
       if (!flat.length) continue;
@@ -543,15 +643,17 @@ export function buildFnSkeleton(
               : FN_PRIORITY.specimen! + ph.length / 10,
           });
         }
+        // The hour's photos past the board's 8 join the day's strip.
+        loose.push(...flat.filter((p) => !used.has(p.id)));
         continue;
       }
       for (const burst of hourCl) {
         const b = burst.filter((p) => !used.has(p.id));
         if (!b.length) continue;
         if (b.length >= 2) {
-          b.forEach((p) => used.add(p.id));
           if (evening) {
             const ph = b.slice(0, 4);
+            ph.forEach((p) => used.add(p.id));
             local.push({
               type: "campfire",
               group: gi,
@@ -559,33 +661,69 @@ export function buildFnSkeleton(
               tod: todFor(ph),
               pr: FN_PRIORITY.campfire,
             });
+            loose.push(...b.slice(4));
           } else {
-            const ph = b.slice(0, 6);
-            local.push({
-              type: "filmstrip",
-              group: gi,
-              photos: ph,
-              tod: todFor(ph),
-              pr: FN_PRIORITY.filmstrip! + b.length / 10,
-            });
+            const ph = b.slice(0, FN_STRIP_MAX);
+            ph.forEach((p) => used.add(p.id));
+            local.push(strip(gi, ph));
+            loose.push(...b.slice(FN_STRIP_MAX));
           }
           continue;
         }
         const p = b[0];
-        const captioned = !!p.caption?.trim();
-        if (captioned || quality(p) >= FN_HERO_QUALITY) {
+        if (p.caption?.trim() || quality(p) >= FN_HERO_QUALITY) {
           used.add(p.id);
-          local.push({
-            type: isLake(p, quality, orientations) ? "lake" : "hero",
-            group: gi,
-            photos: [p],
-            tod: todFor([p]),
-            pr: (captioned ? FN_PRIORITY.hero! : FN_PRIORITY.hero! - 2) +
-              quality(p),
-          });
-        }
-        // Other single photos play only in the finale's mosaic.
+          local.push(single(gi, p));
+        } else loose.push(p);
       }
+    }
+    // The day's loose photos fill its strips, then make strips of their own
+    // (a lone one is a hero).
+    loose.sort(byTime);
+    for (const s of local) {
+      if (s.type !== "filmstrip") continue;
+      while (s.photos.length < FN_STRIP_MAX && loose.length) {
+        s.photos = [...s.photos, loose.shift()!].sort(byTime);
+      }
+      s.pr = FN_PRIORITY.filmstrip! + s.photos.length / 10;
+    }
+    if (loose.length === 1) local.push(single(gi, loose[0]));
+    else if (loose.length > 1) {
+      // Past one strip, strips and boards (up to FN_BOARD_MAX) take turns,
+      // so the day never plays two of a kind back to back.
+      let k = 0;
+      for (let i = 0; i < loose.length; k++) {
+        const room = k % 2 ? FN_BOARD_MAX : FN_STRIP_MAX;
+        const left = loose.length - i;
+        // Never leave a single photo for the next one.
+        const take = left - room === 1 ? room - 1 : Math.min(room, left);
+        const ph = loose.slice(i, i + take);
+        i += take;
+        local.push(
+          k % 2 && ph.length >= 3
+            ? {
+              type: "specimen",
+              group: gi,
+              photos: ph,
+              tod: todFor(ph),
+              pr: FN_PRIORITY.specimen! + ph.length / 10,
+            }
+            : strip(gi, ph),
+        );
+      }
+    }
+    for (const sc of local) sc.photos.forEach((p) => used.add(p.id));
+    // The clothesline opens the day; the rest in time order, the earliest
+    // of another kind first when the next would repeat the one before.
+    const waiting = [...local].sort((a, b) =>
+      Number(b.type === "chapter") - Number(a.type === "chapter") ||
+      timeOf(a.photos[0]) - timeOf(b.photos[0])
+    );
+    local.length = 0;
+    while (waiting.length) {
+      const prev = local[local.length - 1]?.type;
+      const k = Math.max(0, waiting.findIndex((x) => x.type !== prev));
+      local.push(...waiting.splice(k, 1));
     }
     // Every day group shows a moment (#495: a day of weak single photos
     // would leave two day transitions back to back): its best photo.
@@ -593,14 +731,56 @@ export function buildFnSkeleton(
       const p = [...gp].sort(byRank).find((x) => !used.has(x.id)) ??
         [...gp].sort(byRank)[0];
       used.add(p.id);
-      local.push({
-        type: isLake(p, quality, orientations) ? "lake" : "hero",
-        group: gi,
-        photos: [p],
-        tod: todFor([p]),
-        pr: FN_PRIORITY.hero! + quality(p),
-      });
+      local.push({ ...single(gi, p), pr: FN_PRIORITY.hero! + quality(p) });
     }
+    // A day with notes keeps a scene for a line besides the note page
+    // (#500): a clothesline, a campfire, else a hero without a caption —
+    // taken out of a strip of 3 or more, the note's own photo first.
+    const hasNotes = [...noteGroups.values()].includes(gi);
+    const holdsLine = (s: FnSkeletonScene) =>
+      s.type === "chapter" || s.type === "campfire" || fnHoldsLine(s);
+    if (hasNotes && !local.some(holdsLine)) {
+      const own = tripData.notes.filter((n) => noteGroups.get(n.id!) === gi)
+        .flatMap((n) => [n.photo_id, anchorsAll.get(n.id!)]);
+      // From the day's photos no scene shows, a strip of 3+ or a board of
+      // 5+ (never the blanket below 5).
+      const spare = (s: FnSkeletonScene) =>
+        (s.type === "filmstrip" && s.photos.length >= 3) ||
+        (s.type === "specimen" && s.photos.length >= 5);
+      const options = [
+        ...gp.filter((p) => !used.has(p.id)).map((p) => ({ s: null, p })),
+        ...local.filter(spare).flatMap((s) =>
+          s.photos.map((p) => ({ s: s as FnSkeletonScene | null, p }))
+        ),
+      ].filter((o) => !o.p.caption?.trim()).sort((a, b) =>
+        Number(own.includes(b.p.id)) - Number(own.includes(a.p.id)) ||
+        Number(a.s !== null) - Number(b.s !== null) || byRank(a.p, b.p)
+      );
+      const take = options[0];
+      if (take) {
+        used.add(take.p.id);
+        const hero = { ...single(gi, take.p), lineKeep: true };
+        if (take.s) {
+          const from = take.s;
+          from.photos = from.photos.filter((p) => p !== take.p);
+          from.pr = from.type === "filmstrip"
+            ? FN_PRIORITY.filmstrip! + from.photos.length / 10
+            : from.pr;
+          const at = local.indexOf(from);
+          local.splice(
+            timeOf(take.p) < timeOf(from.photos[0]) ? at : at + 1,
+            0,
+            hero,
+          );
+        } else {
+          const at = local.findIndex((s, i) =>
+            i > 0 && timeOf(s.photos[0]) > timeOf(take.p)
+          );
+          local.splice(at < 0 ? local.length : at, 0, hero);
+        }
+      }
+    }
+    limitSingles(local);
     scenes.push(...local);
   });
 
@@ -608,16 +788,24 @@ export function buildFnSkeleton(
   // nowhere else, then the weakest shown ones; before a day transition in
   // the second half.
   if (photos.length >= FN_ROLL_PHOTOS) {
-    const rollPool = [
-      ...photos.filter((p) => !used.has(p.id)).sort(byRank),
-      ...photos.filter((p) => used.has(p.id) && p.id !== cover.id)
-        .sort((a, b) => -byRank(a, b)),
-    ];
-    const roll = rollPool.slice(0, FN_ROLL_FRAMES).sort(byTime);
-    const at = scenes.findIndex((s, i) =>
+    const found = scenes.findIndex((s, i) =>
       i > scenes.length * 0.45 && s.type === "daytrans"
     );
-    scenes.splice(at > 0 ? at : scenes.length, 0, {
+    const at = found > 0 ? found : scenes.length;
+    // Never the photos of the scenes either side of it (#500).
+    const near = new Set(
+      [scenes[at - 1], scenes[at]].flatMap((s) =>
+        s && s.type !== "opening" ? s.photos : []
+      ),
+    );
+    const rollPool = [
+      ...photos.filter((p) => !used.has(p.id)).sort(byRank),
+      ...photos.filter((p) =>
+        used.has(p.id) && p.id !== cover.id && !near.has(p)
+      ).sort((a, b) => -byRank(a, b)),
+    ];
+    const roll = rollPool.slice(0, FN_ROLL_FRAMES).sort(byTime);
+    scenes.splice(at, 0, {
       type: "roll",
       group: -1,
       photos: roll,
@@ -628,6 +816,14 @@ export function buildFnSkeleton(
   scenes.push({ type: "finale", group: -1, photos, tod: "golden" });
   scenes.push({ type: "closing", group: -1, photos: [cover], tod: "golden" });
   return { ...empty, scenes, needs_board: !!reserve };
+}
+
+// A day whose photos are spread over its hours (#500): FN_SPREAD_PHOTOS or
+// more in 2+ hour clusters, FN_SPREAD_HOURS or more apart, first to last.
+function isSpread(photos: readonly Photo[], hours: readonly Photo[][]) {
+  if (photos.length < FN_SPREAD_PHOTOS || hours.length < 2) return false;
+  const span = timeOf(photos[photos.length - 1]) - timeOf(photos[0]);
+  return span >= FN_SPREAD_HOURS * 3_600_000;
 }
 
 // A strong landscape of water or mountains (spec §7 5b): landscape,

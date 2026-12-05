@@ -249,6 +249,15 @@ class FnFilmPainter {
     return (text: clock.isEmpty ? null : clock, font: FnFont.label);
   }
 
+  /// A single print's words: its caption, else the scene's note line —
+  /// the server sends one only for a photo without a caption (#500).
+  String? _words(FnPhoto ph, FnScene sc) {
+    final cap = ph.caption;
+    if (cap != null && cap.isNotEmpty) return cap;
+    final line = sc.line;
+    return line != null && line.isNotEmpty ? line : null;
+  }
+
   double _aspect(FnPhoto ph) => fnAspect(photos.orientation(ph));
 
   bool _landscape(FnPhoto ph) =>
@@ -819,8 +828,9 @@ class FnFilmPainter {
       );
       photos.photo(ctx, ph, Rect.fromLTWH(-pw / 2, -phh / 2, pw, phh), zoom: z);
     });
-    final cap = ph.caption;
-    if (cap != null && cap.isNotEmpty) {
+    // Its caption, else its day's note line (#500), in the hand.
+    final cap = _words(ph, o.sc);
+    if (cap != null) {
       final f = text.fit(cap, FnFont.hand, _w - 220, 3, 78, 54);
       text.written(
         ctx,
@@ -903,9 +913,7 @@ class FnFilmPainter {
         });
       }
     });
-    final cap = ph.caption != null && ph.caption!.isNotEmpty
-        ? ph.caption
-        : null;
+    final cap = _words(ph, o.sc);
     final txt = cap ?? ph.clock;
     if (txt.isEmpty) return;
     final f = cap != null

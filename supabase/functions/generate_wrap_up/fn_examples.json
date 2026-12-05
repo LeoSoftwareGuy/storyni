@@ -102,23 +102,26 @@
      "title": null
     },
     {
+     "type": "lake",
+     "group": 1,
+     "photo_ids": [
+      "fishing-12"
+     ],
+     "tod": "dawn",
+     "beats": 7,
+     "line": {
+      "note_id": "fishing-note-3",
+      "text": "Mist so thick we fished by sound."
+     }
+    },
+    {
      "type": "filmstrip",
      "group": 1,
      "photo_ids": [
-      "fishing-12",
       "fishing-13",
       "fishing-14"
      ],
      "tod": "dawn",
-     "beats": 5
-    },
-    {
-     "type": "hero",
-     "group": 1,
-     "photo_ids": [
-      "fishing-15"
-     ],
-     "tod": "morning",
      "beats": 5
     },
     {
@@ -133,6 +136,15 @@
       "note_id": "fishing-note-3",
       "text": "Best morning of the whole summer."
      }
+    },
+    {
+     "type": "hero",
+     "group": 1,
+     "photo_ids": [
+      "fishing-15"
+     ],
+     "tod": "morning",
+     "beats": 5
     },
     {
      "type": "filmstrip",
@@ -210,7 +222,7 @@
     "fishing-17": 3.8,
     "fishing-18": 4.12
    },
-   "seconds": 48.13
+   "seconds": 52.5
   },
   "photos": [
    {
@@ -524,6 +536,15 @@
      "title": null
     },
     {
+     "type": "hero",
+     "group": 1,
+     "photo_ids": [
+      "hike-13"
+     ],
+     "tod": "noon",
+     "beats": 6
+    },
+    {
      "type": "campfire",
      "group": 1,
      "photo_ids": [
@@ -536,15 +557,6 @@
       "note_id": "hike-note-2",
       "text": "The water is a colour I don’t have a word for."
      }
-    },
-    {
-     "type": "hero",
-     "group": 1,
-     "photo_ids": [
-      "hike-13"
-     ],
-     "tod": "noon",
-     "beats": 6
     },
     {
      "type": "daytrans",
@@ -594,6 +606,19 @@
      "title": "At the top of the pass"
     },
     {
+     "type": "hero",
+     "group": 3,
+     "photo_ids": [
+      "hike-30"
+     ],
+     "tod": "morning",
+     "beats": 8,
+     "line": {
+      "note_id": "hike-note-6",
+      "text": "Wind at the pass took my hat and my breath."
+     }
+    },
+    {
      "type": "note",
      "group": 3,
      "photo_ids": [
@@ -610,20 +635,14 @@
      "type": "filmstrip",
      "group": 3,
      "photo_ids": [
+      "hike-28",
+      "hike-29",
       "hike-32",
       "hike-33",
-      "hike-34"
-     ],
-     "tod": "noon",
-     "beats": 5
-    },
-    {
-     "type": "hero",
-     "group": 3,
-     "photo_ids": [
+      "hike-34",
       "hike-35"
      ],
-     "tod": "golden",
+     "tod": "noon",
      "beats": 6
     },
     {
@@ -717,7 +736,7 @@
     "hike-34": 3.64,
     "hike-35": 4.12
    },
-   "seconds": 69.38
+   "seconds": 71.25
   },
   "photos": [
    {
@@ -1145,7 +1164,7 @@
       "road-12"
      ],
      "tod": "noon",
-     "beats": 8,
+     "beats": 7,
      "title": null,
      "line": {
       "note_id": "road-note-1",
@@ -1161,15 +1180,6 @@
      "title": null
     },
     {
-     "type": "hero",
-     "group": 1,
-     "photo_ids": [
-      "road-15"
-     ],
-     "tod": "noon",
-     "beats": 6
-    },
-    {
      "type": "note",
      "group": 1,
      "photo_ids": [
@@ -1183,21 +1193,34 @@
      }
     },
     {
+     "type": "lake",
+     "group": 1,
+     "photo_ids": [
+      "road-21"
+     ],
+     "tod": "morning",
+     "beats": 10,
+     "line": {
+      "note_id": "road-note-3",
+      "text": "Серпантин, туман, коровы на дороге — и абсолютное счастье."
+     }
+    },
+    {
      "type": "roll",
      "group": null,
      "photo_ids": [
+      "road-2",
+      "road-3",
       "road-6",
+      "road-7",
+      "road-8",
       "road-10",
-      "road-12",
+      "road-15",
+      "road-17",
+      "road-23",
+      "road-24",
       "road-27",
-      "road-29",
-      "road-32",
-      "road-34",
-      "road-42",
-      "road-47",
-      "road-50",
-      "road-55",
-      "road-59"
+      "road-29"
      ],
      "tod": "noon",
      "beats": 6
@@ -1221,7 +1244,7 @@
       "road-36"
      ],
      "tod": "noon",
-     "beats": 11,
+     "beats": 8,
      "title": null,
      "line": {
       "note_id": "road-note-6",
@@ -1251,16 +1274,17 @@
      "title": null
     },
     {
-     "type": "specimen",
+     "type": "hero",
      "group": 3,
      "photo_ids": [
-      "road-43",
-      "road-44",
-      "road-45",
-      "road-46"
+      "road-37"
      ],
      "tod": "morning",
-     "beats": 6
+     "beats": 9,
+     "line": {
+      "note_id": "road-note-10",
+      "text": "Каньон Мартвили — бирюза, которую не передать фото."
+     }
     },
     {
      "type": "daytrans",
@@ -1289,6 +1313,19 @@
      }
     },
     {
+     "type": "filmstrip",
+     "group": 4,
+     "photo_ids": [
+      "road-50",
+      "road-55",
+      "road-57",
+      "road-58",
+      "road-59"
+     ],
+     "tod": "morning",
+     "beats": 6
+    },
+    {
      "type": "campfire",
      "group": 4,
      "photo_ids": [
@@ -1298,17 +1335,6 @@
      "tod": "fire",
      "beats": 6,
      "line": null
-    },
-    {
-     "type": "filmstrip",
-     "group": 4,
-     "photo_ids": [
-      "road-55",
-      "road-57",
-      "road-58"
-     ],
-     "tod": "morning",
-     "beats": 5
     },
     {
      "type": "finale",
@@ -1451,7 +1477,7 @@
     "road-59": 3,
     "road-60": 4.12
    },
-   "seconds": 72.5
+   "seconds": 75
   },
   "photos": [
    {
@@ -2038,7 +2064,7 @@
       "fishing-12"
      ],
      "tod": "dawn",
-     "beats": 11
+     "beats": 10
     },
     {
      "type": "daytrans",
@@ -2054,9 +2080,9 @@
      "photo_ids": [
       "fishing-13",
       "fishing-15",
-      "fishing-7",
       "fishing-18",
-      "fishing-9"
+      "fishing-9",
+      "fishing-10"
      ],
      "tod": "noon",
      "beats": 10,
@@ -2064,6 +2090,30 @@
      "line": {
       "note_id": "fishing-note-1",
       "text": "Dad still ties the knot faster than me."
+     }
+    },
+    {
+     "type": "filmstrip",
+     "group": 0,
+     "photo_ids": [
+      "fishing-14",
+      "fishing-7",
+      "fishing-8"
+     ],
+     "tod": "noon",
+     "beats": 10
+    },
+    {
+     "type": "note",
+     "group": 0,
+     "photo_ids": [
+      "fishing-12"
+     ],
+     "tod": "dawn",
+     "beats": 9,
+     "line": {
+      "note_id": "fishing-note-3",
+      "text": "Best morning of the whole summer."
      }
     },
     {
@@ -2080,32 +2130,17 @@
       "fishing-17"
      ],
      "tod": "noon",
-     "beats": 10,
+     "beats": 9,
      "must": true
     },
     {
-     "type": "note",
+     "type": "hero",
      "group": 0,
      "photo_ids": [
-      "fishing-12"
-     ],
-     "tod": "dawn",
-     "beats": 10,
-     "line": {
-      "note_id": "fishing-note-3",
-      "text": "Best morning of the whole summer."
-     }
-    },
-    {
-     "type": "campfire",
-     "group": 0,
-     "photo_ids": [
-      "fishing-10",
       "fishing-11"
      ],
      "tod": "fire",
-     "beats": 10,
-     "line": null
+     "beats": 4
     },
     {
      "type": "finale",
@@ -2121,7 +2156,7 @@
       "fishing-12"
      ],
      "tod": "golden",
-     "beats": 10
+     "beats": 9
     }
    ],
    "finale_photo_ids": [

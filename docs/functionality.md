@@ -593,6 +593,19 @@ set. Mockup copy showing other numbers is adjusted at implementation.
   plays as sent, every scene ~3 % quicker), speaker button in the
   controls. The Plan inspector copies its
   storyboard and previews the design's example memories.
+- **Field Notes after Thorofare (#500):** a 15-photo memory played 7
+  photos in scenes, four single photos in a row and one note line. Now a
+  film under 30 photos shows every photo in a scene (bigger ones at least
+  70 %, the roll taking photos no scene shows), not only in the mosaic. A
+  day of 4+ photos spread over 2+ hours plays a clothesline of its
+  progression, below 8 photos too (never two days in a row). A day's
+  single photos that no hero takes make a film strip of the day, not only
+  within 10 minutes; at most 2 heroes in a row. No photo plays in two
+  scenes back to back: the field notes page shows its note's photo, and a
+  hero of that photo takes another or gives way. Every day with notes
+  shows a line besides the note page — on its clothesline, campfire, or
+  written under a hero whose photo has no caption — unless every line of
+  its notes already plays.
 - **Golden Vows: code cuts, the director picks (#458, as Neon's #454):**
   code makes the album — one chapter per day (a long day in parts at its
   2 h breaks), at most 4, never dropped (a day too small for 3 prints

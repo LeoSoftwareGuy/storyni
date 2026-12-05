@@ -450,3 +450,45 @@ export const quiet = (): FnExample => {
     tripData: { ...ex.tripData, photos, notes: [], quests: [] },
   };
 };
+
+// Thorofare's shape (#500, after the real memory): 15 photos, 3 days of 5
+// spread over the day, no captions, one note a day — the film showed 7
+// photos in scenes and one note line.
+export const thorofare = (): FnExample =>
+  build(
+    "thor",
+    {
+      name: "Thorofare",
+      destination: "Thorofare",
+      quests: [],
+      notes: [
+        {
+          text: "Packs on at dawn, the trail all ours. Cold hands, big grins.",
+          day: 1,
+        },
+        {
+          text:
+            "Forded the river twice before lunch. Boots never dried and nobody minded.",
+          day: 2,
+        },
+        {
+          text: "Elk at the edge of the meadow, then the long way home.",
+          day: 3,
+        },
+      ],
+    },
+    [8, 9, 10].map((d) => ({
+      date: [2026, 9, d] as [number, number, number],
+      kinds: ["forest", "mountain", "lake", "wildlife"],
+      clusters: [[7, 40, 1], [10, 15, 1], [12, 50, 1], [15, 30, 1], [
+        18,
+        10,
+        1,
+      ]] as [
+        number,
+        number,
+        number,
+      ][],
+    })),
+    31,
+  );
