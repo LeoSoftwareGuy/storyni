@@ -32,7 +32,8 @@ void main() {
       const seconds = {
         'fishing': 52.5,
         'hike': 71.25,
-        'roadtrip': 75,
+        // #503: a hero's line belongs to its photo — one hero fewer.
+        'roadtrip': 74.375,
         'one_day': 46.25,
         'quiet': 46.25,
       };
@@ -60,9 +61,10 @@ void main() {
         'chapter',
         'specimen',
         'daytrans',
-        'hero',
-        'note',
+        // #503: the line's hero is a photo its note was written near.
         'filmstrip',
+        'note',
+        'hero',
         'finale',
         'closing',
       ]);
