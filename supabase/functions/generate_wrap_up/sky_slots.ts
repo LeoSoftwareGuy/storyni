@@ -30,6 +30,7 @@ import type { ToolDefinition } from "./anthropic_tool.ts";
 import type { WrapUpLanguage } from "./language.ts";
 import {
   excerptScore,
+  isCleanClause,
   isDrugReference,
   isGeneric,
   isMeasurement,
@@ -191,7 +192,10 @@ export function buildSkySlots(
   };
   const lineCandidates = (own: readonly Note[]) => {
     const lines = own.flatMap((n) => linesOf(n, theme))
-      .filter((l) => [...l.text].length <= MAX_SKY_NOTE_LINE_CHARS);
+      .filter((l) => [...l.text].length <= MAX_SKY_NOTE_LINE_CHARS)
+      // A line opens a sentence or with a capital, never mid-sentence
+      // (#505: "found one of the more stunning night skies…").
+      .filter((l) => isCleanClause(l.text, l.opens));
     const specific = lines.some((l) => l.tier !== "generic");
     const candidates = lines.filter((l) => !specific || l.tier !== "generic")
       .map((l) => ({
@@ -581,6 +585,11 @@ export function resolveSkySlots(
         ? (text) =>
           freeTextProblem(text, options, MAX_FREE[slot.kind], false) ??
             (options.guard ? skyWordsProblem(text, options.guard) : null) ??
+            // A headline names something (#505: never "found a way
+            // through", never "Wow").
+            (slot.kind === "headline" && notAName(text)
+              ? "half a sentence or an exclamation, not a name"
+              : null) ??
             (slot.seen && !matchesPhotos(text, slot.seen)
               ? "names nothing its photos show"
               : null) ??
@@ -600,11 +609,12 @@ export function resolveSkySlots(
         ? `director's pick; dropped ${problems.join("; ")}`
         : "director's pick"
       : source === "none"
-      ? slot.candidates.length === 0
-        ? slot.kind === "headline"
-          ? "nothing names it: the app shows the place, else the day"
-          : "no candidates"
-        : "every candidate shows words the film already shows"
+      ? (problems.length > 0 ? `${problems.join("; ")}; ` : "") +
+        (slot.candidates.length === 0
+          ? slot.kind === "headline"
+            ? "nothing names it: the app shows the place, else the day"
+            : "no candidates"
+          : "every candidate shows words the film already shows")
       : !picks
       ? "no director picks: top candidate"
       : !pick
