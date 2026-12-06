@@ -37,7 +37,7 @@ import {
   lineThemeFor,
   sentencesOf,
 } from "./excerpts.ts";
-import { chosenTemplate } from "./film_template.ts";
+import { themeTemplate } from "./film_template.ts";
 import {
   choose,
   freeTextProblem,
@@ -171,7 +171,7 @@ export function buildSkySlots(
 ): SkySlot[] {
   const language = skyLanguage(tripData, appLanguage);
   const names = namesOf(tripData);
-  const theme = lineThemeFor(chosenTemplate(tripData.trip.vibes));
+  const theme = lineThemeFor(themeTemplate(tripData.trip.vibes));
   const days = tripLogicalDays(tripData);
   const noteDay = (n: Note) => skyNoteDay(tripData, days, n);
   const notes = tripData.notes.filter((n) => n.id && n.content.trim());
@@ -644,7 +644,7 @@ export function skyUnlistedNotes(
       s.candidates.map((c) => c.note_id)
     ),
   );
-  const theme = lineThemeFor(chosenTemplate(tripData.trip.vibes));
+  const theme = lineThemeFor(themeTemplate(tripData.trip.vibes));
   const homes = skyNoteHomes(tripData, skeleton);
   return tripData.notes.filter((n) =>
     n.id && n.content.trim() && !listed.has(n.id)
