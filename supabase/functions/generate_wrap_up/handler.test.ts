@@ -2,7 +2,13 @@ import {
   assert,
   assertEquals,
 } from "https://deno.land/std@0.224.0/assert/mod.ts";
-import { type Deps, handleRequest, parseUtcOffset } from "./handler.ts";
+import {
+  type Deps,
+  handleRequest,
+  keptTemplateOf,
+  parseUtcOffset,
+} from "./handler.ts";
+import { type FilmRoute, ROUTING_VERSION } from "./film_template.ts";
 import { fakeAuthClient, fakeSupabaseClient } from "./test_fakes.ts";
 import type { AiGeneratedFields } from "./classic_lines.ts";
 import { validAiFields, validWrapUpContent } from "./test_fixtures.ts";
@@ -1252,20 +1258,23 @@ function fieldNotesRecord(): DirectorRecord {
       picks_version: 2,
       picks: fnPicks({
         ...data,
-        trip: { ...data.trip, vibes: ["Adventure"] },
+        trip: { ...data.trip, vibes: ["Hiking & camping"] },
       }),
     },
   };
 }
 
-function keptOutdoorClient(content: Record<string, unknown>) {
+function keptOutdoorClient(
+  content: Record<string, unknown>,
+  vibes = ["Hiking & camping"],
+) {
   const data = directorTripData();
   return fakeSupabaseClient({
     trips: [{
       id: TRIP_ID,
       user_id: OWNER_ID,
       ...data.trip,
-      vibes: ["Adventure"],
+      vibes,
     }],
     wrap_ups: [{
       content: { ...validWrapUpContent, ...content },
@@ -1288,8 +1297,8 @@ function keptOutdoorClient(content: Record<string, unknown>) {
   });
 }
 
-Deno.test("an Adventure draft gets content.field_notes from the director's picks (#495)", async () => {
-  const client = directorClient([], ["Adventure"]);
+Deno.test("a Hiking & camping draft gets content.field_notes from the director's picks (#495)", async () => {
+  const client = directorClient([], ["Hiking & camping"]);
   const { deps } = directorDeps(client, { record: fieldNotesRecord() });
 
   const json = await (await handleRequest(request({ trip_id: TRIP_ID }), deps))
@@ -1321,7 +1330,7 @@ Deno.test("an outdoor memory always gets Field Notes: no picks, director off (#4
   for (const enabled of [true, false]) {
     const json = await (await handleRequest(
       request({ trip_id: TRIP_ID }),
-      directorDeps(directorClient([], ["Wildlife"]), {
+      directorDeps(directorClient([], ["Hiking & camping"]), {
         enabled,
         record: plannedRecord(),
       }).deps,
@@ -1367,4 +1376,137 @@ Deno.test("rebuilding a film kept as Field Notes keeps Field Notes (#495)", asyn
     "Bikes",
   );
   assertEquals(json.content.film_report.source, "director");
+});
+
+// --- Routing: facts over vibes (#507) ---
+
+// Director deps that note the route each run is given.
+function routedDeps(
+  client: ReturnType<typeof fakeSupabaseClient>,
+  record: DirectorRecord = plannedRecord(),
+) {
+  const routes: FilmRoute[] = [];
+  return {
+    routes,
+    deps: baseDeps({
+      serviceClient: client,
+      director: {
+        isEnabledFor: () => true,
+        run: (_tripId, _data, _language, route) => {
+          routes.push(route);
+          return Promise.resolve({ ...record, template: "sky_story", route });
+        },
+      },
+    }),
+  };
+}
+
+Deno.test("a draft routed by vibes before #507 is routed again once: an Adventure Field Notes draft plays Sky Story", async () => {
+  const client = directorClient([{
+    content: { ...validWrapUpContent, film_style: "field_notes" },
+    generated_at: "2026-11-01T00:00:00Z",
+    published_at: null,
+    ai_fields: validAiFields,
+    director: { ...fieldNotesRecord(), template: "field_notes" },
+  }], ["Adventure"]);
+  const { routes, deps } = routedDeps(client);
+
+  const json = await (await handleRequest(request({ trip_id: TRIP_ID }), deps))
+    .json();
+
+  assertEquals(json.content.film_style, "sky_story");
+  assertEquals("field_notes" in json.content, false);
+  assertEquals(json.content.film_route.version, ROUTING_VERSION);
+  assertEquals(json.content.film_route.template, "sky_story");
+  assert(json.content.film_route.reason.startsWith("Default"));
+  // Its words were picked for Field Notes: the director runs for Sky Story.
+  assertEquals(routes.map((r) => r.template), ["sky_story"]);
+  assertEquals(client.writes[0].values.director.template, "sky_story");
+  assertEquals(
+    client.writes[0].values.content.film_route,
+    json.content.film_route,
+  );
+});
+
+Deno.test("a stored route is kept: the draft plays the film it was first built as", async () => {
+  const route: FilmRoute = {
+    version: ROUTING_VERSION,
+    template: "golden_vows",
+    reason: "Romantic vibe",
+    vibes: ["Chill"],
+  };
+  const client = directorClient([{
+    content: { ...validWrapUpContent, film_route: route },
+    generated_at: "2026-11-01T00:00:00Z",
+    published_at: null,
+    ai_fields: validAiFields,
+    director: { ...plannedRecord(), template: "golden_vows" },
+  }], ["Chill"]);
+  const { routes, deps } = routedDeps(client);
+
+  const json = await (await handleRequest(request({ trip_id: TRIP_ID }), deps))
+    .json();
+
+  assertEquals(routes, []);
+  assertEquals(json.content.film_style, "golden_vows");
+  assertEquals(json.content.film_route, route);
+});
+
+Deno.test("a vibe edit routes again (#484): Chill → Hiking & camping plays Field Notes", async () => {
+  const client = directorClient([{
+    content: {
+      ...validWrapUpContent,
+      film_route: {
+        version: ROUTING_VERSION,
+        template: "sky_story",
+        reason: "Default",
+        vibes: ["Chill"],
+      },
+    },
+    generated_at: "2026-11-01T00:00:00Z",
+    published_at: null,
+    ai_fields: validAiFields,
+    director: { ...plannedRecord(), template: "sky_story" },
+  }], ["Hiking & camping"]);
+  const { routes, deps } = routedDeps(client);
+
+  const json = await (await handleRequest(request({ trip_id: TRIP_ID }), deps))
+    .json();
+
+  assertEquals(json.content.film_style, "field_notes");
+  assertEquals(json.content.film_route.reason, "Hiking & camping vibe");
+  assertEquals(routes.map((r) => r.template), ["field_notes"]);
+});
+
+Deno.test("kept films never change: an Adventure film kept as Field Notes stays one", async () => {
+  const kept = {
+    sky: { pages: [] },
+    field_notes: { fn_version: 1 },
+    film_style: "field_notes",
+  };
+  // Opened: returned as stored.
+  const opened = await (await handleRequest(
+    request({ trip_id: TRIP_ID }),
+    routedDeps(keptOutdoorClient(kept)).deps,
+  )).json();
+  assertEquals(opened.content.film_style, "field_notes");
+  assertEquals("film_route" in opened.content, false);
+  // Rebuilt: still Field Notes, though its vibes now route elsewhere.
+  const adventure = keptOutdoorClient(kept, ["Adventure"]);
+  const rebuilt = await (await handleRequest(
+    request({ trip_id: TRIP_ID, rebuild: true }),
+    routedDeps(adventure).deps,
+  )).json();
+  assertEquals(rebuilt.content.film_style, "field_notes");
+  // The dev re-run picks words for the film it was kept as.
+  const { routes, deps } = routedDeps(keptOutdoorClient(kept, ["Adventure"]));
+  await handleRequest(request({ trip_id: TRIP_ID, director: "rerun" }), deps);
+  assertEquals(routes.map((r) => r.template), ["field_notes"]);
+});
+
+Deno.test("keptTemplateOf: film_style, else its section, else Sky Story", () => {
+  assertEquals(keptTemplateOf({ film_style: "neon_night" }), "neon_night");
+  assertEquals(keptTemplateOf({ golden_vows: {} }), "golden_vows");
+  assertEquals(keptTemplateOf({ film_style: "last_round" }), "sky_story");
+  assertEquals(keptTemplateOf(null), "sky_story");
 });

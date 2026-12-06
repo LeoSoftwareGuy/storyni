@@ -477,7 +477,7 @@ function neon(...answers: unknown[]) {
   return fakeAnthropic([], { pick_neon_lines: answers });
 }
 
-const outdoors = (vibes = ["Adventure"]) =>
+const outdoors = (vibes = ["Hiking & camping"]) =>
   directorTripData({
     trip: { ...directorTripData().trip, vibes },
   });
@@ -789,7 +789,7 @@ Deno.test("currentNeonNight: stored picks, never a plan from before #454", () =>
 
 // --- Field Notes: code cuts, the director picks (#495) ---
 
-Deno.test("an Adventure memory: one pick_field_notes_lines call, its picks kept (#495)", async () => {
+Deno.test("a Hiking & camping memory: one pick_field_notes_lines call, its picks kept (#495)", async () => {
   const data = outdoors();
   const anthropic = fieldNotes(fnPicksAnswer(data));
   const record = await runDirector(
@@ -827,19 +827,21 @@ Deno.test("an Adventure memory: one pick_field_notes_lines call, its picks kept 
   }
 });
 
-Deno.test("Road trip and Wildlife play Field Notes; Romantic and Nightlife win over them", async () => {
-  for (const vibes of [["Road trip"], ["Wildlife", "Chill"]]) {
+Deno.test("Adventure, Road trip and Wildlife play Sky Story (#507); Nightlife wins over Hiking & camping", async () => {
+  for (const vibes of [["Adventure"], ["Road trip"], ["Wildlife", "Chill"]]) {
     const data = outdoors(vibes);
-    const anthropic = fieldNotes(fnPicksAnswer(data));
+    const anthropic = fakeAnthropic([skyPicksAnswer(data)]);
     const record = await runDirector(
       deps(anthropic.fetchImpl).deps,
       TRIP_ID,
       data,
       "en",
     );
-    assertEquals(record.template, "field_notes");
+    assertEquals(record.template, "sky_story");
+    assertEquals(record.route?.reason.startsWith("Default"), true);
+    assertEquals(calledTools(anthropic), ["pick_sky_lines"]);
   }
-  const night = outdoors(["Adventure", "Nightlife"]);
+  const night = outdoors(["Hiking & camping", "Nightlife"]);
   const anthropic = neon(neonPicksAnswer(night));
   const record = await runDirector(
     deps(anthropic.fetchImpl).deps,

@@ -150,7 +150,7 @@ function build(
         country_code: null,
         start_date: first,
         end_date: last,
-        vibes: ["Adventure"],
+        vibes: ["Hiking & camping"],
         cover_image_path: null,
       },
       notes,
