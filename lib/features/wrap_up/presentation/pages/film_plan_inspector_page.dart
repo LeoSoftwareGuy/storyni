@@ -322,13 +322,16 @@ class _SummaryCard extends StatelessWidget {
           ),
         ),
         const SizedBox(height: AppSpacing.sm),
-        // The film from the vibes (#433), and what its plan needed.
+        // The film (#433), and what its plan needed.
         if (report.template != null)
           _Line(
             'Film',
-            '${report.template} (from the vibes)'
+            '${report.template}'
                 '${report.filmSource == null ? '' : ' · plan by ${report.filmSource}'}',
           ),
+        // Why the memory plays it (#507).
+        if (report.routeReason case final reason?)
+          _Line('Route', '${report.routeTemplate ?? '?'} · $reason'),
         for (final repair in report.filmRepairs) _ProblemLine(repair),
         _Line(
           'Photos',

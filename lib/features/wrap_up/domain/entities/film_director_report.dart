@@ -37,6 +37,8 @@ class FilmDirectorReport extends Equatable {
     this.fnChecks = const [],
     this.sceneVariety = const [],
     this.template,
+    this.routeTemplate,
+    this.routeReason,
     this.filmSource,
     this.filmRepairs = const [],
     this.runCount = 0,
@@ -137,9 +139,15 @@ class FilmDirectorReport extends Equatable {
   /// its photos and why this one ("specimen · day 2: fits …").
   final List<String> sceneVariety;
 
-  /// The film the memory's vibes chose (#433): `golden_vows`,
+  /// The film the director picked words for (#433): `golden_vows`,
   /// `neon_night`, `field_notes` or `sky_story`; null for a run from before.
   final String? template;
+
+  /// The memory's route (#507, `content.film_route`): the template the
+  /// rules chose (`first_snow` too, once it ships) and why — "Hiking &
+  /// camping vibe", "Winter: 42 % snow photos". Null before #507.
+  final String? routeTemplate;
+  final String? routeReason;
 
   /// Where that film's section came from: `director` (repaired where it
   /// had to be) or `code`; null for Sky Story or an older run.
@@ -192,6 +200,8 @@ class FilmDirectorReport extends Equatable {
     fnChecks,
     sceneVariety,
     template,
+    routeTemplate,
+    routeReason,
     filmSource,
     filmRepairs,
     runCount,
