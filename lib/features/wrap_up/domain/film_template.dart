@@ -1,7 +1,10 @@
-/// The film a memory plays, chosen from its vibes (#433) — the same
-/// mapping as `supabase/functions/generate_wrap_up/film_templates.json`
+/// The film a memory plays (#433) — the vibe rules of
+/// `supabase/functions/generate_wrap_up/film_templates.json`
 /// (`film_template_test.dart` fails if they disagree). The edge function
-/// decides it before the director runs, and the director can't change it.
+/// routes it before the director runs (#507: facts over vibes), and the
+/// director can't change it. The server's winter rule (First Snow) reads
+/// photos and is off until that film ships, so these vibe rules name the
+/// film the server routes to.
 enum FilmTemplate {
   goldenVows('golden_vows'),
   neonNight('neon_night'),
@@ -14,11 +17,12 @@ enum FilmTemplate {
   final String code;
 
   /// The vibe rules in priority order: the first with a vibe of the memory
-  /// wins (Romantic > Nightlife > outdoors > the rest).
+  /// wins (Romantic > Nightlife > Hiking & camping > the rest). Adventure,
+  /// Road trip and Wildlife choose no film since #507.
   static const priority = <(FilmTemplate, List<String>)>[
     (FilmTemplate.goldenVows, ['Romantic']),
     (FilmTemplate.neonNight, ['Nightlife']),
-    (FilmTemplate.fieldNotes, ['Adventure', 'Road trip', 'Wildlife']),
+    (FilmTemplate.fieldNotes, ['Hiking & camping']),
   ];
 
   /// No rule matched.

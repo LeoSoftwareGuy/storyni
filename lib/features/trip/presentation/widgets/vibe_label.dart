@@ -11,6 +11,7 @@ String vibeLabel(AppLocalizations l10n, String vibe) => switch (vibe) {
   'Chill' => l10n.vibe_chill,
   'Foodie' => l10n.vibe_foodie,
   'Road trip' => l10n.vibe_roadTrip,
+  'Hiking & camping' => l10n.vibe_hikingCamping,
   'Wellness' => l10n.vibe_wellness,
   'Wildlife' => l10n.vibe_wildlife,
   'Nightlife' => l10n.vibe_nightlife,

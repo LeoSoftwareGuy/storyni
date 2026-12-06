@@ -1,7 +1,7 @@
 import 'package:equatable/equatable.dart';
 
 /// The Field Notes film for a draft (#494), from `content.field_notes`
-/// (#495): the scenes code cut for an Adventure, Road trip or Wildlife
+/// (#495): the scenes code cut for a Hiking & camping (#507)
 /// memory, their beats and words. Ids only for photos; the film resolves
 /// them against the memory's own.
 class WrapUpFieldNotes extends Equatable {

@@ -37,8 +37,14 @@ void main() {
   test('vibes choose the film, by priority', () {
     expect(FilmTemplate.playedFor(['Nightlife']), FilmTemplate.neonNight);
     expect(FilmTemplate.playedFor(['Romantic']), FilmTemplate.goldenVows);
-    expect(FilmTemplate.chosenFor(['Wildlife']), FilmTemplate.fieldNotes);
-    expect(FilmTemplate.playedFor(['Wildlife']), FilmTemplate.fieldNotes);
+    expect(
+      FilmTemplate.chosenFor(['Hiking & camping']),
+      FilmTemplate.fieldNotes,
+    );
+    expect(
+      FilmTemplate.playedFor([' hiking & Camping ']),
+      FilmTemplate.fieldNotes,
+    );
     expect(FilmTemplate.playedFor(['Foodie']), FilmTemplate.skyStory);
     expect(FilmTemplate.playedFor(const []), FilmTemplate.skyStory);
     expect(
@@ -47,6 +53,20 @@ void main() {
     );
     expect(
       FilmTemplate.playedFor(['Adventure', 'Nightlife']),
+      FilmTemplate.neonNight,
+    );
+  });
+
+  test('Adventure, Road trip and Wildlife pick no film any more (#507)', () {
+    for (final vibe in ['Adventure', 'Road trip', 'Wildlife']) {
+      expect(FilmTemplate.playedFor([vibe]), FilmTemplate.skyStory);
+    }
+    expect(
+      FilmTemplate.playedFor(['Adventure', 'Hiking & camping']),
+      FilmTemplate.fieldNotes,
+    );
+    expect(
+      FilmTemplate.playedFor(['Hiking & camping', 'Nightlife']),
       FilmTemplate.neonNight,
     );
   });

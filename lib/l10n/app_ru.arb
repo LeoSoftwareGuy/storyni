@@ -524,6 +524,10 @@
   "@vibe_roadTrip": {
     "x-review": "pending"
   },
+  "vibe_hikingCamping": "Походы и кемпинг",
+  "@vibe_hikingCamping": {
+    "x-review": "pending"
+  },
   "vibe_wellness": "Велнес",
   "@vibe_wellness": {
     "x-review": "pending"

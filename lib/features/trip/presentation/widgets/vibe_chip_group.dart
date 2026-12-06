@@ -10,7 +10,8 @@ import '../../../../core/theme/app_typography.dart';
 import '../../../wrap_up/domain/wrap_up_limits.dart';
 import 'vibe_label.dart';
 
-/// The fixed 10-vibe list (functionality.md §5). At most
+/// The fixed vibe list (functionality.md §4; "Hiking & camping" since
+/// #507 — the vibe that picks the Field Notes film). At most
 /// [WrapUpLimits.maxVibes] can be picked (#432) — an app-side rule, not a
 /// database check, so older memories with more keep them.
 const kTripVibes = [
@@ -20,6 +21,7 @@ const kTripVibes = [
   'Chill',
   'Foodie',
   'Road trip',
+  'Hiking & camping',
   'Wellness',
   'Wildlife',
   'Nightlife',
