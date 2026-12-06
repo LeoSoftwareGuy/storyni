@@ -6,7 +6,8 @@
 //   3. Hiking & camping vibe → Field Notes;
 //   4. winter → First Snow, once it ships (until then skipped): ≥ 30 % of
 //      the photos show snow or ice, or most photos fall in their
-//      hemisphere's winter months at |latitude| ≥ 40°;
+//      hemisphere's winter months at |latitude| ≥ 40° with ≥ 10 % snow
+//      photos (snow is read only when half the photos are described);
 //   5. everything else → Sky Story.
 // The rules live in film_templates.json, shared with the app (lib/features/
 // wrap_up/domain/film_template.dart mirrors the vibe rules; a Dart test
@@ -109,14 +110,23 @@ export function playedOf(route: FilmRoute): FilmTemplate {
 // Words in a photo summary that mean snow or ice. "Ice cream" and iced
 // drinks aren't winter.
 const SNOW =
-  /\b(snow\w*|ski|skis|skiing|skier|skiers|ski-\w+|sledg\w*|sled|sleds|sledding|glacier\w*|icy|ice|frozen|frost\w*|icicles?|blizzard|igloo|snowboard\w*|wintry|snowy)\b/i;
+  /\b(snow\w*|ski|skis|skiing|skier|skiers|ski-\w+|sledg\w*|sled|sleds|sledding|glacier\w*|icy|ice|frozen|frost\w*|icicles?|blizzard|igloo|snowboard\w*|wintry|snowy)\b/gi;
 const NOT_SNOW =
   /\b(ice[- ]cream|iced (coffee|tea|latte|drink)s?|ice cubes?)\b/gi;
 
+// The snow or ice words in a photo summary (lowercased), none when it
+// shows neither. Summaries are written by the director's photo analysis
+// (photo_analysis.ts) in English, whatever the app's language.
+export function snowWords(summary: string | null | undefined): string[] {
+  if (!summary) return [];
+  return [...summary.replace(NOT_SNOW, "").matchAll(SNOW)].map((m) =>
+    m[0].toLowerCase()
+  );
+}
+
 // Whether a photo summary shows snow or ice.
 export function showsSnow(summary: string | null | undefined): boolean {
-  if (!summary) return false;
-  return SNOW.test(summary.replace(NOT_SNOW, ""));
+  return snowWords(summary).length > 0;
 }
 
 const NORTH_WINTER = new Set([12, 1, 2]);
@@ -124,9 +134,13 @@ const SOUTH_WINTER = new Set([6, 7, 8]);
 
 // The winter facts of a memory's film photos (#507).
 export interface WinterFacts {
-  // Photos with an analysis summary, and those showing snow or ice.
+  // The film's photos; those with an analysis summary, and those showing
+  // snow or ice.
+  photos: number;
   described: number;
   snowy: number;
+  // The snow words seen, most frequent first (the inspector's Route line).
+  words: string[];
   // Photos with a position (their GPS, else the picked place) and a date;
   // those at |lat| ≥ the cold line; those in their hemisphere's winter.
   located: number;
@@ -152,9 +166,19 @@ export function winterFacts(tripData: TripData): WinterFacts {
     if ((lat >= 0 ? NORTH_WINTER : SOUTH_WINTER).has(month)) inWinter++;
   }
   lats.sort((a, b) => a - b);
+  const counts = new Map<string, number>();
+  let snowy = 0;
+  for (const p of described) {
+    const words = snowWords(p.summary);
+    if (words.length) snowy++;
+    for (const w of new Set(words)) counts.set(w, (counts.get(w) ?? 0) + 1);
+  }
   return {
+    photos: photos.length,
     described: described.length,
-    snowy: described.filter((p) => showsSnow(p.summary)).length,
+    snowy,
+    words: [...counts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+      .map(([w]) => w),
     located: lats.length,
     cold,
     inWinter,
@@ -169,16 +193,24 @@ function monthOf(date: string | null): number | null {
 
 const pct = (n: number, of: number) => Math.round((n / of) * 100);
 
-// Whether [facts] make a winter memory, and why (or why not).
+// Whether [facts] make a winter memory, and why (or why not). Snow is
+// read only when at least half the photos have a description: past that,
+// ≥ 30 % snow photos is winter; winter months at a cold place are winter
+// only with some snow (≥ 10 %), so a mild Rome Christmas isn't.
 export function winterOf(
   facts: WinterFacts,
 ): { winter: boolean; why: string } {
   const w = config.winter;
-  const snowShare = facts.described ? facts.snowy / facts.described : 0;
-  const snow = facts.described
-    ? `${pct(facts.snowy, facts.described)} % snow photos`
-    : "no photo descriptions";
-  if (facts.described > 0 && snowShare >= w.snowShare) {
+  const readable = facts.photos > 0 &&
+    facts.described / facts.photos >= w.describedShare;
+  const share = readable ? facts.snowy / facts.described : 0;
+  const words = facts.words.length
+    ? ` (${facts.words.slice(0, 4).join(", ")})`
+    : "";
+  const snow = readable
+    ? `${pct(facts.snowy, facts.described)} % snow photos${words}`
+    : `snow not read: descriptions on ${facts.described} of ${facts.photos} photos`;
+  if (readable && share >= w.snowShare) {
     return { winter: true, why: snow };
   }
   if (facts.located === 0) {
@@ -187,13 +219,17 @@ export function winterOf(
   const months = pct(facts.inWinter, facts.located);
   const lat = `lat ${Math.round(facts.latitude ?? 0)}`;
   const season = `${months} % of photos in winter months, ${lat}`;
-  if (
-    facts.inWinter / facts.located > w.winterMonthsShare &&
-    facts.cold / facts.located > 0.5
-  ) {
-    return { winter: true, why: season };
+  const coldSeason = facts.inWinter / facts.located > w.winterMonthsShare &&
+    facts.cold / facts.located > 0.5;
+  if (coldSeason && readable && share >= w.seasonSnowShare) {
+    return { winter: true, why: `${season}, ${snow}` };
   }
-  return { winter: false, why: `${snow}, ${season}` };
+  return {
+    winter: false,
+    why: coldSeason
+      ? `${season}, but ${snow}: no snow evidence`
+      : `${snow}, ${season}`,
+  };
 }
 
 // Routes a memory to its film (#507). [firstSnow] overrides whether winter

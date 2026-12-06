@@ -9,6 +9,8 @@
     "template": "first_snow",
     "enabled": false,
     "snowShare": 0.3,
+    "seasonSnowShare": 0.1,
+    "describedShare": 0.5,
     "winterMonthsShare": 0.5,
     "minLatitude": 40
   },

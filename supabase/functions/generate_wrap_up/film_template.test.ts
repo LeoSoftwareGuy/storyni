@@ -26,6 +26,8 @@ function memory(
     snowy?: number;
     summary?: string;
     placeLat?: number | null;
+    // The last [undescribed] photos have no analysis summary.
+    undescribed?: number;
   } = {},
 ): TripData {
   const count = options.count ?? 20;
@@ -53,7 +55,9 @@ function memory(
       use_in_wrap_up: null,
       lat: options.lat === undefined ? 50 : options.lat,
       lng: options.lat === null ? null : 10,
-      summary: i < (options.snowy ?? 0)
+      summary: i >= count - (options.undescribed ?? 0)
+        ? null
+        : i < (options.snowy ?? 0)
         ? "Two skiers on a snowy slope under a blue sky"
         : options.summary ?? "A street with old houses and a cafe",
     })),
@@ -122,13 +126,14 @@ Deno.test("snow photos, no vibe: First Snow behind its flag, Sky Story until it 
   const ski = memory([], { snowy: 8, date: "2026-04-10", lat: 46 });
   const on = routeFilm(ski, { firstSnow: true });
   assertEquals(on.template, "first_snow");
-  assertEquals(on.reason, "Winter: 40 % snow photos");
+  // The matched words show in the inspector's Route line.
+  assertEquals(on.reason, "Winter: 40 % snow photos (skiers, snowy)");
   assertEquals(playedOf(on), "sky_story");
   const off = routeFilm(ski, { firstSnow: false });
   assertEquals(off.template, "sky_story");
   assertEquals(
     off.reason,
-    "Winter (First Snow not shipped yet): 40 % snow photos",
+    "Winter (First Snow not shipped yet): 40 % snow photos (skiers, snowy)",
   );
   // Below 30 %: not winter by snow (5 of 20 = 25 %, a summer month).
   assertEquals(
@@ -139,10 +144,11 @@ Deno.test("snow photos, no vibe: First Snow behind its flag, Sky Story until it 
   );
 });
 
-Deno.test("cold season at a cold place: hemisphere-aware", () => {
-  // Southern-hemisphere July at lat −45 (e.g. Queenstown).
+Deno.test("cold season at a cold place, with some snow: hemisphere-aware", () => {
+  // Southern-hemisphere July at lat −45 (e.g. Queenstown), 2 of 20 photos
+  // (10 %) snowy.
   const south = routeFilm(
-    memory([], { date: "2026-07-15", lat: -45 }),
+    memory([], { date: "2026-07-15", lat: -45, snowy: 2 }),
     { firstSnow: true },
   );
   assertEquals(south.template, "first_snow");
@@ -150,29 +156,30 @@ Deno.test("cold season at a cold place: hemisphere-aware", () => {
   assertStringIncludes(south.reason, "lat 45");
   // The same July in the north is summer.
   assertEquals(
-    routeFilm(memory([], { date: "2026-07-15", lat: 45 }), {
+    routeFilm(memory([], { date: "2026-07-15", lat: 45, snowy: 2 }), {
       firstSnow: true,
     }).template,
     "sky_story",
   );
   // January in Tallinn is winter; January in Oman isn't (too warm).
   assertEquals(
-    routeFilm(memory([], { date: "2026-01-15", lat: 59 }), {
+    routeFilm(memory([], { date: "2026-01-15", lat: 59, snowy: 2 }), {
       firstSnow: true,
     }).template,
     "first_snow",
   );
   assertEquals(
-    routeFilm(memory([], { date: "2026-01-15", lat: 23 }), {
+    routeFilm(memory([], { date: "2026-01-15", lat: 23, snowy: 2 }), {
       firstSnow: true,
     }).template,
     "sky_story",
   );
   // No photo GPS: the picked place's latitude stands in.
   assertEquals(
-    routeFilm(memory([], { date: "2026-02-01", lat: null, placeLat: 60 }), {
-      firstSnow: true,
-    }).template,
+    routeFilm(
+      memory([], { date: "2026-02-01", lat: null, placeLat: 60, snowy: 2 }),
+      { firstSnow: true },
+    ).template,
     "first_snow",
   );
   // No position at all: not winter by season.
@@ -181,6 +188,44 @@ Deno.test("cold season at a cold place: hemisphere-aware", () => {
   });
   assertEquals(nowhere.template, "sky_story");
   assertStringIncludes(nowhere.reason, "no photo positions");
+});
+
+Deno.test("Rome, December, 0 snow photos → Sky Story: the season needs snow evidence", () => {
+  const rome = routeFilm(
+    memory([], {
+      date: "2026-12-24",
+      lat: 41.9,
+      summary: "Christmas lights over a busy piazza at night",
+    }),
+    { firstSnow: true },
+  );
+  assertEquals(rome.template, "sky_story");
+  assertStringIncludes(rome.reason, "100 % of photos in winter months, lat 42");
+  assertStringIncludes(rome.reason, "0 % snow photos: no snow evidence");
+  // 1 snowy photo of 20 (5 %) is still too little.
+  assertEquals(
+    routeFilm(memory([], { date: "2026-12-24", lat: 41.9, snowy: 1 }), {
+      firstSnow: true,
+    }).template,
+    "sky_story",
+  );
+});
+
+Deno.test("snow is read only when half the photos have a description", () => {
+  // 8 snowy of 9 described, 11 not described (9 of 20 < half): not read.
+  const sparse = routeFilm(
+    memory([], { snowy: 8, undescribed: 11, date: "2026-01-10", lat: 60 }),
+    { firstSnow: true },
+  );
+  assertEquals(sparse.template, "sky_story");
+  assertStringIncludes(sparse.reason, "snow not read: descriptions on 9 of 20");
+  // 10 of 20 described (half): read, 8 of 10 snowy.
+  const half = routeFilm(
+    memory([], { snowy: 8, undescribed: 10, date: "2026-04-10", lat: 46 }),
+    { firstSnow: true },
+  );
+  assertEquals(half.template, "first_snow");
+  assertStringIncludes(half.reason, "80 % snow photos");
 });
 
 Deno.test("left-out photos don't count", () => {
