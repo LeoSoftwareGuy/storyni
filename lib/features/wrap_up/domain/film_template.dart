@@ -1,3 +1,5 @@
+import 'entities/stored_film_route.dart';
+
 /// The film a memory plays (#433) — the vibe rules of
 /// `supabase/functions/generate_wrap_up/film_templates.json`
 /// (`film_template_test.dart` fails if they disagree). The edge function
@@ -40,6 +42,42 @@ enum FilmTemplate {
     }
     return fallback;
   }
+
+  /// The routing rules' version (#507, `routingVersion` in the JSON): a
+  /// stored route made with another version is routed again.
+  static const routingVersion = 2;
+
+  /// The template with [code]; null for one the app doesn't play
+  /// (`first_snow`, until it ships).
+  static FilmTemplate? byCode(String code) {
+    for (final t in values) {
+      if (t.code == code) return t;
+    }
+    return null;
+  }
+
+  /// The film a memory with [vibes] plays (#507): its stored [route] while
+  /// the edge function keeps it — same routing version, same vibes — else
+  /// the vibe rules (what a new or re-routed film gets). A route to a film
+  /// the app can't play yet (First Snow) plays [fallback], as the server
+  /// does.
+  static FilmTemplate playedForRoute(
+    StoredFilmRoute? route,
+    Iterable<String> vibes,
+  ) {
+    if (route != null &&
+        route.version == routingVersion &&
+        _vibeKey(route.vibes) == _vibeKey(vibes)) {
+      final routed = byCode(route.template) ?? fallback;
+      return playsAs[routed] ?? routed;
+    }
+    return playedFor(vibes);
+  }
+
+  static String _vibeKey(Iterable<String> vibes) =>
+      ({for (final v in vibes) v.trim().toLowerCase()}.toList()..sort()).join(
+        '|',
+      );
 
   /// The film [vibes] play today.
   static FilmTemplate playedFor(Iterable<String> vibes) {

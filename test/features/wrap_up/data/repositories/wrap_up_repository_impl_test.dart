@@ -5,6 +5,7 @@ import 'package:traviato/core/errors/failures.dart';
 import 'package:traviato/features/wrap_up/data/datasources/wrap_up_remote_data_source.dart';
 import 'package:traviato/features/wrap_up/data/models/wrap_up_model.dart';
 import 'package:traviato/features/wrap_up/data/repositories/wrap_up_repository_impl.dart';
+import 'package:traviato/features/wrap_up/domain/entities/stored_film_route.dart';
 
 class _FakeWrapUpRemoteDataSource implements WrapUpRemoteDataSource {
   Exception? exception;
@@ -30,6 +31,14 @@ class _FakeWrapUpRemoteDataSource implements WrapUpRemoteDataSource {
   Future<void> rebuildKept(String tripId, {required String language}) async {
     rebuildCallCount++;
     if (exception != null) throw exception!;
+  }
+
+  StoredFilmRoute? filmRoute;
+
+  @override
+  Future<StoredFilmRoute?> getFilmRoute(String tripId) async {
+    if (exception != null) throw exception!;
+    return filmRoute;
   }
 }
 
@@ -85,6 +94,32 @@ void main() {
       final result = await repo.rebuildKept('t1', language: 'en');
 
       expect(result, const Left<Failure, void>(ServerFailure(message: 'boom')));
+    });
+  });
+
+  group('getFilmRoute (#507)', () {
+    test('returns the stored route, or null', () async {
+      const route = StoredFilmRoute(
+        version: 2,
+        template: 'sky_story',
+        vibes: ['Chill'],
+      );
+      final dataSource = _FakeWrapUpRemoteDataSource()..filmRoute = route;
+      final repo = WrapUpRepositoryImpl(remote: dataSource);
+      expect(
+        await repo.getFilmRoute('t1'),
+        const Right<Failure, StoredFilmRoute?>(route),
+      );
+    });
+
+    test('maps a network failure', () async {
+      final dataSource = _FakeWrapUpRemoteDataSource()
+        ..exception = const NetworkException();
+      final repo = WrapUpRepositoryImpl(remote: dataSource);
+      expect(
+        await repo.getFilmRoute('t1'),
+        const Left<Failure, StoredFilmRoute?>(NetworkFailure()),
+      );
     });
   });
 }

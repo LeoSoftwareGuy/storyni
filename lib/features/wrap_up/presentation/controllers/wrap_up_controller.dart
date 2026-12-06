@@ -59,6 +59,9 @@ class WrapUpController extends _$WrapUpController {
       (failure) => throw PresentationFailureException(failure),
       (w) => w,
     );
+    // The function may have routed the film just now (#507): the Journal's
+    // "Film style" line reads the stored route again.
+    ref.invalidate(storedFilmRouteProvider(tripId));
     final photos = (await photosFuture).fold(
       (failure) => throw PresentationFailureException(failure),
       (p) => p,

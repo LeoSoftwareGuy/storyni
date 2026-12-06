@@ -334,17 +334,22 @@ set. Mockup copy showing other numbers is adjusted at implementation.
   alone):** first match wins — Romantic vibe → Golden Vows; Nightlife →
   Neon Night (Last Round is paused); **Hiking & camping** → Field Notes;
   **winter** → First Snow once it ships (until then skipped): ≥ 30 % of
-  the photos show snow or ice (the photo analysis's descriptions — no new
-  labelling), or most photos fall in their hemisphere's winter months
-  (Dec–Feb north, Jun–Aug south) at |latitude| ≥ 40° (photo GPS, else the
-  picked place); everything else → Sky Story, the summer / default film.
+  the photos show snow or ice, or most photos fall in their hemisphere's
+  winter months (Dec–Feb north, Jun–Aug south) at |latitude| ≥ 40° (photo
+  GPS, else the picked place) **and** at least 10 % show snow — a mild
+  Rome Christmas plays Sky Story. Snow is read from the director's photo
+  analysis (an AI description in English, ≤ 12 words — no new labelling),
+  and only when at least half the photos have one; everything else → Sky Story, the summer / default film.
   Adventure, Road trip and Wildlife stay as vibes but pick no film (an
   Oman trip in December plays Sky Story); their Sky Story still ranks
   outdoor lines first. The route is decided when the draft's film is
   first built and kept (`content.film_route`); it's decided again only
   when the vibes change, or once for drafts routed before #507. Kept
-  films never change. The Plan inspector's "Route" line says why
-  ("Hiking & camping vibe", "Winter: 42 % snow photos"). Code decides it before
+  films never change. The Plan inspector's "Route" line says why, with
+  the snow words matched ("Hiking & camping vibe", "Winter: 42 % snow
+  photos (snow, skiers)"). The Journal's and edit sheet's "Film style"
+  read the stored route; the vibes only before the film is first built
+  or when they change. Code decides it before
   the director runs, and the director only fills that film's plan — never
   another film. Under View wrap-up: "Film style: Neon Night". The chosen
   film always plays: what the director gets wrong is repaired (banned

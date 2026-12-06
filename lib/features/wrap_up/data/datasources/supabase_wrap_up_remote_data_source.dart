@@ -5,6 +5,8 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../../core/constants/supabase_constants.dart';
 import '../../../../core/errors/exceptions.dart';
 import '../../domain/film_moment_picks.dart';
+import '../../domain/entities/stored_film_route.dart';
+import '../models/stored_film_route_model.dart';
 import '../models/wrap_up_model.dart';
 import 'wrap_up_remote_data_source.dart';
 
@@ -75,6 +77,25 @@ class SupabaseWrapUpRemoteDataSource implements WrapUpRemoteDataSource {
           .from(Tables.wrapUps)
           .update({'published_at': DateTime.now().toUtc().toIso8601String()})
           .eq('trip_id', tripId);
+    } on PostgrestException catch (e) {
+      throw _mapPostgrestException(e);
+    } on SocketException {
+      throw const NetworkException();
+    } catch (e) {
+      throw UnknownException(message: e.toString());
+    }
+  }
+
+  @override
+  Future<StoredFilmRoute?> getFilmRoute(String tripId) async {
+    _guardAuthenticated();
+    try {
+      final row = await _client
+          .from(Tables.wrapUps)
+          .select('film_route:content->film_route')
+          .eq('trip_id', tripId)
+          .maybeSingle();
+      return storedFilmRouteFromJson(row?['film_route']);
     } on PostgrestException catch (e) {
       throw _mapPostgrestException(e);
     } on SocketException {

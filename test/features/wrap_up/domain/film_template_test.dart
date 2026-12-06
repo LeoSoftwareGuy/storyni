@@ -2,6 +2,8 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:traviato/features/wrap_up/data/models/stored_film_route_model.dart';
+import 'package:traviato/features/wrap_up/domain/entities/stored_film_route.dart';
 import 'package:traviato/features/wrap_up/domain/film_template.dart';
 
 FilmTemplate _byCode(String code) =>
@@ -28,6 +30,7 @@ void main() {
         [template.code, ...vibes],
     ]);
     expect(_byCode(json['default'] as String), FilmTemplate.fallback);
+    expect(json['routingVersion'], FilmTemplate.routingVersion);
     expect({
       for (final e in (json['playsAs'] as Map<String, dynamic>).entries)
         _byCode(e.key): _byCode(e.value as String),
@@ -69,5 +72,75 @@ void main() {
       FilmTemplate.playedFor(['Hiking & camping', 'Nightlife']),
       FilmTemplate.neonNight,
     );
+  });
+
+  group('playedForRoute (#507)', () {
+    const winter = StoredFilmRoute(
+      version: FilmTemplate.routingVersion,
+      template: 'golden_vows',
+      vibes: ['Chill'],
+    );
+
+    test('the stored route names the film while it holds', () {
+      // A route the vibes alone wouldn't give (e.g. one routed by facts).
+      expect(
+        FilmTemplate.playedForRoute(winter, [' chill ']),
+        FilmTemplate.goldenVows,
+      );
+    });
+
+    test('other vibes, an older version or no route: the vibe rules', () {
+      expect(
+        FilmTemplate.playedForRoute(winter, ['Nightlife']),
+        FilmTemplate.neonNight,
+      );
+      expect(
+        FilmTemplate.playedForRoute(
+          const StoredFilmRoute(
+            version: 1,
+            template: 'field_notes',
+            vibes: ['Adventure'],
+          ),
+          ['Adventure'],
+        ),
+        FilmTemplate.skyStory,
+      );
+      expect(
+        FilmTemplate.playedForRoute(null, ['Hiking & camping']),
+        FilmTemplate.fieldNotes,
+      );
+    });
+
+    test('First Snow plays Sky Story until it ships', () {
+      expect(
+        FilmTemplate.playedForRoute(
+          const StoredFilmRoute(
+            version: FilmTemplate.routingVersion,
+            template: 'first_snow',
+            vibes: [],
+          ),
+          const [],
+        ),
+        FilmTemplate.skyStory,
+      );
+    });
+
+    test('content.film_route parses; anything else is null', () {
+      expect(
+        storedFilmRouteFromJson({
+          'version': 2,
+          'template': 'sky_story',
+          'reason': 'Default',
+          'vibes': ['Chill', 3],
+        }),
+        const StoredFilmRoute(
+          version: 2,
+          template: 'sky_story',
+          vibes: ['Chill'],
+        ),
+      );
+      expect(storedFilmRouteFromJson(null), isNull);
+      expect(storedFilmRouteFromJson({'template': 'sky_story'}), isNull);
+    });
   });
 }

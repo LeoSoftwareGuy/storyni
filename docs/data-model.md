@@ -543,10 +543,13 @@ Post-MVP: `video_path`, `video_status`.
   vibe rules of `film_templates.json` (Romantic → golden_vows, Nightlife
   → neon_night, Hiking & camping → field_notes), then winter → First
   Snow behind `winter.enabled` (false until it ships): ≥ `snowShare`
-  (0.3) of the film's photos whose `photo_analysis.summary` names snow
-  or ice (`showsSnow`; "ice cream" isn't), or more than half the located
-  photos (`lat`, else `trips.place_lat`) in their hemisphere's winter
-  months with most at |lat| ≥ 40; else sky_story. `content.film_route =
+  (0.3) of the described film photos whose `photo_analysis.summary`
+  (the director's AI analysis, English) names snow or ice (`snowWords`;
+  "ice cream" isn't), or more than half the located photos (`lat`, else
+  `trips.place_lat`) in their hemisphere's winter months with most at
+  |lat| ≥ 40 **and** ≥ `seasonSnowShare` (0.1) snow photos; snow is read
+  only when ≥ `describedShare` (0.5) of the photos have a summary; else
+  sky_story. The reason lists the matched words. `content.film_route =
   {version, template, reason, vibes}`: written on every draft, reused by
   `filmRouteFor` while `version` = `routingVersion` (2) and the vibes
   match, so a draft keeps the film it was first built as; no stored v2
@@ -556,8 +559,10 @@ Post-MVP: `video_path`, `video_status`.
   run cap). Kept films keep theirs (`keptTemplateOf`: `film_style`, else
   their section; a dev re-run picks for it). `themeTemplate` keeps
   Adventure / Road trip / Wildlife Sky Stories on outdoor lines. The app's
-  `FilmTemplate` mirrors the vibe rules (exact while First Snow is off);
-  the Plan inspector reads `content->film_route`.
+  `FilmTemplate` mirrors the vibe rules; `FilmTemplate.playedForRoute`
+  names the film from the stored route (`WrapUpRepository.getFilmRoute`,
+  `content->film_route`) while it holds, for the "Film style" labels and
+  the Plan inspector.
 - **Field Notes content** (#495, no schema change): a Field Notes memory
   (routed by `routeFilm`: Hiking & camping since #507; Adventure, Road
   trip, Wildlife before) gets
