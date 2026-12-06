@@ -33,16 +33,27 @@
 // after Golden Vows and before Sky Story. The app sends its UTC offset
 // (`utc_offset_minutes`) so the director sees local photo times.
 //
-// Field Notes (#495): an Adventure, Road trip or Wildlife memory gets
-// `content.field_notes`, cut by code with the director's stored picks. The
-// app plays its Sky Story until the Field Notes player ships (#494).
+// Field Notes (#495): a Field Notes memory gets `content.field_notes`, cut
+// by code with the director's stored picks.
+//
+// Which film a draft plays is routed from its facts (#507,
+// film_template.ts) when it's first built, stored as `content.film_route`
+// and kept after that; kept films never change.
 
 import { filmSecondsOf } from "./film_length.ts";
 import { loadCachedAnalysis } from "./photo_analysis.ts";
 import { gatherTripData, type TripData } from "./gather.ts";
 import { localTimesOf, withLocalTimes } from "./time_zones.ts";
 import { wrapUpMissing } from "./wrap_up_limits.ts";
-import { chosenTemplate, type FilmTemplate } from "./film_template.ts";
+import {
+  FILM_TEMPLATES,
+  type FilmRoute,
+  filmRouteFor,
+  type FilmTemplate,
+  playedOf,
+  routeFilm,
+  storedRoute,
+} from "./film_template.ts";
 import { withFilmPhotos } from "./film_photos.ts";
 import {
   assembleWrapUpContent,
@@ -91,6 +102,8 @@ export interface Deps {
       tripId: string,
       tripData: TripData,
       language: WrapUpLanguage,
+      // The memory's route (#507): the film the director picks words for.
+      route: FilmRoute,
     ) => Promise<DirectorRecord>;
   };
 }
@@ -240,23 +253,41 @@ export async function handleRequest(
   // The classic film's lines, from the notes (#463).
   const aiFields = codeAiFields(tripData);
 
+  // The film this memory plays (#507): routed from its facts when the film
+  // is first built, then kept — routed again only for an older routing
+  // version or new vibes. Never changed by the director.
+  const routed = filmRouteFor(existing?.content, tripData);
+  let route = routed.route;
+
   // The director runs once per memory on its own, again when its photo days
-  // changed (capped), and on a rerun.
+  // changed or it picked for another film (capped), and on a rerun.
   let director: unknown = existing?.director ?? null;
   let directorRan = false;
   if (
     directorOn &&
     (directorRerun || !isDirectorRecord(director) ||
-      directorIsStale(director, tripData))
+      directorIsStale(director, tripData, playedOf(route)))
   ) {
-    director = await runCounted(deps, tripId, tripData, language, director);
+    director = await runCounted(
+      deps,
+      tripId,
+      tripData,
+      language,
+      director,
+      route,
+    );
     directorRan = true;
+    if (routed.fresh) {
+      // Its photo analysis is new: the winter facts read it (#507). A
+      // route that changes with it is for the next open's director.
+      await attachSummaries(deps, tripId, tripData);
+      route = routeFilm(tripData);
+    }
   }
 
   const template = assembleWrapUpContent(tripData, aiFields, slots);
-  // The film this memory plays, from its vibes (#433) — never changed by
-  // the director — and the film's photos (at most 60).
-  const played = chosenTemplate(tripData.trip.vibes);
+  // The film this memory plays (#507) — and the film's photos (at most 60).
+  const played = playedOf(route);
   const heroScores = isDirectorRecord(director)
     ? director.hero_scores ?? {}
     : {};
@@ -289,6 +320,8 @@ export async function handleRequest(
   const content = {
     ...template,
     film_style: played,
+    // The route that chose it (#507): kept, and why (Plan inspector).
+    film_route: route,
     // How long the film plays (#434): the app fits its scenes to it.
     film_seconds: filmSecondsOf(film),
     // Each photo's and note's place clock (#461).
@@ -330,6 +363,37 @@ export async function handleRequest(
   }, 200);
 }
 
+// The film a kept wrap-up was kept as (#507: never routed again): its
+// `film_style`, else the section it holds, else Sky Story.
+export function keptTemplateOf(content: unknown): FilmTemplate {
+  const kept = typeof content === "object" && content !== null
+    ? content as Record<string, unknown>
+    : {};
+  const style = kept.film_style;
+  if (
+    typeof style === "string" &&
+    (FILM_TEMPLATES as readonly string[]).includes(style)
+  ) {
+    return style as FilmTemplate;
+  }
+  for (const t of ["golden_vows", "neon_night", "field_notes"] as const) {
+    if (t in kept) return t;
+  }
+  return "sky_story";
+}
+
+// A kept film's route: as stored, else its film (kept before #507).
+function keptRoute(content: unknown, tripData: TripData): FilmRoute {
+  const template = keptTemplateOf(content);
+  const stored = storedRoute(content);
+  return stored && playedOf(stored) === template ? stored : {
+    version: 0,
+    template,
+    reason: "Kept film: plays the film it was kept as",
+    vibes: [...tripData.trip.vibes],
+  };
+}
+
 // Runs the director again for a kept film (#328): only wrap_ups.director is
 // written, the kept content stays exactly as it was.
 async function rerunKeptDirector(
@@ -351,12 +415,14 @@ async function rerunKeptDirector(
       error: `failed to gather trip data: ${(err as Error).message}`,
     }, 500);
   }
+  // Its words are picked for the film it was kept as (#507).
   const director = await runCounted(
     deps,
     tripId,
     tripData,
     language,
     existing.director,
+    keptRoute(existing.content, tripData),
   );
   const { error } = await deps.serviceClient
     .from("wrap_ups")
@@ -434,6 +500,7 @@ async function rebuildKept(
   const content = {
     ...template,
     ...("film_style" in kept ? { film_style: kept.film_style } : {}),
+    ...("film_route" in kept ? { film_route: kept.film_route } : {}),
     // Rebuilt on the user's tap: its length follows its photos now (#434).
     film_seconds: filmSecondsOf(film),
     // And its times follow each photo's place (#461).
@@ -593,9 +660,10 @@ async function runCounted(
   tripData: TripData,
   language: WrapUpLanguage,
   previous: unknown,
+  route: FilmRoute,
 ): Promise<DirectorRecord> {
   const runs = isDirectorRecord(previous) ? previous.run_count ?? 1 : 0;
-  const record = await deps.director!.run(tripId, tripData, language);
+  const record = await deps.director!.run(tripId, tripData, language, route);
   return { ...record, run_count: runs + 1 };
 }
 

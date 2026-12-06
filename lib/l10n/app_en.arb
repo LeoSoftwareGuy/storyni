@@ -345,6 +345,7 @@
   "vibe_chill": "Chill",
   "vibe_foodie": "Foodie",
   "vibe_roadTrip": "Road trip",
+  "vibe_hikingCamping": "Hiking & camping",
   "vibe_wellness": "Wellness",
   "vibe_wildlife": "Wildlife",
   "vibe_nightlife": "Nightlife",
@@ -694,7 +695,7 @@
   },
   "film_styleFieldNotes": "Field Notes",
   "@film_styleFieldNotes": {
-    "description": "The trail-journal film's name, for Adventure, Road trip and Wildlife memories (#494)."
+    "description": "The trail-journal film's name, for Hiking & camping memories (#494, #507)."
   },
   "journal_wrapUpReqPhotos": "{count} photos in this memory",
   "@journal_wrapUpReqPhotos": {

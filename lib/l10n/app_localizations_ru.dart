@@ -514,6 +514,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get vibe_roadTrip => 'Автопутешествие';
 
   @override
+  String get vibe_hikingCamping => 'Походы и кемпинг';
+
+  @override
   String get vibe_wellness => 'Велнес';
 
   @override

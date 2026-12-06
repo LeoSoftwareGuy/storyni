@@ -15,8 +15,9 @@ as below. Compare and the expenses breakdown are fully derived client-side.
 2. No stored trip status — derived from dates.
 3. Points are a ledger (UI: stars); balance = SUM; writes only via RPCs.
 4. Owner-only access everywhere (no sharing in MVP).
-5. Vibes as `text[]` (fixed 10: Romantic, Adventure, Cultural, Chill, Foodie,
-   Road trip, Wellness, Wildlife, Nightlife, Photography).
+5. Vibes as `text[]` (fixed 11: Romantic, Adventure, Cultural, Chill, Foodie,
+   Road trip, Hiking & camping (#507), Wellness, Wildlife, Nightlife,
+   Photography — an app-side list, no database check).
 6. Achievements server-awarded, idempotent: `check_achievements_for(user)`,
    run by statement-level triggers after writes to trips, photos,
    journal_notes and points_ledger (#482); `check_achievements()` RPC
@@ -537,8 +538,34 @@ Post-MVP: `video_path`, `video_status`.
   `utc_offset_source = 'user'` (new allowed value) — a known offset the
   films never re-resolve. Whether a photo is "added later" is derived in
   the app (its local time vs `day_date`), never stored.
+- **Template routing: facts over vibes** (#507, no schema change):
+  `routeFilm` (film_template.ts) picks the film, first match wins: the
+  vibe rules of `film_templates.json` (Romantic → golden_vows, Nightlife
+  → neon_night, Hiking & camping → field_notes), then winter → First
+  Snow behind `winter.enabled` (false until it ships): ≥ `snowShare`
+  (0.3) of the described film photos whose `photo_analysis.summary`
+  (the director's AI analysis, English) names snow or ice (`snowWords`;
+  "ice cream" isn't), or more than half the located photos (`lat`, else
+  `trips.place_lat`) in their hemisphere's winter months with most at
+  |lat| ≥ 40 **and** ≥ `seasonSnowShare` (0.1) snow photos; snow is read
+  only when ≥ `describedShare` (0.5) of the photos have a summary; else
+  sky_story. The reason lists the matched words. `content.film_route =
+  {version, template, reason, vibes}`: written on every draft, reused by
+  `filmRouteFor` while `version` = `routingVersion` (2) and the vibes
+  match, so a draft keeps the film it was first built as; no stored v2
+  route = routed again once. The director gets the route
+  (`runDirector(…, route)`, `director.route`), and a record whose
+  `template` isn't the route's runs again (`directorIsStale`, within the
+  run cap). Kept films keep theirs (`keptTemplateOf`: `film_style`, else
+  their section; a dev re-run picks for it). `themeTemplate` keeps
+  Adventure / Road trip / Wildlife Sky Stories on outdoor lines. The app's
+  `FilmTemplate` mirrors the vibe rules; `FilmTemplate.playedForRoute`
+  names the film from the stored route (`WrapUpRepository.getFilmRoute`,
+  `content->film_route`) while it holds, for the "Film style" labels and
+  the Plan inspector.
 - **Field Notes content** (#495, no schema change): a Field Notes memory
-  (`chosenTemplate` from the vibes: Adventure, Road trip, Wildlife) gets
+  (routed by `routeFilm`: Hiking & camping since #507; Adventure, Road
+  trip, Wildlife before) gets
   `content.field_notes` and `content.film_style = "field_notes"`; the app
   plays it since #494 (`content.sky`, built with code's words, stays its
   safety net). `fn_skeleton.ts` cuts the scenes (a port of the design's

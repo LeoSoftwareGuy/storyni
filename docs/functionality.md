@@ -10,7 +10,7 @@ can be made via `traviato-figma-import.html` (html.to.design).
 
 **Canonical values note:** where the design mockup's sample values conflict with our
 data model, the data model wins: quest completion = 1 star flat (no per-quest
-values), photo = 2 stars, the existing 10-vibe list, and the existing 8-achievement
+values), photo = 2 stars, the existing vibe list (11 since #507), and the existing 8-achievement
 set. Mockup copy showing other numbers is adjusted at implementation.
 
 ## Product language (ALL UI copy)
@@ -72,9 +72,10 @@ set. Mockup copy showing other numbers is adjusted at implementation.
 
 ## 4. Create memory ✅ — redesigned, + cover picker
 
-- One screen: name, where, start/end dates, **vibe chips** (canonical 10:
-  Romantic, Adventure, Cultural, Chill, Foodie, Road trip, Wellness, Wildlife,
-  Nightlife, Photography), reward-nudge card, Create CTA.
+- One screen: name, where, start/end dates, **vibe chips** (canonical 11:
+  Romantic, Adventure, Cultural, Chill, Foodie, Road trip, Hiking & camping
+  (#507), Wellness, Wildlife, Nightlife, Photography), reward-nudge card,
+  Create CTA.
   At most **3 vibes** (#432) — a 4th tap shows "Pick up to 3"; memories made
   before keep theirs.
 - **NEW — cover picker**: 8 bundled cover options as thumbnails; explicit choice,
@@ -329,10 +330,26 @@ set. Mockup copy showing other numbers is adjusted at implementation.
   journal" / "Keep forever".
 - Generation pipeline unchanged: edge function → Anthropic → screenplay JSONB in
   `wrap_ups.content`; app renders live; MP4 export post-MVP.
-- **The film comes from the vibes (#433):** Romantic → Golden Vows,
-  Nightlife → Neon Night, Adventure / Road trip / Wildlife → Field Notes
-  (content since #495, played since #494), everything else → Sky Story; with several
-  vibes Romantic > Nightlife > outdoors > the rest. Code decides it before
+- **The film comes from facts, not loose vibes (#507; was #433's vibes
+  alone):** first match wins — Romantic vibe → Golden Vows; Nightlife →
+  Neon Night (Last Round is paused); **Hiking & camping** → Field Notes;
+  **winter** → First Snow once it ships (until then skipped): ≥ 30 % of
+  the photos show snow or ice, or most photos fall in their hemisphere's
+  winter months (Dec–Feb north, Jun–Aug south) at |latitude| ≥ 40° (photo
+  GPS, else the picked place) **and** at least 10 % show snow — a mild
+  Rome Christmas plays Sky Story. Snow is read from the director's photo
+  analysis (an AI description in English, ≤ 12 words — no new labelling),
+  and only when at least half the photos have one; everything else → Sky Story, the summer / default film.
+  Adventure, Road trip and Wildlife stay as vibes but pick no film (an
+  Oman trip in December plays Sky Story); their Sky Story still ranks
+  outdoor lines first. The route is decided when the draft's film is
+  first built and kept (`content.film_route`); it's decided again only
+  when the vibes change, or once for drafts routed before #507. Kept
+  films never change. The Plan inspector's "Route" line says why, with
+  the snow words matched ("Hiking & camping vibe", "Winter: 42 % snow
+  photos (snow, skiers)"). The Journal's and edit sheet's "Film style"
+  read the stored route; the vibes only before the film is first built
+  or when they change. Code decides it before
   the director runs, and the director only fills that film's plan — never
   another film. Under View wrap-up: "Film style: Neon Night". The chosen
   film always plays: what the director gets wrong is repaired (banned
@@ -543,8 +560,8 @@ set. Mockup copy showing other numbers is adjusted at implementation.
   it, and its content, come with the companion issue; for now it plays
   from the Plan inspector's preview.
 - **Field Notes content (#495; the player is #494, below):** a
-  hand-kept trail journal (`docs/design/field-notes/`) for Adventure,
-  Road trip and Wildlife memories. Code cuts it, the director picks its
+  hand-kept trail journal (`docs/design/field-notes/`) for Hiking &
+  camping memories (Adventure, Road trip and Wildlife until #507). Code cuts it, the director picks its
   words, as the other films. **The cut:** one day group per Journal day
   (past 5 days, pairs of days, at most 5 groups); **route** when the
   memory spans 2 or more places, else **camp**. Places come only from

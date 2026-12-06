@@ -36,6 +36,8 @@ class FilmDirectorReportModel extends FilmDirectorReport {
     super.fnChecks,
     super.sceneVariety,
     super.template,
+    super.routeTemplate,
+    super.routeReason,
     super.filmSource,
     super.filmRepairs,
     super.runCount,
@@ -52,10 +54,13 @@ class FilmDirectorReportModel extends FilmDirectorReport {
   });
 
   /// Null when [json] isn't a director record (the director never ran).
-  static FilmDirectorReportModel? fromJson(dynamic json) {
+  /// [route] is the draft's `content.film_route` (#507); without it, the
+  /// route the director ran with.
+  static FilmDirectorReportModel? fromJson(dynamic json, {dynamic route}) {
     if (json is! Map) return null;
     final status = json['status'];
     if (status != 'planned' && status != 'fallback') return null;
+    final filmRoute = _map(route is Map ? route : json['route']);
     final photos = _map(json['photos']);
     final usage = _map(json['usage']);
     return FilmDirectorReportModel(
@@ -109,6 +114,8 @@ class FilmDirectorReportModel extends FilmDirectorReport {
         json['scene_variety'],
       ).whereType<String>().toList(),
       template: _string(json['template']),
+      routeTemplate: _string(filmRoute['template']),
+      routeReason: _string(filmRoute['reason']),
       filmSource: _string(json['${_string(json['template'])}_source']),
       filmRepairs: _list(
         json['${_string(json['template'])}_repairs'],

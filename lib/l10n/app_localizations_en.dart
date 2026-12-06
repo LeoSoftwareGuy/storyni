@@ -497,6 +497,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get vibe_roadTrip => 'Road trip';
 
   @override
+  String get vibe_hikingCamping => 'Hiking & camping';
+
+  @override
   String get vibe_wellness => 'Wellness';
 
   @override

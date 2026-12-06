@@ -1,5 +1,6 @@
 import 'package:fpdart/fpdart.dart';
 import 'package:traviato/core/errors/failures.dart';
+import 'package:traviato/features/wrap_up/domain/entities/stored_film_route.dart';
 import 'package:traviato/features/wrap_up/domain/entities/wrap_up_cover_photo.dart';
 import 'package:traviato/features/wrap_up/domain/entities/wrap_up_dates.dart';
 import 'package:traviato/features/wrap_up/domain/entities/wrap_up_field_notes.dart';
@@ -25,6 +26,13 @@ class FakeWrapUpRepository implements WrapUpRepository {
 
   Either<Failure, void>? rebuildKeptResult;
   var rebuildKeptCallCount = 0;
+
+  /// The stored film route [getFilmRoute] returns (#507).
+  StoredFilmRoute? filmRoute;
+
+  @override
+  Future<Either<Failure, StoredFilmRoute?>> getFilmRoute(String tripId) async =>
+      Right(filmRoute);
 
   /// Delays [getOrGenerate] so tests can observe the loading state.
   Duration delay = Duration.zero;

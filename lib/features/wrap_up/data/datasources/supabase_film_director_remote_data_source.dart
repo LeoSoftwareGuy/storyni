@@ -31,7 +31,7 @@ class SupabaseFilmDirectorRemoteDataSource
     try {
       final wrapUp = await _client
           .from(Tables.wrapUps)
-          .select('director')
+          .select('director, film_route:content->film_route')
           .eq('trip_id', tripId)
           .maybeSingle();
       final rows = await _client
@@ -42,7 +42,10 @@ class SupabaseFilmDirectorRemoteDataSource
           )
           .eq('trip_id', tripId);
       return FilmPlanInspection(
-        report: FilmDirectorReportModel.fromJson(wrapUp?['director']),
+        report: FilmDirectorReportModel.fromJson(
+          wrapUp?['director'],
+          route: wrapUp?['film_route'],
+        ),
         analyses: {
           for (final analysis
               in rows

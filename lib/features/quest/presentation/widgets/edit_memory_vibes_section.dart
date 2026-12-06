@@ -8,6 +8,7 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../trip/presentation/widgets/vibe_chip_group.dart';
 import '../../../wrap_up/domain/film_template.dart';
+import '../../../wrap_up/presentation/providers/wrap_up_providers.dart';
 import '../../../wrap_up/presentation/widgets/film_style_label.dart';
 import '../controllers/plan_controller.dart';
 import '../mutations/manage_memory_mutations.dart';
@@ -66,8 +67,11 @@ class _EditMemoryVibesSectionState
     };
     final picked = _picked ?? saved;
     final isDirty = picked.length != saved.length || !picked.containsAll(saved);
-    final from = FilmTemplate.playedFor(saved);
-    final to = FilmTemplate.playedFor(picked);
+    // The film now: its stored route (#507); new vibes are routed again,
+    // by the vibe rules.
+    final route = ref.watch(storedFilmRouteProvider(widget.tripId)).value;
+    final from = FilmTemplate.playedForRoute(route, saved);
+    final to = isDirty ? FilmTemplate.playedFor(picked) : from;
     final isSaving = ref.watch(changeVibesMutation) is MutationPending;
 
     return Column(
@@ -82,8 +86,8 @@ class _EditMemoryVibesSectionState
             const SizedBox(height: AppSpacing.sm),
             Text(
               l10n.manage_filmStyleChange(
-                filmStyleLabel(l10n, saved),
-                filmStyleLabel(l10n, picked),
+                filmTemplateLabel(l10n, from),
+                filmTemplateLabel(l10n, to),
               ),
               key: const Key('manage-film-style-change'),
               style: AppTypography.caption.copyWith(

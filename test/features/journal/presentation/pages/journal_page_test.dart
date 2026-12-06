@@ -5,6 +5,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+import 'package:traviato/features/wrap_up/domain/entities/stored_film_route.dart';
+import 'package:traviato/features/wrap_up/presentation/providers/wrap_up_providers.dart';
 import 'package:traviato/core/config/router/route_constants.dart';
 import 'package:traviato/core/errors/failures.dart';
 import 'package:traviato/core/theme/app_theme.dart';
@@ -21,6 +23,7 @@ import 'package:traviato/features/quest/presentation/providers/quest_providers.d
 import 'package:traviato/features/subscription/presentation/providers/subscription_providers.dart';
 import 'package:traviato/features/trip/presentation/providers/trip_providers.dart';
 
+import '../../../wrap_up/fakes/fake_wrap_up_repository.dart';
 import '../../../home/fakes/fake_profile_stats_repository.dart';
 import '../../../photo/fakes/fake_photo_repository.dart';
 import '../../../quest/fakes/fake_quest_repository.dart';
@@ -41,6 +44,7 @@ Future<void> _pump(
   FakeQuestRepository? questRepo,
   FakeProfileStatsRepository? profileStatsRepo,
   FakeSubscriptionRepository? subscriptionRepo,
+  StoredFilmRoute? filmRoute,
 }) async {
   // A tall phone, so a whole day's timeline is laid out (#401).
   tester.view
@@ -79,6 +83,9 @@ Future<void> _pump(
         ),
         subscriptionRepositoryProvider.overrideWithValue(
           subscriptionRepo ?? FakeSubscriptionRepository(),
+        ),
+        wrapUpRepositoryProvider.overrideWithValue(
+          FakeWrapUpRepository()..filmRoute = filmRoute,
         ),
       ],
       child: MaterialApp.router(theme: AppTheme.dark, routerConfig: router),
@@ -807,6 +814,42 @@ void main() {
         ),
         findsOneWidget,
       );
+    },
+  );
+
+  testWidgets(
+    'the film style follows the stored route when there is one (#507)',
+    (tester) async {
+      final tripRepo = FakeTripRepository()
+        ..tripCardResult = Right(
+          buildTripCard(
+            id: 't1',
+            startDate: _today,
+            endDate: _today,
+            vibes: const ['Foodie'],
+          ),
+        );
+      final photoRepo = FakePhotoRepository()
+        ..photosResult = Right([buildPhotoEntity(id: 'p1', dayDate: _today)]);
+      await _pump(
+        tester,
+        tripRepo: tripRepo,
+        photoRepo: photoRepo,
+        noteRepo: FakeJournalNoteRepository(),
+        filmRoute: const StoredFilmRoute(
+          version: 2,
+          template: 'field_notes',
+          vibes: ['Foodie'],
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.dragUntilVisible(
+        find.byKey(const Key('journal-film-style')),
+        find.byKey(const Key('journal-content-list')),
+        const Offset(0, -200),
+      );
+      expect(find.text('Film style: Field Notes'), findsOneWidget);
     },
   );
 

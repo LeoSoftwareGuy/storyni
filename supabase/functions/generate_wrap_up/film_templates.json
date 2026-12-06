@@ -1,9 +1,19 @@
 {
+  "routingVersion": 2,
   "priority": [
     { "template": "golden_vows", "vibes": ["Romantic"] },
     { "template": "neon_night", "vibes": ["Nightlife"] },
-    { "template": "field_notes", "vibes": ["Adventure", "Road trip", "Wildlife"] }
+    { "template": "field_notes", "vibes": ["Hiking & camping"] }
   ],
+  "winter": {
+    "template": "first_snow",
+    "enabled": false,
+    "snowShare": 0.3,
+    "seasonSnowShare": 0.1,
+    "describedShare": 0.5,
+    "winterMonthsShare": 0.5,
+    "minLatitude": 40
+  },
   "default": "sky_story",
   "playsAs": {}
 }

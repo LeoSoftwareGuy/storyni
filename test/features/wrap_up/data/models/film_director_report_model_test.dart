@@ -88,6 +88,33 @@ void main() {
       expect(old.skyShownPhotos, isNull);
     });
 
+    test("reads the memory's route and why (#507)", () {
+      final record = {
+        'status': 'fallback',
+        'problems': <String>[],
+        'template': 'sky_story',
+        'route': {'template': 'field_notes', 'reason': 'Adventure vibe'},
+      };
+      // The draft's own route wins over the one the director ran with.
+      final report = FilmDirectorReportModel.fromJson(
+        record,
+        route: {
+          'version': 2,
+          'template': 'sky_story',
+          'reason': 'Winter (First Snow not shipped yet): 42 % snow photos',
+        },
+      )!;
+      expect(report.routeTemplate, 'sky_story');
+      expect(report.routeReason, contains('42 % snow photos'));
+      final ran = FilmDirectorReportModel.fromJson(record)!;
+      expect(ran.routeReason, 'Adventure vibe');
+      final old = FilmDirectorReportModel.fromJson({
+        'status': 'planned',
+        'problems': <String>[],
+      })!;
+      expect(old.routeReason, isNull);
+    });
+
     test('reads the Golden Vows occasion and problems (#346)', () {
       final chosen = FilmDirectorReportModel.fromJson({
         'status': 'planned',

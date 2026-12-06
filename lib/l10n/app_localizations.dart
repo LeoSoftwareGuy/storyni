@@ -884,6 +884,12 @@ abstract class AppLocalizations {
   /// **'Road trip'**
   String get vibe_roadTrip;
 
+  /// No description provided for @vibe_hikingCamping.
+  ///
+  /// In en, this message translates to:
+  /// **'Hiking & camping'**
+  String get vibe_hikingCamping;
+
   /// No description provided for @vibe_wellness.
   ///
   /// In en, this message translates to:
@@ -1460,7 +1466,7 @@ abstract class AppLocalizations {
   /// **'Sky Story'**
   String get film_styleSkyStory;
 
-  /// The trail-journal film's name, for Adventure, Road trip and Wildlife memories (#494).
+  /// The trail-journal film's name, for Hiking & camping memories (#494, #507).
   ///
   /// In en, this message translates to:
   /// **'Field Notes'**

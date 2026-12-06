@@ -8,8 +8,9 @@
 // `plan_version: 2` + `plan`, next to everything the current player reads,
 // so the current film keeps playing until the plan-driven player lands.
 //
-// The film's template comes from the memory's vibes, in code, before the
-// director runs (#433) — the director can never change it. Every film is
+// The film's template is routed in code before the director runs (#433;
+// facts over vibes since #507, film_template.ts) — the director can never
+// change it. Every film is
 // cut by code — Neon Night (#454), Golden Vows (#458), Sky Story (#463),
 // Field Notes (#495): pages or chapters, scenes, length — and one call
 // after the photo analysis only picks its words from code's candidates
@@ -58,7 +59,12 @@ import {
   pickNeonLinesTool,
 } from "./neon_slots.ts";
 import { neonNightFilm, type NnSlotReport, nnVariety } from "./neon_film.ts";
-import { chosenTemplate, type FilmTemplate } from "./film_template.ts";
+import {
+  type FilmRoute,
+  type FilmTemplate,
+  playedOf,
+  routeFilm,
+} from "./film_template.ts";
 import { fieldNotesFilm, type FnSlotReport } from "./fn_film.ts";
 import {
   buildFnPickInput,
@@ -185,9 +191,12 @@ export interface DirectorRecord {
   // Before #433: which occasion film the plan call chose. Kept so older
   // records still read.
   special_film?: string | null;
-  // The film this memory's vibes chose (#433; #495: field_notes too —
-  // the app plays it as Sky Story until its player ships).
+  // The film this memory plays (#433: from its vibes; #507: routed from
+  // its facts). A record whose template isn't the memory's route runs
+  // again (directorIsStale).
   template?: FilmTemplate;
+  // The route that chose it and why (#507, Plan inspector).
+  route?: FilmRoute;
   // The section call's attempts, when one ran.
   section_attempts?: number;
   // Where the played section came from (#433): the director's, repaired,
@@ -305,14 +314,16 @@ export async function runDirector(
   tripId: string,
   tripData: TripData,
   language: WrapUpLanguage,
+  route: FilmRoute = routeFilm(tripData),
 ): Promise<DirectorRecord> {
   const log = deps.log ?? console.error;
   const calls: DirectorCall[] = [];
-  // Decided in code, before anything runs (#433); never changed below.
-  const template = chosenTemplate(tripData.trip.vibes);
+  // Routed in code, before anything runs (#433, #507); never changed below.
+  const template = playedOf(route);
   const record: DirectorRecord = {
     director_version: DIRECTOR_VERSION,
     template,
+    route,
     status: "fallback",
     problems: [],
     attempts: 0,
@@ -618,10 +629,19 @@ export function photoDaysOf(tripData: TripData): string[] {
 
 // Whether the director should run again on its own: the memory's photo
 // days changed since its last run, and it has runs left (#345).
-export function directorIsStale(record: unknown, tripData: TripData): boolean {
+export function directorIsStale(
+  record: unknown,
+  tripData: TripData,
+  template?: FilmTemplate,
+): boolean {
   if (!isDirectorRecord(record)) return false;
   if ((record.run_count ?? 1) >= MAX_DIRECTOR_RUNS) return false;
   if ((record.director_version ?? 1) < DIRECTOR_VERSION) return true;
+  // Picked for another film (#507: a draft routed again): its words are
+  // that film's, so it runs for this one.
+  if (template && record.template && record.template !== template) {
+    return true;
+  }
   // A film photo the director never saw (#444: it planned 21 of 27):
   // it runs again, unless the film was capped at its photo limit.
   const seen = record.photo_paths;

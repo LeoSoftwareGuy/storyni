@@ -15,7 +15,7 @@ class CoverOption {
   final String assetPath;
 
   /// The vibe this cover auto-suggests for, or null for a pick-only cover.
-  /// Each of the 10 canonical vibes maps to exactly one cover.
+  /// Each canonical vibe maps to exactly one cover.
   final String? vibe;
 }
 
@@ -53,7 +53,7 @@ const kCoverOptions = [
   CoverOption.bundled('cime_mountains', vibe: 'Adventure'),
   CoverOption.bundled('lago_di_braies'),
   CoverOption.bundled('sunset_peaks', vibe: 'Photography'),
-  CoverOption.bundled('summit_lookout'),
+  CoverOption.bundled('summit_lookout', vibe: 'Hiking & camping'),
   CoverOption.bundled('forest_waterfall', vibe: 'Wildlife'),
   CoverOption.bundled('canoe'),
   CoverOption.bundled('a_frame_cabin'),

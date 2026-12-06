@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/l10n/context_l10n.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -7,6 +8,7 @@ import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/app_snackbar.dart';
+import '../../../wrap_up/presentation/providers/wrap_up_providers.dart';
 import '../../../wrap_up/presentation/widgets/film_style_label.dart';
 import '../controllers/journal_state.dart';
 import 'wrap_up_ask_line.dart';
@@ -57,11 +59,11 @@ class JournalActionButtons extends StatelessWidget {
           if (showsToDo) const SizedBox(height: AppSpacing.sm),
           _WrapUpCta(onTap: onViewWrapUpTap),
           if (!state.trip.isKeptForever)
-            _FilmStyleLine(vibes: state.trip.vibes),
+            _FilmStyleLine(tripId: state.trip.id, vibes: state.trip.vibes),
         ] else if (availability == WrapUpAvailability.locked) ...[
           if (showsToDo) const SizedBox(height: AppSpacing.sm),
           _WrapUpCtaLocked(askLine: wrapUpAskLine(context.l10n, state)),
-          _FilmStyleLine(vibes: state.trip.vibes),
+          _FilmStyleLine(tripId: state.trip.id, vibes: state.trip.vibes),
           const SizedBox(height: 11),
           WrapUpExplainerCard(state: state),
         ],
@@ -73,15 +75,19 @@ class JournalActionButtons extends StatelessWidget {
 /// "Film style: Neon Night" (#433): the film the memory's vibes chose —
 /// the edge function picks the same one, and the director can't change
 /// it. Not shown for a kept film, which keeps whatever it was kept as.
-class _FilmStyleLine extends StatelessWidget {
-  const _FilmStyleLine({required this.vibes});
+/// Since #507 the draft's stored route names it (a winter film reads its
+/// photos); the vibes only until the film is first built.
+class _FilmStyleLine extends ConsumerWidget {
+  const _FilmStyleLine({required this.tripId, required this.vibes});
 
+  final String tripId;
   final List<String> vibes;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final style = filmStyleLabel(l10n, vibes);
+    final route = ref.watch(storedFilmRouteProvider(tripId)).value;
+    final style = filmStyleLabel(l10n, vibes, route: route);
     return Padding(
       padding: const EdgeInsets.only(top: AppSpacing.sm),
       child: Text(

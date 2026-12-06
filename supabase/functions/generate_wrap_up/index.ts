@@ -25,12 +25,13 @@ Deno.serve((req) => {
     authClient,
     director: {
       isEnabledFor: parseDirectorFlag(Deno.env.get(DIRECTOR_FLAG_ENV)),
-      run: (tripId, tripData, language) =>
+      run: (tripId, tripData, language, route) =>
         runDirector(
           { client: serviceClient, apiKey: anthropicApiKey },
           tripId,
           tripData,
           language,
+          route,
         ),
     },
   });

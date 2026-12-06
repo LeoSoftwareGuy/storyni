@@ -83,7 +83,7 @@ class WrapUpEntity extends Equatable {
   final WrapUpNeonNight? neonNight;
 
   /// The Field Notes trail journal (#494), from `content.field_notes`:
-  /// only for an Adventure, Road trip or Wildlife memory. Plays instead of
+  /// only for a Hiking & camping memory (#507). Plays instead of
   /// [sky] when there is one.
   final WrapUpFieldNotes? fieldNotes;
 

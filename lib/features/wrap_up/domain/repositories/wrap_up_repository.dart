@@ -1,6 +1,7 @@
 import 'package:fpdart/fpdart.dart';
 
 import '../../../../core/errors/failures.dart';
+import '../entities/stored_film_route.dart';
 import '../entities/wrap_up_entity.dart';
 
 abstract interface class WrapUpRepository {
@@ -26,4 +27,8 @@ abstract interface class WrapUpRepository {
     String tripId, {
     required String language,
   });
+
+  /// The draft's stored film route (#507), or null when it has none yet.
+  /// Read straight from `wrap_ups` — never generates a film.
+  Future<Either<Failure, StoredFilmRoute?>> getFilmRoute(String tripId);
 }

@@ -13,12 +13,15 @@ import 'package:traviato/features/trip/domain/entities/trip_card_entity.dart';
 import 'package:traviato/features/trip/domain/entities/trip_place.dart';
 import 'package:traviato/features/trip/presentation/providers/trip_providers.dart';
 import 'package:traviato/features/trip/presentation/widgets/cover_picker.dart';
+import 'package:traviato/features/wrap_up/domain/entities/stored_film_route.dart';
+import 'package:traviato/features/wrap_up/presentation/providers/wrap_up_providers.dart';
 
 import '../../../../core/places/place_fixture.dart';
 import '../../../../helpers/localized_app.dart';
 import '../../../journal/fakes/fake_journal_note_repository.dart';
 import '../../../photo/fakes/fake_photo_repository.dart';
 import '../../../trip/fakes/fake_trip_repository.dart';
+import '../../../wrap_up/fakes/fake_wrap_up_repository.dart';
 import '../../fakes/fake_quest_repository.dart';
 
 /// A past memory, 22–26 Aug 2026 (today is later), Sky Story by its vibes.
@@ -44,6 +47,7 @@ Future<void> _open(
   List<JournalNoteEntity> notes = const [],
   VoidCallback? onAddExpense,
   Locale locale = const Locale('en'),
+  StoredFilmRoute? filmRoute,
 }) async {
   setScreenSize(tester, width: 390, height: 2000);
   await tester.pumpWidget(
@@ -59,6 +63,9 @@ Future<void> _open(
         ),
         journalNoteRepositoryProvider.overrideWithValue(
           FakeJournalNoteRepository()..notesForTripResult = Right(notes),
+        ),
+        wrapUpRepositoryProvider.overrideWithValue(
+          FakeWrapUpRepository()..filmRoute = filmRoute,
         ),
       ],
       child: localizedApp(
@@ -168,6 +175,29 @@ void main() {
       await _tap(tester, find.byKey(const Key('manage-save-vibes')));
 
       expect(tripRepo.lastUpdateVibes, ['Chill', 'Nightlife']);
+    });
+
+    testWidgets('vibes: the film now comes from the stored route (#507)', (
+      tester,
+    ) async {
+      final tripRepo = FakeTripRepository()..tripCardResult = Right(_past());
+      await _open(
+        tester,
+        tripRepo: tripRepo,
+        // Routed by facts to a film the vibe Chill alone wouldn't give.
+        filmRoute: const StoredFilmRoute(
+          version: 2,
+          template: 'golden_vows',
+          vibes: ['Chill'],
+        ),
+      );
+
+      await _tap(tester, find.text('Nightlife'));
+
+      expect(
+        find.text('Film style: Golden Vows → Neon Night'),
+        findsOneWidget,
+      );
     });
 
     testWidgets('a vibe change that keeps the film says nothing about it', (
