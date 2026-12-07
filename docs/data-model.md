@@ -648,6 +648,29 @@ Post-MVP: `video_path`, `video_status`.
   "again"), noted in the slot's reason ("no usable title: …").
   `DIRECTOR_VERSION` unchanged. Tests: `thorofare_words.test.ts` on
   `thorofareWords()` (made-up words in Thorofare's shape).
+- **First Snow content** (#508, no schema change): a memory routed to
+  `first_snow` (#507) gets `content.first_snow` and `film_style =
+  "first_snow"` once `winter.enabled` is on (it stays off until the
+  player ships: `playedOf` plays Sky Story; a film kept as First Snow
+  rebuilds as one, no kept film gains one). `fs_skeleton.ts` cuts the
+  film (a port of `engine.js`' `plan`: groupings, moments, candidates,
+  reveals, coverage, trims; places from `placesOf` — 2+ = footprints),
+  `fs_slots.ts` lists candidates (`note`, `sK.line`, `chN.title`),
+  `fs_film.ts` tries each grouping, long and short, scores them and
+  stretches a short film; `first_snow.json` holds bpm 92, 75 s, 55.5 s
+  up to 20 photos, ×1.35. `content.first_snow` = `{fs_version: 1,
+  source, bpm, title, first_name, language, start_date, end_date,
+  variant: footprints|snowfall, multi_day, counts, chapters [{first_day,
+  last_day, part, title}], quests, scenes [{type, chapter, beats,
+  photo_ids, line?, places?, tod?, frozen_idx?, counter?, montage?}],
+  finale_photo_ids, photo_scores, seconds}`. One
+  `pick_first_snow_lines` call; `director.first_snow = {picks_version:
+  2, picks}`, plus `fs_slots`, `fs_trims`, `fs_shown`, `fs_unlisted`,
+  `fs_variant`, `fs_checks`, `fs_reveals`, `fs_runs`, `scene_variety`.
+  `DIRECTOR_VERSION` 13. Tests: `fs_film.test.ts` on the spec's
+  examples (`fs_fixtures.ts`: birthday, ski week, Norway, 15 photos over
+  5 days) and 200 random winter memories;
+  `tools/record_first_snow_picks.ts` (`--dry`).
 
 ### `photo_analysis` (#328)
 `photo_id PK/FK photos cascade, trip_id FK cascade, storage_path (the file

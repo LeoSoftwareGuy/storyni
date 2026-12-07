@@ -663,6 +663,28 @@ set. Mockup copy showing other numbers is adjusted at implementation.
   else its second line — only while that shortens the film, and never
   below a line a page (the target is a goal: 15 photos may land near
   40–55 s). The Plan inspector names each step and fallback.
+- **First Snow content (#508; the player is its second part):** a quiet
+  winter film (`docs/design/first-snow/`) for memories the routing reads
+  as winter (#507; behind its flag — until the player ships they play
+  Sky Story). Code cuts it, the director picks its words, as the other
+  films. **The cut** (a port of the design's `engine.js` planner):
+  chapters by Journal day (a one-day memory in parts at its 2 h breaks,
+  each part 4+ photos, up to 3); a day transition per chapter —
+  **footprints** pressing the route when the memory has 2+ places, else
+  **snowfall**; the plan when there are quests (up to 8, timed first);
+  moments split at 45 min gaps, each a hero, frozen photo, pair, icicle
+  line, scattered prints, frosted window, film strip or warm evening
+  (evenings), variety first; at most 3 reveals, never two in a row; the
+  note page once, on its note's photo; the snowflake finale holds every
+  photo. Under 30 photos every photo plays in a scene, else at least
+  70 % (montage strips take the rest). **Timing:** 92 bpm (silent until
+  music), at most 55.5 s up to 20 photos, else 75 s; past it lines give
+  way, then photos, then the plan; a short film stretches toward its
+  floor by up to ×1.35. **The words:** the note page (the strongest
+  note, whole when it fits), a line per photo scene (only in the scene
+  its note belongs to) and chapter titles; no words twice. The Plan
+  inspector shows the cut, footprints or snowfall and why, the cuts it
+  tried, the trims, the reveals and the rule checks.
 - **Golden Vows: code cuts, the director picks (#458, as Neon's #454):**
   code makes the album — one chapter per day (a long day in parts at its
   2 h breaks), at most 4, never dropped (a day too small for 3 prints
