@@ -4,6 +4,7 @@ import {
   assertStringIncludes,
 } from "https://deno.land/std@0.224.0/assert/mod.ts";
 import {
+  FIRST_SNOW_ENABLED,
   chosenTemplate,
   filmRouteFor,
   playedOf,
@@ -121,16 +122,17 @@ Deno.test("Hiking & camping: Field Notes; Adventure, Road trip, Wildlife pick no
   );
 });
 
-Deno.test("snow photos, no vibe: First Snow behind its flag, Sky Story until it ships", () => {
+Deno.test("snow photos, no vibe: First Snow (on since #508; its flag still switches it off)", () => {
   // A ski trip in April: 8 of 20 photos (40 %) show snow.
   const ski = memory([], { snowy: 8, date: "2026-04-10", lat: 46 });
   const on = routeFilm(ski, { firstSnow: true });
   assertEquals(on.template, "first_snow");
   // The matched words show in the inspector's Route line.
   assertEquals(on.reason, "Winter: 40 % snow photos (skiers, snowy)");
-  assertEquals(playedOf(on), "sky_story");
-  // #508: the content is built; it plays once the flag is on.
-  assertEquals(playedOf(on, true), "first_snow");
+  // The player shipped (#508): the flag is on, and off it plays Sky Story.
+  assertEquals(FIRST_SNOW_ENABLED, true);
+  assertEquals(playedOf(on), "first_snow");
+  assertEquals(playedOf(on, false), "sky_story");
   const off = routeFilm(ski, { firstSnow: false });
   assertEquals(off.template, "sky_story");
   assertEquals(
