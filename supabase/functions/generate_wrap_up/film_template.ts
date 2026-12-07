@@ -23,15 +23,16 @@ export const FILM_TEMPLATES = [
   "golden_vows",
   "neon_night",
   "field_notes",
+  "first_snow",
   "sky_story",
 ] as const;
 export type FilmTemplate = typeof FILM_TEMPLATES[number];
 
-// What the routing can name: a playable template, or First Snow (#507)
-// once its player ships.
-export type RoutedTemplate = FilmTemplate | "first_snow";
+// What the routing can name: any template (First Snow since #507, its
+// content since #508).
+export type RoutedTemplate = FilmTemplate;
 
-// The templates the app can play today: what a chosen template plays as.
+// What a chosen template plays as.
 export type PlayedTemplate = FilmTemplate;
 
 // Bumped when the rules change: a draft routed by an older version is
@@ -98,10 +99,15 @@ export interface FilmRoute {
   vibes: string[];
 }
 
-// What [route] plays in the app: First Snow plays Sky Story until it ships.
-export function playedOf(route: FilmRoute): FilmTemplate {
+// What [route] plays: First Snow plays Sky Story while its flag is off
+// (#508: the content is built, the player ships with the flag); [firstSnow]
+// overrides the flag (tests, the recorder).
+export function playedOf(
+  route: FilmRoute,
+  firstSnow: boolean = FIRST_SNOW_ENABLED,
+): FilmTemplate {
   return route.template === "first_snow"
-    ? "sky_story"
+    ? (firstSnow ? "first_snow" : "sky_story")
     : (FILM_TEMPLATES as readonly string[]).includes(route.template)
     ? route.template
     : "sky_story";

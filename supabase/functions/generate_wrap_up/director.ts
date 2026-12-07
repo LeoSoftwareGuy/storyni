@@ -72,6 +72,13 @@ import {
   fnLanguage,
   pickFieldNotesLinesTool,
 } from "./fn_slots.ts";
+import { firstSnowFilm, type FsSlotReport } from "./fs_film.ts";
+import {
+  buildFsPickInput,
+  buildFsPickSystemPrompt,
+  fsLanguage,
+  pickFirstSnowLinesTool,
+} from "./fs_slots.ts";
 import { withFilmPhotos } from "./film_photos.ts";
 import {
   analysePhotos,
@@ -104,9 +111,9 @@ export const MAX_DIRECTOR_RUNS = 4;
 // #461: photo and note times on their own place's clock; #463: Sky Story
 // picks from code's lists, no classic plan call; #468: the Journal day
 // is the film's day; #469: readable clauses of run-on notes, headlines
-// that match their page). A record made under older rules runs again
-// once, within MAX_DIRECTOR_RUNS.
-export const DIRECTOR_VERSION = 12;
+// that match their page; #508: First Snow picks from code's lists). A
+// record made under older rules runs again once, within MAX_DIRECTOR_RUNS.
+export const DIRECTOR_VERSION = 13;
 
 export type DirectorCall = TokenUsage & {
   call: "analysis" | "plan" | "section";
@@ -185,6 +192,28 @@ export interface DirectorRecord {
   fn_unlisted?: { note_id: string; text: string; reason: string }[];
   fn_variant?: { variant: "route" | "camp"; reason: string };
   fn_checks?: { rule: string; ok: boolean; note?: string }[];
+  // First Snow's words (#508): the director's picks by slot, or null (code
+  // picks every slot); every slot when it ran, what the film gave up for
+  // its length, its photos in scenes, the notes shown nowhere, footprints
+  // or snowfall and why, the rule checks, its reveals and the cuts the
+  // planner tried (Plan inspector).
+  first_snow?: { picks_version: 2; picks: SlotPicks } | null;
+  first_snow_source?: "director" | "code";
+  first_snow_repairs?: string[];
+  fs_slots?: FsSlotReport[];
+  fs_trims?: string[];
+  fs_shown?: { scenes: number; photos: number };
+  fs_unlisted?: { note_id: string; text: string; reason: string }[];
+  fs_variant?: { variant: "footprints" | "snowfall"; reason: string };
+  fs_checks?: { rule: string; ok: boolean; note?: string }[];
+  fs_reveals?: number;
+  fs_runs?: {
+    group: number;
+    short: boolean;
+    seconds: number;
+    score: number;
+    chosen: boolean;
+  }[];
   // The played film's scene choices (#503, Plan inspector): per scene,
   // which types fitted its photos and why this one.
   scene_variety?: string[];
@@ -231,6 +260,9 @@ export interface DirectorDeps {
   now?: () => Date;
   // Overridable in tests.
   signImageUrls?: ImageUrlSigner;
+  // Whether a route to First Snow plays it (#508): its flag, unless set —
+  // tests and the recorder run it while the flag is off.
+  firstSnow?: boolean;
 }
 
 type Photo = TripData["photos"][number];
@@ -255,7 +287,12 @@ async function pickLines(
   deps: DirectorDeps,
   calls: DirectorCall[],
   tripId: string,
-  film: "neon_night" | "golden_vows" | "sky_story" | "field_notes",
+  film:
+    | "neon_night"
+    | "golden_vows"
+    | "sky_story"
+    | "field_notes"
+    | "first_snow",
   call: { system: string; input: unknown; tool: ToolDefinition },
 ): Promise<{ picks: SlotPicks | null; problems: string[]; attempts: number }> {
   const log = deps.log ?? console.error;
@@ -300,6 +337,7 @@ function pickRepairs(
     | GvSlotReport
     | SkySlotReport
     | FnSlotReport
+    | FsSlotReport
   )[],
 ): string[] {
   return report.filter((r) => r.pick && r.source === "code").map((r) =>
@@ -319,7 +357,7 @@ export async function runDirector(
   const log = deps.log ?? console.error;
   const calls: DirectorCall[] = [];
   // Routed in code, before anything runs (#433, #507); never changed below.
-  const template = playedOf(route);
+  const template = playedOf(route, deps.firstSnow);
   const record: DirectorRecord = {
     director_version: DIRECTOR_VERSION,
     template,
@@ -442,7 +480,55 @@ export async function runDirector(
           ...record.problems,
           "the film plays code's words",
         ];
+      } else if (template === "first_snow") {
+        record.first_snow_source = "code";
+        record.first_snow_repairs = [
+          ...record.problems,
+          "the film plays code's words",
+        ];
       }
+      return record;
+    }
+
+    if (template === "first_snow") {
+      // Code cuts the film; one call picks its words (#508).
+      const options = {
+        heroScores: record.hero_scores,
+        summaries: new Map([...analyses].map(([id, a]) => [id, a.summary])),
+        language,
+      };
+      const cut = firstSnowFilm(seen, null, options);
+      const outcome = await pickLines(deps, calls, tripId, "first_snow", {
+        system: buildFsPickSystemPrompt(fsLanguage(seen, language)),
+        input: buildFsPickInput(
+          seen,
+          cut.cut!,
+          cut.slots,
+          analyses,
+          (iso, item) => localClock(iso, seen, item),
+        ),
+        tool: pickFirstSnowLinesTool,
+      });
+      record.section_attempts = outcome.attempts;
+      const played = firstSnowFilm(seen, outcome.picks, options);
+      record.first_snow = outcome.picks
+        ? { picks_version: 2, picks: outcome.picks }
+        : null;
+      record.fs_slots = played.report;
+      record.fs_trims = played.trims;
+      record.fs_shown = played.shown;
+      record.fs_unlisted = played.unlisted;
+      record.fs_variant = played.variant;
+      record.fs_checks = played.checks;
+      record.fs_reveals = played.reveals;
+      record.fs_runs = played.runs;
+      record.scene_variety = played.variety;
+      record.first_snow_source = outcome.picks ? "director" : "code";
+      record.first_snow_repairs = outcome.picks
+        ? pickRepairs(played.report)
+        : [...outcome.problems, "code picked every slot"];
+      // Sky Story's words are code's (no call): the app's safety net.
+      record.sky_problems = [`${template} memory: code-picked words`];
       return record;
     }
 
@@ -706,6 +792,19 @@ export function currentFieldNotes(
   record: unknown,
 ): { picks: SlotPicks | null; source: "director" | "code" } {
   const stored = isDirectorRecord(record) ? record.field_notes ?? null : null;
+  return isPicksRecord(stored)
+    ? { picks: stored.picks, source: "director" }
+    : { picks: null, source: "code" };
+}
+
+// The First Snow words a First Snow memory plays now (#508): the
+// director's stored picks, re-applied by id to the film code cuts from the
+// memory as it is now (a gone or reworded line takes code's top
+// candidate), else none (code picks every slot).
+export function currentFirstSnow(
+  record: unknown,
+): { picks: SlotPicks | null; source: "director" | "code" } {
+  const stored = isDirectorRecord(record) ? record.first_snow ?? null : null;
   return isPicksRecord(stored)
     ? { picks: stored.picks, source: "director" }
     : { picks: null, source: "code" };

@@ -1354,6 +1354,38 @@ Deno.test("kept films stay as they are: a kept Sky Story never gains Field Notes
   assert(json.content.sky);
 });
 
+Deno.test("rebuilding a film kept as First Snow keeps First Snow, code's words without picks (#508)", async () => {
+  const client = keptOutdoorClient({
+    sky: { pages: [] },
+    first_snow: { fs_version: 1 },
+    film_style: "first_snow",
+  }, []);
+  const { runs, deps } = directorDeps(client);
+  const json = await (await handleRequest(
+    request({ trip_id: TRIP_ID, rebuild: true }),
+    deps,
+  )).json();
+  assertEquals(runs, []);
+  assertEquals(json.content.film_style, "first_snow");
+  const fs = json.content.first_snow;
+  assertEquals(fs.fs_version, 1);
+  assertEquals(fs.scenes[0].type, "opening");
+  assertEquals(fs.scenes.at(-1).type, "ending");
+  assertEquals(fs.finale_photo_ids.length, 12);
+  // The record holds Field Notes' picks only: code picks First Snow's.
+  assertEquals(json.content.film_report.source, "code");
+});
+
+Deno.test("kept films stay as they are: a kept Sky Story never gains First Snow (#508)", async () => {
+  const client = keptOutdoorClient({ sky: { pages: [] } }, []);
+  const { deps } = directorDeps(client);
+  const json = await (await handleRequest(
+    request({ trip_id: TRIP_ID, rebuild: true }),
+    deps,
+  )).json();
+  assertEquals("first_snow" in json.content, false);
+});
+
 Deno.test("rebuilding a film kept as Field Notes keeps Field Notes (#495)", async () => {
   const client = keptOutdoorClient({
     sky: { pages: [] },

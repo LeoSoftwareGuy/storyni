@@ -129,6 +129,8 @@ Deno.test("snow photos, no vibe: First Snow behind its flag, Sky Story until it 
   // The matched words show in the inspector's Route line.
   assertEquals(on.reason, "Winter: 40 % snow photos (skiers, snowy)");
   assertEquals(playedOf(on), "sky_story");
+  // #508: the content is built; it plays once the flag is on.
+  assertEquals(playedOf(on, true), "first_snow");
   const off = routeFilm(ski, { firstSnow: false });
   assertEquals(off.template, "sky_story");
   assertEquals(
