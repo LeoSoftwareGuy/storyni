@@ -6,7 +6,7 @@ import {
   assertStringIncludes,
 } from "https://deno.land/std@0.224.0/assert/mod.ts";
 import type { TripData } from "./gather.ts";
-import { firstSnowFilm, fsLimitSeconds } from "./fs_film.ts";
+import { firstSnowFilm, fsChecks, fsLimitSeconds } from "./fs_film.ts";
 import {
   buildFsBase,
   dayParts,
@@ -471,4 +471,89 @@ Deno.test("random winter memories: every rule check holds", () => {
     }
   }
   assertEquals(failures, []);
+});
+
+// Every scene plays after its chapter's transition, with that chapter's
+// photos only: [problems] lists what breaks it.
+function chapterOrderProblems(f: ReturnType<typeof firstSnowFilm>): string[] {
+  const out: string[] = [];
+  const c = f.content!;
+  const transitions = new Set(["snowday", "footprints"]);
+  const shows = c.scenes.some((s) => transitions.has(s.type));
+  let open = shows ? -1 : 0;
+  c.scenes.forEach((s, i) => {
+    if (transitions.has(s.type)) {
+      open = s.chapter!;
+      return;
+    }
+    if (!s.photo_ids.length || s.type === "finale") return;
+    if (s.chapter !== open) {
+      out.push(`${i} ${s.type}: chapter ${s.chapter}, open ${open}`);
+    }
+    const own = new Set(f.cut!.chapters[open]?.photos.map((p) => p.id) ?? []);
+    for (const id of s.photo_ids) {
+      if (!own.has(id)) {
+        out.push(`${i} ${s.type}: ${id} not in chapter ${open}`);
+      }
+    }
+  });
+  return out;
+}
+
+Deno.test("a transition opens its chapter: no scene plays another chapter's photos", () => {
+  for (const [name, make] of EXAMPLES) {
+    assertEquals(chapterOrderProblems(film(make())), [], name);
+  }
+  const failures: string[] = [];
+  for (let seed = 1; seed <= 200; seed++) {
+    const ex = randomMemory(seed);
+    const f = firstSnowFilm(ex.tripData, null, {
+      heroScores: ex.heroScores,
+      bpm: ex.bpm,
+    });
+    for (const p of chapterOrderProblems(f)) {
+      failures.push(`seed ${seed}: ${p}`);
+    }
+  }
+  assertEquals(failures, []);
+});
+
+Deno.test("no cut fits: the last resort drops the plan and says so", () => {
+  // Seed 9: 54 photos over 3 days and 3 quests — no cut fits 75 s.
+  const ex = randomMemory(9);
+  const f = firstSnowFilm(ex.tripData, null, {
+    heroScores: ex.heroScores,
+    bpm: ex.bpm,
+  });
+  assertEquals(f.fallback, { plan_dropped: true, photos_below_coverage: 0 });
+  assert(!f.content!.scenes.some((s) => s.type === "list"));
+  assert(f.trims.includes("the plan gave way for length (no cut fits)"));
+  assert(f.seconds <= 75);
+  assertEquals(f.runs.filter((r) => r.chosen).length, 1);
+  // A film that fits has none.
+  assertEquals(film(skiWeek()).fallback, null);
+});
+
+Deno.test("coverage below the rule shows in the check (last resort)", () => {
+  const f = film(skiWeek());
+  const scenes = f.cut!.scenes.map((s) => ({ ...s, beats: 1 }));
+  // Photos off the scenes until 2 fewer than the rule's 25 of 35 play.
+  const count = () => new Set(scenes.flatMap((s) => s.photos)).size;
+  for (const s of scenes) {
+    while (s.photos.length > 1 && count() > 23) s.photos = s.photos.slice(1);
+  }
+  assertEquals(count(), 23);
+  const checks = fsChecks(scenes, f.base, 70, 0.652, {
+    plan_dropped: true,
+    photos_below_coverage: 2,
+  });
+  const coverage = checks.find((c) => c.rule.startsWith("At least 70 %"))!;
+  assertEquals(coverage.ok, false);
+  assertEquals(coverage.note, "Coverage below rule: 23/25, film too long");
+  // Without the last resort it reads as a count.
+  const plain = fsChecks(scenes, f.base, 70, 0.652);
+  assertEquals(
+    plain.find((c) => c.rule.startsWith("At least 70 %"))!.note,
+    "23 / 35",
+  );
 });

@@ -702,49 +702,69 @@ export function cutFsFilm(
   });
 
   // 6. Coverage: under 30 photos every photo, else ≥ 70 % — the overflow
-  // grows the film strips first, then makes montages before a transition.
+  // grows its own chapter's film strips first, then makes montages at the
+  // end of its chapter: a scene only ever shows its chapter's photos.
   const need = fsMustShow(N);
   if (fsShown(scenes).size < need && overflow.length) {
+    const chapterOf = new Map<string, number>();
+    chapters.forEach((ch, ci) =>
+      ch.photos.forEach((p) => chapterOf.set(p.id, ci))
+    );
     overflow.sort((a, b) => b.q - a.q);
+    const take = (ci: number, max: number) => {
+      const out: FsPhoto[] = [];
+      for (let i = 0; i < overflow.length && out.length < max;) {
+        if (chapterOf.get(overflow[i].id) === ci) {
+          out.push(...overflow.splice(i, 1));
+        } else i++;
+      }
+      return out;
+    };
     for (const g of scenes.filter((s) => s.type === "strip")) {
-      while (
-        fsShown(scenes).size < need && overflow.length &&
-        g.photos.length < FS_CAP.strip[1]
-      ) g.photos.push(overflow.shift()!);
+      const room = Math.min(
+        FS_CAP.strip[1] - g.photos.length,
+        need - fsShown(scenes).size,
+      );
+      if (room <= 0) continue;
+      g.photos.push(...take(g.chapter!, room));
       g.photos.sort((a, b) => a.t - b.t);
     }
     while (fsShown(scenes).size < need && overflow.length) {
+      // The chapter of the best photo left.
+      const ci = chapterOf.get(overflow[0].id)!;
       const room = Math.min(
         10,
         Math.max(5, Math.ceil((need - fsShown(scenes).size) / 5) * 5),
       );
-      const chunk = overflow.splice(0, room).sort((a, b) => a.t - b.t);
+      const chunk = take(ci, room).sort((a, b) => a.t - b.t);
+      const own = scenes.flatMap((s, i) => s.chapter === ci ? [i] : []);
+      // Its chapter's end first, then earlier: never beside a strip, never
+      // before its chapter's transition.
       let at = -1;
-      for (let j = scenes.length - 1; j > 2; j--) {
+      for (let j = own[own.length - 1] + 1; at < 0 && j > own[0]; j--) {
         const a = scenes[j - 1];
         const b = scenes[j];
         if (
-          a.type !== "strip" && b.type !== "strip" &&
-          (b.type === "footprints" || b.type === "snowday") &&
+          a.chapter === ci && a.type !== "strip" && b?.type !== "strip" &&
           a.type !== "opening" && a.type !== "list"
-        ) {
-          at = j;
-          break;
-        }
-      }
-      // Else anywhere it borders no strip; else the end.
-      for (let j = scenes.length; at < 0 && j > 2; j--) {
-        const a = scenes[j - 1];
-        const b = scenes[j];
-        if (
-          a.type !== "strip" && b?.type !== "strip" && a.type !== "opening" &&
-          a.type !== "list"
         ) at = j;
       }
-      if (at < 0) at = scenes.length;
+      if (at < 0) {
+        // Only strips in the chapter: the photos join its last one.
+        const last = own.findLast((i) => scenes[i].type === "strip");
+        if (last === undefined) {
+          // Nowhere in its chapter (never seen): they stay unshown.
+          overflow.push(...chunk);
+          break;
+        }
+        const g = scenes[last];
+        g.photos.push(...chunk);
+        g.photos.sort((a, b) => a.t - b.t);
+        continue;
+      }
       scenes.splice(at, 0, {
         type: "strip",
-        chapter: scenes[at - 1].chapter,
+        chapter: ci,
         photos: chunk,
         montage: true,
         why: "a montage of photos no other scene shows (coverage)",
