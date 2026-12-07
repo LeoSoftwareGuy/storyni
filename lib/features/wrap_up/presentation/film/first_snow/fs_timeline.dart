@@ -4,7 +4,7 @@ import '../../../domain/entities/wrap_up_first_snow.dart';
 import 'first_snow_story.dart';
 
 /// First Snow's beat clock (#508, spec §4): every scene is laid out in
-/// beats (halves allowed). The film is silent for now, on a 92 bpm clock.
+/// beats (halves allowed). It plays on its track's clock (`FsTrack`, 92 bpm).
 class FsBeat {
   const FsBeat([this.bpm = referenceBpm]) : assert(bpm > 0, 'bpm: $bpm');
 

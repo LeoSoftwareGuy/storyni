@@ -57,6 +57,7 @@ Future<void> _pump(
           goldenVowsMusic: FakeFilmMusicPlayer.new,
           neonNightMusic: FakeFilmMusicPlayer.new,
           fieldNotesMusic: FakeFilmMusicPlayer.new,
+          firstSnowMusic: FakeFilmMusicPlayer.new,
           openedFromMemory:
               state.uri.queryParameters[RouteQuery.from] ==
               RouteQuery.fromMemory,
@@ -983,7 +984,7 @@ void main() {
       firstSnow: firstSnow,
     );
 
-    testWidgets('it plays before Sky Story, silent: no speaker', (
+    testWidgets("it plays before Sky Story, on its track's beat", (
       tester,
     ) async {
       await _pump(
@@ -995,8 +996,19 @@ void main() {
       await _settle(tester);
       expect(find.byType(FirstSnowCanvas), findsOneWidget);
       expect(find.byType(SkyStoryCanvas), findsNothing);
+      final canvas = tester.widget<FirstSnowCanvas>(
+        find.byType(FirstSnowCanvas),
+      );
+      expect(canvas.beat?.bpm, 92);
+      expect(canvas.music, isNotNull);
       expect(find.text('Keep forever'), findsOneWidget);
-      expect(find.byKey(const Key('wrap-up-hud-mute')), findsNothing);
+      // The speaker mutes its music.
+      await tester.tap(find.byKey(const Key('wrap-up-hud-mute')));
+      await tester.pump();
+      expect(
+        tester.widget<FirstSnowCanvas>(find.byType(FirstSnowCanvas)).muted,
+        isTrue,
+      );
       await tester.pumpWidget(const SizedBox());
     });
 

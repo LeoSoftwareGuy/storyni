@@ -4,6 +4,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 
 import '../film_loop.dart';
+import '../film_music.dart';
 import '../sky_story/guarded_painter.dart';
 import 'first_snow_story.dart';
 import 'fs_images.dart';
@@ -16,7 +17,8 @@ import 'fs_tokens.dart';
 /// composition on one looping clock, every frame a pure function of film
 /// time ([FsFilmPainter]). It plays the scenes and beats the server cut
 /// (`content.first_snow`), held to its limit on the player's clock
-/// ([FsFit]). Silent for now, on its 92 bpm clock. No frame is drawn
+/// ([FsFit]). With [music] it plays its track on the track's clock
+/// ([FsTrack], 92 bpm), the music following the film. No frame is drawn
 /// before its plates and photos are decoded. Its fixed words are in the
 /// film's language.
 class FirstSnowCanvas extends StatefulWidget {
@@ -25,6 +27,8 @@ class FirstSnowCanvas extends StatefulWidget {
     required this.photo,
     this.reduced = false,
     this.beat,
+    this.music,
+    this.muted = false,
     this.onFailure,
     super.key,
   });
@@ -41,6 +45,11 @@ class FirstSnowCanvas extends StatefulWidget {
 
   /// The film's clock: the story's tempo (92 bpm) unless given.
   final FsBeat? beat;
+
+  /// Makes the player for the film's music, or null for a silent film.
+  final FilmMusicPlayer Function()? music;
+
+  final bool muted;
 
   /// Called once, after the frame, if painting throws.
   final void Function(Object error, StackTrace stack)? onFailure;
@@ -75,6 +84,10 @@ class _FirstSnowCanvasState extends State<FirstSnowCanvas>
   );
   late final _clock = _FilmClock(_controller);
   late final _loop = FilmLoopWatcher(_controller, _onLoop);
+  FilmMusic? _music;
+  late final AppLifecycleListener _lifecycle = AppLifecycleListener(
+    onHide: () => _music?.pause(),
+  );
   late FirstSnowStory _story;
   late FsTimeline _timeline;
   final FsText _text = FsText();
@@ -87,6 +100,8 @@ class _FirstSnowCanvasState extends State<FirstSnowCanvas>
   @override
   void initState() {
     super.initState();
+    _clock.addListener(_syncMusic);
+    _lifecycle;
     _loop;
     _start();
   }
@@ -121,6 +136,9 @@ class _FirstSnowCanvasState extends State<FirstSnowCanvas>
     );
   }
 
+  void _syncMusic() =>
+      _music?.sync(_clock.value, running: _controller.isAnimating);
+
   void _start() {
     try {
       final film = FirstSnowCanvas.filmFor(widget.story, beat: widget.beat);
@@ -132,6 +150,12 @@ class _FirstSnowCanvasState extends State<FirstSnowCanvas>
       _fail(error, stack);
       return;
     }
+    unawaited(_music?.dispose());
+    final player = widget.music?.call();
+    _music = player == null
+        ? null
+        : (FilmMusic(player, filmLength: _timeline.total)
+            ..muted = widget.muted);
     _clock.total = _timeline.total;
     _text.dispose();
     _load();
@@ -148,8 +172,15 @@ class _FirstSnowCanvasState extends State<FirstSnowCanvas>
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!TickerMode.valuesOf(context).enabled) _music?.pause();
+  }
+
+  @override
   void didUpdateWidget(FirstSnowCanvas oldWidget) {
     super.didUpdateWidget(oldWidget);
+    _music?.muted = widget.muted;
     if (oldWidget.story != widget.story ||
         oldWidget.photo != widget.photo ||
         oldWidget.beat?.bpm != widget.beat?.bpm) {
@@ -164,6 +195,7 @@ class _FirstSnowCanvasState extends State<FirstSnowCanvas>
     if (_failed) return;
     _failed = true;
     debugPrint('First Snow failed; the film stops: $error\n$stack');
+    _music?.pause();
     _controller.stop();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
@@ -175,6 +207,9 @@ class _FirstSnowCanvasState extends State<FirstSnowCanvas>
   @override
   void dispose() {
     _loop.dispose();
+    _lifecycle.dispose();
+    _clock.removeListener(_syncMusic);
+    unawaited(_music?.dispose());
     _text.dispose();
     _images?.dispose();
     _clock.dispose();

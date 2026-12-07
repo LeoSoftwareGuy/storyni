@@ -678,7 +678,7 @@ set. Mockup copy showing other numbers is adjusted at implementation.
   photo. Under 30 photos every photo plays in a scene, else at least
   70 % (montage strips take the rest, each in its own chapter: a day
   transition always opens its chapter, and no scene shows another
-  chapter's photos). **Timing:** 92 bpm (silent until music), at most
+  chapter's photos). **Timing:** 92 bpm, at most
   55.5 s up to 20 photos, else 75 s; past it lines give way, then photos
   down to the coverage rule; when no cut fits even so, the last resort
   shortens the plan a quest at a time (not-done ones first, the latest
@@ -705,8 +705,10 @@ set. Mockup copy showing other numbers is adjusted at implementation.
   the notes' language, on bundled fonts with Cyrillic; words get smaller
   or more lines, never "…". Reduce motion (the phone's) holds pushes,
   drift and turning still, ice only fades and snow falls at half speed.
-  Silent for now on a 92 bpm clock, held to its limit on the player's
-  clock (`FsFit`). It plays before Sky Story, which takes over if it
+  Music: a placeholder music-box bed at 92 bpm (made for the film,
+  `docs/design/first-snow/tools/music.py`; a licensed track replaces it
+  before release), the film on the track's beat, speaker button in the
+  controls; held to its limit on the player's clock (`FsFit`). It plays before Sky Story, which takes over if it
   fails. The Plan inspector previews the spec's examples and shows a
   First Snow card (footprints or snowfall and why, reveals, photos in
   scenes, trims, the cuts tried, the last resort, rule checks).

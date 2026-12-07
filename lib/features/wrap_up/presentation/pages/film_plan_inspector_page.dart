@@ -19,6 +19,7 @@ import '../../domain/entities/film_plan_inspection.dart';
 import '../controllers/wrap_up_controller.dart';
 import '../controllers/wrap_up_state.dart';
 import '../film/field_notes/fn_track.dart';
+import '../film/first_snow/fs_track.dart';
 import '../film/film_storyboard.dart';
 import '../film/golden_vows/golden_vows_timeline.dart';
 import '../../domain/entities/wrap_up_neon_night.dart';
@@ -169,7 +170,11 @@ String? filmStoryboardFor(WrapUpState state) {
         beat: FnTrack.beat,
       ),
       null => switch (state.firstSnow) {
-        final fs? => FilmStoryboard.firstSnow(fs, memory: fs.title),
+        final fs? => FilmStoryboard.firstSnow(
+          fs,
+          memory: fs.title,
+          beat: FsTrack.beat,
+        ),
         null => null,
       },
     },

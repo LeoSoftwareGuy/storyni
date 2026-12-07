@@ -38,3 +38,10 @@
   (33 bars, longer than the 75 s longest film), 3 s fade out, re-encoded
   to AAC 128 kbps, 44.1 kHz. It opens with 4 quiet bars; the band comes
   in at bar 5 (about 9.7 s).
+- `first_snow_music_box.m4a` — the First Snow film's music (#508), a
+  PLACEHOLDER until a licensed winter track replaces it before release.
+  Made for this project, no third-party material: a synthesized music
+  box, pad and bells (`docs/design/first-snow/tools/music.py`, run as
+  `python music.py out.wav 92 30`). 92 bpm, 4/4, 30 bars (78.26 s,
+  longer than the 75 s longest film), beat 0 the first downbeat, 3 s fade
+  out, encoded to AAC 128 kbps, 44.1 kHz.

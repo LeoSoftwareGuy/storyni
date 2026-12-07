@@ -5,13 +5,15 @@ import '../film/film_storyboard.dart';
 import '../film/first_snow/first_snow_canvas.dart';
 import '../film/first_snow/fs_examples.dart';
 import '../film/first_snow/fs_placeholder_photo.dart';
+import '../film/first_snow/fs_track.dart';
 
 /// Debug builds only (#508): plays the First Snow film full screen on the
 /// spec's example memories — the server's own cut of each
 /// (`fs_examples.json`) — with placeholder photos. The example button
 /// cycles them (a birthday at home, a ski week, a Norway road trip, 15
 /// photos over 5 days). It starts still when the phone reduces motion;
-/// "Still"/"Full" overrides that. Silent, on each example's clock. The
+/// "Still"/"Full" overrides that. It plays with its (placeholder) music,
+/// on the track's clock (92 bpm). The
 /// list button copies the example's storyboard. Reached from the Plan
 /// inspector; never routed in release.
 class FirstSnowPreviewPage extends StatefulWidget {
@@ -33,7 +35,11 @@ class _FirstSnowPreviewPageState extends State<FirstSnowPreviewPage> {
     final story = FsExamples.byName(_name);
     await Clipboard.setData(
       ClipboardData(
-        text: FilmStoryboard.firstSnow(story, memory: story.title),
+        text: FilmStoryboard.firstSnow(
+          story,
+          memory: story.title,
+          beat: FsTrack.beat,
+        ),
       ),
     );
     messenger.showSnackBar(const SnackBar(content: Text('Storyboard copied')));
@@ -53,6 +59,8 @@ class _FirstSnowPreviewPageState extends State<FirstSnowPreviewPage> {
               story: story,
               photo: FsPlaceholderPhoto.forPhotos(story.finalePhotos),
               reduced: reduced,
+              beat: FsTrack.beat,
+              music: FsTrack.player,
             ),
           ),
           SafeArea(
