@@ -1472,6 +1472,12 @@ abstract class AppLocalizations {
   /// **'Field Notes'**
   String get film_styleFieldNotes;
 
+  /// The winter film's name, for memories with snow or in winter (#508).
+  ///
+  /// In en, this message translates to:
+  /// **'First Snow'**
+  String get film_styleFirstSnow;
+
   /// No description provided for @journal_wrapUpReqPhotos.
   ///
   /// In en, this message translates to:

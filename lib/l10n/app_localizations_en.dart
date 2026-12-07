@@ -885,6 +885,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get film_styleFieldNotes => 'Field Notes';
 
   @override
+  String get film_styleFirstSnow => 'First Snow';
+
+  @override
   String journal_wrapUpReqPhotos(int count) {
     return '$count photos in this memory';
   }

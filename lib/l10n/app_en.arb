@@ -697,6 +697,10 @@
   "@film_styleFieldNotes": {
     "description": "The trail-journal film's name, for Hiking & camping memories (#494, #507)."
   },
+  "film_styleFirstSnow": "First Snow",
+  "@film_styleFirstSnow": {
+    "description": "The winter film's name, for memories with snow or in winter (#508)."
+  },
   "journal_wrapUpReqPhotos": "{count} photos in this memory",
   "@journal_wrapUpReqPhotos": {
     "placeholders": {

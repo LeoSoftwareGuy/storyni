@@ -4,13 +4,14 @@ import 'entities/stored_film_route.dart';
 /// `supabase/functions/generate_wrap_up/film_templates.json`
 /// (`film_template_test.dart` fails if they disagree). The edge function
 /// routes it before the director runs (#507: facts over vibes), and the
-/// director can't change it. The server's winter rule (First Snow) reads
-/// photos and is off until that film ships, so these vibe rules name the
-/// film the server routes to.
+/// director can't change it. The server's winter rule (First Snow, #508)
+/// reads photos, which the app can't: a winter memory's film is named by
+/// its stored route ([playedForRoute]), else these vibe rules.
 enum FilmTemplate {
   goldenVows('golden_vows'),
   neonNight('neon_night'),
   fieldNotes('field_notes'),
+  firstSnow('first_snow'),
   skyStory('sky_story');
 
   const FilmTemplate(this.code);
@@ -30,8 +31,8 @@ enum FilmTemplate {
   /// No rule matched.
   static const fallback = FilmTemplate.skyStory;
 
-  /// What a template plays as until its player ships: none since Field
-  /// Notes' (#494).
+  /// What a template plays as until its player ships: none since First
+  /// Snow's (#508).
   static const playsAs = <FilmTemplate, FilmTemplate>{};
 
   /// The template [vibes] choose. Vibes match ignoring case and spacing.
@@ -47,8 +48,7 @@ enum FilmTemplate {
   /// stored route made with another version is routed again.
   static const routingVersion = 2;
 
-  /// The template with [code]; null for one the app doesn't play
-  /// (`first_snow`, until it ships).
+  /// The template with [code]; null for one the app doesn't know.
   static FilmTemplate? byCode(String code) {
     for (final t in values) {
       if (t.code == code) return t;
@@ -59,8 +59,7 @@ enum FilmTemplate {
   /// The film a memory with [vibes] plays (#507): its stored [route] while
   /// the edge function keeps it — same routing version, same vibes — else
   /// the vibe rules (what a new or re-routed film gets). A route to a film
-  /// the app can't play yet (First Snow) plays [fallback], as the server
-  /// does.
+  /// the app doesn't know plays [fallback].
   static FilmTemplate playedForRoute(
     StoredFilmRoute? route,
     Iterable<String> vibes,

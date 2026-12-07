@@ -111,7 +111,7 @@ void main() {
       );
     });
 
-    test('First Snow plays Sky Story until it ships', () {
+    test('a route to First Snow plays First Snow (#508)', () {
       expect(
         FilmTemplate.playedForRoute(
           const StoredFilmRoute(
@@ -121,7 +121,7 @@ void main() {
           ),
           const [],
         ),
-        FilmTemplate.skyStory,
+        FilmTemplate.firstSnow,
       );
     });
 
