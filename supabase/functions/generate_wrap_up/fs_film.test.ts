@@ -518,14 +518,52 @@ Deno.test("a transition opens its chapter: no scene plays another chapter's phot
   assertEquals(failures, []);
 });
 
-Deno.test("no cut fits: the last resort drops the plan and says so", () => {
-  // Seed 9: 54 photos over 3 days and 3 quests — no cut fits 75 s.
+Deno.test("no cut fits: the plan shortens a quest at a time, latest not-done first", () => {
+  // Seed 74: 48 photos over 2 days and 4 quests — no cut fits 75 s, one
+  // quest less does.
+  const ex = randomMemory(74);
+  const options = { heroScores: ex.heroScores, bpm: ex.bpm };
+  const f = firstSnowFilm(ex.tripData, null, options);
+  assertEquals(f.fallback, {
+    quests_removed: 1,
+    plan_dropped: false,
+    photos_below_coverage: 0,
+  });
+  assertEquals(f.content!.quests.map((q) => q.text), [
+    "Quest 0",
+    "Quest 1",
+    "Quest 2",
+  ]);
+  assertEquals(f.content!.scenes[1].type, "list");
+  assertEquals(f.content!.scenes[1].beats, 3 + 1.5 * 3);
+  assert(f.trims.includes(`the plan's quest "Quest 3" gave way for length`));
+  assert(f.seconds <= 75);
+  // Done quests go last: with Quest 3 done, Quest 2 gives way.
+  const done: TripData = {
+    ...ex.tripData,
+    quests: ex.tripData.quests!.map((q) =>
+      q.title === "Quest 3" ? { ...q, completed_at: "2027-01-10T12:00:00Z" } : q
+    ),
+  };
+  assertEquals(
+    firstSnowFilm(done, null, options).content!.quests.map((q) => q.text),
+    ["Quest 0", "Quest 1", "Quest 3"],
+  );
+});
+
+Deno.test("no cut fits even with one quest: the plan goes and says so", () => {
+  // Seed 9: 54 photos over 3 days and 3 quests.
   const ex = randomMemory(9);
   const f = firstSnowFilm(ex.tripData, null, {
     heroScores: ex.heroScores,
     bpm: ex.bpm,
   });
-  assertEquals(f.fallback, { plan_dropped: true, photos_below_coverage: 0 });
+  assertEquals(f.fallback, {
+    quests_removed: 2,
+    plan_dropped: true,
+    photos_below_coverage: 0,
+  });
+  assertEquals(f.content!.quests, []);
   assert(!f.content!.scenes.some((s) => s.type === "list"));
   assert(f.trims.includes("the plan gave way for length (no cut fits)"));
   assert(f.seconds <= 75);
@@ -544,6 +582,7 @@ Deno.test("coverage below the rule shows in the check (last resort)", () => {
   }
   assertEquals(count(), 23);
   const checks = fsChecks(scenes, f.base, 70, 0.652, {
+    quests_removed: 0,
     plan_dropped: true,
     photos_below_coverage: 2,
   });

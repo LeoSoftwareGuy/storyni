@@ -667,7 +667,8 @@ Post-MVP: `video_path`, `video_status`.
   `pick_first_snow_lines` call; `director.first_snow = {picks_version:
   2, picks}`, plus `fs_slots`, `fs_trims`, `fs_shown`, `fs_unlisted`,
   `fs_variant`, `fs_checks`, `fs_reveals`, `fs_runs`, `scene_variety`
-  and `fs_fallback` (`{plan_dropped, photos_below_coverage}` when no cut
+  and `fs_fallback` (`{quests_removed, plan_dropped,
+  photos_below_coverage}` when no cut
   fit the limit, else null; the coverage check's note then reads
   "Coverage below rule: N/M, film too long").
   `DIRECTOR_VERSION` 13. Tests: `fs_film.test.ts` on the spec's

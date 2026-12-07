@@ -682,7 +682,9 @@ set. Mockup copy showing other numbers is adjusted at implementation.
   chapter's photos). **Timing:** 92 bpm (silent until music), at most
   55.5 s up to 20 photos, else 75 s; past it lines give way, then photos
   down to the coverage rule; when no cut fits even so, the last resort
-  drops the plan, then photos below the rule — the inspector says so
+  shortens the plan a quest at a time (not-done ones first, the latest
+  first, then done ones) and drops it only when one quest still doesn't
+  fit, then shows photos below the rule — the inspector says so
   ("Coverage below rule: 26/30, film too long"). A short film stretches
   toward its floor by up to ×1.35. **The words:** the note page (the strongest
   note, whole when it fits), a line per photo scene (only in the scene

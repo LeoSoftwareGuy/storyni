@@ -198,9 +198,12 @@ export interface FirstSnowFilm {
   limit_seconds: number;
 }
 
-// The last resort when no cut fits the limit (Plan inspector): the plan
-// went, and how many photos it showed below the coverage rule.
+// The last resort when no cut fits the limit (Plan inspector): the
+// quests the plan left out (or the whole plan), and how many photos it
+// showed below the coverage rule.
 export interface FsFallback {
+  // Quests the list left out, and whether it went altogether.
+  quests_removed: number;
   plan_dropped: boolean;
   photos_below_coverage: number;
 }
@@ -232,6 +235,8 @@ interface Run {
   group: number;
   short: boolean;
   fallback: FsFallback | null;
+  // The quests its list writes.
+  kept: NonNullable<TripData["quests"]>;
 }
 
 // A scene's beats with its line's reading time (engine.js `sceneBeats`).
@@ -308,7 +313,16 @@ export function firstSnowFilm(
   const notePhotoId = heart ? fsNotePhoto(tripData, base, heart.note_id) : null;
 
   // 2. Every grouping, full and short transitions.
+  // The plan in the order the list writes it: timed quests by day and
+  // time, then the untimed ones in the user's order (at most FS_MAX_QUESTS).
+  const planOrder = [...(tripData.quests ?? [])].sort((a, b) =>
+    Number(!a.time) - Number(!b.time) ||
+    (a.time
+      ? a.day_date.localeCompare(b.day_date) || a.time.localeCompare(b.time!)
+      : 0)
+  ).slice(0, base.quests);
   const runFor = (group: number, short: boolean, hard = false): Run => {
+    let kept = planOrder.slice();
     const cut = cutFsFilm(base, group, short, notePhotoId, beat, maxSec);
     const slots = [
       ...(noteSlot ? [noteSlot] : []),
@@ -348,7 +362,7 @@ export function firstSnowFilm(
     });
     const trims: string[] = [];
     const dropped = new Map<string, string>();
-    const beatsOf = (s: WorkScene) => sceneBeats(s, short, base.quests, beat);
+    const beatsOf = (s: WorkScene) => sceneBeats(s, short, kept.length, beat);
     const total = () => scenes.reduce((a, s) => a + beatsOf(s), 0) * beat;
     // The fit: the costliest lines go first (never the note page's).
     while (total() > maxSec - FIT_MARGIN) {
@@ -386,12 +400,29 @@ export function firstSnowFilm(
       cand.photos = cand.photos.filter((p) => p !== weakest);
       trims.push(`a ${cand.type} shows one photo fewer for length`);
     }
-    // 75 s is a hard limit: the plan goes, then photos below coverage.
-    const fallback = { plan_dropped: false, photos_below_coverage: 0 };
-    if (hard && total() > maxSec - FIT_MARGIN) {
-      const list = scenes.findIndex((s) => s.type === "list");
-      if (list >= 0) {
-        scenes.splice(list, 1);
+    // 75 s is a hard limit: the plan shortens a quest at a time — not
+    // done ones first, then done ones, the latest first — and goes only
+    // when one quest still doesn't fit; then photos below coverage.
+    const fallback: FsFallback = {
+      quests_removed: 0,
+      plan_dropped: false,
+      photos_below_coverage: 0,
+    };
+    const list = scenes.find((s) => s.type === "list");
+    if (hard && list) {
+      const order = [
+        ...kept.filter((q) => !q.completed_at).reverse(),
+        ...kept.filter((q) => q.completed_at).reverse(),
+      ];
+      while (total() > maxSec - FIT_MARGIN && kept.length > 1) {
+        const q = order.shift()!;
+        kept = kept.filter((k) => k !== q);
+        fallback.quests_removed++;
+        trims.push(`the plan's quest "${q.title}" gave way for length`);
+      }
+      if (total() > maxSec - FIT_MARGIN) {
+        scenes.splice(scenes.indexOf(list), 1);
+        kept = [];
         fallback.plan_dropped = true;
         trims.push("the plan gave way for length (no cut fits)");
       }
@@ -430,6 +461,7 @@ export function firstSnowFilm(
       group,
       short,
       fallback: hard ? fallback : null,
+      kept,
     };
   };
   const runs: Run[] = [];
@@ -476,12 +508,7 @@ export function firstSnowFilm(
     best.resolved.get(`ch${k + 1}.title`)?.chosen[0]?.text ?? null;
 
   const start = tripData.trip.start_date;
-  const quests = [...(tripData.quests ?? [])].sort((a, b) =>
-    Number(!a.time) - Number(!b.time) ||
-    (a.time
-      ? a.day_date.localeCompare(b.day_date) || a.time.localeCompare(b.time!)
-      : 0)
-  ).slice(0, base.quests).map((q) => ({
+  const quests = best.kept.map((q) => ({
     text: q.title,
     time: q.time ? q.time.slice(0, 5) : null,
     done: !!q.completed_at,

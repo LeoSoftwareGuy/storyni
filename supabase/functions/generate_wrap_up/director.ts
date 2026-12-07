@@ -207,9 +207,10 @@ export interface DirectorRecord {
   fs_variant?: { variant: "footprints" | "snowfall"; reason: string };
   fs_checks?: { rule: string; ok: boolean; note?: string }[];
   fs_reveals?: number;
-  // No cut fit 75 s: the plan went and photos played below the coverage
-  // rule ("Coverage below rule: 26/30, film too long"); null otherwise.
+  // No cut fit 75 s: the plan shortened or went, and photos played below
+  // the coverage rule ("Coverage below rule: 26/30, film too long"); null otherwise.
   fs_fallback?: {
+    quests_removed: number;
     plan_dropped: boolean;
     photos_below_coverage: number;
   } | null;
