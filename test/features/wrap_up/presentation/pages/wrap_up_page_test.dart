@@ -14,6 +14,7 @@ import 'package:traviato/core/theme/app_theme.dart';
 import 'package:traviato/features/photo/presentation/providers/photo_providers.dart';
 import 'package:traviato/features/trip/presentation/providers/trip_providers.dart';
 import 'package:traviato/features/wrap_up/domain/entities/wrap_up_cover_photo.dart';
+import 'package:traviato/features/wrap_up/domain/entities/wrap_up_entity.dart';
 import 'package:traviato/features/wrap_up/domain/entities/wrap_up_moment.dart';
 import 'package:traviato/features/wrap_up/domain/entities/wrap_up_golden_vows.dart';
 import 'package:traviato/features/wrap_up/domain/entities/wrap_up_neon_night.dart';
@@ -21,6 +22,9 @@ import 'package:traviato/features/wrap_up/domain/entities/wrap_up_sky.dart';
 import 'package:traviato/features/wrap_up/data/models/wrap_up_field_notes_model.dart';
 import 'package:traviato/features/wrap_up/presentation/film/field_notes/field_notes_canvas.dart';
 import 'package:traviato/features/wrap_up/presentation/film/field_notes/fn_examples_data.dart';
+import 'package:traviato/features/wrap_up/data/models/wrap_up_first_snow_model.dart';
+import 'package:traviato/features/wrap_up/presentation/film/first_snow/first_snow_canvas.dart';
+import 'package:traviato/features/wrap_up/presentation/film/first_snow/fs_examples_data.dart';
 import 'package:traviato/features/wrap_up/presentation/film/film_loop.dart';
 import 'package:traviato/features/wrap_up/presentation/film/golden_vows/golden_vows_canvas.dart';
 import 'package:traviato/features/wrap_up/presentation/film/neon_night/neon_night_canvas.dart';
@@ -938,6 +942,79 @@ void main() {
       );
       await _settle(tester);
       expect(find.byType(FieldNotesCanvas), findsNothing);
+      await tester.pumpWidget(const SizedBox());
+    });
+  });
+
+  group('First Snow plays for winter memories (#508)', () {
+    // The server's own cut of the ski week (fs_examples.json).
+    final ski = (jsonDecode(fsExamplesJson) as List)
+        .cast<Map<String, dynamic>>()
+        .firstWhere((e) => e['name'] == 'ski');
+    final firstSnow = parseWrapUpFirstSnow({'first_snow': ski['content']})!;
+    final photos = FakePhotoRepository()
+      ..photosResult = Right([
+        for (final p in (ski['photos'] as List).cast<Map<String, dynamic>>())
+          buildPhotoEntity(
+            id: p['id'] as String,
+            imageUrl: 'https://x/${p['id']}.jpg',
+            dayDate: DateTime.parse(p['day_date'] as String),
+            takenAt: DateTime.parse(p['taken_at'] as String),
+            caption: p['caption'] as String?,
+          ),
+      ]);
+    final firstId =
+        ((ski['photos'] as List).first as Map<String, dynamic>)['id'] as String;
+    final sky = WrapUpSky(
+      isFromDirector: false,
+      title: 'Powder week',
+      pages: [
+        WrapUpSkyPage(
+          firstDay: 1,
+          date: DateTime(2027, 2, 8),
+          photoCount: 1,
+          heroPhotoId: firstId,
+        ),
+      ],
+    );
+    WrapUpEntity entity() => buildWrapUpEntity(
+      coverPhoto: const WrapUpCoverPhoto(),
+      sky: sky,
+      firstSnow: firstSnow,
+    );
+
+    testWidgets('it plays before Sky Story, silent: no speaker', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        wrapUpRepo: FakeWrapUpRepository()
+          ..getOrGenerateResult = Right(entity()),
+        photoRepo: photos,
+      );
+      await _settle(tester);
+      expect(find.byType(FirstSnowCanvas), findsOneWidget);
+      expect(find.byType(SkyStoryCanvas), findsNothing);
+      expect(find.text('Keep forever'), findsOneWidget);
+      expect(find.byKey(const Key('wrap-up-hud-mute')), findsNothing);
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('if it fails, Sky Story plays instead', (tester) async {
+      await _pump(
+        tester,
+        wrapUpRepo: FakeWrapUpRepository()
+          ..getOrGenerateResult = Right(entity()),
+        photoRepo: photos,
+      );
+      await _settle(tester);
+      tester.widget<FirstSnowCanvas>(find.byType(FirstSnowCanvas)).onFailure!(
+        StateError('boom'),
+        StackTrace.empty,
+      );
+      await tester.pump();
+      expect(find.byType(FirstSnowCanvas), findsNothing);
+      expect(find.byType(SkyStoryCanvas), findsOneWidget);
       await tester.pumpWidget(const SizedBox());
     });
   });

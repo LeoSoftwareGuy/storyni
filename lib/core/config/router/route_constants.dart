@@ -34,6 +34,7 @@ abstract class RoutePaths {
   /// Debug builds only (#476): the Last Round film preview.
   static const lastRoundPreview = '/debug/last-round';
   static const fieldNotesPreview = '/debug/field-notes';
+  static const firstSnowPreview = '/debug/first-snow';
   static const subscriptionOfferings = '/subscription/offerings';
 }
 
@@ -63,6 +64,7 @@ abstract class RouteNames {
   static const neonNightPreview = 'neonNightPreview';
   static const lastRoundPreview = 'lastRoundPreview';
   static const fieldNotesPreview = 'fieldNotesPreview';
+  static const firstSnowPreview = 'firstSnowPreview';
   static const subscriptionOfferings = 'subscriptionOfferings';
 }
 

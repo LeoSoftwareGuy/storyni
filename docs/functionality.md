@@ -333,7 +333,7 @@ set. Mockup copy showing other numbers is adjusted at implementation.
 - **The film comes from facts, not loose vibes (#507; was #433's vibes
   alone):** first match wins — Romantic vibe → Golden Vows; Nightlife →
   Neon Night (Last Round is paused); **Hiking & camping** → Field Notes;
-  **winter** → First Snow once it ships (until then skipped): ≥ 30 % of
+  **winter** → First Snow (#508): ≥ 30 % of
   the photos show snow or ice, or most photos fall in their hemisphere's
   winter months (Dec–Feb north, Jun–Aug south) at |latitude| ≥ 40° (photo
   GPS, else the picked place) **and** at least 10 % show snow — a mild
@@ -663,10 +663,9 @@ set. Mockup copy showing other numbers is adjusted at implementation.
   else its second line — only while that shortens the film, and never
   below a line a page (the target is a goal: 15 photos may land near
   40–55 s). The Plan inspector names each step and fallback.
-- **First Snow content (#508; the player is its second part):** a quiet
+- **First Snow content (#508; the player is below):** a quiet
   winter film (`docs/design/first-snow/`) for memories the routing reads
-  as winter (#507; behind its flag — until the player ships they play
-  Sky Story). Code cuts it, the director picks its words, as the other
+  as winter (#507). Code cuts it, the director picks its words, as the other
   films. **The cut** (a port of the design's `engine.js` planner):
   chapters by Journal day (a one-day memory in parts at its 2 h breaks,
   each part 4+ photos, up to 3); a day transition per chapter —
@@ -691,6 +690,26 @@ set. Mockup copy showing other numbers is adjusted at implementation.
   its note belongs to) and chapter titles; no words twice. The Plan
   inspector shows the cut, footprints or snowfall and why, the cuts it
   tried, the trims, the reveals and the rule checks.
+- **First Snow plays (#508):** the app plays the server's cut as sent,
+  ported from the design's engine (`engine.js`, its plate scenes): the
+  memory's name written in the frost (frame 04), the list finger-written
+  on a frosted pane and wiped where done, day transitions pressed into
+  snow (snowfall) or the trail walked step by step past its places
+  (footprints), the hero in an ice frame that cracks and shatters, the
+  frozen photo, the pair, prints scattered on snow, the icicle line, the
+  film strip, the frosted window, the note page, the warm evening, the
+  snowflake of every photo and the ending pressed into clean snow with
+  the Storyni signature. Every frame is a pure function of film time
+  (seeded like the engine, so an MP4 can render frame by frame); its
+  fixed words (Day 3, counts, dates — Russian months and plurals) are in
+  the notes' language, on bundled fonts with Cyrillic; words get smaller
+  or more lines, never "…". Reduce motion (the phone's) holds pushes,
+  drift and turning still, ice only fades and snow falls at half speed.
+  Silent for now on a 92 bpm clock, held to its limit on the player's
+  clock (`FsFit`). It plays before Sky Story, which takes over if it
+  fails. The Plan inspector previews the spec's examples and shows a
+  First Snow card (footprints or snowfall and why, reveals, photos in
+  scenes, trims, the cuts tried, the last resort, rule checks).
 - **Golden Vows: code cuts, the director picks (#458, as Neon's #454):**
   code makes the album — one chapter per day (a long day in parts at its
   2 h breaks), at most 4, never dropped (a day too small for 3 prints

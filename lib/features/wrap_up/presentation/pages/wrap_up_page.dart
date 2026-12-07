@@ -20,6 +20,8 @@ import '../film/chrome/wrap_up_film_grain.dart';
 import '../film/field_notes/field_notes_canvas.dart';
 import '../film/field_notes/fn_track.dart';
 import '../film/field_notes/field_notes_story.dart';
+import '../film/first_snow/first_snow_canvas.dart';
+import '../film/first_snow/first_snow_story.dart';
 import '../film/golden_vows/golden_vows_canvas.dart';
 import '../film/golden_vows/golden_vows_story.dart';
 import '../film/neon_night/neon_night_canvas.dart';
@@ -84,6 +86,7 @@ class _WrapUpPageState extends ConsumerState<WrapUpPage> {
   bool _goldenVowsFailed = false;
   bool _neonNightFailed = false;
   bool _fieldNotesFailed = false;
+  bool _firstSnowFailed = false;
   bool _skyFailed = false;
   bool _muted = false;
 
@@ -152,6 +155,7 @@ class _WrapUpPageState extends ConsumerState<WrapUpPage> {
           final goldenVows = _goldenVowsFailed ? null : state.goldenVows;
           final neonNight = _neonNightFailed ? null : state.neonNight;
           final fieldNotes = _fieldNotesFailed ? null : state.fieldNotes;
+          final firstSnow = _firstSnowFailed ? null : state.firstSnow;
           final skyStory = _skyFailed ? null : state.skyStory;
           // The hide timer starts with the film, not while it generates.
           if (!_hudArmed) {
@@ -196,6 +200,13 @@ class _WrapUpPageState extends ConsumerState<WrapUpPage> {
                             onFailure: () =>
                                 setState(() => _fieldNotesFailed = true),
                           )
+                        : firstSnow != null
+                        ? _FirstSnowFilm(
+                            state: state,
+                            story: firstSnow,
+                            onFailure: () =>
+                                setState(() => _firstSnowFailed = true),
+                          )
                         : skyStory != null
                         ? _SkyStoryFilm(
                             state: state,
@@ -232,11 +243,12 @@ class _WrapUpPageState extends ConsumerState<WrapUpPage> {
                     isOutOfDate: state.isOutOfDate,
                     muted: _muted,
                     onToggleMute:
-                        // The classic film has no music to mute.
+                        // The classic film and First Snow (silent for now,
+                        // #508) have no music to mute.
                         goldenVows == null &&
                             neonNight == null &&
-                            skyStory == null &&
-                            fieldNotes == null
+                            fieldNotes == null &&
+                            (firstSnow != null || skyStory == null)
                         ? null
                         : () => setState(() => _muted = !_muted),
                   ),
@@ -290,6 +302,43 @@ class _FieldNotesFilmState extends State<_FieldNotesFilm> {
       beat: FnTrack.beat,
       music: widget.music,
       muted: widget.muted,
+      onFailure: (_, _) => widget.onFailure(),
+    );
+  }
+}
+
+/// The First Snow film over the memory's photos (#508). Its clock waits
+/// for the plates and photos (at most a few seconds); silent, on its
+/// 92 bpm clock. It holds still while the phone reduces motion.
+class _FirstSnowFilm extends StatefulWidget {
+  const _FirstSnowFilm({
+    required this.state,
+    required this.story,
+    required this.onFailure,
+  });
+
+  final WrapUpState state;
+  final FirstSnowStory story;
+  final VoidCallback onFailure;
+
+  @override
+  State<_FirstSnowFilm> createState() => _FirstSnowFilmState();
+}
+
+class _FirstSnowFilmState extends State<_FirstSnowFilm> {
+  /// A method tear-off, so it stays equal across rebuilds and the film
+  /// doesn't restart; it reads the latest URLs from the widget.
+  ImageProvider? _photo(String id) {
+    final url = widget.state.imageUrlForPhoto(id);
+    return url == null ? null : WrapUpFilmPhoto.providerFor(url);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return FirstSnowCanvas(
+      story: widget.story,
+      photo: _photo,
+      reduced: MediaQuery.disableAnimationsOf(context),
       onFailure: (_, _) => widget.onFailure(),
     );
   }

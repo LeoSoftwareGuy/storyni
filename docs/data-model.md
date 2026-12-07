@@ -542,7 +542,7 @@ Post-MVP: `video_path`, `video_status`.
   `routeFilm` (film_template.ts) picks the film, first match wins: the
   vibe rules of `film_templates.json` (Romantic → golden_vows, Nightlife
   → neon_night, Hiking & camping → field_notes), then winter → First
-  Snow behind `winter.enabled` (false until it ships): ≥ `snowShare`
+  Snow behind `winter.enabled` (on since #508): ≥ `snowShare`
   (0.3) of the described film photos whose `photo_analysis.summary`
   (the director's AI analysis, English) names snow or ice (`snowWords`;
   "ice cream" isn't), or more than half the located photos (`lat`, else
@@ -650,9 +650,11 @@ Post-MVP: `video_path`, `video_status`.
   `thorofareWords()` (made-up words in Thorofare's shape).
 - **First Snow content** (#508, no schema change): a memory routed to
   `first_snow` (#507) gets `content.first_snow` and `film_style =
-  "first_snow"` once `winter.enabled` is on (it stays off until the
-  player ships: `playedOf` plays Sky Story; a film kept as First Snow
-  rebuilds as one, no kept film gains one). `fs_skeleton.ts` cuts the
+  "first_snow"` while `winter.enabled` is on (on since the player
+  shipped; off, `playedOf` plays Sky Story; a film kept as First Snow
+  rebuilds as one, no kept film gains one). The app plays it
+  (`WrapUpFirstSnow`, `FirstSnowCanvas`) before Sky Story, its
+  safety net. `fs_skeleton.ts` cuts the
   film (a port of `engine.js`' `plan`: groupings, moments, candidates,
   reveals, coverage, trims; places from `placesOf` — 2+ = footprints),
   `fs_slots.ts` lists candidates (`note`, `sK.line`, `chN.title`),
@@ -674,7 +676,10 @@ Post-MVP: `video_path`, `video_status`.
   `DIRECTOR_VERSION` 13. Tests: `fs_film.test.ts` on the spec's
   examples (`fs_fixtures.ts`: birthday, ski week, Norway, 15 photos over
   5 days) and 200 random winter memories;
-  `tools/record_first_snow_picks.ts` (`--dry`).
+  `tools/record_first_snow_picks.ts` (`--dry`). `fs_examples.ts`
+  builds the spec's examples at their own bpm for the app's preview and
+  length tests (`write_fs_examples.ts` writes `fs_examples.json` and the
+  app's `fs_examples_data.dart`; a Dart test checks they agree).
 
 ### `photo_analysis` (#328)
 `photo_id PK/FK photos cascade, trip_id FK cascade, storage_path (the file
