@@ -5,6 +5,7 @@ import {
 } from "https://deno.land/std@0.224.0/assert/mod.ts";
 import {
   currentFieldNotes,
+  currentFirstSnow,
   currentGoldenVows,
   currentNeonNight,
   currentSkyStory,
@@ -23,6 +24,7 @@ import {
   directorTripData,
   fnPicks,
   fnPicksAnswer,
+  fsPicksAnswer,
   gvPicksAnswer,
   neonPicks,
   neonPicksAnswer,
@@ -642,8 +644,8 @@ Deno.test("currentGoldenVows: the stored picks, else none; older sections aren't
   assertEquals(currentGoldenVows(null).source, "code");
 });
 
-Deno.test("an older record runs again once (#495: DIRECTOR_VERSION 12)", () => {
-  assertEquals(DIRECTOR_VERSION, 12);
+Deno.test("an older record runs again once (#508: DIRECTOR_VERSION 13)", () => {
+  assertEquals(DIRECTOR_VERSION, 13);
   const record = {
     status: "fallback",
     plan: null,
@@ -899,4 +901,95 @@ Deno.test("currentFieldNotes: the stored picks, else none", () => {
   } as unknown as DirectorRecord;
   assertEquals(currentFieldNotes(stored), { picks, source: "director" });
   assertEquals(currentFieldNotes(null), { picks: null, source: "code" });
+});
+
+// --- First Snow: code cuts, the director picks (#508) ---
+
+const winterRoute = {
+  version: 2,
+  template: "first_snow" as const,
+  reason: "Winter: 60 % snow photos (snowy)",
+  vibes: [],
+};
+
+function firstSnow(...answers: unknown[]) {
+  return fakeAnthropic([], { pick_first_snow_lines: answers });
+}
+
+Deno.test("a winter memory: one pick_first_snow_lines call, its picks kept (#508)", async () => {
+  const data = directorTripData();
+  const answer = fsPicksAnswer(data);
+  const anthropic = firstSnow(answer);
+  const record = await runDirector(
+    { ...deps(anthropic.fetchImpl).deps, firstSnow: true },
+    TRIP_ID,
+    data,
+    "en",
+    winterRoute,
+  );
+  assertEquals(record.template, "first_snow");
+  assertEquals(calledTools(anthropic), ["pick_first_snow_lines"]);
+  assertEquals(record.first_snow?.picks_version, 2);
+  assertEquals(record.first_snow_source, "director");
+  assertEquals(record.first_snow_repairs, []);
+  assertEquals(record.sky, null);
+  assert(record.fs_slots!.length > 0);
+  assert(record.fs_runs!.some((r) => r.chosen));
+  assertEquals(record.fs_variant!.variant, "snowfall");
+  assert(
+    record.fs_checks!.every((c) => c.ok),
+    JSON.stringify(record.fs_checks),
+  );
+  // Every candidate id is scoped to its slot.
+  const pick = anthropic.sent.find((s) => s.tool === "pick_first_snow_lines")!;
+  const text = (pick.body.messages as { content: string }[])[0].content;
+  const input = JSON.parse(text.slice(text.indexOf("{")));
+  assert(input.scenes.length > 0);
+  for (const slot of input.slots) {
+    for (const c of slot.candidates) {
+      assert(c.id.startsWith(`${slot.slot}/`), c.id);
+    }
+  }
+});
+
+Deno.test("First Snow's flag off: a winter route plays Sky Story (#508)", async () => {
+  const data = directorTripData();
+  const anthropic = fakeAnthropic([skyPicksAnswer(data)]);
+  const record = await runDirector(
+    { ...deps(anthropic.fetchImpl).deps, firstSnow: false },
+    TRIP_ID,
+    data,
+    "en",
+    winterRoute,
+  );
+  assertEquals(record.template, "sky_story");
+  assertEquals(calledTools(anthropic), ["pick_sky_lines"]);
+});
+
+Deno.test("First Snow: a failed pick call → code picks every slot", async () => {
+  const data = directorTripData();
+  const anthropic = firstSnow(new Error("bad"), new Error("bad"));
+  const record = await runDirector(
+    { ...deps(anthropic.fetchImpl).deps, firstSnow: true },
+    TRIP_ID,
+    data,
+    "en",
+    winterRoute,
+  );
+  assertEquals(record.first_snow, null);
+  assertEquals(record.first_snow_source, "code");
+  assert(record.first_snow_repairs!.includes("code picked every slot"));
+  assertEquals(currentFirstSnow(record).source, "code");
+});
+
+Deno.test("currentFirstSnow: the stored picks, else none", () => {
+  const picks = { note: { ids: ["note/n:x"], free_title: null } };
+  const stored = {
+    status: "fallback",
+    problems: [],
+    failed_ids: [],
+    first_snow: { picks_version: 2, picks },
+  } as unknown as DirectorRecord;
+  assertEquals(currentFirstSnow(stored), { picks, source: "director" });
+  assertEquals(currentFirstSnow(null), { picks: null, source: "code" });
 });

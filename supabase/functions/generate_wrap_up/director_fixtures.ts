@@ -6,6 +6,7 @@ import type { SlotPicks } from "./film_slots.ts";
 import type { PhotoAnalysis } from "./photo_analysis.ts";
 import { skyStoryFilm } from "./sky_film.ts";
 import { neonNightFilm } from "./neon_film.ts";
+import { firstSnowFilm } from "./fs_film.ts";
 import { fieldNotesFilm } from "./fn_film.ts";
 import type { NnPicks } from "./neon_slots.ts";
 
@@ -214,6 +215,24 @@ export function fnPicksAnswer(data: TripData): {
         ? r.candidates.slice(0, 1).map((c) => c.id)
         : r.chosen.map((c) => c.id),
       free_title: r.slot === "d1.title" ? "Bikes" : null,
+    })),
+  };
+}
+
+// A pick_first_snow_lines answer for [data] (#508): code's own choices
+// (every photo analysed with hero score 4, as [analysisFor]).
+export function fsPicksAnswer(data: TripData): {
+  picks: { slot: string; ids: string[]; free_title: string | null }[];
+} {
+  const heroScores = Object.fromEntries(data.photos.map((p) => [p.id, 4]));
+  const { report } = firstSnowFilm(data, null, { heroScores });
+  return {
+    picks: report.map((r) => ({
+      slot: r.slot,
+      ids: r.chosen.length === 0
+        ? r.candidates.slice(0, 1).map((c) => c.id)
+        : r.chosen.map((c) => c.id),
+      free_title: null,
     })),
   };
 }

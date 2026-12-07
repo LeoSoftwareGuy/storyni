@@ -1,0 +1,358 @@
+{
+ "frame": [
+  1080,
+  1920
+ ],
+ "plates": [
+  {
+   "id": "dusk_frost_window",
+   "scenes": [
+    "opening",
+    "snowday (dusk)"
+   ],
+   "ref": "04",
+   "files": [
+    "dusk_sky.jpg",
+    "dusk_frost_overlay.png (alpha)"
+   ],
+   "desc": "Dusk sky seen through a window: deep blue at the top, a pink band, a low gold band, blue again at the bottom. Overlay: fern frost that is dense along all four edges and fades to a light haze in the middle, on transparent PNG so the finger-writing can cut through it.",
+   "empty": [
+    {
+     "name": "Balloon emblem",
+     "r": [
+      0.26,
+      0.2,
+      0.48,
+      0.32
+     ]
+    },
+    {
+     "name": "Finger-written name / Day N",
+     "r": [
+      0.09,
+      0.56,
+      0.82,
+      0.18
+     ]
+    },
+    {
+     "name": "Serif title",
+     "r": [
+      0.15,
+      0.75,
+      0.7,
+      0.08
+     ]
+    }
+   ],
+   "notes": "Also needed in dawn, noon and night colourings for the snowfall day transition (4 sky files, one shared frost overlay)."
+  },
+  {
+   "id": "snow_topdown_bluehour",
+   "scenes": [
+    "footprints",
+    "ending"
+   ],
+   "ref": "05",
+   "files": [
+    "snow_topdown_bluehour.jpg"
+   ],
+   "desc": "Untouched fresh snow seen from straight above at blue hour. Even, fine crystal texture, a few very soft undulations, no footprints, tracks, objects or horizon.",
+   "empty": [
+    {
+     "name": "Day label",
+     "r": [
+      0.06,
+      0.04,
+      0.55,
+      0.12
+     ]
+    },
+    {
+     "name": "Route + place names",
+     "r": [
+      0.06,
+      0.2,
+      0.86,
+      0.8
+     ]
+    },
+    {
+     "name": "Ending name / dates / counts",
+     "r": [
+      0.08,
+      0.4,
+      0.84,
+      0.3
+     ]
+    }
+   ],
+   "notes": "Footprints, the pressed balloon and pressed text are procedural on top."
+  },
+  {
+   "id": "snow_sunlit",
+   "scenes": [
+    "frozen",
+    "pair"
+   ],
+   "ref": "03",
+   "files": [
+    "snow_sunlit.jpg"
+   ],
+   "desc": "Sunlit fresh snow from above with one soft diagonal band of warm light from top right and a gentle blue shadow drift at the bottom.",
+   "empty": [
+    {
+     "name": "Print(s) + ice slab",
+     "r": [
+      0.06,
+      0.17,
+      0.88,
+      0.52
+     ]
+    },
+    {
+     "name": "Label strips",
+     "r": [
+      0.06,
+      0.7,
+      0.88,
+      0.08
+     ]
+    },
+    {
+     "name": "Line band",
+     "r": [
+      0.0,
+      0.78,
+      1.0,
+      0.14
+     ]
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "snow_fresh_topdown",
+   "scenes": [
+    "scattered"
+   ],
+   "ref": "07",
+   "files": [
+    "snow_fresh_topdown.jpg"
+   ],
+   "desc": "Bright powder snow from above, sparkly crystals, slight wind ripples, cool white with pale blue shade.",
+   "empty": [
+    {
+     "name": "4–6 prints",
+     "r": [
+      0.05,
+      0.1,
+      0.9,
+      0.8
+     ]
+    },
+    {
+     "name": "Line band",
+     "r": [
+      0.0,
+      0.88,
+      1.0,
+      0.1
+     ]
+    }
+   ],
+   "notes": "Sparkle and melting flakes are procedural."
+  },
+  {
+   "id": "icicle_row",
+   "scenes": [
+    "icicle line"
+   ],
+   "ref": "08",
+   "files": [
+    "icicle_row_bg.jpg",
+    "icicle_row_overlay.png (alpha)"
+   ],
+   "desc": "Background: soft blue-white bokeh of falling snow, no objects. Overlay: a row of clear icicles hanging from a frosted edge across the top, 2160 px wide so it can pan.",
+   "empty": [
+    {
+     "name": "Icicles (overlay only)",
+     "r": [
+      0.0,
+      0.0,
+      1.0,
+      0.34
+     ]
+    },
+    {
+     "name": "Twine + pegged prints",
+     "r": [
+      0.0,
+      0.42,
+      1.0,
+      0.4
+     ]
+    },
+    {
+     "name": "Line band",
+     "r": [
+      0.0,
+      0.84,
+      1.0,
+      0.12
+     ]
+    }
+   ],
+   "notes": "Overlay is 2160×700. Drops are procedural."
+  },
+  {
+   "id": "frosted_window",
+   "scenes": [
+    "frosted window",
+    "note page",
+    "the list"
+   ],
+   "ref": "09",
+   "files": [
+    "window_outside.jpg",
+    "window_frost_overlay.png (alpha)"
+   ],
+   "desc": "Outside: dim blue-hour view, fully defocused, a few warm bokeh lights low down. Overlay: dense fern frost and fine condensation over the whole glass with a few drip trails, on transparent PNG so wipes and finger text can cut through it.",
+   "empty": [
+    {
+     "name": "Wiped patches (2×3 grid)",
+     "r": [
+      0.06,
+      0.13,
+      0.88,
+      0.72
+     ]
+    },
+    {
+     "name": "Note: big patch",
+     "r": [
+      0.1,
+      0.14,
+      0.8,
+      0.4
+     ]
+    },
+    {
+     "name": "Note: line in condensation",
+     "r": [
+      0.06,
+      0.58,
+      0.88,
+      0.22
+     ]
+    }
+   ],
+   "notes": "The whole overlay is cut procedurally."
+  },
+  {
+   "id": "bluehour_window",
+   "scenes": [
+    "warm evening"
+   ],
+   "ref": "10",
+   "files": [
+    "bluehour_window.jpg"
+   ],
+   "desc": "Inside looking out: deep blue-hour window, a warm amber lamp glow with soft bokeh at bottom left, a wooden sill at the bottom, dark window frame edge on the left. Empty sill centre (the mug is drawn on top so its steam can move).",
+   "empty": [
+    {
+     "name": "Drifting photos",
+     "r": [
+      0.06,
+      0.06,
+      0.88,
+      0.72
+     ]
+    },
+    {
+     "name": "Mug on sill",
+     "r": [
+      0.35,
+      0.82,
+      0.3,
+      0.16
+     ]
+    },
+    {
+     "name": "Line",
+     "r": [
+      0.06,
+      0.04,
+      0.88,
+      0.1
+     ]
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "ice_blue_haze",
+   "scenes": [
+    "hero"
+   ],
+   "ref": "02",
+   "files": [
+    "ice_blue_haze.jpg"
+   ],
+   "desc": "Soft steel-blue haze with very defocused falling snow, slightly lighter in the centre, no objects.",
+   "empty": [
+    {
+     "name": "Photo + ice frame",
+     "r": [
+      0.1,
+      0.12,
+      0.8,
+      0.55
+     ]
+    },
+    {
+     "name": "Small-caps title + counter",
+     "r": [
+      0.08,
+      0.7,
+      0.84,
+      0.12
+     ]
+    }
+   ],
+   "notes": "Large foreground flakes are procedural."
+  },
+  {
+   "id": "snow_bokeh_soft",
+   "scenes": [
+    "finale"
+   ],
+   "ref": "06",
+   "files": [
+    "snow_bokeh_soft.jpg"
+   ],
+   "desc": "Bright snowy blur: pale sky fading into white snow, out-of-focus, soft round bokeh. No trees or landscape shapes.",
+   "empty": [
+    {
+     "name": "Snowflake of prints",
+     "r": [
+      0.02,
+      0.2,
+      0.96,
+      0.55
+     ]
+    },
+    {
+     "name": "Stray prints",
+     "r": [
+      0.0,
+      0.1,
+      1.0,
+      0.8
+     ]
+    }
+   ],
+   "notes": ""
+  }
+ ]
+}

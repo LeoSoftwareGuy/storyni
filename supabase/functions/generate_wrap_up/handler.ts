@@ -69,6 +69,7 @@ import { parseWrapUpLanguage, type WrapUpLanguage } from "./language.ts";
 import { logEvent, type LogLike } from "./anthropic.ts";
 import {
   currentFieldNotes,
+  currentFirstSnow,
   currentGoldenVows,
   currentNeonNight,
   currentSkyStory,
@@ -81,6 +82,7 @@ import { type SkyFilm, skyStoryFilm } from "./sky_film.ts";
 import { type GoldenVowsFilm, goldenVowsFilm } from "./gv_film.ts";
 import { neonNightFilm } from "./neon_film.ts";
 import { type FieldNotesFilm, fieldNotesFilm } from "./fn_film.ts";
+import { type FirstSnowFilm, firstSnowFilm } from "./fs_film.ts";
 import { withMemoryName } from "./kept_name.ts";
 
 // deno-lint-ignore no-explicit-any
@@ -376,7 +378,14 @@ export function keptTemplateOf(content: unknown): FilmTemplate {
   ) {
     return style as FilmTemplate;
   }
-  for (const t of ["golden_vows", "neon_night", "field_notes"] as const) {
+  for (
+    const t of [
+      "golden_vows",
+      "neon_night",
+      "field_notes",
+      "first_snow",
+    ] as const
+  ) {
     if (t in kept) return t;
   }
   return "sky_story";
@@ -491,6 +500,8 @@ async function rebuildKept(
     ? "neon_night"
     : "field_notes" in kept
     ? "field_notes"
+    : "first_snow" in kept
+    ? "first_snow"
     : null;
   const section = keptAs
     ? sectionContentFor(keptAs, existing.director, film, language)
@@ -556,21 +567,58 @@ function sectionContentFor(
     slots?:
       | ReturnType<typeof neonNightFilm>["report"]
       | GoldenVowsFilm["report"]
-      | FieldNotesFilm["report"];
+      | FieldNotesFilm["report"]
+      | FirstSnowFilm["report"];
     // Golden Vows (#458): what it gave up for its length, its photos on
     // pages, notes on no page, the word that made it a wedding.
     trims?: string[];
-    shown?: GoldenVowsFilm["shown"] | FieldNotesFilm["shown"];
+    shown?:
+      | GoldenVowsFilm["shown"]
+      | FieldNotesFilm["shown"]
+      | FirstSnowFilm["shown"];
     unlisted?: GoldenVowsFilm["unlisted"];
     trigger?: GoldenVowsFilm["trigger"];
     // Field Notes (#495): route or camp and why, the rule checks, its
     // estimated length and ceiling.
-    variant?: FieldNotesFilm["variant"];
-    checks?: FieldNotesFilm["checks"];
+    variant?: FieldNotesFilm["variant"] | FirstSnowFilm["variant"];
+    checks?: FieldNotesFilm["checks"] | FirstSnowFilm["checks"];
+    // First Snow (#508): its reveals and the cuts the planner tried.
+    reveals?: number;
+    runs?: FirstSnowFilm["runs"];
+    fallback?: FirstSnowFilm["fallback"];
     seconds?: number;
     limit_seconds?: number;
   } | null;
 } {
+  if (played === "first_snow") {
+    // Code cuts the film; the director's stored picks choose its words
+    // (#508).
+    const current = currentFirstSnow(director);
+    const record = isDirectorRecord(director) ? director : null;
+    const fs = firstSnowFilm(film, current.picks, {
+      heroScores: record?.hero_scores ?? {},
+      language,
+    });
+    return {
+      content: fs.content ? { first_snow: fs.content } : {},
+      report: {
+        source: current.source,
+        repairs: fs.report.filter((r) => r.pick && r.source === "code")
+          .map((r) => `${r.slot}: ${r.reason}`),
+        slots: fs.report,
+        trims: fs.trims,
+        shown: fs.shown,
+        unlisted: fs.unlisted,
+        variant: fs.variant,
+        checks: fs.checks,
+        reveals: fs.reveals,
+        runs: fs.runs,
+        fallback: fs.fallback,
+        seconds: fs.seconds,
+        limit_seconds: fs.limit_seconds,
+      },
+    };
+  }
   if (played === "field_notes") {
     // Code cuts the film; the director's stored picks choose its words
     // (#495).
