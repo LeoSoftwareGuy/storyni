@@ -585,6 +585,7 @@ function sectionContentFor(
     // First Snow (#508): its reveals and the cuts the planner tried.
     reveals?: number;
     runs?: FirstSnowFilm["runs"];
+    fallback?: FirstSnowFilm["fallback"];
     seconds?: number;
     limit_seconds?: number;
   } | null;
@@ -612,6 +613,7 @@ function sectionContentFor(
         checks: fs.checks,
         reveals: fs.reveals,
         runs: fs.runs,
+        fallback: fs.fallback,
         seconds: fs.seconds,
         limit_seconds: fs.limit_seconds,
       },

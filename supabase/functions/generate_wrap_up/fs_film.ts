@@ -192,8 +192,17 @@ export interface FirstSnowFilm {
   reveals: number;
   // Every cut the planner tried and which plays.
   runs: FsRunReport[];
+  // Set only when no cut fit and the last resort played.
+  fallback: FsFallback | null;
   seconds: number;
   limit_seconds: number;
+}
+
+// The last resort when no cut fits the limit (Plan inspector): the plan
+// went, and how many photos it showed below the coverage rule.
+export interface FsFallback {
+  plan_dropped: boolean;
+  photos_below_coverage: number;
 }
 
 export interface FsFilmOptions {
@@ -222,6 +231,7 @@ interface Run {
   score: number;
   group: number;
   short: boolean;
+  fallback: FsFallback | null;
 }
 
 // A scene's beats with its line's reading time (engine.js `sceneBeats`).
@@ -280,6 +290,7 @@ export function firstSnowFilm(
     variety: [],
     reveals: 0,
     runs: [],
+    fallback: null,
     seconds: 0,
     limit_seconds: maxSec,
   };
@@ -376,11 +387,13 @@ export function firstSnowFilm(
       trims.push(`a ${cand.type} shows one photo fewer for length`);
     }
     // 75 s is a hard limit: the plan goes, then photos below coverage.
+    const fallback = { plan_dropped: false, photos_below_coverage: 0 };
     if (hard && total() > maxSec - FIT_MARGIN) {
       const list = scenes.findIndex((s) => s.type === "list");
       if (list >= 0) {
         scenes.splice(list, 1);
-        trims.push("the plan gave way for length");
+        fallback.plan_dropped = true;
+        trims.push("the plan gave way for length (no cut fits)");
       }
     }
     while (hard && total() > maxSec - FIT_MARGIN) {
@@ -392,6 +405,7 @@ export function firstSnowFilm(
       if (!cand) break;
       const weakest = cand.photos.slice().sort((a, b) => a.q - b.q)[0];
       cand.photos = cand.photos.filter((p) => p !== weakest);
+      if (fsShown(scenes).size < need) fallback.photos_below_coverage++;
       trims.push(
         `a ${cand.type} shows one photo fewer for length (below coverage)`,
       );
@@ -415,6 +429,7 @@ export function firstSnowFilm(
       score,
       group,
       short,
+      fallback: hard ? fallback : null,
     };
   };
   const runs: Run[] = [];
@@ -472,7 +487,7 @@ export function firstSnowFilm(
     done: !!q.completed_at,
     day: start && q.day_date ? dayNumber(start, q.day_date) : null,
   }));
-  const checks = fsChecks(scenes, base, seconds, beat);
+  const checks = fsChecks(scenes, base, seconds, beat, best.fallback);
   const reveals = scenes.filter((s) => FS_REVEALS.has(s.type)).length;
   const content: FirstSnowContent = {
     fs_version: FS_VERSION,
@@ -561,8 +576,10 @@ export function firstSnowFilm(
       short: r.cut.short,
       seconds: Math.round(r.dur * 100) / 100,
       score: Math.round(r.score * 100) / 100,
-      chosen: r === best,
+      // The last resort re-cuts the best run: still that run.
+      chosen: r.group === best.group && r.short === best.short,
     })),
+    fallback: best.fallback,
     seconds,
     limit_seconds: maxSec,
   };
@@ -581,6 +598,7 @@ export function fsChecks(
   base: FsBase,
   seconds: number,
   _beat: number,
+  fallback: FsFallback | null = null,
 ): FsCheck[] {
   const out: FsCheck[] = [];
   out.push({
@@ -605,7 +623,10 @@ export function fsChecks(
       ? "Every photo in a scene"
       : "At least 70 % of the photos in scenes",
     ok: shown >= fsMustShow(N),
-    note: `${shown} / ${N}`,
+    // The last resort says so: "Coverage below rule: 26/30, film too long".
+    note: shown < fsMustShow(N) && fallback?.photos_below_coverage
+      ? `Coverage below rule: ${shown}/${fsMustShow(N)}, film too long`
+      : `${shown} / ${N}`,
   });
   out.push({
     rule: "Every photo in the finale",

@@ -207,6 +207,12 @@ export interface DirectorRecord {
   fs_variant?: { variant: "footprints" | "snowfall"; reason: string };
   fs_checks?: { rule: string; ok: boolean; note?: string }[];
   fs_reveals?: number;
+  // No cut fit 75 s: the plan went and photos played below the coverage
+  // rule ("Coverage below rule: 26/30, film too long"); null otherwise.
+  fs_fallback?: {
+    plan_dropped: boolean;
+    photos_below_coverage: number;
+  } | null;
   fs_runs?: {
     group: number;
     short: boolean;
@@ -522,6 +528,7 @@ export async function runDirector(
       record.fs_checks = played.checks;
       record.fs_reveals = played.reveals;
       record.fs_runs = played.runs;
+      record.fs_fallback = played.fallback;
       record.scene_variety = played.variety;
       record.first_snow_source = outcome.picks ? "director" : "code";
       record.first_snow_repairs = outcome.picks

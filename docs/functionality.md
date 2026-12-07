@@ -677,10 +677,14 @@ set. Mockup copy showing other numbers is adjusted at implementation.
   (evenings), variety first; at most 3 reveals, never two in a row; the
   note page once, on its note's photo; the snowflake finale holds every
   photo. Under 30 photos every photo plays in a scene, else at least
-  70 % (montage strips take the rest). **Timing:** 92 bpm (silent until
-  music), at most 55.5 s up to 20 photos, else 75 s; past it lines give
-  way, then photos, then the plan; a short film stretches toward its
-  floor by up to ×1.35. **The words:** the note page (the strongest
+  70 % (montage strips take the rest, each in its own chapter: a day
+  transition always opens its chapter, and no scene shows another
+  chapter's photos). **Timing:** 92 bpm (silent until music), at most
+  55.5 s up to 20 photos, else 75 s; past it lines give way, then photos
+  down to the coverage rule; when no cut fits even so, the last resort
+  drops the plan, then photos below the rule — the inspector says so
+  ("Coverage below rule: 26/30, film too long"). A short film stretches
+  toward its floor by up to ×1.35. **The words:** the note page (the strongest
   note, whole when it fits), a line per photo scene (only in the scene
   its note belongs to) and chapter titles; no words twice. The Plan
   inspector shows the cut, footprints or snowfall and why, the cuts it
