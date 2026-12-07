@@ -1,0 +1,21 @@
+body{margin:0;background:#0E1730;color:#E8EEF6;font-family:Manrope,system-ui,sans-serif}
+.wrap{display:flex;gap:56px;padding:48px;flex-wrap:wrap;justify-content:center}
+.phone{width:486px;height:864px;border-radius:40px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.5),0 0 0 10px #1B2645;flex:none}
+.phone canvas{width:486px;height:864px;display:block}
+.side{flex:1 1 520px;max-width:720px;display:flex;flex-direction:column;gap:18px}
+.kicker{font:italic 500 22px 'Cormorant Garamond',serif;color:#EFC58C}
+h1{margin:0;font:500 68px/1 'Cormorant Garamond',serif}
+.pills{display:flex;gap:10px;flex-wrap:wrap}
+.pill{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid rgba(232,238,246,.28);background:none;color:#E8EEF6;font:600 14px Manrope,sans-serif;cursor:pointer}
+.pill.on{border-color:#FFB45E;background:rgba(255,180,94,.16)}
+.row{display:flex;gap:16px;align-items:center;flex-wrap:wrap}.row input[type=range]{flex:1;accent-color:#FFB45E}
+.small{font-size:14px;color:#C9D3DE}.small input{accent-color:#FFB45E}
+.play{min-width:110px;min-height:44px;border-radius:999px;border:0;background:#FFB45E;color:#1A1306;font:700 15px Manrope,sans-serif;cursor:pointer}
+.link{background:none;border:0;color:#9FC1E6;font:600 14px Manrope,sans-serif;cursor:pointer;text-decoration:underline}
+.mono{font-family:'PT Mono',monospace}.dim{color:#A9B8CC;font-size:13px}
+.scenes{display:flex;flex-direction:column;gap:2px;border-top:1px solid rgba(232,238,246,.12);padding-top:10px}
+.scene{display:grid;grid-template-columns:28px 1fr 70px 110px;gap:10px;text-align:left;padding:6px 10px;border:0;border-radius:8px;background:none;color:#E8EEF6;font:14px Manrope,sans-serif;cursor:pointer}
+.scene.on{background:rgba(255,180,94,.18)}
+.report{list-style:none;margin:0;padding:10px 0 0;border-top:1px solid rgba(232,238,246,.12);font-size:13px;color:#C9D3DE;display:flex;flex-direction:column;gap:6px}
+.report .ok::first-letter{color:#8FD6A8}.report .bad{color:#FF9A7A}
+.loading{padding:80px;text-align:center;font-size:18px}
