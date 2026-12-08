@@ -62,6 +62,7 @@ import {
   scopedId,
   type SlotCandidate,
   TIER_BONUS,
+  tierOf,
   titleText,
   topDistinct,
   writtenLanguage,
@@ -82,8 +83,15 @@ type Note = TripData["notes"][number];
 
 // A chapter title: one serif or pressed line at its smallest size.
 export const FS_TITLE_CHARS = 32;
-// The note page: up to 3 lines of finger-writing at 64 px (spec §5.11).
-export const FS_NOTE_CHARS = 80;
+// The note page: up to 3 lines of finger-writing at 64 px (spec §5.11),
+// 920 px wide — measured on the bundled hand font (#512): about 100 Latin
+// or 86 Cyrillic characters, with room to spare.
+export const FS_NOTE_CHARS = 96;
+export const FS_NOTE_CHARS_CYRILLIC = 82;
+
+// The note page's room for [text].
+export const fsNoteRoom = (text: string) =>
+  /\p{Script=Cyrillic}/u.test(text) ? FS_NOTE_CHARS_CYRILLIC : FS_NOTE_CHARS;
 // A scene's line: up to 3 lines on its band at 44 px (lineBand).
 export const FS_LINE_CHARS = 90;
 
@@ -190,12 +198,9 @@ export function fsNoteScenes(
 // [own]'s lines of at most [max] characters as candidates: clean
 // clauses only (#505), a generic line only when no other is there, one
 // line of every note kept (#469).
-// [whole]: a note of more than one sentence that fits [max] is also a
-// candidate whole (the note page writes it as it was written).
 function lineCandidates(
   own: readonly Note[],
   max: number,
-  whole = false,
 ): SlotCandidate[] {
   const lines = own.flatMap((n) => linesOf(n, null))
     .filter((l) => [...l.text].length <= max)
@@ -214,38 +219,51 @@ function lineCandidates(
     const b = best.get(c.note_id!);
     if (!b || c.score > b.score) best.set(c.note_id!, c);
   }
-  if (whole) {
-    for (const n of own) {
-      const text = n.content.trim().replace(/\s+/gu, " ");
-      const top = best.get(n.id!);
-      if (
-        !top || [...text].length > max || sentencesOf(text).length < 2 ||
-        isSensitive(text) || !isCleanClause(text, true)
-      ) continue;
-      const c = {
-        id: noteLineId(n.id!, text),
-        text,
-        note_id: n.id!,
-        photo_id: n.photo_id ?? null,
-        score: top.score + 1,
-      };
-      candidates.push(c);
-      best.set(n.id!, c);
-    }
-  }
   return topDistinct(candidates, [...best.values()]);
 }
 
-// The note page's slot: the lines of every note (each has a page photo:
-// fsNotePhoto), when the film has photos.
+// The note page's slot (#512): the strongest line in full — a whole
+// sentence of a note as written, or the whole note when it fits — never a
+// clause; every note keeps its best sentence on the list. Each has a page
+// photo (fsNotePhoto), when the film has photos.
 export function buildFsNoteSlot(
   tripData: TripData,
   base: FsBase,
 ): FsSlot | null {
   if (base.photos.length === 0) return null;
   const notes = tripData.notes.filter((n) => n.id && n.content.trim());
-  const candidates = lineCandidates(notes, FS_NOTE_CHARS, true);
-  if (candidates.length === 0) return null;
+  const candidates: SlotCandidate[] = [];
+  const best = new Map<string, SlotCandidate>();
+  // [over]: the whole note ranks just above its best sentence.
+  const add = (n: Note, text: string, over?: SlotCandidate) => {
+    if (
+      [...text].length > fsNoteRoom(text) || text.split(/\s+/u).length < 2 ||
+      isSensitive(text) || isDrugReference(text) || isNameOnly(text) ||
+      !isCleanClause(text, true)
+    ) return;
+    const score = excerptScore(text, null);
+    const c: SlotCandidate = {
+      id: noteLineId(n.id!, text),
+      text,
+      note_id: n.id!,
+      photo_id: n.photo_id ?? null,
+      score: over ? over.score + 1 : score + TIER_BONUS[tierOf(text, score)],
+    };
+    candidates.push(c);
+    const b = best.get(n.id!);
+    if (!b || c.score > b.score) best.set(n.id!, c);
+  };
+  for (const n of notes) {
+    const sentences = sentencesOf(n.content)
+      .map((t) => t.replace(/^[•·*–—\s-]+/u, "").trim());
+    for (const t of sentences) add(n, t);
+    // The whole note of more than one sentence, written as it was.
+    const whole = n.content.trim().replace(/\s+/gu, " ");
+    const top = best.get(n.id!);
+    if (sentences.length >= 2 && top) add(n, whole, top);
+  }
+  const list = topDistinct(candidates, [...best.values()]);
+  if (list.length === 0) return null;
   return {
     slot: "note",
     kind: "note",
@@ -253,7 +271,7 @@ export function buildFsNoteSlot(
     scene: null,
     max_picks: 1,
     free: false,
-    candidates,
+    candidates: list,
   };
 }
 
