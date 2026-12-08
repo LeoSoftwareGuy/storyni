@@ -28,6 +28,13 @@ void main() {
       expect(lines.join(), isNot(contains('…')));
     });
 
+    test('a line break starts a new line (#512)', () {
+      expect(
+        wrapWords('on the first kilometre\nI cried a little.', 300, _measure),
+        ['on the first kilometre', 'I cried a little.'],
+      );
+    });
+
     test('a word wider than the line keeps a line of its own', () {
       expect(
         wrapWords('a extraordinarily b', 60, _measure),

@@ -60,7 +60,8 @@ void main() {
         endDate: DateTime.parse(fixture['end_date'] as String),
       )!;
       for (final (i, page) in sky.pages.indexed) {
-        final lines = page.excerpts.join(' ');
+        // Each line on its own row (#512).
+        final lines = page.excerpts.join('\n');
         expect(
           story.pages[i].note,
           lines.isEmpty ? anyOf(isNull, isNotEmpty) : lines,

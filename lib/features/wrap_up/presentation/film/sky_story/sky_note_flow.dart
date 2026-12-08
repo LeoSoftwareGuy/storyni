@@ -44,14 +44,19 @@ SkyStory flowSkyNotes(
     if (run.any((j) => pages[j].noteLines.isNotEmpty)) {
       final chunks = <int, String>{};
       for (final j in run) {
-        final own = pages[j].noteLines.isNotEmpty
+        final lines = pages[j].noteLines.isNotEmpty;
+        final own = lines
             ? pages[j].noteLines
             : FilmTextRules.sentences(pages[j].note?.trim() ?? '');
+        // The server's lines each on their own row (#512): a clause of one
+        // note never runs into the next note's line ("…first kilometre I
+        // cried a little."); a note's own sentences flow on.
+        final gap = lines ? '\n' : ' ';
         final shown = <String>[];
         for (final line in own) {
-          if (fits([...shown, line].join(' '), layouts[j])) shown.add(line);
+          if (fits([...shown, line].join(gap), layouts[j])) shown.add(line);
         }
-        if (shown.isNotEmpty) chunks[j] = shown.join(' ');
+        if (shown.isNotEmpty) chunks[j] = shown.join(gap);
       }
       final lastWords = chunks.keys.lastOrNull;
       final name = signature.firstOrNull ?? story.names;
