@@ -25,6 +25,8 @@ const _debugOnlyFiles = {
   'lib/features/wrap_up/presentation/pages/last_round_preview_page.dart',
   // The Field Notes film preview (#494), a kDebugMode route.
   'lib/features/wrap_up/presentation/pages/field_notes_preview_page.dart',
+  // The First Snow film preview (#508), a kDebugMode route.
+  'lib/features/wrap_up/presentation/pages/first_snow_preview_page.dart',
 };
 
 Iterable<String> _copyLiterals(String source) => _textLiteral
