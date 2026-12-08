@@ -469,3 +469,79 @@ export function strongestPicks(
 }
 
 export { noteLineId };
+
+// Lapland (#512): the shape of the real memory the first device review
+// ran on — 17 photos over 4 days, a lone 18:30 sauna photo and a lone
+// 19:30 cabin photo, five notes. Made up in its shape, not its words.
+export function lapland(): FsExample {
+  const ph: RawPhoto[] = [];
+  let n = 0;
+  const r = rng("lapland");
+  const D = (
+    day: number,
+    time: string,
+    count: number,
+    gap: number,
+    cap?: string,
+  ) => {
+    for (let i = 0; i < count; i++) {
+      n++;
+      ph.push({
+        id: `l${n}`,
+        t: (day - 1) * 1440 + hm(time) + i * gap,
+        day,
+        q: .5 + r() * .4,
+        caption: i === 0 ? cap : undefined,
+        place: "Rovaniemi",
+      });
+    }
+  };
+  D(1, "15:30", 1, 0);
+  D(1, "16:40", 1, 0);
+  D(2, "10:00", 4, 5, "Husky team");
+  D(2, "13:30", 1, 0);
+  D(2, "18:30", 1, 0, "Sauna");
+  D(2, "19:30", 1, 0);
+  D(3, "11:00", 2, 10);
+  D(3, "14:00", 1, 0);
+  D(3, "22:00", 2, 15);
+  D(4, "10:00", 2, 20);
+  D(4, "12:30", 1, 0);
+  ph[1].q = .9;
+  ph[11].q = .92;
+  return build(
+    "l",
+    {
+      name: "Lapland",
+      user: "Ilya",
+      start: "2027-01-10",
+      end: "2027-01-13",
+      destination: "Rovaniemi, Finland",
+      bpm: 92,
+    },
+    ph,
+    [
+      {
+        photo: "l2",
+        text:
+          "Trees under the snow look like ghosts. Nobody spoke on the walk back.",
+      },
+      {
+        photo: "l3",
+        text:
+          "The huskies screamed when we stopped, and they pulled like mad on the first kilometre",
+      },
+      { photo: "l7", text: "I cried a little. Then the cold snow felt warm." },
+      {
+        photo: "l12",
+        text: "We skied across the frozen lake until the light went blue.",
+      },
+      {
+        photo: "l13",
+        text:
+          "The aurora came at ten and we lay in the snow watching it move, nobody saying a word.",
+        strongest: true,
+      },
+    ],
+  );
+}
