@@ -712,6 +712,23 @@ set. Mockup copy showing other numbers is adjusted at implementation.
   fails. The Plan inspector previews the spec's examples and shows a
   First Snow card (footprints or snowfall and why, reveals, photos in
   scenes, trims, the cuts tried, the last resort, rule checks).
+- **First Snow after Lapland (#512, the first real memory: 17 photos,
+  4 days):** the note page writes the strongest line **in full** — a
+  whole sentence of a note, or the whole note, up to 3 lines (about 96
+  Latin or 82 Cyrillic characters), never a clause — with its reading
+  time; other lines give way first. **No scene below its photo
+  minimum** (no film strip of 1 photo with 4 empty frames, no frosted
+  window of 1): a leftover photo joins a neighbour with room, plays as a
+  type it fits, or rebalances with the reveal before it (a pair and one
+  photo become an icicle line); a scene past its maximum plays as a type
+  that holds it, else splits. In a film of up to 29 photos a scene type
+  that holds the whole moment comes first, and two lone evening photos (the
+  18:30 sauna, the 19:30 cabin) are one **warm evening** that never
+  merges into the day. Titles never end on a linking word ("Lake until")
+  or a present-tense verb ("Snow look", from "Trees under the snow look
+  like ghosts"), in every film. **Sky Story** puts each chosen line of a
+  page on its own row, so two notes never read as one sentence
+  ("…first kilometre I cried a little.").
 - **Golden Vows: code cuts, the director picks (#458, as Neon's #454):**
   code makes the album — one chapter per day (a long day in parts at its
   2 h breaks), at most 4, never dropped (a day too small for 3 prints
