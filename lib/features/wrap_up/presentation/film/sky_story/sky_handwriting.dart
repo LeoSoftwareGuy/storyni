@@ -1,8 +1,18 @@
 /// Wraps [text] into lines no wider than [maxWidth], as [measure] sizes
 /// them (#345). Never cut (#399): a caller checks [fitsWords] first and
 /// shows fewer whole sentences instead. A single word wider than the line
-/// keeps its own line rather than being split.
+/// keeps its own line rather than being split. A line break starts a new
+/// line (#512: two note lines of a page never run into one sentence).
 List<String> wrapWords(
+  String text,
+  double maxWidth,
+  double Function(String) measure,
+) => [
+  for (final paragraph in text.split('\n'))
+    ..._wrapParagraph(paragraph, maxWidth, measure),
+];
+
+List<String> _wrapParagraph(
   String text,
   double maxWidth,
   double Function(String) measure,

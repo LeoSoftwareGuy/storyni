@@ -669,16 +669,93 @@ export const RU_NOT_VERB = new Set(["пиво", "село", "тепло", "ру�
 export const EN_IRREGULAR_PAST =
   /^(?:found|met|ran|swam|sat|stood|bought|brought|caught|thought|told|said|kept|lost|won|fell|flew|drove|rode|wrote|spent|slept|woke|began|became|gave|knew|heard|built|sent|hit|led|lit|paid|put|read|set|shot|sang|spoke|threw|tried|wore|forgot|climbed|reached)$/u;
 
+// Common present-tense verbs (#512: "Snow look", cut from "Trees under
+// the snow look like ghosts"). Nouns too ("a look", "Niagara Falls"), so
+// they count as a verb only as the last word of a phrase outside a
+// title-case name.
+export const EN_PRESENT =
+  /^(?:look|looks|seem|seems|feel|feels|sound|sounds|smell|smells|taste|tastes|shine|shines|glow|glows|sparkle|sparkles|glitter|glitters|hang|hangs|stand|stands|sit|sits|lie|lies|stay|stays|become|becomes|turn|turns|fall|falls|melt|melts|move|moves|keep|keeps|make|makes|take|takes|come|comes|goes|gets|looked|seemed)$/u;
+
 export function hasVerb(text: string): boolean {
   const raw = text.match(/\p{L}+/gu) ?? [];
   // Every word of 4+ letters capitalised: a name ("Lost Lake").
   const titleCase = raw.length > 0 &&
     raw.every((w) => [...w].length < 4 || /^\p{Lu}/u.test(w));
-  return raw.map((w) => w.toLowerCase()).some((w) =>
+  const words = raw.map((w) => w.toLowerCase());
+  const last = words[words.length - 1];
+  if (
+    !titleCase && words.length >= 2 && last && EN_PRESENT.test(last)
+  ) return true;
+  return words.some((w) =>
     /\p{Script=Cyrillic}/u.test(w)
       ? w.length >= 4 && RU_VERB.test(w) && !RU_NOT_VERB.has(w)
       : EN_VERB.test(w) || (!titleCase && EN_IRREGULAR_PAST.test(w))
   );
+}
+
+// Words a name never ends on (#512: "Lake until", "Walk to"): a phrase
+// stopping on one is half a sentence.
+export const TRAILING_LINKS = new Set([
+  "a",
+  "an",
+  "the",
+  "and",
+  "or",
+  "but",
+  "of",
+  "to",
+  "in",
+  "on",
+  "at",
+  "for",
+  "from",
+  "by",
+  "with",
+  "into",
+  "before",
+  "after",
+  "until",
+  "till",
+  "while",
+  "when",
+  "because",
+  "since",
+  "though",
+  "although",
+  "if",
+  "than",
+  "like",
+  "as",
+  "so",
+  "then",
+  "и",
+  "а",
+  "но",
+  "или",
+  "в",
+  "во",
+  "на",
+  "с",
+  "со",
+  "к",
+  "по",
+  "до",
+  "из",
+  "за",
+  "от",
+  "для",
+  "пока",
+  "когда",
+  "что",
+  "как",
+  "чтобы",
+  "потом",
+]);
+
+// [text] stops on a linking word ("Lake until").
+export function endsOnLink(text: string): boolean {
+  const words = text.toLowerCase().match(/\p{L}+/gu) ?? [];
+  return words.length >= 2 && TRAILING_LINKS.has(words[words.length - 1]);
 }
 
 // Words that only exclaim (#503: "Wow"): never a title on their own.
@@ -723,7 +800,7 @@ export function isInterjection(text: string): boolean {
 // A title names a place, an event or a moment (#454, #503): never half a
 // sentence, never an exclamation.
 export function notAName(text: string): boolean {
-  return hasVerb(text) || isInterjection(text);
+  return hasVerb(text) || isInterjection(text) || endsOnLink(text);
 }
 
 // A complaint or a low (#454): never the headline, the film's peak
@@ -1412,6 +1489,19 @@ const PHRASE_STOPS = new Set([
   "most",
   "s",
   "t",
+  // #512: "the lake until we…" is no "Lake until".
+  "until",
+  "till",
+  "while",
+  "when",
+  "because",
+  "since",
+  "though",
+  "although",
+  "if",
+  "where",
+  "than",
+  "unless",
 ]);
 // A phrase never opens on a verb ("make things", "walk around").
 const PHRASE_VERBS = new Set([

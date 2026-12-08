@@ -97,6 +97,10 @@ export const FS_EVENING_HOUR = 17.5;
 // new moment (minutes, spec §6.2).
 export const FS_MOMENT_GAP = 45;
 export const FS_MOMENT_SPAN = 75;
+// A lone evening photo is no single (#512): it joins a neighbouring
+// evening moment up to this many minutes away when together they make a
+// warm evening (FS_CAP.warm) — the 18:30 sauna and the 19:30 cabin.
+export const FS_EVENING_GAP = 120;
 // Icicle line or film strip for a moment within this many minutes.
 export const FS_QUICK_SPAN = 15;
 // One moment per this many beats of the film's budget (spec §6.3).
@@ -453,6 +457,8 @@ export function fsChapters(base: FsBase, group: number): FsChapter[] {
 interface Moment {
   photos: FsPhoto[];
   note?: boolean;
+  // Two lone evening photos joined: a warm evening (#512), never merged.
+  evening?: boolean;
   prot?: boolean;
   prot2?: boolean;
 }
@@ -551,6 +557,12 @@ export function cutFsFilm(
     }
     return out;
   });
+  // Two lone evening photos are one warm evening (#512: the 18:30 sauna
+  // and the 19:30 cabin), never merged into the day — in a film that shows
+  // every photo (a bigger one has moments to spare).
+  if (N < FS_ALL_SHOWN_BELOW) {
+    moments.forEach((cls, ch) => moments[ch] = pairLoneEvenings(cls));
+  }
   // Up to 3 strong singles stay singles, so the reveals survive merging;
   // one pair too.
   const strength = (m: Moment) =>
@@ -562,14 +574,17 @@ export function cutFsFilm(
   const pair = moments.flat().find((m) => !m.note && m.photos.length === 2);
   if (pair) pair.prot2 = true;
   // 4. The closest neighbours merge until the film has at most K moments.
-  const count = () => moments.reduce((a, c) => a + c.length, 0);
+  // A warm evening pair isn't counted (#512): it never merges into the
+  // day for the budget; the length fit trims lines for it instead.
+  const count = () =>
+    moments.reduce((a, c) => a + c.filter((m) => !m.evening).length, 0);
   while (count() > K) {
     let best: { ch: number; i: number; cost: number } | null = null;
     moments.forEach((cls, ch) => {
       for (let i = 0; i < cls.length - 1; i++) {
         const a = cls[i];
         const b = cls[i + 1];
-        if (a.note || b.note) continue;
+        if (a.note || b.note || a.evening || b.evening) continue;
         const prot = (c: Moment) =>
           (c.photos.length === 1 && c.prot) ||
             (c.photos.length === 2 && c.prot2)
@@ -586,6 +601,9 @@ export function cutFsFilm(
       photos: moments[ch][i].photos.concat(moments[ch][i + 1].photos),
     });
   }
+
+  // A lone evening photo joins its evening neighbour: a warm evening.
+  moments.forEach((cls, ch) => moments[ch] = joinLoneEvenings(cls));
 
   // 5. Scene choice with the rhythm rules.
   const scenes: FsScene[] = [];
@@ -652,6 +670,45 @@ export function cutFsFilm(
           pv.photos.push(cl.photos[0]);
           continue;
         }
+        // A film that shows every photo rebalances it with the reveal
+        // before it (#512): together, a scene they both fit, in time order,
+        // where its own neighbour allows. (Bigger films leave it to the
+        // finale.)
+        if (
+          N < FS_ALL_SHOWN_BELOW && pv.chapter === ci &&
+          FS_REVEALS.has(pv.type)
+        ) {
+          const both = pv.photos.concat(cl.photos).sort((a, b) => a.t - b.t);
+          const before = scenes[scenes.length - 2]?.type ?? null;
+          const fits = fsCandidates(both).filter((t) =>
+            FS_CAP[t][0] <= both.length && both.length <= FS_CAP[t][1] &&
+            (!before || fsFamily(t) !== fsFamily(before)) &&
+            !(nextNote && t === "window") &&
+            !(FS_REVEALS.has(t) &&
+              ((before !== null && FS_REVEALS.has(before)) ||
+                reveals - 1 >= FS_MAX_REVEALS))
+          );
+          if (fits.length) {
+            const pick = pickVaried(
+              fits,
+              scenes.slice(0, -1).filter((s) => s.type !== "note")
+                .map((s) => s.type),
+            );
+            const s: FsScene = {
+              type: pick.type,
+              chapter: ci,
+              photos: both,
+              why: `${pick.why} (a single rebalanced with the scene before)`,
+            };
+            if (pick.type === "pair") {
+              s.frozenIdx = both[1].q >= both[0].q ? 1 : 0;
+            }
+            scenes[scenes.length - 1] = s;
+            reveals += (FS_REVEALS.has(pick.type) ? 1 : 0) - 1;
+            prev = pick.type;
+            continue;
+          }
+        }
         if (N >= FS_ALL_SHOWN_BELOW) {
           overflow.push(cl.photos[0]);
           continue;
@@ -675,6 +732,13 @@ export function cutFsFilm(
           .filter((t) => ok(t) && FS_CAP[t][0] <= cl.photos.length);
       }
       if (!pool.length) pool = ["window"];
+      // A film that shows every photo prefers a type that holds the whole
+      // moment (#512): a photo cut off a full window ended up in the next
+      // scene.
+      if (N < FS_ALL_SHOWN_BELOW) {
+        const holds = pool.filter((t) => cl.photos.length <= FS_CAP[t][1]);
+        if (holds.length) pool = holds;
+      }
       // Variety first (#503): the least used of the fitting types.
       const pick = pickVaried(
         pool,
@@ -771,6 +835,8 @@ export function cutFsFilm(
       });
     }
   }
+  // 7. Every scene within its photo limits (#512).
+  fitFsCaps(scenes, overflow, need);
   return {
     group,
     short,
@@ -780,6 +846,254 @@ export function cutFsFilm(
     showTransitions,
     multiPlace,
   };
+}
+
+// A local time's day (minutes since the epoch → days).
+const dayOfMinutes = (t: number) => Math.floor(t / 1440);
+
+const isEvening = (p: FsPhoto) => hourOf(p.t) >= FS_EVENING_HOUR;
+
+// [moments] with each two lone evening photos in a row — the same day,
+// at most FS_EVENING_GAP apart, not the note page's — as one moment.
+function pairLoneEvenings(moments: Moment[]): Moment[] {
+  const out = moments.slice();
+  for (let i = 0; i < out.length - 1; i++) {
+    const a = out[i];
+    const b = out[i + 1];
+    if (
+      a.note || b.note || a.photos.length !== 1 || b.photos.length !== 1 ||
+      !isEvening(a.photos[0]) || !isEvening(b.photos[0]) ||
+      dayOfMinutes(a.photos[0].t) !== dayOfMinutes(b.photos[0].t) ||
+      b.photos[0].t - a.photos[0].t > FS_EVENING_GAP
+    ) continue;
+    out.splice(i, 2, { photos: [a.photos[0], b.photos[0]], evening: true });
+  }
+  return out;
+}
+
+// [moments] with each lone evening photo joined to its evening neighbour
+// (#512): a single from FS_EVENING_HOUR on, and the moment before or after
+// it — evening too, the same day, at most FS_EVENING_GAP away, not the
+// note page's — become one moment when together they fit a warm evening.
+function joinLoneEvenings(moments: Moment[]): Moment[] {
+  const out = moments.slice();
+  const joins = (a: Moment, b: Moment) => {
+    const last = a.photos[a.photos.length - 1];
+    const first = b.photos[0];
+    return !a.note && !b.note && (a.photos.length === 1 ||
+      b.photos.length === 1) &&
+      a.photos.every(isEvening) && b.photos.every(isEvening) &&
+      dayOfMinutes(last.t) === dayOfMinutes(first.t) &&
+      first.t - last.t <= FS_EVENING_GAP &&
+      a.photos.length + b.photos.length <= FS_CAP.warm[1];
+  };
+  for (let i = 0; i < out.length - 1;) {
+    if (joins(out[i], out[i + 1])) {
+      out.splice(i, 2, { photos: out[i].photos.concat(out[i + 1].photos) });
+    } else i++;
+  }
+  return out;
+}
+
+// Whether scene type [t] may play at [i] of [scenes] between its
+// neighbours: never one family twice in a row, never two reveals in a
+// row, at most FS_MAX_REVEALS (a scene at [i] itself is not counted;
+// [skip] are indexes that leave with it).
+function fitsAt(
+  scenes: readonly FsScene[],
+  t: FsSceneType,
+  i: number,
+  skip: readonly number[] = [],
+): boolean {
+  const around = (d: -1 | 1) => {
+    let j = i + d;
+    while (skip.includes(j)) j += d;
+    return scenes[j]?.type ?? null;
+  };
+  const prev = around(-1);
+  const next = around(1);
+  const fam = fsFamily(t);
+  if (prev && fsFamily(prev) === fam) return false;
+  if (next && fsFamily(next) === fam) return false;
+  if (!FS_REVEALS.has(t)) return true;
+  if ((prev && FS_REVEALS.has(prev)) || (next && FS_REVEALS.has(next))) {
+    return false;
+  }
+  const reveals =
+    scenes.filter((s, k) =>
+      k !== i && !skip.includes(k) && FS_REVEALS.has(s.type)
+    ).length;
+  return reveals < FS_MAX_REVEALS;
+}
+
+const isPhotoScene = (s: FsScene | undefined): s is FsScene =>
+  !!s && s.type !== "note" && FS_CAP[s.type] !== undefined;
+
+// Scene [s] as [type] for its photos (time order), with the variety pick's
+// reason.
+function retype(
+  s: FsScene,
+  type: FsSceneType,
+  why: string,
+): FsScene {
+  const photos = s.photos.slice().sort((a, b) => a.t - b.t);
+  const out: FsScene = { type, chapter: s.chapter, photos, why };
+  if (type === "strip" && s.montage) out.montage = true;
+  if (type === "pair") out.frozenIdx = photos[1].q >= photos[0].q ? 1 : 0;
+  return out;
+}
+
+// The types [photos] fits at [i] (fsCandidates, then the rhythm rules),
+// the least used first (variety first, #503).
+function typeAt(
+  scenes: readonly FsScene[],
+  photos: readonly FsPhoto[],
+  i: number,
+  skip: readonly number[] = [],
+): { type: FsSceneType; why: string } | null {
+  const sorted = photos.slice().sort((a, b) => a.t - b.t);
+  const n = sorted.length;
+  const fits = fsCandidates(sorted).filter((t) =>
+    FS_CAP[t][0] <= n && n <= FS_CAP[t][1] && fitsAt(scenes, t, i, skip)
+  );
+  if (!fits.length) return null;
+  const pick = pickVaried(
+    fits,
+    scenes.filter((s, k) => k !== i && !skip.includes(k) && s.type !== "note")
+      .map((s) => s.type),
+  );
+  return { type: pick.type, why: `${pick.why} (photo limits)` };
+}
+
+// Every photo scene within its photo limits (FS_CAP, #512): never a film
+// strip of one photo (four empty frames), never a frosted window of one.
+// A scene below its minimum joins a neighbour of its chapter with room,
+// else plays as a type its photos fit, else merges with a neighbour single
+// into a scene both fit, else joins a neighbour past its maximum; a scene
+// past its maximum plays as a type that holds it, else splits in two.
+// A film that may leave photos out of its scenes ([need] below every
+// photo) lets an under-filled scene's photos go to [overflow] first, while
+// coverage holds. Otherwise photos never leave the scenes.
+export function fitFsCaps(
+  scenes: FsScene[],
+  overflow: FsPhoto[] = [],
+  need = Infinity,
+): void {
+  for (let guard = 0; guard < 200; guard++) {
+    const i = scenes.findIndex((s) =>
+      isPhotoScene(s) &&
+      (s.photos.length < FS_CAP[s.type][0] ||
+        s.photos.length > FS_CAP[s.type][1])
+    );
+    if (i < 0) return;
+    const s = scenes[i];
+    const [min, max] = FS_CAP[s.type];
+    const n = s.photos.length;
+    const sameChapter = (j: number) =>
+      isPhotoScene(scenes[j]) && scenes[j].chapter === s.chapter;
+    const gap = (j: number) => {
+      const o = scenes[j].photos;
+      return j < i
+        ? s.photos[0].t - o[o.length - 1].t
+        : o[0].t - s.photos[n - 1].t;
+    };
+    const near = [i - 1, i + 1].filter(sameChapter)
+      .sort((a, b) => gap(a) - gap(b));
+    const join = (j: number) => {
+      const o = scenes[j];
+      o.photos = o.photos.concat(s.photos).sort((a, b) => a.t - b.t);
+      if (o.type === "pair") {
+        o.frozenIdx = o.photos[1].q >= o.photos[0].q ? 1 : 0;
+      }
+      scenes.splice(i, 1);
+    };
+    if (n < min) {
+      // 0. Photos the film may leave to the finale.
+      if (fsShown(scenes).size - n >= need) {
+        overflow.push(...s.photos);
+        scenes.splice(i, 1);
+        continue;
+      }
+      // 1–3, the one that lengthens the film least: a neighbour (not a
+      // reveal) with room takes the photos; a type its photos fit here;
+      // with a neighbour single (a reveal), one scene both fit.
+      const beats = (t: FsSceneType, k: number) => fsBaseBeats(t, k, 0, false);
+      const options: { cost: number; apply: () => void }[] = [];
+      for (const j of near) {
+        const o = scenes[j];
+        const k = o.photos.length + n;
+        if (FS_REVEALS.has(o.type) || k > FS_CAP[o.type][1]) continue;
+        options.push({
+          cost: beats(o.type, k) - beats(o.type, o.photos.length),
+          apply: () => join(j),
+        });
+      }
+      const own = typeAt(scenes, s.photos, i);
+      if (own) {
+        options.push({
+          cost: beats(own.type, n),
+          apply: () => scenes[i] = retype(s, own.type, own.why),
+        });
+      }
+      for (const j of near) {
+        const o = scenes[j];
+        if (o.photos.length !== 1) continue;
+        const at = Math.min(i, j);
+        const both = { ...s, photos: s.photos.concat(o.photos) };
+        const t = typeAt(scenes, both.photos, at, [Math.max(i, j)]);
+        if (!t) continue;
+        options.push({
+          cost: beats(t.type, n + 1) - beats(o.type, 1),
+          apply: () => scenes.splice(at, 2, retype(both, t.type, t.why)),
+        });
+      }
+      if (options.length) {
+        options.reduce((a, b) => b.cost < a.cost ? b : a).apply();
+        continue;
+      }
+      // 4. Into a neighbour past its maximum (the next pass re-types it).
+      if (near.length) {
+        join(near[0]);
+        continue;
+      }
+      // 5. Its chapter's nearest photo scene past the note page: one with
+      // room (not a reveal) first.
+      const own2 = scenes.flatMap((_o, j) =>
+        j !== i && sameChapter(j) ? [j] : []
+      ).sort((a, b) => Math.abs(a - i) - Math.abs(b - i));
+      const far = own2.find((j) =>
+        !FS_REVEALS.has(scenes[j].type) &&
+        scenes[j].photos.length + n <= FS_CAP[scenes[j].type][1]
+      ) ?? own2[0];
+      if (far !== undefined) {
+        join(far);
+        continue;
+      }
+      // 6. Alone in its chapter: as a single, or any type its count fits.
+      const fallback = (Object.keys(FS_CAP) as FsMomentType[]).find((t) =>
+        t !== ("note" as string) && FS_CAP[t][0] <= n && n <= FS_CAP[t][1]
+      )!;
+      scenes[i] = retype(
+        s,
+        fallback,
+        `only ${fallback} holds ${n} photo(s) (photo limits)`,
+      );
+      continue;
+    }
+    // Past its maximum: a type that holds it, else two scenes.
+    const own = typeAt(scenes, s.photos, i);
+    if (own) {
+      scenes[i] = retype(s, own.type, own.why);
+      continue;
+    }
+    const photos = s.photos.slice().sort((a, b) => a.t - b.t);
+    const half = Math.max(min, Math.ceil(n / 2));
+    const first = { ...s, photos: photos.slice(0, Math.min(max, half)) };
+    const second = { ...s, photos: photos.slice(first.photos.length) };
+    scenes.splice(i, 1, first, second);
+    const t = typeAt(scenes, second.photos, i + 1);
+    if (t) scenes[i + 1] = retype(second, t.type, t.why);
+  }
 }
 
 // The note page's photo for note [noteId]: its own photo, else the photo

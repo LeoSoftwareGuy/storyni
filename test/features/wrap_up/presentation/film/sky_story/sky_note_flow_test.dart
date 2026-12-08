@@ -74,6 +74,28 @@ void main() {
       expect(flowed.pages.every((p) => p.noteLines.isEmpty), isTrue);
     });
 
+    test('two chosen lines never run into one sentence (#512)', () {
+      const huskies = 'they pulled like mad on the first kilometre';
+      const cried = 'I cried a little.';
+      final flowed = flowSkyNotes(
+        story([
+          SkyPage(
+            firstDay: 2,
+            date: DateTime(2026, 6, 13),
+            photoCount: 10,
+            hero: const SkyPhoto(id: 'h'),
+            note: 'notes',
+            signature: 'Leo',
+            noteLines: const [huskies, cried],
+          ),
+        ]),
+        fits: (text, _) => text.length <= 80,
+      );
+      // Each line on its own row, never "…kilometre I cried a little.".
+      expect(flowed.pages[0].note, '$huskies\n$cried');
+      expect(flowed.pages[0].note, isNot(contains('kilometre I')));
+    });
+
     test("a long note continues on the day's next page, by sentence", () {
       final flowed = flowSkyNotes(
         story([

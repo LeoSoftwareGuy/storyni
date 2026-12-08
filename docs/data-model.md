@@ -680,6 +680,27 @@ Post-MVP: `video_path`, `video_status`.
   builds the spec's examples at their own bpm for the app's preview and
   length tests (`write_fs_examples.ts` writes `fs_examples.json` and the
   app's `fs_examples_data.dart`; a Dart test checks they agree).
+- **First Snow after Lapland** (#512, no schema change): the `note`
+  slot (`buildFsNoteSlot`) lists whole sentences and whole notes only,
+  up to `fsNoteRoom` (`FS_NOTE_CHARS` 96, `FS_NOTE_CHARS_CYRILLIC` 82 —
+  measured on the bundled hand font). `cutFsFilm` ends with
+  `fitFsCaps`: every photo scene within `FS_CAP` (join a neighbour with
+  room, re-type, merge with a neighbour single, else split; for 30+
+  photos a scene below its minimum may go to the finale while coverage
+  holds), choosing what adds the fewest beats. Under
+  `FS_ALL_SHOWN_BELOW` photos: types that hold the whole moment first, a
+  stranded single rebalances with the reveal before it, and two lone
+  evening photos within `FS_EVENING_GAP` (120 min) are one moment that
+  the budget never merges (`pairLoneEvenings`); a lone evening photo
+  joins its evening neighbour after the merge (`joinLoneEvenings`).
+  `notAName` (film_slots.ts) also rejects a phrase ending on a linking
+  word (`endsOnLink`, `TRAILING_LINKS`) or, outside a title-case name, a
+  present-tense verb (`EN_PRESENT`); `notePhrases` stops at "until",
+  "while", "when"…. The app's Sky Story joins a page's chosen lines with
+  a line break (`flowSkyNotes`; `wrapWords` starts a new line there).
+  `fs_fixtures.ts` gains `lapland()` (the real memory's shape, made-up
+  words). `DIRECTOR_VERSION` unchanged: stored picks re-apply by id; a
+  stored note pick that was a clause falls back to code's top candidate.
 
 ### `photo_analysis` (#328)
 `photo_id PK/FK photos cascade, trip_id FK cascade, storage_path (the file

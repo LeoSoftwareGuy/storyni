@@ -10,18 +10,21 @@ import { firstSnowFilm, fsChecks, fsLimitSeconds } from "./fs_film.ts";
 import {
   buildFsBase,
   dayParts,
+  FS_CAP,
   FS_MAX_QUESTS,
   FS_REVEALS,
   fsCandidates,
   fsGroupings,
 } from "./fs_skeleton.ts";
-import { fsNoteScenes } from "./fs_slots.ts";
-import { scopedId } from "./film_slots.ts";
+import { buildFsNoteSlot, fsNoteScenes } from "./fs_slots.ts";
+import { notAName, notePhrases, scopedId } from "./film_slots.ts";
+import { sentencesOf } from "./excerpts.ts";
 import { sameLine } from "./neon_night.ts";
 import {
   birthday,
   fifteenFiveDays,
   type FsExample,
+  lapland,
   norway,
   skiWeek,
   strongestPicks,
@@ -595,4 +598,95 @@ Deno.test("coverage below the rule shows in the check (last resort)", () => {
     plain.find((c) => c.rule.startsWith("At least 70 %"))!.note,
     "23 / 35",
   );
+});
+
+// Every photo scene's photo count within FS_CAP (#512): [problems] lists
+// the ones outside.
+function capProblems(f: ReturnType<typeof firstSnowFilm>): string[] {
+  return f.content!.scenes.flatMap((s, i) => {
+    const cap = FS_CAP[s.type];
+    const n = s.photo_ids.length;
+    return cap && (n < cap[0] || n > cap[1])
+      ? [`${i} ${s.type}: ${n} photos (${cap[0]}–${cap[1]})`]
+      : [];
+  });
+}
+
+Deno.test("every scene's photo count is within its limits (#512)", () => {
+  for (const [name, make] of [...EXAMPLES, ["lapland", lapland] as const]) {
+    assertEquals(capProblems(film(make())), [], name);
+  }
+  const failures: string[] = [];
+  for (let seed = 1; seed <= 200; seed++) {
+    const ex = randomMemory(seed);
+    const f = firstSnowFilm(ex.tripData, null, {
+      heroScores: ex.heroScores,
+      bpm: ex.bpm,
+    });
+    for (const p of capProblems(f)) failures.push(`seed ${seed}: ${p}`);
+  }
+  assertEquals(failures, []);
+});
+
+Deno.test("Lapland's shape: a warm evening, variety first, every photo (#512)", () => {
+  const ex = lapland();
+  const f = film(ex);
+  const scenes = f.content!.scenes;
+  // The 18:30 sauna (l8) and the 19:30 cabin (l9) are one warm evening.
+  const warm = scenes.find((s) => s.type === "warm");
+  assert(warm, scenes.map((s) => s.type).join(" "));
+  assertEquals(warm.photo_ids, ["l8", "l9"]);
+  // Variety first: no photo scene type twice while one that fits is
+  // unused — here, every type plays at most once.
+  const photoTypes = scenes.filter((s) => FS_CAP[s.type] && s.type !== "note")
+    .map((s) => s.type);
+  assertEquals(photoTypes.length, new Set(photoTypes).size, photoTypes.join());
+  assertEquals(f.shown.photos, 17);
+  for (const c of f.checks) assert(c.ok, `${c.rule} ${c.note ?? ""}`);
+});
+
+Deno.test("the note page writes the strongest line in full, never a clause (#512)", () => {
+  const ex = lapland();
+  const base = buildFsBase(ex.tripData, { heroScores: ex.heroScores });
+  const slot = buildFsNoteSlot(ex.tripData, base)!;
+  // Whole sentences or whole notes only.
+  for (const c of slot.candidates) {
+    const note = ex.tripData.notes.find((n) => n.id === c.note_id)!;
+    const whole = [note.content.trim(), ...sentencesOf(note.content)];
+    assert(whole.includes(c.text), c.text);
+  }
+  // The aurora sentence (86 characters) is there whole, and plays whole
+  // with its reading time.
+  const aurora =
+    "The aurora came at ten and we lay in the snow watching it move, nobody saying a word.";
+  assert(slot.candidates.some((c) => c.text === aurora));
+  const f = film(ex);
+  const page = f.content!.scenes.find((s) => s.type === "note")!;
+  assertEquals(page.line?.text, aurora);
+  const beat = 60 / ex.bpm;
+  const reading = 0.8 + [...aurora].length / 12;
+  assert(
+    (page.beats - 1.6) * beat >= reading,
+    `${page.beats} beats for ${reading.toFixed(1)} s`,
+  );
+});
+
+Deno.test("chapter titles are names: no 'Snow look', no 'Lake until' (#512)", () => {
+  for (const bad of ["Snow look", "Lake until", "Trees look", "Walk to"]) {
+    assert(notAName(bad), bad);
+  }
+  for (const ok of ["Frozen lake", "Niagara Falls", "Husky team", "Lookout"]) {
+    assertEquals(notAName(ok), false, ok);
+  }
+  const phrases = notePhrases(
+    "Trees under the snow look like ghosts. We skied across the frozen lake until the light went blue.",
+  ).map((p) => p.toLowerCase());
+  assert(!phrases.includes("snow look"), phrases.join(" | "));
+  assert(!phrases.some((p) => p.endsWith(" until")), phrases.join(" | "));
+  const f = film(lapland());
+  for (const sl of f.slots.filter((s) => s.kind === "title")) {
+    for (const c of sl.candidates) {
+      assertEquals(notAName(c.text), false, c.text);
+    }
+  }
 });
