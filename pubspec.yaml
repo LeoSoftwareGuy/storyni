@@ -189,11 +189,34 @@ flutter:
     - family: FNStamp
       fonts:
         - asset: assets/fonts/FieldStamp-Oswald-600.ttf
+    # The First Snow film's type (#508; OFL, licence in
+    # assets/fonts/FirstSnow-OFL.txt): the design's merged Latin +
+    # Cyrillic faces — Pangolin (finger in frost, pressed in snow), Caveat
+    # 600 (print captions), Cormorant Garamond 500 + italic (lines),
+    # Cormorant SC 500 (hero titles), PT Mono (labels, counts).
+    - family: FSHand
+      fonts:
+        - asset: assets/fonts/FirstSnowHand-Pangolin-400.ttf
+    - family: FSMarker
+      fonts:
+        - asset: assets/fonts/FirstSnowMarker-Caveat-600.ttf
+    - family: FSSerif
+      fonts:
+        - asset: assets/fonts/FirstSnowSerif-CormorantGaramond-500.ttf
+        - asset: assets/fonts/FirstSnowSerif-CormorantGaramond-500-Italic.ttf
+          style: italic
+    - family: FSCaps
+      fonts:
+        - asset: assets/fonts/FirstSnowCaps-CormorantSC-500.ttf
+    - family: FSMono
+      fonts:
+        - asset: assets/fonts/FirstSnowMono-PTMono-400.ttf
 
   assets:
     - .env
     - assets/audio/
     - assets/film/field_notes/green/
+    - assets/film/first_snow/
     - assets/film/last_round/
     - assets/images/brand/
     # Offline place list for "Where" suggestions and countries (#487).

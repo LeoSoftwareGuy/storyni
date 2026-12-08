@@ -11,6 +11,7 @@ import 'wrap_up_keepsake.dart';
 import 'wrap_up_moment.dart';
 import 'wrap_up_photo_ref.dart';
 import 'wrap_up_field_notes.dart';
+import 'wrap_up_first_snow.dart';
 import 'wrap_up_golden_vows.dart';
 import 'wrap_up_neon_night.dart';
 import 'wrap_up_sky.dart';
@@ -39,6 +40,7 @@ class WrapUpEntity extends Equatable {
     this.goldenVows,
     this.neonNight,
     this.fieldNotes,
+    this.firstSnow,
     this.clock = FilmClock.phone,
   });
 
@@ -87,6 +89,11 @@ class WrapUpEntity extends Equatable {
   /// [sky] when there is one.
   final WrapUpFieldNotes? fieldNotes;
 
+  /// The First Snow winter film (#508), from `content.first_snow`: only
+  /// for a memory the routing reads as winter. Plays instead of [sky]
+  /// when there is one.
+  final WrapUpFirstSnow? firstSnow;
+
   bool get isPublished => publishedAt != null;
 
   /// Pre-#151 wrap-ups carry no resolved Flurry lists, so the player keeps
@@ -125,6 +132,7 @@ class WrapUpEntity extends Equatable {
     goldenVows: goldenVows,
     neonNight: neonNight,
     fieldNotes: fieldNotes,
+    firstSnow: firstSnow,
     clock: clock,
   );
 
@@ -147,6 +155,7 @@ class WrapUpEntity extends Equatable {
     goldenVows,
     neonNight,
     fieldNotes,
+    firstSnow,
     clock,
   ];
 }

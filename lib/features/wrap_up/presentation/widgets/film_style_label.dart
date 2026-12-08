@@ -18,5 +18,6 @@ String filmTemplateLabel(AppLocalizations l10n, FilmTemplate template) =>
       FilmTemplate.goldenVows => l10n.film_styleGoldenVows,
       FilmTemplate.neonNight => l10n.film_styleNeonNight,
       FilmTemplate.fieldNotes => l10n.film_styleFieldNotes,
+      FilmTemplate.firstSnow => l10n.film_styleFirstSnow,
       FilmTemplate.skyStory => l10n.film_styleSkyStory,
     };

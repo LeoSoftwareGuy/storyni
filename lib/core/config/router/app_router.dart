@@ -29,6 +29,7 @@ import '../../../features/trip/presentation/pages/create_memory_page.dart';
 import '../../../features/wrap_up/presentation/pages/film_plan_inspector_page.dart';
 import '../../../features/wrap_up/presentation/pages/golden_vows_preview_page.dart';
 import '../../../features/wrap_up/presentation/pages/field_notes_preview_page.dart';
+import '../../../features/wrap_up/presentation/pages/first_snow_preview_page.dart';
 import '../../../features/wrap_up/presentation/pages/last_round_preview_page.dart';
 import '../../../features/wrap_up/presentation/pages/neon_night_preview_page.dart';
 import '../../../features/wrap_up/presentation/pages/sky_story_preview_page.dart';
@@ -249,6 +250,13 @@ GoRouter router(Ref ref) {
           path: RoutePaths.fieldNotesPreview,
           name: RouteNames.fieldNotesPreview,
           builder: (context, state) => const FieldNotesPreviewPage(),
+        ),
+      // The First Snow film preview (#508) — never routed in release.
+      if (kDebugMode)
+        GoRoute(
+          path: RoutePaths.firstSnowPreview,
+          name: RouteNames.firstSnowPreview,
+          builder: (context, state) => const FirstSnowPreviewPage(),
         ),
       GoRoute(
         path: RoutePaths.subscriptionOfferings,

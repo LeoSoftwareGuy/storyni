@@ -35,6 +35,17 @@ class FilmDirectorReport extends Equatable {
     this.fnVariant,
     this.fnVariantReason,
     this.fnChecks = const [],
+    this.fsSlots = const [],
+    this.fsTrims = const [],
+    this.fsShownScenes,
+    this.fsShownPhotos,
+    this.fsUnlisted = const [],
+    this.fsVariant,
+    this.fsVariantReason,
+    this.fsChecks = const [],
+    this.fsReveals,
+    this.fsFallback,
+    this.fsRuns = const [],
     this.sceneVariety = const [],
     this.template,
     this.routeTemplate,
@@ -135,6 +146,23 @@ class FilmDirectorReport extends Equatable {
   /// The design's rhythm rules, each "✓ rule" or "✗ rule — note".
   final List<String> fnChecks;
 
+  /// First Snow (#508): its slots (the same shape as Neon's), what it gave
+  /// up for its length, "N / M photos in scenes", notes shown nowhere,
+  /// `footprints` or `snowfall` and why, the design's rules, the reveal
+  /// count, the last-resort note (null when a cut fitted) and the cuts it
+  /// tried ("group 1 · long · 61.2 s · score 3.1 ✓").
+  final List<FilmNeonSlot> fsSlots;
+  final List<String> fsTrims;
+  final int? fsShownScenes;
+  final int? fsShownPhotos;
+  final List<String> fsUnlisted;
+  final String? fsVariant;
+  final String? fsVariantReason;
+  final List<String> fsChecks;
+  final int? fsReveals;
+  final String? fsFallback;
+  final List<String> fsRuns;
+
   /// The played film's scene choices (#503): per scene, which types fitted
   /// its photos and why this one ("specimen · day 2: fits …").
   final List<String> sceneVariety;
@@ -198,6 +226,17 @@ class FilmDirectorReport extends Equatable {
     fnVariant,
     fnVariantReason,
     fnChecks,
+    fsSlots,
+    fsTrims,
+    fsShownScenes,
+    fsShownPhotos,
+    fsUnlisted,
+    fsVariant,
+    fsVariantReason,
+    fsChecks,
+    fsReveals,
+    fsFallback,
+    fsRuns,
     sceneVariety,
     template,
     routeTemplate,

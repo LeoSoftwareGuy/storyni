@@ -20,6 +20,9 @@ import '../film/chrome/wrap_up_film_grain.dart';
 import '../film/field_notes/field_notes_canvas.dart';
 import '../film/field_notes/fn_track.dart';
 import '../film/field_notes/field_notes_story.dart';
+import '../film/first_snow/first_snow_canvas.dart';
+import '../film/first_snow/first_snow_story.dart';
+import '../film/first_snow/fs_track.dart';
 import '../film/golden_vows/golden_vows_canvas.dart';
 import '../film/golden_vows/golden_vows_story.dart';
 import '../film/neon_night/neon_night_canvas.dart';
@@ -44,6 +47,7 @@ class WrapUpPage extends ConsumerStatefulWidget {
     this.goldenVowsMusic = JustAudioFilmMusicPlayer.goldenVows,
     this.neonNightMusic = NeonTrack.player,
     this.fieldNotesMusic = FnTrack.player,
+    this.firstSnowMusic = FsTrack.player,
     super.key,
   });
 
@@ -64,6 +68,7 @@ class WrapUpPage extends ConsumerStatefulWidget {
 
   /// The Field Notes film's music player; tests pass a fake.
   final FilmMusicPlayer Function() fieldNotesMusic;
+  final FilmMusicPlayer Function() firstSnowMusic;
 
   @override
   ConsumerState<WrapUpPage> createState() => _WrapUpPageState();
@@ -84,6 +89,7 @@ class _WrapUpPageState extends ConsumerState<WrapUpPage> {
   bool _goldenVowsFailed = false;
   bool _neonNightFailed = false;
   bool _fieldNotesFailed = false;
+  bool _firstSnowFailed = false;
   bool _skyFailed = false;
   bool _muted = false;
 
@@ -152,6 +158,7 @@ class _WrapUpPageState extends ConsumerState<WrapUpPage> {
           final goldenVows = _goldenVowsFailed ? null : state.goldenVows;
           final neonNight = _neonNightFailed ? null : state.neonNight;
           final fieldNotes = _fieldNotesFailed ? null : state.fieldNotes;
+          final firstSnow = _firstSnowFailed ? null : state.firstSnow;
           final skyStory = _skyFailed ? null : state.skyStory;
           // The hide timer starts with the film, not while it generates.
           if (!_hudArmed) {
@@ -196,6 +203,15 @@ class _WrapUpPageState extends ConsumerState<WrapUpPage> {
                             onFailure: () =>
                                 setState(() => _fieldNotesFailed = true),
                           )
+                        : firstSnow != null
+                        ? _FirstSnowFilm(
+                            state: state,
+                            story: firstSnow,
+                            music: widget.firstSnowMusic,
+                            muted: _muted,
+                            onFailure: () =>
+                                setState(() => _firstSnowFailed = true),
+                          )
                         : skyStory != null
                         ? _SkyStoryFilm(
                             state: state,
@@ -236,7 +252,8 @@ class _WrapUpPageState extends ConsumerState<WrapUpPage> {
                         goldenVows == null &&
                             neonNight == null &&
                             skyStory == null &&
-                            fieldNotes == null
+                            fieldNotes == null &&
+                            firstSnow == null
                         ? null
                         : () => setState(() => _muted = !_muted),
                   ),
@@ -288,6 +305,51 @@ class _FieldNotesFilmState extends State<_FieldNotesFilm> {
       reduced: MediaQuery.disableAnimationsOf(context),
       // On its track's clock (99 bpm): the music's beats are the film's.
       beat: FnTrack.beat,
+      music: widget.music,
+      muted: widget.muted,
+      onFailure: (_, _) => widget.onFailure(),
+    );
+  }
+}
+
+/// The First Snow film over the memory's photos (#508). Its clock waits
+/// for the plates and photos (at most a few seconds); it plays on its
+/// track's clock (92 bpm). It holds still while the phone reduces motion.
+class _FirstSnowFilm extends StatefulWidget {
+  const _FirstSnowFilm({
+    required this.state,
+    required this.story,
+    required this.music,
+    required this.muted,
+    required this.onFailure,
+  });
+
+  final WrapUpState state;
+  final FirstSnowStory story;
+  final FilmMusicPlayer Function() music;
+  final bool muted;
+  final VoidCallback onFailure;
+
+  @override
+  State<_FirstSnowFilm> createState() => _FirstSnowFilmState();
+}
+
+class _FirstSnowFilmState extends State<_FirstSnowFilm> {
+  /// A method tear-off, so it stays equal across rebuilds and the film
+  /// doesn't restart; it reads the latest URLs from the widget.
+  ImageProvider? _photo(String id) {
+    final url = widget.state.imageUrlForPhoto(id);
+    return url == null ? null : WrapUpFilmPhoto.providerFor(url);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return FirstSnowCanvas(
+      story: widget.story,
+      photo: _photo,
+      reduced: MediaQuery.disableAnimationsOf(context),
+      // On its track's clock (92 bpm): the music's beats are the film's.
+      beat: FsTrack.beat,
       music: widget.music,
       muted: widget.muted,
       onFailure: (_, _) => widget.onFailure(),

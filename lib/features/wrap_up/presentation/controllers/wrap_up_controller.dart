@@ -14,6 +14,7 @@ import '../../domain/kept_film_staleness.dart';
 import '../../domain/wrap_up_date_labels.dart';
 import '../../domain/wrap_up_photo_pruning.dart';
 import '../film/field_notes/field_notes_story.dart';
+import '../film/first_snow/first_snow_story.dart';
 import '../film/golden_vows/golden_vows_from_wrap_up.dart';
 import '../film/neon_night/neon_night_from_wrap_up.dart';
 import '../film/sky_story/sky_story.dart';
@@ -162,6 +163,31 @@ class WrapUpController extends _$WrapUpController {
                     photo.dayDate,
                     trip?.startDate ?? fn.startDate,
                   ),
+                ),
+          },
+          seed: tripId,
+          startDate: trip?.startDate,
+          endDate: trip?.endDate,
+        ),
+        null => null,
+      },
+      firstSnow: switch (wrapUp.firstSnow) {
+        final fs? => firstSnowFromWrapUp(
+          fs,
+          // As Field Notes: only photos the film can show, on the place's
+          // clock, on the Journal day they show under.
+          photos: {
+            for (final photo in photos)
+              if (photo.imageUrl != null)
+                photo.id: FsPhoto(
+                  id: photo.id,
+                  caption: photo.caption,
+                  place: photo.placeText,
+                  takenAt: switch (photo.takenAt) {
+                    final at? => wrapUp.clock.photo(photo.id, at),
+                    null => null,
+                  },
+                  day: fsDayOf(photo.dayDate, trip?.startDate ?? fs.startDate),
                 ),
           },
           seed: tripId,

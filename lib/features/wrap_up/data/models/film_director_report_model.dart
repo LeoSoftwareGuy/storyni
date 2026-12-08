@@ -34,6 +34,17 @@ class FilmDirectorReportModel extends FilmDirectorReport {
     super.fnVariant,
     super.fnVariantReason,
     super.fnChecks,
+    super.fsSlots,
+    super.fsTrims,
+    super.fsShownScenes,
+    super.fsShownPhotos,
+    super.fsUnlisted,
+    super.fsVariant,
+    super.fsVariantReason,
+    super.fsChecks,
+    super.fsReveals,
+    super.fsFallback,
+    super.fsRuns,
     super.sceneVariety,
     super.template,
     super.routeTemplate,
@@ -110,6 +121,32 @@ class FilmDirectorReportModel extends FilmDirectorReport {
             '${c['ok'] == true ? '✓' : '✗'} $rule'
                 '${_string(c['note']) == null ? '' : ' — ${_string(c['note'])}'}',
       ],
+      // First Snow (#508): the same shapes as Field Notes'.
+      fsSlots: _list(
+        json['fs_slots'],
+      ).map(_neonSlot).whereType<FilmNeonSlot>().toList(),
+      fsTrims: _list(json['fs_trims']).whereType<String>().toList(),
+      fsShownScenes: _shown(json['fs_shown'], 'scenes'),
+      fsShownPhotos: _shown(json['fs_shown'], 'photos'),
+      fsUnlisted: _unlisted(json['fs_unlisted']),
+      fsVariant: _string(_map(json['fs_variant'])['variant']),
+      fsVariantReason: _string(_map(json['fs_variant'])['reason']),
+      fsChecks: [
+        for (final c in _list(json['fs_checks']).map(_map))
+          if (_string(c['rule']) case final rule?)
+            '${c['ok'] == true ? '✓' : '✗'} $rule'
+                '${_string(c['note']) == null ? '' : ' — ${_string(c['note'])}'}',
+      ],
+      fsReveals: json['fs_reveals'] is num ? _int(json['fs_reveals']) : null,
+      fsFallback: _fsFallback(json['fs_fallback']),
+      fsRuns: [
+        for (final r in _list(json['fs_runs']).map(_map))
+          'group ${_int(r['group'])} · '
+              '${r['short'] == true ? 'short' : 'long'} · '
+              '${_double(r['seconds']).toStringAsFixed(1)} s · '
+              'score ${_double(r['score']).toStringAsFixed(1)}'
+              '${r['chosen'] == true ? ' ✓' : ''}',
+      ],
       sceneVariety: _list(
         json['scene_variety'],
       ).whereType<String>().toList(),
@@ -133,6 +170,26 @@ class FilmDirectorReportModel extends FilmDirectorReport {
       estimatedUsd: _double(usage['estimated_usd']),
     );
   }
+}
+
+/// First Snow's last resort (#508), when no cut fitted its limit: what
+/// the plan and the photos gave up. Null when a cut fitted.
+String? _fsFallback(Object? json) {
+  if (json is! Map) return null;
+  final quests = _int(json['quests_removed']);
+  final dropped = json['plan_dropped'] == true;
+  final below = _int(json['photos_below_coverage']);
+  return [
+    if (dropped)
+      'plan dropped'
+    else if (quests > 0)
+      '$quests quests cut from the plan',
+    if (below > 0) '$below photos below the coverage rule',
+  ].join(' · ').ifEmpty('no cut fitted the limit');
+}
+
+extension on String {
+  String ifEmpty(String other) => isEmpty ? other : this;
 }
 
 /// A `photo_analysis` row, or null when it's missing its id.

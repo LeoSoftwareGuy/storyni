@@ -1,8 +1,12 @@
 import '../../domain/entities/wrap_up_field_notes.dart';
+import '../../domain/entities/wrap_up_first_snow.dart';
 import '../../domain/wrap_up_limits.dart';
 import 'field_notes/field_notes_canvas.dart';
 import 'field_notes/field_notes_story.dart';
 import 'field_notes/fn_timeline.dart';
+import 'first_snow/first_snow_canvas.dart';
+import 'first_snow/first_snow_story.dart';
+import 'first_snow/fs_timeline.dart';
 import 'golden_vows/golden_vows_scene_spec.dart';
 import 'golden_vows/golden_vows_story.dart';
 import 'golden_vows/golden_vows_timeline.dart';
@@ -302,6 +306,96 @@ abstract final class FilmStoryboard {
   }
 
   static String _fn(FnPhoto photo) =>
+      '${photo.clock.isEmpty ? 'untimed' : photo.clock} #${_short(photo.id)}';
+
+  /// First Snow (#508), on its own clock (92 bpm unless given).
+  static String firstSnow(
+    FirstSnowStory story, {
+    required String memory,
+    FsBeat? beat,
+  }) {
+    final film = FirstSnowCanvas.filmFor(story, beat: beat);
+    final played = film.story;
+    final rows = <_Row>[
+      for (final scene in film.timeline.scenes)
+        () {
+          final s = scene.scene;
+          final name = switch (s.type) {
+            WrapUpFsSceneType.opening => 'Opening · frost',
+            WrapUpFsSceneType.list =>
+              'The list · ${played.quests.length} quests',
+            WrapUpFsSceneType.snowday => 'Day · snowfall',
+            WrapUpFsSceneType.footprints => 'Day · footprints',
+            WrapUpFsSceneType.hero => 'Hero · ice frame',
+            WrapUpFsSceneType.frozen => 'Frozen photo',
+            WrapUpFsSceneType.pair => 'Pair',
+            WrapUpFsSceneType.scattered => 'Scattered on snow',
+            WrapUpFsSceneType.icicle => 'Icicle line',
+            WrapUpFsSceneType.strip =>
+              s.montage ? 'Film strip · montage' : 'Film strip',
+            WrapUpFsSceneType.window => 'Frosted window',
+            WrapUpFsSceneType.note => 'Note page',
+            WrapUpFsSceneType.warm => 'Warm evening',
+            WrapUpFsSceneType.finale =>
+              'Finale · snowflake of ${played.finalePhotos.length}',
+            WrapUpFsSceneType.ending => 'Ending',
+          };
+          final showsPhotos = switch (s.type) {
+            WrapUpFsSceneType.opening ||
+            WrapUpFsSceneType.ending ||
+            WrapUpFsSceneType.finale ||
+            WrapUpFsSceneType.list ||
+            WrapUpFsSceneType.snowday ||
+            WrapUpFsSceneType.footprints => false,
+            _ => true,
+          };
+          return _Row(
+            scene.start,
+            scene.dur,
+            '$name · ${s.tod.name}'
+            '${s.chapter == null ? '' : ' · ch ${s.chapter! + 1}'}',
+            photos: [
+              if (showsPhotos)
+                for (final p in s.photos) _fs(p),
+            ],
+            words: [
+              if (s.type == WrapUpFsSceneType.opening ||
+                  s.type == WrapUpFsSceneType.ending)
+                played.title,
+              if (s.type == WrapUpFsSceneType.list)
+                for (final q in played.quests)
+                  '${q.time ?? ''} ${q.text}${q.done ? ' ✓' : ''}'.trim(),
+              ?s.big,
+              ?s.small,
+              for (final p in s.places) ?p,
+              ?s.line,
+              if (showsPhotos && s.type != WrapUpFsSceneType.note)
+                for (final p in s.photos) ?p.caption,
+            ],
+          );
+        }(),
+    ];
+    final inFilm = {for (final p in played.finalePhotos) p.id};
+    final shown = <String>{
+      for (final s in played.scenes)
+        if (s.type != WrapUpFsSceneType.finale)
+          for (final p in s.photos) p.id,
+    };
+    return _table(
+      memory: memory,
+      film: 'First Snow',
+      total: film.timeline.total,
+      target: null,
+      rows: rows,
+      extra:
+          '${played.variant.name} · ${film.timeline.beat.bpm.round()} bpm · '
+          'max ${FsFit.limitFor(inFilm.length).toStringAsFixed(1)} s'
+          ' · ${shown.intersection(inFilm).length} / ${inFilm.length} photos '
+          'in scenes',
+    );
+  }
+
+  static String _fs(FsPhoto photo) =>
       '${photo.clock.isEmpty ? 'untimed' : photo.clock} #${_short(photo.id)}';
 
   /// Sky Story.

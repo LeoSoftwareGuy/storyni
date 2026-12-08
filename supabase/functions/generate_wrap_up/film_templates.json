@@ -7,7 +7,7 @@
   ],
   "winter": {
     "template": "first_snow",
-    "enabled": false,
+    "enabled": true,
     "snowShare": 0.3,
     "seasonSnowShare": 0.1,
     "describedShare": 0.5,

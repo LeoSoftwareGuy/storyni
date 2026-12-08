@@ -19,6 +19,7 @@ import '../../domain/entities/film_plan_inspection.dart';
 import '../controllers/wrap_up_controller.dart';
 import '../controllers/wrap_up_state.dart';
 import '../film/field_notes/fn_track.dart';
+import '../film/first_snow/fs_track.dart';
 import '../film/film_storyboard.dart';
 import '../film/golden_vows/golden_vows_timeline.dart';
 import '../../domain/entities/wrap_up_neon_night.dart';
@@ -91,6 +92,12 @@ class FilmPlanInspectorPage extends ConsumerWidget {
             icon: const Icon(Icons.hiking),
           ),
           IconButton(
+            key: const Key('film-plan-first-snow'),
+            tooltip: 'Preview First Snow',
+            onPressed: () => context.pushNamed(RouteNames.firstSnowPreview),
+            icon: const Icon(Icons.ac_unit),
+          ),
+          IconButton(
             key: const Key('film-plan-last-round'),
             tooltip: 'Preview Last Round',
             onPressed: () => context.pushNamed(RouteNames.lastRoundPreview),
@@ -144,7 +151,7 @@ Future<void> _copyStoryboard(
 }
 
 /// The storyboard of the film [state] plays — Golden Vows, else Neon
-/// Night, else Field Notes, else Sky Story — then Sky Story's when it's
+/// Night, else Field Notes, else First Snow, else Sky Story — then Sky Story's when it's
 /// only the safety net.
 /// Null without any of them.
 String? filmStoryboardFor(WrapUpState state) {
@@ -162,7 +169,14 @@ String? filmStoryboardFor(WrapUpState state) {
         memory: fn.title,
         beat: FnTrack.beat,
       ),
-      null => null,
+      null => switch (state.firstSnow) {
+        final fs? => FilmStoryboard.firstSnow(
+          fs,
+          memory: fs.title,
+          beat: FsTrack.beat,
+        ),
+        null => null,
+      },
     },
   };
   final skyTable = sky == null
@@ -209,6 +223,7 @@ class _InspectionBody extends ConsumerWidget {
         _GoldenVowsCard(tripId: tripId, report: report),
         _NeonNightCard(tripId: tripId, report: report),
         if (report.template == 'field_notes') _FieldNotesCard(report: report),
+        if (report.template == 'first_snow') _FirstSnowCard(report: report),
         if (report.sceneVariety.isNotEmpty)
           _SceneVarietyCard(lines: report.sceneVariety),
         if (report.fnSlots.isNotEmpty)
@@ -216,6 +231,12 @@ class _InspectionBody extends ConsumerWidget {
             title: 'Field Notes slots',
             keyPrefix: 'film-plan-fn-slot',
             slots: report.fnSlots,
+          ),
+        if (report.fsSlots.isNotEmpty)
+          _SlotsCard(
+            title: 'First Snow slots',
+            keyPrefix: 'film-plan-fs-slot',
+            slots: report.fsSlots,
           ),
         if (report.gvSlots.isNotEmpty)
           _SlotsCard(
@@ -768,6 +789,66 @@ class _FieldNotesCard extends StatelessWidget {
         ),
         for (final note in report.fnUnlisted) _Line('Shown nowhere', note),
         for (final check in report.fnChecks)
+          Text(
+            check,
+            style: AppTypography.caption.copyWith(
+              color: check.startsWith('✗')
+                  ? AppColors.accentCoral
+                  : AppColors.textSecondary,
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// First Snow as the server cut it (#508): footprints or snowfall and
+/// why, the reveals, the photos in scenes, the trims, the cuts it tried,
+/// the last resort when no cut fitted, notes shown nowhere and the
+/// design's rules. Its scene choices are the Scene variety card.
+class _FirstSnowCard extends StatelessWidget {
+  const _FirstSnowCard({required this.report});
+
+  final FilmDirectorReport report;
+
+  @override
+  Widget build(BuildContext context) {
+    return _Card(
+      title: 'First Snow',
+      children: [
+        if (report.fsVariant case final variant?)
+          _Line(
+            'Variant',
+            '$variant · ${report.fsVariantReason ?? '—'}',
+            key: const Key('film-plan-fs-variant'),
+          ),
+        if (report.fsReveals case final reveals?)
+          _Line(
+            'Reveals',
+            '$reveals (at most 3, never two in a row)',
+            key: const Key('film-plan-fs-reveals'),
+          ),
+        if (report.fsShownPhotos case final total?)
+          _Line(
+            'Shown',
+            '${report.fsShownScenes} / $total photos in scenes '
+                '(the snowflake holds them all)',
+            key: const Key('film-plan-fs-shown'),
+          ),
+        _Line(
+          'For length',
+          report.fsTrims.isEmpty ? 'nothing' : report.fsTrims.join(' · '),
+          key: const Key('film-plan-fs-trims'),
+        ),
+        if (report.fsFallback case final fallback?)
+          _Line(
+            'Last resort',
+            fallback,
+            key: const Key('film-plan-fs-fallback'),
+          ),
+        for (final run in report.fsRuns) _Line('Cut tried', run),
+        for (final note in report.fsUnlisted) _Line('Shown nowhere', note),
+        for (final check in report.fsChecks)
           Text(
             check,
             style: AppTypography.caption.copyWith(
