@@ -1306,9 +1306,12 @@ void main() {
         findsOneWidget,
       );
       await tester.tap(find.byKey(const Key('photo-sheet-edit-time')));
-      await tester.pumpAndSettle();
+      // The dial's sky loops forever, so step time instead of settling.
+      await tester.pump(const Duration(milliseconds: 600));
+      expect(find.text('PHOTO TIME'), findsOneWidget);
       // The picker starts at noon for a photo with no time on its day.
-      await tester.tap(find.text('OK'));
+      await tester.tap(find.text('Done'));
+      await tester.pump(const Duration(milliseconds: 600));
       await tester.pumpAndSettle();
 
       final offset = DateTime.now().timeZoneOffset.inMinutes;

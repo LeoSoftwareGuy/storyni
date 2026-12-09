@@ -157,6 +157,48 @@ void main() {
     expect(questRepo.addQuestCallCount, 0);
   });
 
+  testWidgets('the quest time opens the sky dial and saves what it picks', (
+    tester,
+  ) async {
+    final tripRepo = FakeTripRepository()
+      ..tripCardResult = Right(
+        buildTripCard(
+          id: 't1',
+          startDate: _today.subtract(const Duration(days: 1)),
+          endDate: _today.add(const Duration(days: 1)),
+        ),
+      );
+    final handle = tester.ensureSemantics();
+    tester.view.physicalSize = const Size(402, 874);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    final questRepo = FakeQuestRepository()..questsResult = const Right([]);
+    await _pump(tester, tripRepo: tripRepo, questRepo: questRepo);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('+ Add a quest to Day 2'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextFormField).first, 'Sunset walk');
+    await tester.tap(find.text('No time set'));
+    // The dial's sky loops forever, so step time instead of settling.
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(find.text('QUEST TIME'), findsOneWidget);
+    await tester.tap(find.bySemanticsLabel(RegExp('^Noon')));
+    // The dial glides to the pick before Done reads it.
+    for (var i = 0; i < 20; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    await tester.tap(find.text('Done'));
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pumpAndSettle();
+    expect(find.text('12:00'), findsOneWidget);
+
+    await tester.tap(find.widgetWithText(ElevatedButton, 'Save'));
+    await tester.pumpAndSettle();
+    expect(questRepo.lastAddTime, const Duration(hours: 12));
+    handle.dispose();
+  });
+
   testWidgets('tapping the check circle toggles completion', (tester) async {
     final tripRepo = FakeTripRepository()
       ..tripCardResult = Right(

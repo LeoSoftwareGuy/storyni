@@ -16,6 +16,7 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/async_error_retry_scaffold.dart';
 import '../../../../core/widgets/show_error_snackbar.dart';
+import '../../../../core/widgets/sky_time_picker/sky_time_picker.dart';
 import '../../../../core/widgets/star_award_toast.dart';
 import '../../../home/domain/entities/profile_stats_entity.dart';
 import '../../../home/presentation/controllers/profile_stats_controller.dart';
@@ -314,12 +315,15 @@ class _JournalContentState extends ConsumerState<_JournalContent> {
     final day = photo.dayDate;
     if (day == null) return;
     final local = photo.localTime;
-    final picked = await showTimePicker(
-      context: context,
-      initialTime: photo.isAddedLater
+    final result = await showSkyTimePicker(
+      context,
+      use: TimePickerUse.photo,
+      initial: photo.isAddedLater
           ? const TimeOfDay(hour: 12, minute: 0)
           : TimeOfDay(hour: local.hour, minute: local.minute),
+      itemTitle: photo.caption,
     );
+    final picked = result?.time;
     if (picked == null || !mounted) return;
     final offset = noteOffsetForDay(
       day: day,
@@ -433,12 +437,15 @@ class _JournalContentState extends ConsumerState<_JournalContent> {
   /// read it as a real time.
   Future<void> _editTime(JournalNoteEntity note) async {
     final local = note.localTakenAt;
-    final picked = await showTimePicker(
-      context: context,
-      initialTime: note.isBackfilled
+    final result = await showSkyTimePicker(
+      context,
+      use: TimePickerUse.note,
+      initial: note.isBackfilled
           ? const TimeOfDay(hour: 12, minute: 0)
           : TimeOfDay(hour: local.hour, minute: local.minute),
+      itemTitle: note.content.split('\n').first,
     );
+    final picked = result?.time;
     if (picked == null || !mounted) return;
     final offset = noteOffsetForDay(
       day: note.dayDate,
