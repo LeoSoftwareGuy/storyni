@@ -11,6 +11,7 @@ import 'package:traviato/core/theme/app_theme.dart';
 import 'package:traviato/features/notifications/presentation/providers/notification_providers.dart';
 import 'package:traviato/features/subscription/presentation/providers/subscription_providers.dart';
 import 'package:traviato/features/trip/domain/entities/trip_place.dart';
+import 'package:traviato/features/trip/presentation/journey/journey_choreography.dart';
 import 'package:traviato/features/trip/presentation/pages/create_memory_page.dart';
 import 'package:traviato/features/trip/presentation/widgets/create/calendar_day_cell.dart';
 import 'package:traviato/features/trip/presentation/widgets/create/sky_band.dart';
@@ -18,6 +19,7 @@ import 'package:traviato/features/trip/presentation/providers/trip_providers.dar
 
 import '../../../../core/places/place_fixture.dart';
 import '../../../../helpers/localized_app.dart';
+import '../journey/journey_test_host.dart';
 import '../../../notifications/fakes/fake_bonus_notification_repository.dart';
 import '../../../subscription/fakes/fake_subscription_repository.dart';
 import '../../../trip/fakes/fake_trip_repository.dart';
@@ -649,6 +651,86 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Offerings screen'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'with the choreography attached, creating plays the finish: the screen '
+    'leaves at 700 ms and the reminders prompt waits for the balloon',
+    (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      setScreenSize(tester, width: 390, height: 844);
+      final tripRepo = FakeTripRepository()..tripsResult = const Right([]);
+      final choreography = JourneyChoreography(whoosh: FakeWhoosh());
+      final log = <String>[];
+      final router = GoRouter(
+        initialLocation: '/',
+        routes: [
+          GoRoute(
+            path: '/',
+            builder: (context, state) => Stack(
+              children: [
+                JourneyTestHost(choreography, log: log),
+                Scaffold(
+                  body: ElevatedButton(
+                    onPressed: () => context.push('/create'),
+                    child: const Text('open'),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          GoRoute(
+            path: '/create',
+            pageBuilder: (context, state) => CustomTransitionPage<void>(
+              key: state.pageKey,
+              opaque: false,
+              transitionDuration: Duration.zero,
+              reverseTransitionDuration: Duration.zero,
+              child: CreateMemoryPage(today: _today),
+              transitionsBuilder: (context, animation, secondary, child) =>
+                  child,
+            ),
+          ),
+        ],
+      );
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            ..._overrides(tripRepo),
+            journeyChoreographyProvider.overrideWithValue(choreography),
+          ],
+          child: MaterialApp.router(
+            theme: AppTheme.dark,
+            builder: _noAnimations,
+            routerConfig: router,
+          ),
+        ),
+      );
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+      choreography.startTakeoff(reduced: true);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+
+      await _toLastStep(tester);
+      await tester.tap(_primary());
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 50));
+      expect(tripRepo.createTripCallCount, 1);
+      expect(choreography.phase, JourneyPhase.finish);
+      expect(find.byType(CreateMemoryPage), findsOneWidget);
+
+      // Reduced motion: the screen leaves half-way through 400 ms.
+      await tester.pump(const Duration(milliseconds: 250));
+      await tester.pump();
+      await tester.pump();
+      expect(find.byType(CreateMemoryPage), findsNothing);
+      expect(find.byType(AlertDialog), findsNothing);
+
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(choreography.phase, JourneyPhase.idle);
+      expect(log, ['toast', 'finished']);
     },
   );
 }
