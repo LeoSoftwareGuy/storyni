@@ -230,6 +230,63 @@ void main() {
     });
   });
 
+  group('auto-scroll cue (spec § 2.7)', () {
+    Future<void> holdAtBottom(WidgetTester tester) async {
+      final gesture = await tester.startGesture(_center(tester, 4, 15));
+      await tester.pump(const Duration(milliseconds: 230));
+      await gesture.moveTo(const Offset(180, 690));
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+
+    double arrowOpacity(WidgetTester tester) => tester
+        .widget<Opacity>(
+          find.ancestor(
+            of: find.byIcon(Icons.arrow_drop_down),
+            matching: find.byType(Opacity),
+          ),
+        )
+        .opacity;
+
+    testWidgets('the arrow pulses while the edge scrolls', (tester) async {
+      await _pump(tester);
+      await holdAtBottom(tester);
+
+      final seen = <double>{};
+      for (var i = 0; i < 8; i++) {
+        seen.add(arrowOpacity(tester));
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+
+      expect(seen.length, greaterThan(2)); // it changes from frame to frame
+      expect(seen.every((o) => o >= .45 && o <= 1), isTrue);
+    });
+
+    testWidgets('under reduce motion the arrow holds still', (tester) async {
+      setScreenSize(tester, width: 360, height: 700);
+      await tester.pumpWidget(
+        localizedApp(
+          locale: const Locale('en'),
+          home: Builder(
+            builder: (context) => MediaQuery(
+              data: MediaQuery.of(context).copyWith(disableAnimations: true),
+              child: const _Harness(),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      await holdAtBottom(tester);
+
+      final seen = <double>{};
+      for (var i = 0; i < 6; i++) {
+        seen.add(arrowOpacity(tester));
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+
+      expect(seen, {1.0});
+    });
+  });
+
   group('handles', () {
     testWidgets('dragging the end past the start re-sorts the range', (
       tester,
