@@ -78,10 +78,19 @@ set. Mockup copy showing other numbers is adjusted at implementation.
   Create CTA.
   At most **3 vibes** (#432) — a 4th tap shows "Pick up to 3"; memories made
   before keep theirs.
-- **NEW — cover picker**: 8 bundled cover options as thumbnails; explicit choice,
-  or **auto-suggestion from the first selected vibe** (mapping in handoff);
-  empty-state slot shows "Choose a cover / or we'll pick one that suits the vibe".
-  Custom photo upload for covers: see open questions.
+- **Five steps under a sky (#514, #529):** Cover · Name · Where · Dates ·
+  Vibes, a balloon climbing a 224 pt sky band as you go. Each step shows
+  only its title ("Pick a cover", "What deserves a memory?", "Where is
+  it?", "When is it?", "What's the vibe?" — never past tense: a memory can
+  be months ahead), no eyebrow, subtitle, field label or step count
+  (screen readers still hear "Step N of 5"). Where's placeholder: "Where?".
+  ✕ or back brings Home back from its dimmed sink (#527).
+- **Cover grid (#529):** an upload tile, then every bundled cover, three a
+  row, filling the screen below the title and scrolling; the chosen one has
+  a primary border and a check. Skipped, the cover follows the first vibe
+  (**auto-suggestion**, mapping in handoff).
+- **Dates:** a drag shows its range on the days and in the Dates field
+  only — no floating label (#529).
 - **Where — place suggestions (#487):** while typing "Where did it
   happen?" up to 6 cities and countries appear from a bundled offline list
   (GeoNames cities ≥ 15k people + every country, English and Russian
