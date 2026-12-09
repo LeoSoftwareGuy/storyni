@@ -66,6 +66,26 @@ void main() {
       });
     }
 
+    testWidgets('the strip never pulls past its first photo (#535)', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        photos: [for (var i = 0; i < 5; i++) buildPhotoEntity(id: 'p$i')],
+      );
+      // Clamping on every platform: no iOS bounce past either end.
+      final strip = tester.widget<SingleChildScrollView>(
+        find.byKey(const Key('timeline-photo-strip')),
+      );
+      expect(strip.physics, isA<ClampingScrollPhysics>());
+
+      final first = find.byKey(const Key('timeline-photo-p0'));
+      final left = tester.getTopLeft(first).dx;
+      await tester.drag(first, const Offset(120, 0));
+      await tester.pump();
+      expect(tester.getTopLeft(first).dx, left);
+    });
+
     testWidgets('three or more scroll to the right', (tester) async {
       await _pump(
         tester,
