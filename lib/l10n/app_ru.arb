@@ -3303,6 +3303,14 @@
   "@timePicker_minutesField": {
     "x-review": "pending"
   },
+  "timePicker_padBackspace": "Стереть цифру",
+  "@timePicker_padBackspace": {
+    "x-review": "pending"
+  },
+  "timePicker_padDone": "Закрыть цифры",
+  "@timePicker_padDone": {
+    "x-review": "pending"
+  },
   "timePicker_earlier": "На минуту раньше",
   "@timePicker_earlier": {
     "x-review": "pending"

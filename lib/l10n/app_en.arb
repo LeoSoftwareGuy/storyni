@@ -3005,6 +3005,14 @@
   "@timePicker_minutesField": {
     "description": "Label of the minutes text field while typing."
   },
+  "timePicker_padBackspace": "Delete a digit",
+  "@timePicker_padBackspace": {
+    "description": "The number pad's backspace key (#537)."
+  },
+  "timePicker_padDone": "Close the number pad",
+  "@timePicker_padDone": {
+    "description": "The number pad's check key: typing is done, the dial shows again (#537)."
+  },
   "timePicker_earlier": "One minute earlier",
   "@timePicker_earlier": {
     "description": "Screen-reader label of the − button."

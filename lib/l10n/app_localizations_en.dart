@@ -3376,6 +3376,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get timePicker_minutesField => 'Minutes';
 
   @override
+  String get timePicker_padBackspace => 'Delete a digit';
+
+  @override
+  String get timePicker_padDone => 'Close the number pad';
+
+  @override
   String get timePicker_earlier => 'One minute earlier';
 
   @override
