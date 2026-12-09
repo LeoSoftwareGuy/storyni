@@ -85,15 +85,20 @@ class _VibeChipGroupState extends State<VibeChipGroup> {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text(l10n.trip_vibeLabel, style: AppTypography.fieldLabel),
-            Text(
-              _showsLimitHint
-                  ? l10n.trip_vibesLimit(widget.maxSelected)
-                  : l10n.trip_vibesChosen(widget.selected.length),
-              key: const Key('vibe-count'),
-              style: AppTypography.chipLabel.copyWith(
-                color: _showsLimitHint
-                    ? AppColors.primary
-                    : AppColors.textMuted,
+            // The limit message is announced when it appears; the plain
+            // count is not (it changes on every tap).
+            Semantics(
+              liveRegion: _showsLimitHint,
+              child: Text(
+                _showsLimitHint
+                    ? l10n.trip_vibesLimit(widget.maxSelected)
+                    : l10n.trip_vibesChosen(widget.selected.length),
+                key: const Key('vibe-count'),
+                style: AppTypography.chipLabel.copyWith(
+                  color: _showsLimitHint
+                      ? AppColors.primary
+                      : AppColors.textMuted,
+                ),
               ),
             ),
           ],
@@ -129,26 +134,33 @@ class _VibeChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
+    return Semantics(
+      button: true,
+      toggled: selected,
+      label: label,
+      excludeSemantics: true,
       onTap: onTap,
-      borderRadius: AppRadius.pillRadius,
-      child: Container(
-        padding: const EdgeInsets.symmetric(
-          horizontal: 15,
-          vertical: AppSpacing.sm,
-        ),
-        decoration: BoxDecoration(
-          color: selected ? AppColors.primary : AppColors.surface,
-          border: Border.all(
-            color: selected ? AppColors.primary : AppColors.surfaceBorder,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: AppRadius.pillRadius,
+        child: Container(
+          padding: const EdgeInsets.symmetric(
+            horizontal: 15,
+            vertical: AppSpacing.sm,
           ),
-          borderRadius: AppRadius.pillRadius,
-        ),
-        child: Text(
-          label,
-          style: AppTypography.chipLabel.copyWith(
-            color: selected ? AppColors.background : AppColors.textSecondary,
-            fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+          decoration: BoxDecoration(
+            color: selected ? AppColors.primary : AppColors.surface,
+            border: Border.all(
+              color: selected ? AppColors.primary : AppColors.surfaceBorder,
+            ),
+            borderRadius: AppRadius.pillRadius,
+          ),
+          child: Text(
+            label,
+            style: AppTypography.chipLabel.copyWith(
+              color: selected ? AppColors.background : AppColors.textSecondary,
+              fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+            ),
           ),
         ),
       ),
