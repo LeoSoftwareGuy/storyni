@@ -3391,5 +3391,50 @@
   "timePicker_untimedHint": "Проведите по небу или выберите время",
   "@timePicker_untimedHint": {
     "x-review": "pending"
+  },
+  "timePicker_quickGroup": "Быстрый выбор",
+  "@timePicker_quickGroup": {
+    "x-review": "pending"
+  },
+  "timePicker_quickNow": "Сейчас",
+  "@timePicker_quickNow": {
+    "x-review": "pending"
+  },
+  "timePicker_quickMorning": "Утро",
+  "@timePicker_quickMorning": {
+    "x-review": "pending"
+  },
+  "timePicker_quickNoon": "Полдень",
+  "@timePicker_quickNoon": {
+    "x-review": "pending"
+  },
+  "timePicker_quickEvening": "Вечер",
+  "@timePicker_quickEvening": {
+    "x-review": "pending"
+  },
+  "timePicker_quickNight": "Ночь",
+  "@timePicker_quickNight": {
+    "x-review": "pending"
+  },
+  "timePicker_noTime": "Без времени",
+  "@timePicker_noTime": {
+    "x-review": "pending"
+  },
+  "timePicker_noTimeSub": "Квест остаётся в дне без времени",
+  "@timePicker_noTimeSub": {
+    "x-review": "pending"
+  },
+  "timePicker_announceNoTime": "Без времени. Этот пункт остаётся без времени.",
+  "@timePicker_announceNoTime": {
+    "x-review": "pending"
+  },
+  "timePicker_announceTime": "{time}",
+  "@timePicker_announceTime": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    },
+    "x-review": "pending"
   }
 }

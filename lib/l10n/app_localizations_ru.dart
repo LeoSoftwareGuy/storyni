@@ -3523,4 +3523,37 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get timePicker_untimedHint => 'Проведите по небу или выберите время';
+
+  @override
+  String get timePicker_quickGroup => 'Быстрый выбор';
+
+  @override
+  String get timePicker_quickNow => 'Сейчас';
+
+  @override
+  String get timePicker_quickMorning => 'Утро';
+
+  @override
+  String get timePicker_quickNoon => 'Полдень';
+
+  @override
+  String get timePicker_quickEvening => 'Вечер';
+
+  @override
+  String get timePicker_quickNight => 'Ночь';
+
+  @override
+  String get timePicker_noTime => 'Без времени';
+
+  @override
+  String get timePicker_noTimeSub => 'Квест остаётся в дне без времени';
+
+  @override
+  String get timePicker_announceNoTime =>
+      'Без времени. Этот пункт остаётся без времени.';
+
+  @override
+  String timePicker_announceTime(String time) {
+    return '$time';
+  }
 }

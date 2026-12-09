@@ -3438,4 +3438,36 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get timePicker_untimedHint => 'Drag here or pick a time to set one';
+
+  @override
+  String get timePicker_quickGroup => 'Quick picks';
+
+  @override
+  String get timePicker_quickNow => 'Now';
+
+  @override
+  String get timePicker_quickMorning => 'Morning';
+
+  @override
+  String get timePicker_quickNoon => 'Noon';
+
+  @override
+  String get timePicker_quickEvening => 'Evening';
+
+  @override
+  String get timePicker_quickNight => 'Night';
+
+  @override
+  String get timePicker_noTime => 'No time';
+
+  @override
+  String get timePicker_noTimeSub => 'The quest sits in the day without a time';
+
+  @override
+  String get timePicker_announceNoTime => 'No time. This item stays untimed.';
+
+  @override
+  String timePicker_announceTime(String time) {
+    return '$time';
+  }
 }

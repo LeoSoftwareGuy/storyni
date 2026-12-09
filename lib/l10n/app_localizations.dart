@@ -5130,6 +5130,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Drag here or pick a time to set one'**
   String get timePicker_untimedHint;
+
+  /// Screen-reader label of the quick pick tiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick picks'**
+  String get timePicker_quickGroup;
+
+  /// Quick pick: the current time.
+  ///
+  /// In en, this message translates to:
+  /// **'Now'**
+  String get timePicker_quickNow;
+
+  /// Quick pick: 09:00.
+  ///
+  /// In en, this message translates to:
+  /// **'Morning'**
+  String get timePicker_quickMorning;
+
+  /// Quick pick: 12:00.
+  ///
+  /// In en, this message translates to:
+  /// **'Noon'**
+  String get timePicker_quickNoon;
+
+  /// Quick pick: 19:00.
+  ///
+  /// In en, this message translates to:
+  /// **'Evening'**
+  String get timePicker_quickEvening;
+
+  /// Quick pick: 22:00.
+  ///
+  /// In en, this message translates to:
+  /// **'Night'**
+  String get timePicker_quickNight;
+
+  /// Title of the switch that makes a quest untimed.
+  ///
+  /// In en, this message translates to:
+  /// **'No time'**
+  String get timePicker_noTime;
+
+  /// Sub-line of the No time switch.
+  ///
+  /// In en, this message translates to:
+  /// **'The quest sits in the day without a time'**
+  String get timePicker_noTimeSub;
+
+  /// Announced when No time is switched on.
+  ///
+  /// In en, this message translates to:
+  /// **'No time. This item stays untimed.'**
+  String get timePicker_announceNoTime;
+
+  /// Announced when a time is set (the time, in the phone's format).
+  ///
+  /// In en, this message translates to:
+  /// **'{time}'**
+  String timePicker_announceTime(String time);
 }
 
 class _AppLocalizationsDelegate
