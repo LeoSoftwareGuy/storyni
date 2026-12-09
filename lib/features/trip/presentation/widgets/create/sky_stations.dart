@@ -4,7 +4,14 @@ import 'dart:ui';
 abstract final class SkyMetrics {
   /// The band's design width; stations scale to the real width.
   static const designWidth = 402.0;
-  static const height = 168.0;
+
+  /// The design's height, which the station, cloud and star offsets are in.
+  static const designHeight = 168.0;
+
+  /// The band as drawn: taller than the design (#529), every offset scaled
+  /// down it by [yScale]; the balloon keeps its size.
+  static const height = 224.0;
+  static const yScale = height / designHeight;
   static const balloonWidth = 32.0;
   static const balloonHeight = 45.0;
 
@@ -22,7 +29,7 @@ abstract final class SkyMetrics {
   /// The balloon's top-left at [station], for a band [width] wide.
   static Offset balloonTopLeft(int station, double width) {
     final s = stations[station];
-    return Offset(s.dx * width / designWidth, s.dy);
+    return Offset(s.dx * width / designWidth, s.dy * yScale);
   }
 
   /// The point the trail runs through at [station]: the balloon's centre-x,

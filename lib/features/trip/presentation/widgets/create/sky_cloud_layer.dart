@@ -63,7 +63,7 @@ class _SkyCloudLayerState extends State<SkyCloudLayer>
             for (final cloud in widget.clouds)
               Positioned(
                 left: dx + cloud.offset.dx * scale,
-                top: cloud.offset.dy,
+                top: cloud.offset.dy * SkyMetrics.yScale,
                 child: Opacity(
                   opacity: cloud.opacity,
                   child: SvgPicture.asset(

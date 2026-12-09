@@ -112,7 +112,7 @@ class _SkyBandState extends State<SkyBand> with SingleTickerProviderStateMixin {
                   for (final star in _stars)
                     Positioned(
                       left: star.$1 * width / SkyMetrics.designWidth,
-                      top: star.$2,
+                      top: star.$2 * SkyMetrics.yScale,
                       child: TwinkleDot(
                         size: star.$3,
                         color: AppColors.textPrimary,

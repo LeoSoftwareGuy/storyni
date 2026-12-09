@@ -547,10 +547,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get trip_nameRequired => 'Дайте событию название.';
 
   @override
-  String get trip_whereLabel => 'Где это было?';
+  String get trip_whereLabel => 'Где';
 
   @override
-  String get trip_whereHint => 'Где это происходило?';
+  String get trip_whereHint => 'Где?';
 
   @override
   String get trip_startsLabel => 'Начало';
@@ -592,20 +592,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get trip_coverChoose => 'Выберите обложку';
-
-  @override
-  String get trip_coverChange => 'Сменить обложку';
-
-  @override
-  String get trip_coverAutoHint => 'или мы подберём её под настроение';
-
-  @override
-  String get trip_coverYours => 'Ваша обложка';
-
-  @override
-  String trip_coverSuggested(String vibe) {
-    return 'Предложено: $vibe';
-  }
 
   @override
   String get trip_coverUploadTitle => 'Загрузить фото обложки';
@@ -3254,49 +3240,20 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get createMemory_eyebrowCover =>
-      '1 · Обложка · по желанию — можно пропустить';
-
-  @override
-  String get createMemory_eyebrowName => '2 · Название · обязательно';
-
-  @override
-  String get createMemory_eyebrowWhere =>
-      '3 · Место · по желанию — можно пропустить';
-
-  @override
-  String get createMemory_eyebrowDates => '4 · Даты · обязательно';
-
-  @override
-  String get createMemory_eyebrowVibes => '5 · Настроение · по желанию';
-
-  @override
   String get createMemory_coverTitle => 'Подберите обложку';
-
-  @override
-  String get createMemory_coverSub =>
-      'Пропустите — и мы подберём подходящую по настроению.';
 
   @override
   String get createMemory_nameError =>
       'Дайте название — рабочее тоже подойдёт.';
 
   @override
-  String get createMemory_whereTitle => 'Где это было?';
+  String get createMemory_whereTitle => 'Где это?';
 
   @override
-  String get createMemory_whereSub =>
-      'Город, место, тропа — всё, что захочется помнить.';
+  String get createMemory_datesTitle => 'Когда это?';
 
   @override
-  String get createMemory_datesTitle => 'Когда это было?';
-
-  @override
-  String get createMemory_vibesTitle => 'Какое было настроение?';
-
-  @override
-  String get createMemory_vibesSub =>
-      'Выберите до трёх. Они влияют на обложку и фильм.';
+  String get createMemory_vibesTitle => 'Какое настроение?';
 
   @override
   String get createMemory_next => 'Далее →';

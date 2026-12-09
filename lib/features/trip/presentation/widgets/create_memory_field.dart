@@ -23,10 +23,15 @@ class CreateMemoryField extends StatefulWidget {
     this.maxLines = 1,
     this.focusNode,
     this.hasError = false,
+    this.showLabel = true,
     super.key,
   });
 
   final String label;
+
+  /// False hides the mono label (the create journey's steps, #529: the
+  /// step title says it); screen readers still hear [label].
+  final bool showLabel;
   final TextEditingController controller;
   final String? hintText;
 
@@ -98,34 +103,39 @@ class _CreateMemoryFieldState extends State<CreateMemoryField> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            widget.label.toUpperCase(),
-            style: AppTypography.mono.copyWith(color: labelColor),
-          ),
-          const SizedBox(height: AppSpacing.xs),
+          if (widget.showLabel) ...[
+            Text(
+              widget.label.toUpperCase(),
+              style: AppTypography.mono.copyWith(color: labelColor),
+            ),
+            const SizedBox(height: AppSpacing.xs),
+          ],
           Row(
             children: [
               Expanded(
-                child: TextFormField(
-                  controller: widget.controller,
-                  focusNode: _focusNode,
-                  keyboardType: widget.keyboardType,
-                  textInputAction: widget.textInputAction,
-                  validator: widget.validator,
-                  maxLines: widget.maxLines,
-                  cursorColor: AppColors.primary,
-                  style: widget.valueStyle ?? AppTypography.bodyInput,
-                  decoration: InputDecoration(
-                    isDense: true,
-                    contentPadding: EdgeInsets.zero,
-                    border: InputBorder.none,
-                    enabledBorder: InputBorder.none,
-                    focusedBorder: InputBorder.none,
-                    errorBorder: InputBorder.none,
-                    focusedErrorBorder: InputBorder.none,
-                    hintText: widget.hintText,
-                    hintStyle: (widget.valueStyle ?? AppTypography.bodyInput)
-                        .copyWith(color: AppColors.textTertiary),
+                child: Semantics(
+                  label: widget.showLabel ? null : widget.label,
+                  child: TextFormField(
+                    controller: widget.controller,
+                    focusNode: _focusNode,
+                    keyboardType: widget.keyboardType,
+                    textInputAction: widget.textInputAction,
+                    validator: widget.validator,
+                    maxLines: widget.maxLines,
+                    cursorColor: AppColors.primary,
+                    style: widget.valueStyle ?? AppTypography.bodyInput,
+                    decoration: InputDecoration(
+                      isDense: true,
+                      contentPadding: EdgeInsets.zero,
+                      border: InputBorder.none,
+                      enabledBorder: InputBorder.none,
+                      focusedBorder: InputBorder.none,
+                      errorBorder: InputBorder.none,
+                      focusedErrorBorder: InputBorder.none,
+                      hintText: widget.hintText,
+                      hintStyle: (widget.valueStyle ?? AppTypography.bodyInput)
+                          .copyWith(color: AppColors.textTertiary),
+                    ),
                   ),
                 ),
               ),

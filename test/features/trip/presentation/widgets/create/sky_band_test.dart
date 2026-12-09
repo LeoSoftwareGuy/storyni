@@ -37,20 +37,32 @@ void main() {
     });
 
     test('stations scale with the band width', () {
-      expect(SkyMetrics.balloonTopLeft(0, 402), const Offset(34, 116));
+      expect(
+        SkyMetrics.balloonTopLeft(0, 402),
+        const Offset(34, 116 * SkyMetrics.yScale),
+      );
       expect(SkyMetrics.balloonTopLeft(0, 201).dx, 17);
     });
 
     test('the anchor is the balloon centre, 2 px above its bottom', () {
-      expect(SkyMetrics.anchor(0, 402), const Offset(34 + 16, 116 + 45 - 2));
+      expect(
+        SkyMetrics.anchor(0, 402),
+        const Offset(34 + 16, 116 * SkyMetrics.yScale + 45 - 2),
+      );
     });
 
     test('the trail only runs from the current station onward', () {
       final all = trailDots(0, 402);
       final later = trailDots(3, 402);
       expect(later.length, lessThan(all.length));
-      expect(later.first, SkyMetrics.anchor(3, 402));
-      expect(all.first, SkyMetrics.anchor(0, 402));
+      expect(
+        later.first,
+        offsetMoreOrLessEquals(SkyMetrics.anchor(3, 402), epsilon: .001),
+      );
+      expect(
+        all.first,
+        offsetMoreOrLessEquals(SkyMetrics.anchor(0, 402), epsilon: .001),
+      );
       // Dots are 6 px apart along the line.
       expect((all[1] - all[0]).distance, closeTo(6, .01));
     });
@@ -65,7 +77,7 @@ void main() {
       setScreenSize(tester, width: 402, height: 800);
       await tester.pumpWidget(_app(0, reduceMotion: true));
       await tester.pump();
-      expect(_balloon(tester), const Offset(34, 116));
+      expect(_balloon(tester), const Offset(34, 116 * SkyMetrics.yScale));
     });
 
     testWidgets('lifts to the next station over 380 ms', (tester) async {
@@ -76,10 +88,10 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
       // Mid-flight: moving, not yet there.
       final mid = _balloon(tester);
-      expect(mid.dy, lessThan(116));
+      expect(mid.dy, lessThan(116 * SkyMetrics.yScale));
       expect(mid.dx, greaterThan(34));
       await tester.pump(const Duration(milliseconds: 400));
-      expect(_balloon(tester), const Offset(94, 104));
+      expect(_balloon(tester), const Offset(94, 104 * SkyMetrics.yScale));
     });
 
     testWidgets('sinks back down on Back', (tester) async {
@@ -88,7 +100,7 @@ void main() {
       await tester.pump();
       await tester.pumpWidget(_app(1));
       await tester.pump(const Duration(milliseconds: 400));
-      expect(_balloon(tester), const Offset(94, 104));
+      expect(_balloon(tester), const Offset(94, 104 * SkyMetrics.yScale));
     });
 
     testWidgets('steps between stations with no motion when reduced', (
@@ -99,7 +111,7 @@ void main() {
       await tester.pump();
       await tester.pumpWidget(_app(3, reduceMotion: true));
       await tester.pump();
-      expect(_balloon(tester), const Offset(216, 80));
+      expect(_balloon(tester), const Offset(216, 80 * SkyMetrics.yScale));
       // Nothing keeps animating, so the frame queue empties.
       await tester.pumpAndSettle();
     });

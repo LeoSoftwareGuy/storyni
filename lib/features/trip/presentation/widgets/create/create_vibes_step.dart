@@ -26,9 +26,7 @@ class CreateVibesStep extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           CreateStepHeader(
-            eyebrow: l10n.createMemory_eyebrowVibes,
             title: TextSpan(text: l10n.createMemory_vibesTitle),
-            subtitle: l10n.createMemory_vibesSub,
           ),
           VibeChipGroup(
             selected: draft.vibes,

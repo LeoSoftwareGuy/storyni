@@ -13,7 +13,7 @@ import 'package:traviato/features/quest/presentation/widgets/manage_memory_sheet
 import 'package:traviato/features/trip/domain/entities/trip_card_entity.dart';
 import 'package:traviato/features/trip/domain/entities/trip_place.dart';
 import 'package:traviato/features/trip/presentation/providers/trip_providers.dart';
-import 'package:traviato/features/trip/presentation/widgets/cover_picker.dart';
+import 'package:traviato/features/trip/presentation/widgets/cover_thumbnail_strip.dart';
 import 'package:traviato/features/wrap_up/domain/entities/stored_film_route.dart';
 import 'package:traviato/features/wrap_up/presentation/providers/wrap_up_providers.dart';
 

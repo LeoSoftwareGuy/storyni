@@ -359,8 +359,8 @@
   "trip_nameLabel": "Name it",
   "trip_nameHint": "e.g. Summer in Tokyo",
   "trip_nameRequired": "Give this memory a name.",
-  "trip_whereLabel": "Where did it happen?",
-  "trip_whereHint": "Where did this happen?",
+  "trip_whereLabel": "Where",
+  "trip_whereHint": "Where?",
   "trip_startsLabel": "Starts",
   "trip_endsLabel": "Ends",
   "trip_endBeforeStart": "End date can't be before the start date.",
@@ -395,21 +395,6 @@
     }
   },
   "trip_coverChoose": "Choose a cover",
-  "trip_coverChange": "Change cover",
-  "trip_coverAutoHint": "or we'll pick one that suits the vibe",
-  "trip_coverYours": "Your cover",
-  "@trip_coverYours": {
-    "description": "Mono tag, uppercased in code."
-  },
-  "trip_coverSuggested": "Suggested: {vibe}",
-  "@trip_coverSuggested": {
-    "description": "Mono tag, uppercased in code.",
-    "placeholders": {
-      "vibe": {
-        "type": "String"
-      }
-    }
-  },
   "trip_coverUploadTitle": "Upload a cover photo",
   "trip_takePhoto": "Take a photo",
   "trip_chooseFromGallery": "Choose from gallery",
@@ -2783,34 +2768,11 @@
       }
     }
   },
-  "createMemory_eyebrowCover": "1 · Cover · optional — you can skip",
-  "@createMemory_eyebrowCover": {
-    "description": "Mono eyebrow, uppercased in code."
-  },
-  "createMemory_eyebrowName": "2 · Name · required",
-  "@createMemory_eyebrowName": {
-    "description": "Mono eyebrow, uppercased in code."
-  },
-  "createMemory_eyebrowWhere": "3 · Where · optional — you can skip",
-  "@createMemory_eyebrowWhere": {
-    "description": "Mono eyebrow, uppercased in code."
-  },
-  "createMemory_eyebrowDates": "4 · Dates · required",
-  "@createMemory_eyebrowDates": {
-    "description": "Mono eyebrow, uppercased in code."
-  },
-  "createMemory_eyebrowVibes": "5 · Vibes · optional",
-  "@createMemory_eyebrowVibes": {
-    "description": "Mono eyebrow, uppercased in code."
-  },
   "createMemory_coverTitle": "Pick a cover",
-  "createMemory_coverSub": "Skip it and we'll choose one that suits the vibe.",
   "createMemory_nameError": "Give it a name — a working title is fine.",
-  "createMemory_whereTitle": "Where did it happen?",
-  "createMemory_whereSub": "A town, a venue, a trail — whatever you'll want to remember.",
-  "createMemory_datesTitle": "When was it?",
-  "createMemory_vibesTitle": "What was the vibe?",
-  "createMemory_vibesSub": "Pick up to three. They shape the cover and the film.",
+  "createMemory_whereTitle": "Where is it?",
+  "createMemory_datesTitle": "When is it?",
+  "createMemory_vibesTitle": "What's the vibe?",
   "createMemory_next": "Next →",
   "createMemory_skip": "Skip this step",
   "createMemory_datesLabel": "Dates",

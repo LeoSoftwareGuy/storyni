@@ -530,10 +530,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get trip_nameRequired => 'Give this memory a name.';
 
   @override
-  String get trip_whereLabel => 'Where did it happen?';
+  String get trip_whereLabel => 'Where';
 
   @override
-  String get trip_whereHint => 'Where did this happen?';
+  String get trip_whereHint => 'Where?';
 
   @override
   String get trip_startsLabel => 'Starts';
@@ -574,20 +574,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get trip_coverChoose => 'Choose a cover';
-
-  @override
-  String get trip_coverChange => 'Change cover';
-
-  @override
-  String get trip_coverAutoHint => 'or we\'ll pick one that suits the vibe';
-
-  @override
-  String get trip_coverYours => 'Your cover';
-
-  @override
-  String trip_coverSuggested(String vibe) {
-    return 'Suggested: $vibe';
-  }
 
   @override
   String get trip_coverUploadTitle => 'Upload a cover photo';
@@ -3174,47 +3160,20 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get createMemory_eyebrowCover => '1 · Cover · optional — you can skip';
-
-  @override
-  String get createMemory_eyebrowName => '2 · Name · required';
-
-  @override
-  String get createMemory_eyebrowWhere => '3 · Where · optional — you can skip';
-
-  @override
-  String get createMemory_eyebrowDates => '4 · Dates · required';
-
-  @override
-  String get createMemory_eyebrowVibes => '5 · Vibes · optional';
-
-  @override
   String get createMemory_coverTitle => 'Pick a cover';
-
-  @override
-  String get createMemory_coverSub =>
-      'Skip it and we\'ll choose one that suits the vibe.';
 
   @override
   String get createMemory_nameError =>
       'Give it a name — a working title is fine.';
 
   @override
-  String get createMemory_whereTitle => 'Where did it happen?';
+  String get createMemory_whereTitle => 'Where is it?';
 
   @override
-  String get createMemory_whereSub =>
-      'A town, a venue, a trail — whatever you\'ll want to remember.';
+  String get createMemory_datesTitle => 'When is it?';
 
   @override
-  String get createMemory_datesTitle => 'When was it?';
-
-  @override
-  String get createMemory_vibesTitle => 'What was the vibe?';
-
-  @override
-  String get createMemory_vibesSub =>
-      'Pick up to three. They shape the cover and the film.';
+  String get createMemory_vibesTitle => 'What\'s the vibe?';
 
   @override
   String get createMemory_next => 'Next →';

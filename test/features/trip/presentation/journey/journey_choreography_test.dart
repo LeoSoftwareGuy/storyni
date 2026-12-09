@@ -414,7 +414,7 @@ void main() {
       expect(footerOpacity(tester), 1);
       // The tap went through to the button too.
       await tester.pump(const Duration(milliseconds: 300));
-      expect(find.text('STEP 2 OF 5'), findsOneWidget);
+      expect(find.bySemanticsLabel('Step 2 of 5'), findsOneWidget);
     });
 
     testWidgets('the content falls away as the finish starts', (tester) async {

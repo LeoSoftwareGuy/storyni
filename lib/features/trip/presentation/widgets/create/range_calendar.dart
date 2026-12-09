@@ -9,12 +9,10 @@ import '../../../../../core/l10n/context_l10n.dart';
 import '../../../../../core/theme/app_colors.dart';
 import '../../../../../core/utils/app_haptics.dart';
 import '../../controllers/day_range.dart';
-import '../../controllers/day_range_format.dart';
 import 'calendar_metrics.dart';
 import 'calendar_month.dart';
 import 'calendar_month_header.dart';
 import 'calendar_shown.dart';
-import 'drag_range_label.dart';
 import 'range_calendar_controller.dart';
 
 /// A continuously scrolling calendar that picks one range of days: press and
@@ -62,14 +60,6 @@ class RangeCalendar extends StatefulWidget {
 
 enum _Mode { idle, pending, selecting, adjusting, scrolling }
 
-class _LabelData {
-  const _LabelData(this.pointer, this.range, this.isMouse);
-
-  final Offset pointer;
-  final DayRange range;
-  final bool isMouse;
-}
-
 class _RangeCalendarState extends State<RangeCalendar>
     with SingleTickerProviderStateMixin {
   static const _each = CalendarMetrics.monthsEachSide;
@@ -93,8 +83,6 @@ class _RangeCalendarState extends State<RangeCalendar>
   final _drag = ValueNotifier<CalendarShown?>(null);
   final _scrollLocked = ValueNotifier<bool>(false);
   final _edgeCue = ValueNotifier<int>(0);
-  final _label = ValueNotifier<_LabelData?>(null);
-  OverlayEntry? _labelEntry;
 
   late final Ticker _ticker = createTicker(_onTick);
   Duration _lastElapsed = Duration.zero;
@@ -150,13 +138,10 @@ class _RangeCalendarState extends State<RangeCalendar>
     widget.controller?.detach();
     _holdTimer?.cancel();
     _ticker.dispose();
-    _labelEntry?.remove();
-    _labelEntry?.dispose();
     _scroll?.dispose();
     _drag.dispose();
     _scrollLocked.dispose();
     _edgeCue.dispose();
-    _label.dispose();
     super.dispose();
   }
 
@@ -412,8 +397,6 @@ class _RangeCalendarState extends State<RangeCalendar>
     AppHaptics.pickUp();
     _lastElapsed = Duration.zero;
     unawaited(_ticker.start());
-    _labelEntry = OverlayEntry(builder: _buildLabel);
-    Overlay.of(context, rootOverlay: true).insert(_labelEntry!);
   }
 
   void _update(Offset position) {
@@ -429,7 +412,6 @@ class _RangeCalendarState extends State<RangeCalendar>
       showHandles: _mode == _Mode.adjusting,
       active: _side,
     );
-    _label.value = _LabelData(position, range, !_isTouch);
     if (changed) widget.onPreview?.call(range);
   }
 
@@ -440,10 +422,6 @@ class _RangeCalendarState extends State<RangeCalendar>
     if (_ticker.isActive) _ticker.stop();
     _scrollLocked.value = false;
     _edgeCue.value = 0;
-    _labelEntry?.remove();
-    _labelEntry?.dispose();
-    _labelEntry = null;
-    _label.value = null;
     _drag.value = null;
     _anchor = null;
     if (wasDragging) widget.onPreview?.call(null);
@@ -499,28 +477,6 @@ class _RangeCalendarState extends State<RangeCalendar>
   }
 
   // --- Build -----------------------------------------------------------
-
-  Widget _buildLabel(BuildContext context) {
-    final l10n = this.context.l10n;
-    return IgnorePointer(
-      child: ValueListenableBuilder<_LabelData?>(
-        valueListenable: _label,
-        builder: (context, data, _) {
-          if (data == null) return const SizedBox.shrink();
-          return CustomSingleChildLayout(
-            delegate: DragLabelLayout(
-              pointer: data.pointer,
-              isMouse: data.isMouse,
-            ),
-            child: DragRangeLabel(
-              range: formatRangeShort(l10n.localeName, data.range),
-              days: l10n.createMemory_daysCount(data.range.lengthInDays),
-            ),
-          );
-        },
-      ),
-    );
-  }
 
   Widget _month(int index) {
     final key = _monthKeys.putIfAbsent(index, GlobalKey.new);

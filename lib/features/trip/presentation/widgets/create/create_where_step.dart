@@ -52,12 +52,11 @@ class _CreateWhereStepState extends ConsumerState<CreateWhereStep> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           CreateStepHeader(
-            eyebrow: l10n.createMemory_eyebrowWhere,
             title: TextSpan(text: l10n.createMemory_whereTitle),
-            subtitle: l10n.createMemory_whereSub,
           ),
           PlaceSuggestField(
             label: l10n.trip_whereLabel,
+            showLabel: false,
             controller: _text,
             hintText: l10n.trip_whereHint,
             textInputAction: TextInputAction.done,

@@ -65,7 +65,6 @@ class _CreateNameStepState extends ConsumerState<CreateNameStep> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           CreateStepHeader(
-            eyebrow: l10n.createMemory_eyebrowName,
             title: TextSpan(
               children: [
                 TextSpan(text: '${l10n.trip_createTitleLead} '),
@@ -83,6 +82,7 @@ class _CreateNameStepState extends ConsumerState<CreateNameStep> {
             trigger: draft.shakes,
             child: CreateMemoryField(
               label: l10n.trip_nameLabel,
+              showLabel: false,
               controller: _text,
               focusNode: _focus,
               hintText: l10n.trip_nameHint,

@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:traviato/features/trip/presentation/controllers/day_range.dart';
 import 'package:traviato/features/trip/presentation/widgets/create/calendar_day_cell.dart';
-import 'package:traviato/features/trip/presentation/widgets/create/drag_range_label.dart';
 import 'package:traviato/features/trip/presentation/widgets/create/range_calendar.dart';
 
 import '../../../../../helpers/localized_app.dart';
@@ -154,21 +153,24 @@ void main() {
       expect(harness.previews.last, isNull);
     });
 
-    testWidgets('holding a day shows only a small label, not a full-screen '
-        'pill (#527)', (tester) async {
-      await _pump(tester);
+    testWidgets('a held drag floats no label over the screen (#529)', (
+      tester,
+    ) async {
+      final harness = await _pump(tester);
+      final texts = find.byType(Text).evaluate().length;
 
       final gesture = await tester.startGesture(_center(tester, 4, 10));
       await tester.pump(const Duration(milliseconds: 230));
+      await gesture.moveTo(_center(tester, 4, 14));
       await tester.pump();
 
-      final label = tester.getSize(find.byType(DragRangeLabel));
-      expect(label.width, lessThan(300));
-      expect(label.height, lessThan(60));
+      // The range shows on the days (and in the Dates field), nowhere else.
+      expect(harness.previews.last, DayRange(d(2026, 4, 10), d(2026, 4, 14)));
+      expect(find.byType(Text).evaluate().length, texts);
+      expect(find.textContaining('days'), findsNothing);
 
       await gesture.up();
       await tester.pump();
-      expect(find.byType(DragRangeLabel), findsNothing);
     });
 
     testWidgets('dragging upward grows the range backwards', (tester) async {

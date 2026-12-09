@@ -23,10 +23,14 @@ class PlaceSuggestField extends ConsumerStatefulWidget {
     this.hintText,
     this.trailing,
     this.textInputAction,
+    this.showLabel = true,
     super.key,
   });
 
   final String label;
+
+  /// See [CreateMemoryField.showLabel].
+  final bool showLabel;
   final TextEditingController controller;
 
   /// The picked place, or null once the text is no longer it.
@@ -102,6 +106,7 @@ class _PlaceSuggestFieldState extends ConsumerState<PlaceSuggestField> {
           hintText: widget.hintText,
           textInputAction: widget.textInputAction,
           trailing: widget.trailing,
+          showLabel: widget.showLabel,
         ),
         if (index != null && suggestions.isNotEmpty)
           _SuggestionList(
