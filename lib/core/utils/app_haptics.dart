@@ -42,6 +42,10 @@ abstract class AppHaptics {
   /// dial (the dial rate-limits its own).
   static void tick() => _fire(HapticFeedback.selectionClick);
 
+  /// Each new 5-minute step while dragging the time picker's dial,
+  /// rate-limited like the calendar's day ticks.
+  static void dialTick() => dayTick();
+
   /// Done in the time picker.
   static void done() => _fire(HapticFeedback.mediumImpact);
 

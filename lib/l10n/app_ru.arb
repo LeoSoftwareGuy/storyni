@@ -3367,5 +3367,29 @@
   "timePicker_meridiemGroup": "AM или PM",
   "@timePicker_meridiemGroup": {
     "x-review": "pending"
+  },
+  "timePicker_dialLabel": "Время суток",
+  "@timePicker_dialLabel": {
+    "x-review": "pending"
+  },
+  "timePicker_dialNoTime": "Время не задано",
+  "@timePicker_dialNoTime": {
+    "x-review": "pending"
+  },
+  "timePicker_dialValue": "{time}, {period}",
+  "@timePicker_dialValue": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "period": {
+        "type": "String"
+      }
+    },
+    "x-review": "pending"
+  },
+  "timePicker_untimedHint": "Проведите по небу или выберите время",
+  "@timePicker_untimedHint": {
+    "x-review": "pending"
   }
 }

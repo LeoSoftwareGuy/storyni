@@ -3424,4 +3424,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get timePicker_meridiemGroup => 'AM or PM';
+
+  @override
+  String get timePicker_dialLabel => 'Time of day';
+
+  @override
+  String get timePicker_dialNoTime => 'No time set';
+
+  @override
+  String timePicker_dialValue(String time, String period) {
+    return '$time, $period';
+  }
+
+  @override
+  String get timePicker_untimedHint => 'Drag here or pick a time to set one';
 }

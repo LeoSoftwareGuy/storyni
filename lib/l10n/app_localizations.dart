@@ -5106,6 +5106,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'AM or PM'**
   String get timePicker_meridiemGroup;
+
+  /// Screen-reader label of the sky dial slider.
+  ///
+  /// In en, this message translates to:
+  /// **'Time of day'**
+  String get timePicker_dialLabel;
+
+  /// Screen-reader value of the sky dial while untimed.
+  ///
+  /// In en, this message translates to:
+  /// **'No time set'**
+  String get timePicker_dialNoTime;
+
+  /// Screen-reader value of the sky dial, e.g. '21:40, night'.
+  ///
+  /// In en, this message translates to:
+  /// **'{time}, {period}'**
+  String timePicker_dialValue(String time, String period);
+
+  /// Hint on the dial while the item is untimed.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag here or pick a time to set one'**
+  String get timePicker_untimedHint;
 }
 
 class _AppLocalizationsDelegate
