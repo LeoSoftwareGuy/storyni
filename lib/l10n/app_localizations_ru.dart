@@ -3431,4 +3431,82 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get editDates_change => 'Изменить даты';
+
+  @override
+  String get timePicker_titleQuest => 'Время квеста';
+
+  @override
+  String get timePicker_titleNote => 'Время заметки';
+
+  @override
+  String get timePicker_titlePhoto => 'Время фото';
+
+  @override
+  String get timePicker_periodDawn => 'Рассвет';
+
+  @override
+  String get timePicker_periodMorning => 'Утро';
+
+  @override
+  String get timePicker_periodMidday => 'Полдень';
+
+  @override
+  String get timePicker_periodAfternoon => 'День';
+
+  @override
+  String get timePicker_periodGoldenHour => 'Золотой час';
+
+  @override
+  String get timePicker_periodNight => 'Ночь';
+
+  @override
+  String get timePicker_untimed => 'Без времени';
+
+  @override
+  String get timePicker_typeHour => 'Введите часы';
+
+  @override
+  String get timePicker_typeMinutes => 'Введите минуты';
+
+  @override
+  String get timePicker_errorHours24 => 'Часы — до 23';
+
+  @override
+  String get timePicker_errorHours12 => 'Часы — от 1 до 12';
+
+  @override
+  String get timePicker_errorMinutes => 'Минуты — до 59';
+
+  @override
+  String timePicker_hoursLabel(String value) {
+    return 'Часы, $value. Нажмите дважды, чтобы ввести.';
+  }
+
+  @override
+  String timePicker_minutesLabel(String value) {
+    return 'Минуты, $value. Нажмите дважды, чтобы ввести.';
+  }
+
+  @override
+  String get timePicker_hoursNotSet =>
+      'Часы не заданы. Нажмите дважды, чтобы ввести.';
+
+  @override
+  String get timePicker_minutesNotSet =>
+      'Минуты не заданы. Нажмите дважды, чтобы ввести.';
+
+  @override
+  String get timePicker_hoursField => 'Часы';
+
+  @override
+  String get timePicker_minutesField => 'Минуты';
+
+  @override
+  String get timePicker_earlier => 'На минуту раньше';
+
+  @override
+  String get timePicker_later => 'На минуту позже';
+
+  @override
+  String get timePicker_meridiemGroup => 'AM или PM';
 }

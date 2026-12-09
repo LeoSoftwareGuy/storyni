@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 358 52" width="358" height="52" preserveAspectRatio="none">
+  <!-- Rolling hills along the dial's horizon. The top edge sits on y=10; fill = app background so the hills read as land at any hour. -->
+  <path d="M0 14C28 6 52 4 78 9s46 9 74 6 52-11 82-9 50 9 76 7 34-7 48-5V52H0z" fill="#0C0F27"/>
+  <path d="M0 14C28 6 52 4 78 9s46 9 74 6 52-11 82-9 50 9 76 7 34-7 48-5" fill="none" stroke="#FBFAF6" stroke-opacity=".14" stroke-width="1"/>
+</svg>

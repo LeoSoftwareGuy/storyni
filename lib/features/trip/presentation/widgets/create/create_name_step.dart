@@ -8,7 +8,7 @@ import '../../../../../core/theme/app_typography.dart';
 import '../../controllers/create_memory_controller.dart';
 import '../create_memory_field.dart';
 import 'create_step_header.dart';
-import 'shake_on_change.dart';
+import '../../../../../core/widgets/shake_on_change.dart';
 
 /// Step 2 — Name (required).
 class CreateNameStep extends ConsumerStatefulWidget {

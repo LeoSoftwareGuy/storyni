@@ -2948,5 +2948,111 @@
   "editDates_change": "Change dates",
   "@editDates_change": {
     "description": "Accessibility hint on the Manage sheet's dates card, which opens the edit-dates sheet."
+  },
+  "timePicker_titleQuest": "Quest time",
+  "@timePicker_titleQuest": {
+    "description": "The mono label in the time picker sheet for a quest's time."
+  },
+  "timePicker_titleNote": "Note time",
+  "@timePicker_titleNote": {
+    "description": "The mono label in the time picker sheet for a journal note's time."
+  },
+  "timePicker_titlePhoto": "Photo time",
+  "@timePicker_titlePhoto": {
+    "description": "The mono label in the time picker sheet for a photo's time."
+  },
+  "timePicker_periodDawn": "Dawn",
+  "@timePicker_periodDawn": {
+    "description": "Period line under the big time (shown in mono capitals)."
+  },
+  "timePicker_periodMorning": "Morning",
+  "@timePicker_periodMorning": {
+    "description": "Period line under the big time."
+  },
+  "timePicker_periodMidday": "Midday",
+  "@timePicker_periodMidday": {
+    "description": "Period line under the big time."
+  },
+  "timePicker_periodAfternoon": "Afternoon",
+  "@timePicker_periodAfternoon": {
+    "description": "Period line under the big time."
+  },
+  "timePicker_periodGoldenHour": "Golden hour",
+  "@timePicker_periodGoldenHour": {
+    "description": "Period line under the big time."
+  },
+  "timePicker_periodNight": "Night",
+  "@timePicker_periodNight": {
+    "description": "Period line under the big time."
+  },
+  "timePicker_untimed": "Untimed",
+  "@timePicker_untimed": {
+    "description": "Period line when the item has no time."
+  },
+  "timePicker_typeHour": "Type the hour",
+  "@timePicker_typeHour": {
+    "description": "Period line while the hours are being typed."
+  },
+  "timePicker_typeMinutes": "Type the minutes",
+  "@timePicker_typeMinutes": {
+    "description": "Period line while the minutes are being typed."
+  },
+  "timePicker_errorHours24": "Hours go up to 23",
+  "@timePicker_errorHours24": {
+    "description": "Shown when a typed hour is clamped on a 24-hour clock."
+  },
+  "timePicker_errorHours12": "Hours go from 1 to 12",
+  "@timePicker_errorHours12": {
+    "description": "Shown when a typed hour is clamped on a 12-hour clock."
+  },
+  "timePicker_errorMinutes": "Minutes go up to 59",
+  "@timePicker_errorMinutes": {
+    "description": "Shown when typed minutes are clamped."
+  },
+  "timePicker_hoursLabel": "Hours, {value}. Double-tap to type.",
+  "@timePicker_hoursLabel": {
+    "description": "Screen-reader label of the hours button.",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "timePicker_minutesLabel": "Minutes, {value}. Double-tap to type.",
+  "@timePicker_minutesLabel": {
+    "description": "Screen-reader label of the minutes button.",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "timePicker_hoursNotSet": "Hours, not set. Double-tap to type.",
+  "@timePicker_hoursNotSet": {
+    "description": "Screen-reader label of the hours button while untimed."
+  },
+  "timePicker_minutesNotSet": "Minutes, not set. Double-tap to type.",
+  "@timePicker_minutesNotSet": {
+    "description": "Screen-reader label of the minutes button while untimed."
+  },
+  "timePicker_hoursField": "Hours",
+  "@timePicker_hoursField": {
+    "description": "Label of the hours text field while typing."
+  },
+  "timePicker_minutesField": "Minutes",
+  "@timePicker_minutesField": {
+    "description": "Label of the minutes text field while typing."
+  },
+  "timePicker_earlier": "One minute earlier",
+  "@timePicker_earlier": {
+    "description": "Screen-reader label of the − button."
+  },
+  "timePicker_later": "One minute later",
+  "@timePicker_later": {
+    "description": "Screen-reader label of the + button."
+  },
+  "timePicker_meridiemGroup": "AM or PM",
+  "@timePicker_meridiemGroup": {
+    "description": "Screen-reader label of the AM / PM pair."
   }
 }

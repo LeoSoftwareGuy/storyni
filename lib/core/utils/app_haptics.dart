@@ -38,6 +38,13 @@ abstract class AppHaptics {
   /// The balloon leaves for the finish, and is caught back home.
   static void strong() => _fire(HapticFeedback.heavyImpact);
 
+  /// A − / + press or repeat, and each 5-minute step of the time picker's
+  /// dial (the dial rate-limits its own).
+  static void tick() => _fire(HapticFeedback.selectionClick);
+
+  /// Done in the time picker.
+  static void done() => _fire(HapticFeedback.mediumImpact);
+
   /// The memory was created.
   static void created() => _fire(HapticFeedback.mediumImpact);
 

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48">
+  <!-- Sky dial sun. The core colour is tinted in code from #FFE9A8 (noon) to #F29520 (low sun). -->
+  <defs><radialGradient id="g" cx=".5" cy=".5" r=".5"><stop offset=".42" stop-color="#FFE9A8" stop-opacity=".55"/><stop offset="1" stop-color="#FFE9A8" stop-opacity="0"/></radialGradient></defs>
+  <circle cx="24" cy="24" r="24" fill="url(#g)"/>
+  <circle cx="24" cy="24" r="11" fill="#FFE9A8"/>
+  <circle cx="24" cy="24" r="11" fill="none" stroke="#FBFAF6" stroke-opacity=".7" stroke-width="1.2"/>
+</svg>
