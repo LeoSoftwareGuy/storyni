@@ -3341,4 +3341,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get createMemory_toastCreated => '✦ +10 stars · memory created';
+
+  @override
+  String get editDates_title => 'Edit dates';
+
+  @override
+  String get editDates_change => 'Change dates';
 }

@@ -2940,5 +2940,13 @@
   "createMemory_toastCreated": "✦ +10 stars · memory created",
   "@createMemory_toastCreated": {
     "description": "The star toast when a memory is created; 10 matches the award."
+  },
+  "editDates_title": "Edit dates",
+  "@editDates_title": {
+    "description": "Header of the edit-dates sheet (shown in mono capitals) and the name of the Manage sheet's dates card."
+  },
+  "editDates_change": "Change dates",
+  "@editDates_change": {
+    "description": "Accessibility hint on the Manage sheet's dates card, which opens the edit-dates sheet."
   }
 }

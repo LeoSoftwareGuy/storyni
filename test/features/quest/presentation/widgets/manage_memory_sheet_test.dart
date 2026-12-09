@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
+import 'package:traviato/features/trip/presentation/widgets/create/range_calendar.dart';
 import 'package:traviato/core/places/place_index_provider.dart';
 import 'package:traviato/features/journal/domain/entities/journal_note_entity.dart';
 import 'package:traviato/features/journal/presentation/providers/journal_note_providers.dart';
@@ -89,11 +90,20 @@ Future<void> _open(
   await tester.pumpAndSettle();
 }
 
+/// Opens the dates card, picks [day]…26 and taps the sheet's Save.
 Future<void> _pickStart(WidgetTester tester, String day) async {
-  await tester.tap(find.text('22 Aug 2026'));
+  await tester.tap(find.byKey(const Key('manage-dates-card')));
   await tester.pumpAndSettle();
-  await tester.tap(find.text(day).last);
-  await tester.tap(find.text('Done').last); // the picker's, not the sheet's
+  final calendar = find.byType(RangeCalendar);
+  await tester.tap(
+    find.descendant(of: calendar, matching: find.text(day)).first,
+  );
+  await tester.pump();
+  await tester.tap(
+    find.descendant(of: calendar, matching: find.text('26')).first,
+  );
+  await tester.pump();
+  await tester.tap(find.byKey(const Key('edit-dates-save')));
   await tester.pumpAndSettle();
 }
 
@@ -129,7 +139,6 @@ void main() {
       );
 
       await _pickStart(tester, '24');
-      await _tap(tester, find.widgetWithText(ElevatedButton, 'Save dates'));
 
       expect(
         find.text(
@@ -140,10 +149,10 @@ void main() {
       );
       expect(tripRepo.previewTripDatesCallCount, 0);
       expect(tripRepo.setTripDatesCallCount, 0);
-      final save = tester.widget<ElevatedButton>(
-        find.widgetWithText(ElevatedButton, 'Save dates'),
+      final save = tester.widget<TextButton>(
+        find.byKey(const Key('edit-dates-save')),
       );
-      expect(save.onPressed, isNull);
+      expect(save.onPressed, isNull); // until the dates change
     });
 
     testWidgets('dates that keep everything inside save', (tester) async {
@@ -155,7 +164,6 @@ void main() {
       );
 
       await _pickStart(tester, '24');
-      await _tap(tester, find.widgetWithText(ElevatedButton, 'Save dates'));
 
       expect(find.byKey(const Key('manage-dates-blocked')), findsNothing);
       expect(tripRepo.setTripDatesCallCount, 1);

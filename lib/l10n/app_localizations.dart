@@ -4950,6 +4950,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'✦ +10 stars · memory created'**
   String get createMemory_toastCreated;
+
+  /// Header of the edit-dates sheet (shown in mono capitals) and the name of the Manage sheet's dates card.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit dates'**
+  String get editDates_title;
+
+  /// Accessibility hint on the Manage sheet's dates card, which opens the edit-dates sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Change dates'**
+  String get editDates_change;
 }
 
 class _AppLocalizationsDelegate

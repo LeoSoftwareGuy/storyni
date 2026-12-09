@@ -1,33 +1,29 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/experimental/mutation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../core/errors/failure_message.dart';
 import '../../../../core/l10n/context_l10n.dart';
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_spacing.dart';
-import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/show_error_snackbar.dart';
 import '../../../journal/presentation/providers/journal_note_providers.dart';
 import '../../../photo/presentation/providers/photo_providers.dart';
 import '../../../trip/domain/entities/content_outside_dates.dart';
 import '../../../trip/domain/entities/trip_dates_change_entity.dart';
-import '../../../trip/presentation/pages/validate_memory_dates.dart';
-import '../../../trip/presentation/widgets/memory_date_range_field.dart';
+import '../../../trip/presentation/controllers/day_range.dart';
+import '../../../trip/presentation/widgets/create/dates_field.dart';
+import '../../../trip/presentation/widgets/create/edit_dates_sheet.dart';
 import '../controllers/plan_controller.dart';
 import '../mutations/manage_memory_mutations.dart';
 
-/// The Manage sheet's Starts / Ends cards (#271): tapping either opens the
-/// same date picker as Create memory. Once the picked range differs from
-/// the saved one a Save button appears. Save asks the server what the new
-/// range would delete; if nothing, it saves straight away, otherwise the
-/// button arms into a coral "Delete and save" with the exact counts, and
-/// only a second tap saves. Changing the dates again disarms it.
+/// The Manage sheet's dates card (#271, #514): tapping it opens the
+/// edit-dates sheet, whose Save does the whole job. It asks the server what
+/// the new range would delete; if nothing, it saves and closes, otherwise
+/// the sheet arms a coral "Delete and save" with the exact counts, and only
+/// a second tap saves.
 ///
 /// With [guardContent] (a past memory, #484) dates that would leave any
 /// photo or note outside the memory — by its Journal day — aren't saved:
-/// the section says how many and on which days instead. Nothing a past
+/// the sheet says how many and on which days instead. Nothing a past
 /// memory holds is ever deleted by a date change.
 class EditMemoryDatesSection extends ConsumerStatefulWidget {
   const EditMemoryDatesSection({
@@ -46,35 +42,12 @@ class EditMemoryDatesSection extends ConsumerStatefulWidget {
 
 class _EditMemoryDatesSectionState
     extends ConsumerState<EditMemoryDatesSection> {
-  // Null = the saved date, until the user picks another.
-  DateTime? _pickedStart;
-  DateTime? _pickedEnd;
-
-  /// Set once a preview found content outside the new range — the armed
-  /// state. Cleared whenever the dates change again.
-  TripDatesChangeEntity? _pendingImpact;
-
-  /// Set when [EditMemoryDatesSection.guardContent] found photos or notes
-  /// outside the picked dates; they can't be saved until the dates change.
-  ContentOutsideDates? _blocked;
-  var _checking = false;
-
-  void _pick({DateTime? start, DateTime? end}) {
-    setState(() {
-      if (start != null) _pickedStart = start;
-      if (end != null) _pickedEnd = end;
-      _pendingImpact = null;
-      _blocked = null;
-    });
-  }
-
   /// The photos and notes [start]–[end] would leave out; null when they
   /// couldn't be loaded (the error is shown, and nothing is saved).
   Future<ContentOutsideDates?> _contentOutside(
     DateTime start,
     DateTime end,
   ) async {
-    setState(() => _checking = true);
     final photos = await ref
         .read(photoRepositoryProvider)
         .getPhotosForTrip(widget.tripId);
@@ -82,7 +55,6 @@ class _EditMemoryDatesSectionState
         .read(journalNoteRepositoryProvider)
         .getNotesForTrip(widget.tripId);
     if (!mounted) return null;
-    setState(() => _checking = false);
     final failure =
         photos.fold((f) => f, (_) => null) ?? notes.fold((f) => f, (_) => null);
     if (failure != null) {
@@ -100,17 +72,32 @@ class _EditMemoryDatesSectionState
     );
   }
 
-  Future<void> _save(DateTime start, DateTime end) async {
+  Future<EditDatesOutcome> _save(
+    DayRange range, {
+    required bool confirmed,
+  }) async {
+    final l10n = context.l10n;
+    // The calendar counts days as UTC midnights; trips keep local dates.
+    final start = DateTime(
+      range.start.year,
+      range.start.month,
+      range.start.day,
+    );
+    final end = DateTime(range.end.year, range.end.month, range.end.day);
     if (widget.guardContent) {
       final outside = await _contentOutside(start, end);
-      if (outside == null || !mounted) return;
+      if (outside == null) return const EditDatesFailed();
       if (!outside.isEmpty) {
-        setState(() => _blocked = outside);
-        return;
+        return EditDatesBlocked(
+          l10n.manage_datesBlocked(
+            _formatOutsideItems(l10n, outside),
+            _formatDays(l10n, outside.days),
+          ),
+        );
       }
     }
     try {
-      if (_pendingImpact == null) {
+      if (!confirmed) {
         final impact = await runPreviewMemoryDates(
           ref: ref,
           tripId: widget.tripId,
@@ -118,8 +105,12 @@ class _EditMemoryDatesSectionState
           endDate: end,
         );
         if (impact.removesAnything) {
-          if (mounted) setState(() => _pendingImpact = impact);
-          return;
+          return EditDatesNeedsConfirm(
+            l10n.manage_datesConsequence(
+              _formatRange(l10n, start, end),
+              _formatItems(l10n, impact),
+            ),
+          );
         }
       }
       await runEditMemoryDates(
@@ -130,123 +121,38 @@ class _EditMemoryDatesSectionState
       );
     } catch (_) {
       // Surfaced via the Manage sheet's mutation error listener.
-      return;
+      return const EditDatesFailed();
     }
-    if (!mounted) return;
-    setState(() {
-      _pickedStart = null;
-      _pickedEnd = null;
-      _pendingImpact = null;
-      _blocked = null;
-    });
+    return const EditDatesSaved();
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final trip = ref.watch(planControllerProvider(widget.tripId)).value?.trip;
-    final start = _pickedStart ?? trip?.startDate;
-    final end = _pickedEnd ?? trip?.endDate;
-    final error = validateMemoryDates(l10n, start, end);
-    final isDirty =
-        !_sameDay(start, trip?.startDate) || !_sameDay(end, trip?.endDate);
-    final isBusy =
-        _checking ||
-        ref.watch(previewMemoryDatesMutation) is MutationPending ||
-        ref.watch(editMemoryDatesMutation) is MutationPending;
-    final impact = _pendingImpact;
-    final blocked = _blocked;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        MemoryDateRangeField(
-          startDate: start,
-          endDate: end,
-          onStartDateChanged: (date) => _pick(start: date),
-          onEndDateChanged: (date) => _pick(end: date),
-          errorText: error,
-          showHint: false,
+    final start = trip?.startDate;
+    final end = trip?.endDate;
+    if (trip == null || start == null || end == null) {
+      return const SizedBox.shrink();
+    }
+    final range = DayRange(start, end);
+    return Semantics(
+      button: true,
+      hint: l10n.editDates_change,
+      child: GestureDetector(
+        key: const Key('manage-dates-card'),
+        behavior: HitTestBehavior.opaque,
+        onTap: () => EditDatesSheet.show(
+          context,
+          name: trip.name,
+          initial: range,
+          onSave: _save,
         ),
-        if (isDirty && error == null) ...[
-          const SizedBox(height: AppSpacing.sm),
-          _SaveDatesButton(
-            isArmed: impact != null,
-            isBusy: isBusy,
-            onPressed: blocked == null ? () => _save(start!, end!) : null,
-          ),
-          if (blocked != null) ...[
-            const SizedBox(height: AppSpacing.xs),
-            Text(
-              l10n.manage_datesBlocked(
-                _formatOutsideItems(l10n, blocked),
-                _formatDays(l10n, blocked.days),
-              ),
-              key: const Key('manage-dates-blocked'),
-              textAlign: TextAlign.center,
-              style: AppTypography.caption.copyWith(
-                letterSpacing: 0,
-                color: AppColors.dangerText,
-              ),
-            ),
-          ],
-          if (impact != null) ...[
-            const SizedBox(height: AppSpacing.xs),
-            Text(
-              l10n.manage_datesConsequence(
-                _formatRange(l10n, start!, end!),
-                _formatItems(l10n, impact),
-              ),
-              textAlign: TextAlign.center,
-              style: AppTypography.caption.copyWith(letterSpacing: 0),
-            ),
-          ],
-        ],
-      ],
+        child: DatesField(range: range, pendingStart: null),
+      ),
     );
   }
 }
-
-class _SaveDatesButton extends StatelessWidget {
-  const _SaveDatesButton({
-    required this.isArmed,
-    required this.isBusy,
-    required this.onPressed,
-  });
-
-  final bool isArmed;
-  final bool isBusy;
-
-  /// Null disables it (dates that can't be saved, #484).
-  final VoidCallback? onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    return ElevatedButton(
-      onPressed: isBusy ? null : onPressed,
-      // Armed mirrors Delete memory's armed state: solid coral.
-      style: isArmed
-          ? ElevatedButton.styleFrom(
-              backgroundColor: AppColors.accentCoral,
-              foregroundColor: AppColors.background,
-              minimumSize: const Size.fromHeight(48),
-            )
-          : ElevatedButton.styleFrom(minimumSize: const Size.fromHeight(48)),
-      child: isBusy
-          ? const SizedBox(
-              width: 18,
-              height: 18,
-              child: CircularProgressIndicator(strokeWidth: 2),
-            )
-          : Text(isArmed ? l10n.manage_deleteAndSave : l10n.manage_saveDates),
-    );
-  }
-}
-
-bool _sameDay(DateTime? a, DateTime? b) => a == null || b == null
-    ? a == b
-    : a.year == b.year && a.month == b.month && a.day == b.day;
 
 String _formatRange(AppLocalizations l10n, DateTime start, DateTime end) {
   final format = DateFormat('d MMM y', l10n.localeName);

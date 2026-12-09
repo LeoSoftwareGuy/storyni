@@ -106,7 +106,7 @@ void main() {
     expect(find.text('Изменить событие'), findsOneWidget);
     expect(find.text('Переименовать'), findsOneWidget);
     expect(find.text('ОБЛОЖКА'), findsOneWidget);
-    expect(find.text('НАЧАЛО'), findsOneWidget);
+    expect(find.text('ДАТЫ'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
