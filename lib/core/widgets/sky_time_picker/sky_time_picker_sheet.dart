@@ -4,9 +4,13 @@ import '../../l10n/context_l10n.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_spacing.dart';
 import '../../theme/app_typography.dart';
+import '../../l10n/l10n_dates.dart';
+import '../../utils/announce.dart';
 import '../../utils/app_haptics.dart';
 import 'big_time_field.dart';
+import 'no_time_row.dart';
 import 'period_labels.dart';
+import 'quick_picks_grid.dart';
 import 'sky_dial.dart';
 import 'sky_time_picker.dart';
 import 'time_entry_controller.dart';
@@ -20,8 +24,12 @@ class SkyTimePickerSheet extends StatefulWidget {
     required this.initial,
     required this.use24h,
     this.itemTitle,
+    this.now,
     super.key,
   });
+
+  /// The clock for the Now quick pick; the real one by default.
+  final DateTime Function()? now;
 
   final TimePickerUse use;
   final TimeOfDay? initial;
@@ -32,28 +40,118 @@ class SkyTimePickerSheet extends StatefulWidget {
   State<SkyTimePickerSheet> createState() => _SkyTimePickerSheetState();
 }
 
-class _SkyTimePickerSheetState extends State<SkyTimePickerSheet> {
+class _SkyTimePickerSheetState extends State<SkyTimePickerSheet>
+    with SingleTickerProviderStateMixin {
+  // Only a quest can be untimed; a note or photo without a time starts at
+  // noon.
   late final TimeEntryController _entry = TimeEntryController(
-    initialMinutes: widget.initial == null ? null : minutesOf(widget.initial!),
+    initialMinutes: widget.initial != null
+        ? minutesOf(widget.initial!)
+        : widget.use == TimePickerUse.quest
+        ? null
+        : 720,
     use24h: widget.use24h,
   )..addListener(_onEntryChanged);
 
+  /// The quick pick glide: the minutes tween over 300 ms (spec § 6).
+  late final AnimationController _glide = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 300),
+  )..addListener(_onGlideTick);
+  var _glideFrom = 0;
+  var _glideTo = 0;
+  var _applyingGlide = false;
+
   var _seenClamps = 0;
+  TimeSegment? _wasEditing;
+  String? _lastAnnounced;
+
+  bool get _canBeUntimed => widget.use == TimePickerUse.quest;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // What is already true isn't announced again.
+    _lastAnnounced ??= _announcement(null);
+  }
 
   @override
   void dispose() {
+    _glide.dispose();
     _entry
       ..removeListener(_onEntryChanged)
       ..dispose();
     super.dispose();
   }
 
-  // One heavy haptic per clamp (spec § 5).
   void _onEntryChanged() {
+    // One heavy haptic per clamp (spec § 5).
     if (_entry.clampedCount != _seenClamps) {
       _seenClamps = _entry.clampedCount;
       AppHaptics.validation();
     }
+    // Any other input than the glide itself ends the glide.
+    if (!_applyingGlide && _glide.isAnimating) _glide.stop();
+    // Typing finished: say the new time once.
+    if (_wasEditing != null && _entry.editing == null) _announce();
+    _wasEditing = _entry.editing;
+  }
+
+  void _onGlideTick() {
+    final t = Curves.easeOutCubic.transform(_glide.value);
+    _applyingGlide = true;
+    _entry.setMinutes((_glideFrom + (_glideTo - _glideFrom) * t).round());
+    _applyingGlide = false;
+    if (_glide.isCompleted) _announce();
+  }
+
+  /// What a screen reader says for the current state (spec § 8).
+  String _announcement(AppLocalizations? l10n) {
+    final text = l10n ?? context.l10n;
+    if (_entry.isNone) return text.timePicker_announceNoTime;
+    final time = L10nDates.clock(
+      text.localeName,
+      use24h: _entry.use24h,
+    ).format(DateTime(2000, 1, 1, _entry.minutes ~/ 60, _entry.minutes % 60));
+    return text.timePicker_announceTime(time);
+  }
+
+  /// Announces the committed change — once per gesture, only if it differs
+  /// from what was last said.
+  void _announce() {
+    if (!mounted) return;
+    final message = _announcement(null);
+    if (message == _lastAnnounced) return;
+    _lastAnnounced = message;
+    announce(context, message);
+  }
+
+  void _quickPick(TimeQuickPick pick) {
+    AppHaptics.light();
+    final target = pick.minutes ?? _minutesNow();
+    _glide.stop();
+    if (_entry.isNone || MediaQuery.disableAnimationsOf(context)) {
+      _entry.setMinutes(target);
+      _announce();
+      return;
+    }
+    _glideFrom = _entry.minutes;
+    _glideTo = target;
+    // The glide never turns a time into "untimed", and starts from the
+    // current time.
+    _glide.forward(from: 0);
+  }
+
+  int _minutesNow() {
+    final now = (widget.now ?? DateTime.now)();
+    return now.hour * 60 + now.minute;
+  }
+
+  void _setNone(bool value) {
+    AppHaptics.tick();
+    _glide.stop();
+    _entry.isNone = value;
+    _announce();
   }
 
   void _onStep(int delta, {required bool repeat}) {
@@ -181,7 +279,12 @@ class _SkyTimePickerSheetState extends State<SkyTimePickerSheet> {
                             ),
                           ),
                         ),
-                      BigTimeField(entry: _entry, onStep: _onStep),
+                      BigTimeField(
+                        entry: _entry,
+                        onStep: _onStep,
+                        onStepRelease: _announce,
+                        onMeridiemChanged: _announce,
+                      ),
                       const SizedBox(height: 6),
                       // A polite live region: typing errors and the period.
                       Semantics(
@@ -204,7 +307,23 @@ class _SkyTimePickerSheetState extends State<SkyTimePickerSheet> {
                         isNone: _entry.isNone,
                         use24h: _entry.use24h,
                         onChanged: _entry.setMinutes,
+                        onChangeEnd: _announce,
+                        animateSky: !_glide.isAnimating,
                       ),
+                      const SizedBox(height: AppSpacing.md),
+                      QuickPicksGrid(
+                        selected: _entry.isNone
+                            ? null
+                            : TimeQuickPick.values
+                                  .where((p) => p.minutes == _entry.minutes)
+                                  .firstOrNull,
+                        use24h: _entry.use24h,
+                        onPick: _quickPick,
+                      ),
+                      if (_canBeUntimed) ...[
+                        const SizedBox(height: 14),
+                        NoTimeRow(isOn: _entry.isNone, onChanged: _setNone),
+                      ],
                     ],
                   );
                 },

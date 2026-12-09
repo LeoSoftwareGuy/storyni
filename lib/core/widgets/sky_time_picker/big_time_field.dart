@@ -15,10 +15,18 @@ class BigTimeField extends StatelessWidget {
   const BigTimeField({
     required this.entry,
     required this.onStep,
+    this.onStepRelease,
+    this.onMeridiemChanged,
     super.key,
   });
 
   final TimeEntryController entry;
+
+  /// A − / + press ended.
+  final VoidCallback? onStepRelease;
+
+  /// AM / PM was tapped.
+  final VoidCallback? onMeridiemChanged;
 
   /// A − / + press or repeat: the minutes to move by.
   final void Function(int delta, {required bool repeat}) onStep;
@@ -52,6 +60,7 @@ class BigTimeField extends StatelessWidget {
               label: l10n.timePicker_earlier,
               enabled: !none,
               onStep: onStep,
+              onRelease: onStepRelease,
             ),
             const SizedBox(width: 8),
             ShakeOnChange(
@@ -110,13 +119,19 @@ class BigTimeField extends StatelessWidget {
                     _MeridiemButton(
                       label: material.anteMeridiemAbbreviation,
                       selected: !pm,
-                      onTap: () => entry.setPm(pm: false),
+                      onTap: () {
+                        entry.setPm(pm: false);
+                        onMeridiemChanged?.call();
+                      },
                     ),
                     const SizedBox(height: 4),
                     _MeridiemButton(
                       label: material.postMeridiemAbbreviation,
                       selected: pm,
-                      onTap: () => entry.setPm(pm: true),
+                      onTap: () {
+                        entry.setPm(pm: true);
+                        onMeridiemChanged?.call();
+                      },
                     ),
                   ],
                 ),
@@ -128,6 +143,7 @@ class BigTimeField extends StatelessWidget {
               label: l10n.timePicker_later,
               enabled: !none,
               onStep: onStep,
+              onRelease: onStepRelease,
             ),
           ],
         ),

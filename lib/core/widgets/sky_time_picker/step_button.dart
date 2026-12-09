@@ -12,6 +12,7 @@ class StepButton extends StatefulWidget {
     required this.label,
     required this.onStep,
     this.enabled = true,
+    this.onRelease,
     super.key,
   });
 
@@ -20,6 +21,10 @@ class StepButton extends StatefulWidget {
   final String label;
   final void Function(int delta, {required bool repeat}) onStep;
   final bool enabled;
+
+  /// The press ended (or a screen reader activated it): one announcement
+  /// per gesture, not per repeat.
+  final VoidCallback? onRelease;
 
   @override
   State<StepButton> createState() => _StepButtonState();
@@ -46,7 +51,10 @@ class _StepButtonState extends State<StepButton> {
 
   void _up() {
     _hold.stop();
-    if (_pressed) setState(() => _pressed = false);
+    if (_pressed) {
+      setState(() => _pressed = false);
+      widget.onRelease?.call();
+    }
   }
 
   @override
@@ -58,7 +66,10 @@ class _StepButtonState extends State<StepButton> {
       label: widget.label,
       // Screen readers, switch control and keyboards activate it once.
       onTap: enabled
-          ? () => widget.onStep(widget.direction, repeat: false)
+          ? () {
+              widget.onStep(widget.direction, repeat: false);
+              widget.onRelease?.call();
+            }
           : null,
       excludeSemantics: true,
       child: Listener(
