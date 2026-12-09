@@ -135,6 +135,21 @@ set. Mockup copy showing other numbers is adjusted at implementation.
   RPC + star toast; dashed "+ Add a quest to Day N"; top-right ☑ Checklist and
   ⋯ Manage buttons.
 
+## 6b. Time picker ✅ — the sky dial (#515)
+
+- One shared picker replaces the system time dialog in three places: a
+  quest's time (add/edit sheet), a note's **Edit time** and a photo's
+  **Edit time** (the last two from the Journal's long-press sheets).
+- A bottom sheet with a big time field (type it, or − / + with hold-to-repeat),
+  a 24-hour **sky dial** (sun and moon, drag to set, 5-minute snap, keys and
+  screen-reader slider), **quick picks** (Now · Morning · Noon · Evening ·
+  Night) and Done / Cancel. 12/24 h follows the phone.
+- **No time** is for quests only (untimed); notes and photos always keep a
+  time. The picker only sets a time — the day is the Journal day being
+  viewed. Reduce motion shortens the sheet's fade and still dial. Results are
+  announced to screen readers.
+- No schema change: `quests.time`, `set_journal_note_time`, `set_photo_time`.
+
 ## 7. Checklist ✅ — redesigned
 
 - Overall gradient progress bar + "X of Y packed"; category tabs with inline
