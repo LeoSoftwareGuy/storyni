@@ -13,6 +13,7 @@ import 'package:traviato/features/subscription/presentation/providers/subscripti
 import 'package:traviato/features/trip/domain/entities/trip_place.dart';
 import 'package:traviato/features/trip/presentation/pages/create_memory_page.dart';
 import 'package:traviato/features/trip/presentation/widgets/create/calendar_day_cell.dart';
+import 'package:traviato/features/trip/presentation/widgets/create/sky_band.dart';
 import 'package:traviato/features/trip/presentation/providers/trip_providers.dart';
 
 import '../../../../core/places/place_fixture.dart';
@@ -22,6 +23,13 @@ import '../../../subscription/fakes/fake_subscription_repository.dart';
 import '../../../trip/fakes/fake_trip_repository.dart';
 
 final _today = DateTime(2026, 4, 8);
+
+/// The sky loops forever, which `pumpAndSettle` can't wait out; reduce
+/// motion holds it still (and exercises that path).
+Widget _noAnimations(BuildContext context, Widget? child) => MediaQuery(
+  data: MediaQuery.of(context).copyWith(disableAnimations: true),
+  child: child!,
+);
 
 List<Override> _overrides(FakeTripRepository tripRepo) => [
   tripRepositoryProvider.overrideWithValue(tripRepo),
@@ -47,6 +55,7 @@ Future<FakeTripRepository> _pump(
       overrides: _overrides(tripRepo),
       child: MaterialApp(
         theme: AppTheme.dark,
+        builder: _noAnimations,
         home: CreateMemoryPage(today: _today),
       ),
     ),
@@ -80,7 +89,11 @@ Future<FakeTripRepository> _pumpWithRouter(WidgetTester tester) async {
   await tester.pumpWidget(
     ProviderScope(
       overrides: _overrides(tripRepo),
-      child: MaterialApp.router(theme: AppTheme.dark, routerConfig: router),
+      child: MaterialApp.router(
+        theme: AppTheme.dark,
+        builder: _noAnimations,
+        routerConfig: router,
+      ),
     ),
   );
   await tester.tap(find.text('open'));
@@ -186,6 +199,21 @@ void main() {
 
       expect(find.text('STEP 2 OF 5'), findsOneWidget);
       expect(find.text('Summer in Tokyo'), findsOneWidget);
+    });
+
+    testWidgets('the balloon rises a station per step and sinks on Back', (
+      tester,
+    ) async {
+      await _pump(tester);
+      int station() => tester.widget<SkyBand>(find.byType(SkyBand)).station;
+      expect(station(), 0);
+
+      await _next(tester);
+      expect(station(), 1);
+
+      await tester.tap(find.byKey(const Key('create-back')));
+      await tester.pumpAndSettle();
+      expect(station(), 0);
     });
 
     testWidgets('Cancel leaves the journey', (tester) async {
@@ -607,7 +635,11 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           overrides: _overrides(tripRepo),
-          child: MaterialApp.router(theme: AppTheme.dark, routerConfig: router),
+          child: MaterialApp.router(
+            theme: AppTheme.dark,
+            builder: _noAnimations,
+            routerConfig: router,
+          ),
         ),
       );
 

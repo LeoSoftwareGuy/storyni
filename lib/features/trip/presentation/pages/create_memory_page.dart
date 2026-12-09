@@ -23,6 +23,8 @@ import '../widgets/create/create_footer.dart';
 import '../widgets/create/create_name_step.dart';
 import '../widgets/create/create_vibes_step.dart';
 import '../widgets/create/create_where_step.dart';
+import '../widgets/create/sky_band.dart';
+import '../widgets/create/sky_stations.dart';
 
 /// New memory: five short steps — Cover, Name, Where, Dates, Vibes — with
 /// Back and a primary button that reads Skip while an optional step is
@@ -143,47 +145,74 @@ class _CreateMemoryPageState extends ConsumerState<CreateMemoryPage> {
             AppGradients.groundTopLandingAuth,
           ),
         ),
-        child: SafeArea(
-          child: Column(
-            children: [
-              _JourneyHeader(
-                step: draft.step,
-                onCancel: () => context.pop(),
-              ),
-              Expanded(
-                child: AnimatedSwitcher(
-                  duration: Duration(milliseconds: reduceMotion ? 200 : 260),
-                  switchInCurve: const Cubic(.2, .8, .2, 1),
-                  transitionBuilder: (child, animation) {
-                    final fade = FadeTransition(
-                      opacity: animation,
-                      child: child,
-                    );
-                    if (reduceMotion) return fade;
-                    // 18 px in from the direction of travel.
-                    final dx = (draft.movedForward ? 18 : -18) / 400;
-                    return SlideTransition(
-                      position: Tween(
-                        begin: Offset(dx, 0),
-                        end: Offset.zero,
-                      ).animate(animation),
-                      child: fade,
-                    );
-                  },
-                  child: KeyedSubtree(
-                    key: ValueKey(draft.step),
-                    child: _stepBody(draft.step),
+        child: Stack(
+          children: [
+            Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              child: SkyBand(station: draft.step.index),
+            ),
+            SafeArea(
+              top: false,
+              child: Column(
+                children: [
+                  SizedBox(
+                    height: SkyMetrics.height,
+                    child: Align(
+                      alignment: Alignment.topLeft,
+                      child: Padding(
+                        // Under the status bar, over the sky.
+                        padding: EdgeInsets.only(
+                          top: MediaQuery.paddingOf(context).top + 3,
+                        ),
+                        child: _JourneyHeader(
+                          step: draft.step,
+                          onCancel: () => context.pop(),
+                        ),
+                      ),
+                    ),
                   ),
-                ),
+                  Expanded(
+                    child: AnimatedSwitcher(
+                      duration: Duration(
+                        milliseconds: reduceMotion ? 200 : 260,
+                      ),
+                      switchInCurve: const Cubic(.2, .8, .2, 1),
+                      transitionBuilder: (child, animation) {
+                        final fade = FadeTransition(
+                          opacity: animation,
+                          child: child,
+                        );
+                        if (reduceMotion) return fade;
+                        // 18 px in from the direction of travel.
+                        final dx = (draft.movedForward ? 18 : -18) / 400;
+                        return SlideTransition(
+                          position: Tween(
+                            begin: Offset(dx, 0),
+                            end: Offset.zero,
+                          ).animate(animation),
+                          child: fade,
+                        );
+                      },
+                      child: KeyedSubtree(
+                        key: ValueKey(draft.step),
+                        child: _stepBody(draft.step),
+                      ),
+                    ),
+                  ),
+                  CreateFooter(
+                    draft: draft,
+                    isLoading: isLoading,
+                    onBack: ref
+                        .read(createMemoryControllerProvider.notifier)
+                        .back,
+                    onPrimary: _onPrimary,
+                  ),
+                ],
               ),
-              CreateFooter(
-                draft: draft,
-                isLoading: isLoading,
-                onBack: ref.read(createMemoryControllerProvider.notifier).back,
-                onPrimary: _onPrimary,
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
@@ -200,7 +229,7 @@ class _JourneyHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 8, 22, 8),
+      padding: const EdgeInsets.fromLTRB(16, 0, 22, 0),
       child: Row(
         children: [
           Semantics(

@@ -224,5 +224,6 @@ flutter:
     - assets/images/guest/
     - assets/images/covers/
     - assets/images/trip/
+    - assets/images/create/
     - assets/images/journal/
     - assets/images/journal/balloons/

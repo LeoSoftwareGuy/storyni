@@ -15,7 +15,13 @@ Future<void> _pumpCreate(WidgetTester tester, Locale locale) async {
       ],
       child: localizedApp(
         locale: locale,
-        home: CreateMemoryPage(today: DateTime(2026, 4, 8)),
+        home: MediaQuery(
+          data: const MediaQueryData(
+            size: Size(360, 800),
+            disableAnimations: true,
+          ),
+          child: CreateMemoryPage(today: DateTime(2026, 4, 8)),
+        ),
       ),
     ),
   );
