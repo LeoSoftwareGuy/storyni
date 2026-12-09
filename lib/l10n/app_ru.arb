@@ -3253,5 +3253,13 @@
   "createMemory_toastCreated": "✦ +10 звёзд · воспоминание создано",
   "@createMemory_toastCreated": {
     "x-review": "pending"
+  },
+  "editDates_title": "Изменить даты",
+  "@editDates_title": {
+    "x-review": "pending"
+  },
+  "editDates_change": "Изменить даты",
+  "@editDates_change": {
+    "x-review": "pending"
   }
 }

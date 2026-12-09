@@ -3425,4 +3425,10 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get createMemory_toastCreated => '✦ +10 звёзд · воспоминание создано';
+
+  @override
+  String get editDates_title => 'Изменить даты';
+
+  @override
+  String get editDates_change => 'Изменить даты';
 }
