@@ -3459,6 +3459,12 @@ class AppLocalizationsRu extends AppLocalizations {
   String get timePicker_minutesField => 'Минуты';
 
   @override
+  String get timePicker_padBackspace => 'Стереть цифру';
+
+  @override
+  String get timePicker_padDone => 'Закрыть цифры';
+
+  @override
   String get timePicker_earlier => 'На минуту раньше';
 
   @override

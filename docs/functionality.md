@@ -152,9 +152,10 @@ set. Mockup copy showing other numbers is adjusted at implementation.
 - A bottom sheet with a big time field (type it, or − / + with hold-to-repeat),
   a 24-hour **sky dial** (sun and moon, drag to set, 5-minute snap, keys and
   screen-reader slider), **quick picks** (Now · Morning · Noon · Evening ·
-  Night) and Done / Cancel. 12/24 h follows the phone. Typing keeps the
-  keyboard up from the first digit to Done — hours to minutes and a full
-  time typed never close it (#531); a tap outside the time puts it away.
+  Night) and Done / Cancel. 12/24 h follows the phone. Typing uses the
+  sheet's own number pad, laid over the dial in the app's background
+  colour (#537): no system keyboard, so the sheet never moves; it goes
+  once the minutes are typed (or on ✓), and only Done closes the picker.
 - **No time** is for quests only (untimed); notes and photos always keep a
   time. The picker only sets a time — the day is the Journal day being
   viewed. Reduce motion shortens the sheet's fade and still dial. Results are

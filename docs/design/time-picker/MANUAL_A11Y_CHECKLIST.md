@@ -11,7 +11,7 @@ Open the picker from: a quest's Time field (Plan → add a quest), a note's
 ## Screen reader
 - [ ] The sheet announces its title ("Quest time" / "Note time" / "Photo time") when it opens, and focus lands inside it, not on the page behind.
 - [ ] Swipe order: Cancel → Done → item title → "One minute earlier" → "Hours, 21. Double-tap to type." → "Minutes, 40…" → "One minute later" → dial → Quick picks → No time (quests only).
-- [ ] Double-tap on Hours / Minutes opens typing; the keyboard types digits; Done commits what's typed.
+- [ ] Double-tap on Hours / Minutes opens the number pad over the dial (#537); each key reads its digit, "Delete a digit" and "Close the number pad"; Done commits what's typed.
 - [ ] Dial: swipe up / down (VoiceOver) or volume-style increase / decrease (TalkBack) moves ±5 min; the value reads like "21:40, night".
 - [ ] After a **− / +** press or hold, a quick pick, the No time switch, typing, or releasing a dial drag, the new time is announced **once** — not on every step of a hold or drag.
 - [ ] A typing error (hours 25) is announced ("Hours go up to 23") and the value clamps.

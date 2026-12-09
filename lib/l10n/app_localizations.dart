@@ -5017,6 +5017,18 @@ abstract class AppLocalizations {
   /// **'Minutes'**
   String get timePicker_minutesField;
 
+  /// The number pad's backspace key (#537).
+  ///
+  /// In en, this message translates to:
+  /// **'Delete a digit'**
+  String get timePicker_padBackspace;
+
+  /// The number pad's check key: typing is done, the dial shows again (#537).
+  ///
+  /// In en, this message translates to:
+  /// **'Close the number pad'**
+  String get timePicker_padDone;
+
   /// Screen-reader label of the − button.
   ///
   /// In en, this message translates to:

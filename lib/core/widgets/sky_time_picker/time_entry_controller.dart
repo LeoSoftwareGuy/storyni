@@ -71,7 +71,11 @@ class TimeEntryController extends ChangeNotifier {
   /// − / +: one minute (or five once held long), wrapping past midnight.
   /// Does nothing while untimed.
   bool step(int delta) {
-    if (_isNone) return false;
+    _endTyping();
+    if (_isNone) {
+      notifyListeners();
+      return false;
+    }
     _minutes = wrapMinutes(_minutes + delta);
     _error = null;
     notifyListeners();
@@ -79,7 +83,11 @@ class TimeEntryController extends ChangeNotifier {
   }
 
   void setPm({required bool pm}) {
-    if (_isNone) return;
+    _endTyping();
+    if (_isNone) {
+      notifyListeners();
+      return;
+    }
     _minutes = withMeridiem(_minutes, pm: pm);
     notifyListeners();
   }
@@ -101,12 +109,19 @@ class TimeEntryController extends ChangeNotifier {
   /// Typing is over — the user left the two segments (a tap elsewhere, the
   /// keyboard dismissed). What was typed counts; nothing moves on (#531).
   void finishTyping() {
+    if (_editing == null) return;
+    _endTyping();
+    notifyListeners();
+  }
+
+  /// Another control was used while typing (− / +, AM / PM): what was
+  /// typed counts, the pad goes. Doesn't notify.
+  void _endTyping() {
     final segment = _editing;
     if (segment == null) return;
     if (_draft.isNotEmpty) _apply(segment, _draft);
     _editing = null;
     _draft = '';
-    notifyListeners();
   }
 
   void cancelEditing() {
@@ -117,30 +132,42 @@ class TimeEntryController extends ChangeNotifier {
   }
 
   /// The typed text changed. Keeps digits only, at most two, and commits as
-  /// soon as the segment can't take another digit (spec § 4). Complete
-  /// minutes keep the typing going (#531): the keyboard stays, and the next
-  /// digit starts over from the hours; Done or a tap elsewhere ends it.
+  /// soon as the segment can't take another digit (spec § 4): complete
+  /// hours move on to the minutes, complete minutes end the typing (the
+  /// number pad goes, #537).
   void changeDraft(String text) {
     final segment = _editing;
     if (segment == null) return;
     final digits = text.replaceAll(RegExp(r'\D'), '');
     _draft = digits.length > 2 ? digits.substring(0, 2) : digits;
-    if (!_isComplete(segment, _draft)) {
+    if (_isComplete(segment, _draft)) {
+      commit();
+    } else {
       notifyListeners();
-      return;
     }
-    _apply(segment, _draft);
-    _draft = '';
-    _editing = TimeSegment.values[(segment.index + 1) % 2];
-    _completedCount += segment == TimeSegment.minute ? 1 : 0;
-    notifyListeners();
   }
 
-  var _completedCount = 0;
+  /// A number pad key (#537).
+  void typeDigit(int digit) {
+    if (_editing == null) return;
+    changeDraft('$_draft$digit');
+  }
 
-  /// Counts the times typed through to the minutes, for the one
-  /// announcement each gets.
-  int get completedCount => _completedCount;
+  /// The pad's ⌫: drops the last typed digit; with nothing typed in the
+  /// minutes, goes back to the hours.
+  void backspace() {
+    final segment = _editing;
+    if (segment == null) return;
+    if (_draft.isNotEmpty) {
+      _draft = _draft.substring(0, _draft.length - 1);
+    } else if (segment == TimeSegment.minute) {
+      _editing = TimeSegment.hour;
+    } else {
+      return;
+    }
+    _error = null;
+    notifyListeners();
+  }
 
   bool _isComplete(TimeSegment segment, String digits) {
     if (digits.length == 2) return true;

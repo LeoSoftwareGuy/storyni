@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../l10n/context_l10n.dart';
 import '../../theme/app_colors.dart';
@@ -13,6 +14,7 @@ import 'period_labels.dart';
 import 'quick_picks_grid.dart';
 import 'sky_dial.dart';
 import 'sky_time_picker.dart';
+import 'time_digit_pad.dart';
 import 'time_entry_controller.dart';
 import 'time_minutes.dart';
 
@@ -63,7 +65,9 @@ class _SkyTimePickerSheetState extends State<SkyTimePickerSheet>
   var _applyingGlide = false;
 
   var _seenClamps = 0;
-  var _seenCompleted = 0;
+
+  /// Takes a hardware keyboard's keys while the pad is up.
+  final _keys = FocusNode(debugLabel: 'time-picker-keys');
   TimeSegment? _wasEditing;
   String? _lastAnnounced;
 
@@ -78,6 +82,7 @@ class _SkyTimePickerSheetState extends State<SkyTimePickerSheet>
 
   @override
   void dispose() {
+    _keys.dispose();
     _glide.dispose();
     _entry
       ..removeListener(_onEntryChanged)
@@ -93,13 +98,12 @@ class _SkyTimePickerSheetState extends State<SkyTimePickerSheet>
     }
     // Any other input than the glide itself ends the glide.
     if (!_applyingGlide && _glide.isAnimating) _glide.stop();
-    // Typing finished, or the minutes were typed through (the keyboard stays
-    // up, #531): say the new time once.
-    if ((_wasEditing != null && _entry.editing == null) ||
-        _entry.completedCount != _seenCompleted) {
-      _announce();
+    // Typing finished: say the new time once.
+    if (_wasEditing != null && _entry.editing == null) _announce();
+    // The pad took over: hardware keys type too.
+    if (_wasEditing == null && _entry.editing != null) {
+      _keys.requestFocus();
     }
-    _seenCompleted = _entry.completedCount;
     _wasEditing = _entry.editing;
   }
 
@@ -162,6 +166,32 @@ class _SkyTimePickerSheetState extends State<SkyTimePickerSheet>
 
   void _onStep(int delta, {required bool repeat}) {
     if (_entry.step(delta)) AppHaptics.tick();
+  }
+
+  /// A hardware keyboard while typing: digits, Backspace, Enter commits,
+  /// Escape cancels (spec § 4).
+  KeyEventResult _onKey(FocusNode node, KeyEvent event) {
+    if (_entry.editing == null) return KeyEventResult.ignored;
+    if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
+      return KeyEventResult.ignored;
+    }
+    final char = event.character;
+    if (char != null && RegExp(r'^[0-9]$').hasMatch(char)) {
+      _entry.typeDigit(int.parse(char));
+      return KeyEventResult.handled;
+    }
+    final key = event.logicalKey;
+    if (key == LogicalKeyboardKey.backspace) {
+      _entry.backspace();
+    } else if (key == LogicalKeyboardKey.enter ||
+        key == LogicalKeyboardKey.numpadEnter) {
+      _entry.commit();
+    } else if (key == LogicalKeyboardKey.escape) {
+      _entry.cancelEditing();
+    } else {
+      return KeyEventResult.ignored;
+    }
+    return KeyEventResult.handled;
   }
 
   void _done() {
@@ -316,13 +346,27 @@ class _SkyTimePickerSheetState extends State<SkyTimePickerSheet>
                         ),
                       ),
                       const SizedBox(height: AppSpacing.md),
-                      SkyDial(
-                        minutes: _entry.minutes,
-                        isNone: _entry.isNone,
-                        use24h: _entry.use24h,
-                        onChanged: _entry.setMinutes,
-                        onChangeEnd: _announce,
-                        animateSky: !_glide.isAnimating,
+                      // While the hours or minutes are typed, the number pad
+                      // covers the dial, in the sheet: nothing moves (#537).
+                      Focus(
+                        focusNode: _keys,
+                        onKeyEvent: _onKey,
+                        child: _DialOrPad(
+                          typing: _entry.editing != null,
+                          dial: SkyDial(
+                            minutes: _entry.minutes,
+                            isNone: _entry.isNone,
+                            use24h: _entry.use24h,
+                            onChanged: _entry.setMinutes,
+                            onChangeEnd: _announce,
+                            animateSky: !_glide.isAnimating,
+                          ),
+                          pad: TimeDigitPad(
+                            onDigit: _entry.typeDigit,
+                            onBackspace: _entry.backspace,
+                            onDone: _entry.finishTyping,
+                          ),
+                        ),
                       ),
                       const SizedBox(height: AppSpacing.md),
                       QuickPicksGrid(
@@ -346,6 +390,48 @@ class _SkyTimePickerSheetState extends State<SkyTimePickerSheet>
           ),
         ),
       ),
+    );
+  }
+}
+
+/// The dial, with the number pad laid over its area while typing. The pad fades in and out; the dial stays laid out underneath,
+/// so the sheet keeps its height.
+class _DialOrPad extends StatelessWidget {
+  const _DialOrPad({
+    required this.typing,
+    required this.dial,
+    required this.pad,
+  });
+
+  final bool typing;
+  final Widget dial;
+  final Widget pad;
+
+  @override
+  Widget build(BuildContext context) {
+    final duration = Duration(
+      milliseconds: MediaQuery.disableAnimationsOf(context) ? 100 : 160,
+    );
+    return Stack(
+      children: [
+        // Never shorter than the pad needs, typing or not, so the sheet
+        // keeps one height (a narrow phone's dial is scaled down).
+        ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: TimeDigitPad.minHeight),
+          child: Center(
+            child: ExcludeSemantics(
+              excluding: typing,
+              child: IgnorePointer(ignoring: typing, child: dial),
+            ),
+          ),
+        ),
+        Positioned.fill(
+          child: AnimatedSwitcher(
+            duration: duration,
+            child: typing ? pad : const SizedBox.shrink(),
+          ),
+        ),
+      ],
     );
   }
 }

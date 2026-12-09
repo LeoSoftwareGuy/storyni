@@ -87,11 +87,13 @@ double _shakeX(WidgetTester tester) => tester
     )
     .dx;
 
-/// The segment being typed into: while typing both hours and minutes are
-/// fields (#531), and only this one has the focus.
-Finder _typed() => find.byWidgetPredicate(
-  (w) => w is EditableText && w.focusNode.hasFocus,
-);
+/// Types [digits] on the sheet's number pad (#537).
+Future<void> _type(WidgetTester tester, String digits) async {
+  for (final d in digits.split('')) {
+    await tester.tap(find.byKey(Key('time-pad-$d')));
+    await tester.pump();
+  }
+}
 
 void main() {
   group('contrast (spec § 8)', () {
@@ -174,6 +176,26 @@ void main() {
     });
   });
 
+  group('number pad (#537)', () {
+    testWidgets('every key is at least 44 × 44 on a narrow phone', (
+      tester,
+    ) async {
+      setScreenSize(tester, width: 320, height: 800);
+      await _open(tester);
+      await tester.tap(find.bySemanticsLabel(RegExp('^Hours')));
+      await tester.pumpAndSettle();
+      for (final key in [
+        for (var d = 0; d < 10; d++) 'time-pad-$d',
+        'time-pad-backspace',
+        'time-pad-done',
+      ]) {
+        final size = tester.getSize(find.byKey(Key(key)));
+        expect(size.width, greaterThanOrEqualTo(44), reason: key);
+        expect(size.height, greaterThanOrEqualTo(44), reason: key);
+      }
+    });
+  });
+
   group('text size', () {
     for (final locale in [const Locale('en'), const Locale('ru')]) {
       for (final scale in [1.0, 1.35]) {
@@ -209,7 +231,7 @@ void main() {
       await _open(tester, reduceMotion: false);
       await tester.tap(find.bySemanticsLabel(RegExp('^Hours')));
       await tester.pump();
-      await tester.enterText(_typed(), '25');
+      await _type(tester, '25');
       await tester.pump(); // the shake starts on this frame
       await tester.pump(const Duration(milliseconds: 50));
       final during = _shakeX(tester);
@@ -224,13 +246,13 @@ void main() {
       await tester.tap(find.bySemanticsLabel(RegExp('^Hours')));
       await tester.pump();
       final before = _shakeX(tester);
-      await tester.enterText(_typed(), '25');
+      await _type(tester, '25');
       await tester.pump(const Duration(milliseconds: 50));
       expect(_shakeX(tester), before);
       expect(find.text('HOURS GO UP TO 23'), findsOneWidget);
-      // Only the fields' own short focus fades are left (#531: typing moves
-      // on to the minutes field) — nothing keeps moving.
-      await tester.pump(const Duration(milliseconds: 250));
+      // Only the pad keys' own ink ripples are left (#537) — nothing keeps
+      // moving, and the field never shook.
+      await tester.pumpAndSettle();
       expect(_shakeX(tester), before);
       expect(tester.binding.transientCallbackCount, 0);
     });

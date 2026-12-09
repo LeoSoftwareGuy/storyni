@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:traviato/core/widgets/sky_time_picker/sky_dial.dart';
 import 'package:traviato/core/widgets/sky_time_picker/sky_palette.dart';
 import 'package:traviato/core/l10n/context_l10n.dart';
+import 'package:traviato/core/theme/app_colors.dart';
 import 'package:traviato/core/theme/app_theme.dart';
 import 'package:traviato/core/theme/app_typography.dart';
 import 'package:traviato/core/widgets/sky_time_picker/sky_time_picker.dart';
@@ -74,11 +75,13 @@ Finder _minutes() => find.bySemanticsLabel(RegExp('^Minutes'));
 String _period(WidgetTester tester) =>
     tester.widget<Text>(find.byKey(const Key('time-picker-period'))).data!;
 
-/// The segment being typed into: while typing both hours and minutes are
-/// fields (#531), and only this one has the focus.
-Finder _typed() => find.byWidgetPredicate(
-  (w) => w is EditableText && w.focusNode.hasFocus,
-);
+/// Types [digits] on the sheet's number pad (#537).
+Future<void> _type(WidgetTester tester, String digits) async {
+  for (final d in digits.split('')) {
+    await tester.tap(find.byKey(Key('time-pad-$d')));
+    await tester.pump();
+  }
+}
 
 void main() {
   group('the sheet', () {
@@ -152,62 +155,104 @@ void main() {
 
       await tester.tap(_hours());
       await tester.pump();
-      await tester.enterText(_typed(), '21');
+      await _type(tester, '21');
       await tester.pump();
       expect(_period(tester), 'TYPE THE MINUTES');
-      await tester.enterText(_typed(), '40');
-      await tester.pump();
-      // The keyboard stays up (#531): still a field, back on the hours,
-      // showing the new time.
-      expect(_period(tester), 'TYPE THE HOUR');
-      expect(_typed(), findsOneWidget);
-      expect(find.text('21'), findsOneWidget);
-      expect(find.text('40'), findsOneWidget);
+      await _type(tester, '40');
+      await tester.pumpAndSettle();
+      // The pad covered the dial while typing; complete minutes put it
+      // away and the dial shows again (#537).
+      expect(_period(tester), 'NIGHT');
+      expect(find.byKey(const Key('time-pad')), findsNothing);
 
       await tester.tap(find.text('Done'));
       await tester.pumpAndSettle();
       expect(results.single!.time, const TimeOfDay(hour: 21, minute: 40));
     });
 
-    testWidgets('hours to minutes never drops the keyboard (#531)', (
-      tester,
-    ) async {
+    testWidgets('the number pad covers the dial in the sheet: no system '
+        'keyboard, nothing moves (#537)', (tester) async {
       await _open(tester);
+      final sheetTop = tester.getTopLeft(find.text('Done')).dy;
+      final dial = tester.getRect(find.byType(SkyDial));
+
       await tester.tap(_hours());
-      await tester.pump();
-      final hours = tester.widget<EditableText>(_typed()).focusNode;
-      await tester.enterText(_typed(), '21');
-      await tester.pump();
-      // Both segments stay fields; the focus moved, the input stayed open.
-      expect(find.byType(TextField), findsNWidgets(2));
-      expect(hours.hasFocus, isFalse);
-      expect(_typed(), findsOneWidget);
-      expect(tester.testTextInput.isVisible, isTrue);
-    });
-
-    testWidgets('tapping the other segment switches; a tap elsewhere ends '
-        'the typing (#531)', (tester) async {
-      final results = await _open(tester);
-      await tester.tap(_hours());
-      await tester.pump();
-      await tester.enterText(_typed(), '1');
-      await tester.pump();
-
-      await tester.tap(find.byType(TextField).last);
-      await tester.pump();
-      expect(_period(tester), 'TYPE THE MINUTES');
-      await tester.enterText(_typed(), '5');
-      await tester.pump();
-
-      await tester.tap(find.text('Noon').hitTestable(), warnIfMissed: false);
-      await tester.pump();
       await tester.pumpAndSettle();
       expect(find.byType(TextField), findsNothing);
       expect(tester.testTextInput.isVisible, isFalse);
+      final pad = find.byKey(const Key('time-pad'));
+      expect(tester.getRect(pad), dial);
+      expect(
+        tester.widget<Container>(pad).decoration,
+        isA<BoxDecoration>().having(
+          (d) => d.color,
+          'color',
+          AppColors.background,
+        ),
+      );
+      await _type(tester, '21');
+      expect(tester.getTopLeft(find.text('Done')).dy, sheetTop);
+      expect(_period(tester), 'TYPE THE MINUTES');
+    });
+
+    testWidgets('✓ puts the pad away; the picker only closes on Done (#537)', (
+      tester,
+    ) async {
+      final results = await _open(tester);
+      await tester.tap(_minutes());
+      await tester.pumpAndSettle();
+      await _type(tester, '3');
+      await tester.tap(find.byKey(const Key('time-pad-done')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('time-pad')), findsNothing);
+      expect(results, isEmpty); // still open
+
+      await tester.tap(_hours());
+      await tester.pumpAndSettle();
+      await _type(tester, '1945');
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('time-pad')), findsNothing);
+      expect(results, isEmpty); // typing a whole time never closes it
       await tester.tap(find.text('Done'));
       await tester.pumpAndSettle();
-      // The typed 01:05, then the tapped quick pick.
-      expect(results.single!.time, const TimeOfDay(hour: 12, minute: 0));
+      expect(results.single!.time, const TimeOfDay(hour: 19, minute: 45));
+    });
+
+    testWidgets('tapping the other segment switches and keeps the typed '
+        'hour; − / + ends the typing (#537)', (tester) async {
+      final results = await _open(tester);
+      await tester.tap(_hours());
+      await tester.pump();
+      await _type(tester, '1');
+      await tester.tap(find.byKey(const Key('time-segment-minute')));
+      await tester.pump();
+      expect(_period(tester), 'TYPE THE MINUTES');
+      await _type(tester, '5');
+
+      await tester.tap(find.bySemanticsLabel('One minute later'));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('time-pad')), findsNothing);
+      await tester.tap(find.text('Done'));
+      await tester.pumpAndSettle();
+      expect(results.single!.time, const TimeOfDay(hour: 1, minute: 6));
+    });
+
+    testWidgets('a hardware keyboard types too', (tester) async {
+      final results = await _open(tester);
+      await tester.tap(_hours());
+      await tester.pump();
+      for (final key in [
+        LogicalKeyboardKey.digit2,
+        LogicalKeyboardKey.digit2,
+        LogicalKeyboardKey.digit1,
+        LogicalKeyboardKey.digit5,
+      ]) {
+        await tester.sendKeyEvent(key);
+      }
+      await tester.pump();
+      await tester.tap(find.text('Done'));
+      await tester.pumpAndSettle();
+      expect(results.single!.time, const TimeOfDay(hour: 22, minute: 15));
     });
 
     testWidgets('hours 25 clamp to 23 and say so in coral', (tester) async {
@@ -215,7 +260,7 @@ void main() {
 
       await tester.tap(_hours());
       await tester.pump();
-      await tester.enterText(_typed(), '25');
+      await _type(tester, '25');
       await tester.pump();
 
       expect(_period(tester), 'HOURS GO UP TO 23');
@@ -235,7 +280,7 @@ void main() {
 
       await tester.tap(_minutes());
       await tester.pump();
-      await tester.enterText(_typed(), '4');
+      await _type(tester, '4');
       await tester.pump();
       await tester.tap(find.text('Done'));
       await tester.pumpAndSettle();
@@ -340,7 +385,7 @@ void main() {
 
       await tester.tap(_hours());
       await tester.pump();
-      await tester.enterText(_typed(), '3');
+      await _type(tester, '3');
       await tester.pump();
       await tester.tap(find.text('Done'));
       await tester.pumpAndSettle();
@@ -718,7 +763,7 @@ void main() {
 
       await tester.tap(_hours());
       await tester.pump();
-      await tester.enterText(_typed(), '8');
+      await _type(tester, '8');
       await tester.pump();
       await tester.tap(find.text('Done'));
       await tester.pumpAndSettle();
