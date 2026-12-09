@@ -14,17 +14,57 @@ import 'range_calendar.dart';
 import 'range_calendar_controller.dart';
 import 'weekday_header.dart';
 
+/// What saving a new range came to — decided by the caller, which knows the
+/// memory's photos, notes and quests.
+sealed class EditDatesOutcome {
+  const EditDatesOutcome();
+}
+
+/// Saved; the sheet closes.
+class EditDatesSaved extends EditDatesOutcome {
+  const EditDatesSaved();
+}
+
+/// Not saved, and can't be until the range changes (a past memory's photos
+/// or notes would fall outside it, #484). [message] says why.
+class EditDatesBlocked extends EditDatesOutcome {
+  const EditDatesBlocked(this.message);
+  final String message;
+}
+
+/// Saving would delete content. [message] has the exact counts; a second
+/// "Delete and save" confirms it (#271).
+class EditDatesNeedsConfirm extends EditDatesOutcome {
+  const EditDatesNeedsConfirm(this.message);
+  final String message;
+}
+
+/// Not saved because something failed; the caller has shown the error.
+class EditDatesFailed extends EditDatesOutcome {
+  const EditDatesFailed();
+}
+
+/// Saves [range]. [confirmed]: the user already accepted the deletions.
+typedef EditDatesSave =
+    Future<EditDatesOutcome> Function(
+      DayRange range, {
+      required bool confirmed,
+    });
+
 /// The edit-dates sheet (create-memory spec § 2): Cancel · EDIT DATES · Save,
 /// the memory's name, the Dates field, quick picks and the same drag-to-select
 /// calendar as Create memory.
 ///
-/// It only picks a range and returns it; saving — the guard against leaving
-/// photos or notes out, the delete warning — stays with the caller. A date
-/// edit never touches a kept film, which holds its own copy of its dates.
+/// Save runs [onSave] — the caller's guard against leaving photos or notes
+/// out and its delete preview — and closes on success. When it would delete
+/// content the sheet shows the counts and arms a coral "Delete and save";
+/// changing the range disarms it. A date edit never touches a kept film,
+/// which holds its own copy of its dates.
 class EditDatesSheet extends StatefulWidget {
   const EditDatesSheet({
     required this.name,
     required this.initial,
+    required this.onSave,
     this.today,
     super.key,
   });
@@ -35,22 +75,29 @@ class EditDatesSheet extends StatefulWidget {
   /// The range the memory has now.
   final DayRange initial;
 
+  final EditDatesSave onSave;
+
   /// Today for the quick picks and the today mark; the clock by default.
   final DateTime? today;
 
-  /// Opens the sheet; completes with the picked range, or null on Cancel.
-  static Future<DayRange?> show(
+  /// Opens the sheet; completes with true once the dates were saved.
+  static Future<bool?> show(
     BuildContext context, {
     required String name,
     required DayRange initial,
+    required EditDatesSave onSave,
     DateTime? today,
   }) {
-    return showAppBottomSheet<DayRange>(
+    return showAppBottomSheet<bool>(
       context: context,
       // A drag on the calendar must never drag the sheet away.
       enableDrag: false,
-      builder: (context) =>
-          EditDatesSheet(name: name, initial: initial, today: today),
+      builder: (context) => EditDatesSheet(
+        name: name,
+        initial: initial,
+        onSave: onSave,
+        today: today,
+      ),
     );
   }
 
@@ -66,6 +113,13 @@ class _EditDatesSheetState extends State<EditDatesSheet> {
   /// The range being dragged right now; null otherwise.
   DayRange? _preview;
   var _swapped = false;
+  var _busy = false;
+
+  /// Set once a save found content outside the range — the armed state.
+  String? _confirmMessage;
+
+  /// Set when a past memory's photos or notes fall outside the range.
+  String? _blockedMessage;
 
   DateTime get _today => dayOnly(widget.today ?? DateTime.now());
 
@@ -76,6 +130,8 @@ class _EditDatesSheetState extends State<EditDatesSheet> {
       _start = start;
       _end = end;
       _swapped = swapped;
+      _confirmMessage = null;
+      _blockedMessage = null;
     });
   }
 
@@ -86,9 +142,31 @@ class _EditDatesSheetState extends State<EditDatesSheet> {
     _calendar.scrollToDay(range.start);
   }
 
-  void _save() {
-    if (!_isComplete) return;
-    Navigator.of(context).pop(DayRange(_start!, _end!));
+  Future<void> _save({required bool confirmed}) async {
+    if (!_isComplete || _busy) return;
+    setState(() => _busy = true);
+    final outcome = await widget.onSave(
+      DayRange(_start!, _end!),
+      confirmed: confirmed,
+    );
+    if (!mounted) return;
+    switch (outcome) {
+      case EditDatesSaved():
+        Navigator.of(context).pop(true);
+        return;
+      case EditDatesBlocked(:final message):
+        setState(() {
+          _busy = false;
+          _blockedMessage = message;
+        });
+      case EditDatesNeedsConfirm(:final message):
+        setState(() {
+          _busy = false;
+          _confirmMessage = message;
+        });
+      case EditDatesFailed():
+        setState(() => _busy = false);
+    }
   }
 
   @override
@@ -137,7 +215,13 @@ class _EditDatesSheetState extends State<EditDatesSheet> {
                 key: const Key('edit-dates-save'),
                 // Disabled until the range is complete (a lone first tap
                 // is still waiting for its second).
-                onPressed: _isComplete ? _save : null,
+                onPressed:
+                    _isComplete &&
+                        !_busy &&
+                        _confirmMessage == null &&
+                        _blockedMessage == null
+                    ? () => _save(confirmed: false)
+                    : null,
                 child: Text(l10n.common_save),
               ),
             ],
@@ -190,6 +274,47 @@ class _EditDatesSheetState extends State<EditDatesSheet> {
             ),
           ),
         ),
+        if (_blockedMessage != null || _confirmMessage != null)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(22, AppSpacing.sm, 22, 0),
+            child: Text(
+              _blockedMessage ?? _confirmMessage!,
+              key: Key(
+                _blockedMessage != null
+                    ? 'manage-dates-blocked'
+                    : 'edit-dates-consequence',
+              ),
+              textAlign: TextAlign.center,
+              style: AppTypography.caption.copyWith(
+                letterSpacing: 0,
+                color: _blockedMessage != null
+                    ? AppColors.dangerText
+                    : AppColors.textMuted,
+              ),
+            ),
+          ),
+        if (_confirmMessage != null)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(22, AppSpacing.sm, 22, 0),
+            child: ElevatedButton(
+              key: const Key('edit-dates-delete-and-save'),
+              onPressed: _busy ? null : () => _save(confirmed: true),
+              // Mirrors Delete memory's armed state: solid coral.
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.accentCoral,
+                foregroundColor: AppColors.background,
+                minimumSize: const Size.fromHeight(48),
+              ),
+              child: _busy
+                  ? const SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : Text(l10n.manage_deleteAndSave),
+            ),
+          ),
+        const SizedBox(height: AppSpacing.md),
       ],
     );
   }
