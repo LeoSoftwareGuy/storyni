@@ -87,6 +87,12 @@ double _shakeX(WidgetTester tester) => tester
     )
     .dx;
 
+/// The segment being typed into: while typing both hours and minutes are
+/// fields (#531), and only this one has the focus.
+Finder _typed() => find.byWidgetPredicate(
+  (w) => w is EditableText && w.focusNode.hasFocus,
+);
+
 void main() {
   group('contrast (spec § 8)', () {
     // The sheet's surface is translucent: judge it over the app background,
@@ -203,7 +209,7 @@ void main() {
       await _open(tester, reduceMotion: false);
       await tester.tap(find.bySemanticsLabel(RegExp('^Hours')));
       await tester.pump();
-      await tester.enterText(find.byType(TextField), '25');
+      await tester.enterText(_typed(), '25');
       await tester.pump(); // the shake starts on this frame
       await tester.pump(const Duration(milliseconds: 50));
       final during = _shakeX(tester);
@@ -218,10 +224,14 @@ void main() {
       await tester.tap(find.bySemanticsLabel(RegExp('^Hours')));
       await tester.pump();
       final before = _shakeX(tester);
-      await tester.enterText(find.byType(TextField), '25');
+      await tester.enterText(_typed(), '25');
       await tester.pump(const Duration(milliseconds: 50));
       expect(_shakeX(tester), before);
       expect(find.text('HOURS GO UP TO 23'), findsOneWidget);
+      // Only the fields' own short focus fades are left (#531: typing moves
+      // on to the minutes field) — nothing keeps moving.
+      await tester.pump(const Duration(milliseconds: 250));
+      expect(_shakeX(tester), before);
       expect(tester.binding.transientCallbackCount, 0);
     });
 

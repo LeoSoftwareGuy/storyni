@@ -74,6 +74,12 @@ Finder _minutes() => find.bySemanticsLabel(RegExp('^Minutes'));
 String _period(WidgetTester tester) =>
     tester.widget<Text>(find.byKey(const Key('time-picker-period'))).data!;
 
+/// The segment being typed into: while typing both hours and minutes are
+/// fields (#531), and only this one has the focus.
+Finder _typed() => find.byWidgetPredicate(
+  (w) => w is EditableText && w.focusNode.hasFocus,
+);
+
 void main() {
   group('the sheet', () {
     testWidgets('shows the use, the item and the time', (tester) async {
@@ -146,16 +152,62 @@ void main() {
 
       await tester.tap(_hours());
       await tester.pump();
-      await tester.enterText(find.byType(TextField), '21');
+      await tester.enterText(_typed(), '21');
       await tester.pump();
       expect(_period(tester), 'TYPE THE MINUTES');
-      await tester.enterText(find.byType(TextField), '40');
+      await tester.enterText(_typed(), '40');
       await tester.pump();
-      expect(_period(tester), 'NIGHT');
+      // The keyboard stays up (#531): still a field, back on the hours,
+      // showing the new time.
+      expect(_period(tester), 'TYPE THE HOUR');
+      expect(_typed(), findsOneWidget);
+      expect(find.text('21'), findsOneWidget);
+      expect(find.text('40'), findsOneWidget);
 
       await tester.tap(find.text('Done'));
       await tester.pumpAndSettle();
       expect(results.single!.time, const TimeOfDay(hour: 21, minute: 40));
+    });
+
+    testWidgets('hours to minutes never drops the keyboard (#531)', (
+      tester,
+    ) async {
+      await _open(tester);
+      await tester.tap(_hours());
+      await tester.pump();
+      final hours = tester.widget<EditableText>(_typed()).focusNode;
+      await tester.enterText(_typed(), '21');
+      await tester.pump();
+      // Both segments stay fields; the focus moved, the input stayed open.
+      expect(find.byType(TextField), findsNWidgets(2));
+      expect(hours.hasFocus, isFalse);
+      expect(_typed(), findsOneWidget);
+      expect(tester.testTextInput.isVisible, isTrue);
+    });
+
+    testWidgets('tapping the other segment switches; a tap elsewhere ends '
+        'the typing (#531)', (tester) async {
+      final results = await _open(tester);
+      await tester.tap(_hours());
+      await tester.pump();
+      await tester.enterText(_typed(), '1');
+      await tester.pump();
+
+      await tester.tap(find.byType(TextField).last);
+      await tester.pump();
+      expect(_period(tester), 'TYPE THE MINUTES');
+      await tester.enterText(_typed(), '5');
+      await tester.pump();
+
+      await tester.tap(find.text('Noon').hitTestable(), warnIfMissed: false);
+      await tester.pump();
+      await tester.pumpAndSettle();
+      expect(find.byType(TextField), findsNothing);
+      expect(tester.testTextInput.isVisible, isFalse);
+      await tester.tap(find.text('Done'));
+      await tester.pumpAndSettle();
+      // The typed 01:05, then the tapped quick pick.
+      expect(results.single!.time, const TimeOfDay(hour: 12, minute: 0));
     });
 
     testWidgets('hours 25 clamp to 23 and say so in coral', (tester) async {
@@ -163,7 +215,7 @@ void main() {
 
       await tester.tap(_hours());
       await tester.pump();
-      await tester.enterText(find.byType(TextField), '25');
+      await tester.enterText(_typed(), '25');
       await tester.pump();
 
       expect(_period(tester), 'HOURS GO UP TO 23');
@@ -183,7 +235,7 @@ void main() {
 
       await tester.tap(_minutes());
       await tester.pump();
-      await tester.enterText(find.byType(TextField), '4');
+      await tester.enterText(_typed(), '4');
       await tester.pump();
       await tester.tap(find.text('Done'));
       await tester.pumpAndSettle();
@@ -288,7 +340,7 @@ void main() {
 
       await tester.tap(_hours());
       await tester.pump();
-      await tester.enterText(find.byType(TextField), '3');
+      await tester.enterText(_typed(), '3');
       await tester.pump();
       await tester.tap(find.text('Done'));
       await tester.pumpAndSettle();
@@ -666,7 +718,7 @@ void main() {
 
       await tester.tap(_hours());
       await tester.pump();
-      await tester.enterText(find.byType(TextField), '8');
+      await tester.enterText(_typed(), '8');
       await tester.pump();
       await tester.tap(find.text('Done'));
       await tester.pumpAndSettle();

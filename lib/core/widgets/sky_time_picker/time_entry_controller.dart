@@ -84,10 +84,28 @@ class TimeEntryController extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Starts typing into [segment]. Switching from the other segment while
+  /// typing keeps what was half typed there (#531).
   void startEditing(TimeSegment segment) {
+    final current = _editing;
+    if (current != null && current != segment && _draft.isNotEmpty) {
+      _apply(current, _draft);
+    } else {
+      _error = null;
+    }
     _editing = segment;
     _draft = '';
-    _error = null;
+    notifyListeners();
+  }
+
+  /// Typing is over — the user left the two segments (a tap elsewhere, the
+  /// keyboard dismissed). What was typed counts; nothing moves on (#531).
+  void finishTyping() {
+    final segment = _editing;
+    if (segment == null) return;
+    if (_draft.isNotEmpty) _apply(segment, _draft);
+    _editing = null;
+    _draft = '';
     notifyListeners();
   }
 
@@ -99,18 +117,30 @@ class TimeEntryController extends ChangeNotifier {
   }
 
   /// The typed text changed. Keeps digits only, at most two, and commits as
-  /// soon as the segment can't take another digit (spec § 4).
+  /// soon as the segment can't take another digit (spec § 4). Complete
+  /// minutes keep the typing going (#531): the keyboard stays, and the next
+  /// digit starts over from the hours; Done or a tap elsewhere ends it.
   void changeDraft(String text) {
     final segment = _editing;
     if (segment == null) return;
     final digits = text.replaceAll(RegExp(r'\D'), '');
     _draft = digits.length > 2 ? digits.substring(0, 2) : digits;
-    if (_isComplete(segment, _draft)) {
-      commit();
-    } else {
+    if (!_isComplete(segment, _draft)) {
       notifyListeners();
+      return;
     }
+    _apply(segment, _draft);
+    _draft = '';
+    _editing = TimeSegment.values[(segment.index + 1) % 2];
+    _completedCount += segment == TimeSegment.minute ? 1 : 0;
+    notifyListeners();
   }
+
+  var _completedCount = 0;
+
+  /// Counts the times typed through to the minutes, for the one
+  /// announcement each gets.
+  int get completedCount => _completedCount;
 
   bool _isComplete(TimeSegment segment, String digits) {
     if (digits.length == 2) return true;
@@ -122,8 +152,8 @@ class TimeEntryController extends ChangeNotifier {
     };
   }
 
-  /// Commits the draft (Enter, losing focus, or a complete value). Hours
-  /// move on to minutes. An empty draft just closes the field.
+  /// Commits the draft (Enter). Hours move on to minutes; minutes end the
+  /// typing. An empty draft just closes the field.
   void commit() {
     final segment = _editing;
     if (segment == null) return;
@@ -131,7 +161,16 @@ class TimeEntryController extends ChangeNotifier {
       cancelEditing();
       return;
     }
-    var value = int.parse(_draft);
+    _apply(segment, _draft);
+    _draft = '';
+    _editing = segment == TimeSegment.hour ? TimeSegment.minute : null;
+    notifyListeners();
+  }
+
+  /// Puts typed [digits] into [segment], clamping an out-of-range value
+  /// with an error. Doesn't notify.
+  void _apply(TimeSegment segment, String digits) {
+    var value = int.parse(digits);
     TimeEntryError? error;
     switch (segment) {
       case TimeSegment.hour:
@@ -157,8 +196,5 @@ class TimeEntryController extends ChangeNotifier {
       _errorCount++;
       _clampedCount++;
     }
-    _draft = '';
-    _editing = segment == TimeSegment.hour ? TimeSegment.minute : null;
-    notifyListeners();
   }
 }
