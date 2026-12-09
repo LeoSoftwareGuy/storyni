@@ -6,6 +6,8 @@ import '../../theme/app_spacing.dart';
 import '../../theme/app_typography.dart';
 import '../../utils/app_haptics.dart';
 import 'big_time_field.dart';
+import 'period_labels.dart';
+import 'sky_dial.dart';
 import 'sky_time_picker.dart';
 import 'time_entry_controller.dart';
 import 'time_minutes.dart';
@@ -86,14 +88,7 @@ class _SkyTimePickerSheetState extends State<SkyTimePickerSheet> {
     return switch (_entry.editing) {
       TimeSegment.hour => l10n.timePicker_typeHour,
       TimeSegment.minute => l10n.timePicker_typeMinutes,
-      null => switch (periodOf(_entry.minutes)) {
-        TimePeriod.dawn => l10n.timePicker_periodDawn,
-        TimePeriod.morning => l10n.timePicker_periodMorning,
-        TimePeriod.midday => l10n.timePicker_periodMidday,
-        TimePeriod.afternoon => l10n.timePicker_periodAfternoon,
-        TimePeriod.goldenHour => l10n.timePicker_periodGoldenHour,
-        TimePeriod.night => l10n.timePicker_periodNight,
-      },
+      null => periodLabel(l10n, periodOf(_entry.minutes)),
     };
   }
 
@@ -202,6 +197,13 @@ class _SkyTimePickerSheetState extends State<SkyTimePickerSheet> {
                                 : AppColors.textTertiary,
                           ),
                         ),
+                      ),
+                      const SizedBox(height: AppSpacing.md),
+                      SkyDial(
+                        minutes: _entry.minutes,
+                        isNone: _entry.isNone,
+                        use24h: _entry.use24h,
+                        onChanged: _entry.setMinutes,
                       ),
                     ],
                   );

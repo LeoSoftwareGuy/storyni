@@ -3054,5 +3054,29 @@
   "timePicker_meridiemGroup": "AM or PM",
   "@timePicker_meridiemGroup": {
     "description": "Screen-reader label of the AM / PM pair."
+  },
+  "timePicker_dialLabel": "Time of day",
+  "@timePicker_dialLabel": {
+    "description": "Screen-reader label of the sky dial slider."
+  },
+  "timePicker_dialNoTime": "No time set",
+  "@timePicker_dialNoTime": {
+    "description": "Screen-reader value of the sky dial while untimed."
+  },
+  "timePicker_dialValue": "{time}, {period}",
+  "@timePicker_dialValue": {
+    "description": "Screen-reader value of the sky dial, e.g. '21:40, night'.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "timePicker_untimedHint": "Drag here or pick a time to set one",
+  "@timePicker_untimedHint": {
+    "description": "Hint on the dial while the item is untimed."
   }
 }

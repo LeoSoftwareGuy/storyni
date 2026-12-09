@@ -3509,4 +3509,18 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get timePicker_meridiemGroup => 'AM или PM';
+
+  @override
+  String get timePicker_dialLabel => 'Время суток';
+
+  @override
+  String get timePicker_dialNoTime => 'Время не задано';
+
+  @override
+  String timePicker_dialValue(String time, String period) {
+    return '$time, $period';
+  }
+
+  @override
+  String get timePicker_untimedHint => 'Проведите по небу или выберите время';
 }
