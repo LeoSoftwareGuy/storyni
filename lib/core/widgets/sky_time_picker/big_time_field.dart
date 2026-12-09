@@ -177,16 +177,39 @@ class _SegmentState extends State<_Segment> {
   final _text = TextEditingController();
   final _focus = FocusNode();
 
-  bool get _editing => widget.entry.editing == widget.segment;
+  bool get _active => widget.entry.editing == widget.segment;
+  bool get _typing => widget.entry.editing != null;
 
   @override
   void initState() {
     super.initState();
+    widget.entry.addListener(_sync);
     _focus.addListener(_onFocus);
+  }
+
+  /// The segment being typed into lost the focus some other way than to
+  /// the other segment (the keyboard put away): typing is over.
+  void _onFocus() {
+    if (_focus.hasFocus || !_active) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && _active && !_focus.hasFocus) {
+        widget.entry.finishTyping();
+      }
+    });
+  }
+
+  @override
+  void didUpdateWidget(_Segment oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.entry != widget.entry) {
+      oldWidget.entry.removeListener(_sync);
+      widget.entry.addListener(_sync);
+    }
   }
 
   @override
   void dispose() {
+    widget.entry.removeListener(_sync);
     _focus
       ..removeListener(_onFocus)
       ..dispose();
@@ -194,9 +217,20 @@ class _SegmentState extends State<_Segment> {
     super.dispose();
   }
 
-  // Losing focus commits what was typed (spec § 4).
-  void _onFocus() {
-    if (!_focus.hasFocus && _editing) widget.entry.commit();
+  /// Keeps the field's text on the draft and the focus on the segment being
+  /// typed into. While typing, both segments stay fields, so moving from
+  /// hours to minutes (or back) only moves the focus — the keyboard never
+  /// closes in between (#531).
+  void _sync() {
+    if (!mounted) return;
+    final draft = _active ? widget.entry.draft : '';
+    if (_text.text != draft) {
+      _text.value = TextEditingValue(
+        text: draft,
+        selection: TextSelection.collapsed(offset: draft.length),
+      );
+    }
+    if (_active && !_focus.hasFocus) _focus.requestFocus();
   }
 
   TextStyle get _style => AppTypography.serif(
@@ -207,8 +241,7 @@ class _SegmentState extends State<_Segment> {
 
   @override
   Widget build(BuildContext context) {
-    if (!_editing) {
-      _text.clear();
+    if (!_typing) {
       return Semantics(
         button: true,
         label: widget.semanticLabel,
@@ -225,8 +258,9 @@ class _SegmentState extends State<_Segment> {
         ),
       );
     }
+    final active = _active;
     return Semantics(
-      label: widget.fieldLabel,
+      label: active ? widget.fieldLabel : widget.semanticLabel,
       textField: true,
       child: SizedBox(
         width: _width,
@@ -234,7 +268,15 @@ class _SegmentState extends State<_Segment> {
         child: TextField(
           controller: _text,
           focusNode: _focus,
-          autofocus: true,
+          autofocus: active,
+          // Both segments are one tap region: tapping the other one
+          // switches, anything else ends the typing.
+          groupId: widget.entry,
+          onTapOutside: (_) => widget.entry.finishTyping(),
+          onTap: () {
+            if (!_active) widget.entry.startEditing(widget.segment);
+          },
+          showCursor: active,
           textAlign: TextAlign.center,
           keyboardType: TextInputType.number,
           textInputAction: TextInputAction.done,
@@ -250,13 +292,15 @@ class _SegmentState extends State<_Segment> {
             isDense: true,
             hintText: widget.text,
             hintStyle: _style.copyWith(
-              color: AppColors.tint(AppColors.textPrimary, .35),
+              color: active
+                  ? AppColors.tint(AppColors.textPrimary, .35)
+                  : AppColors.textPrimary,
             ),
-            filled: true,
+            filled: active,
             fillColor: AppColors.tint(AppColors.primary, .16),
             contentPadding: const EdgeInsets.symmetric(vertical: 4),
-            enabledBorder: _border,
-            focusedBorder: _border,
+            enabledBorder: active ? _border : _quiet,
+            focusedBorder: active ? _border : _quiet,
           ),
         ),
       ),
@@ -266,6 +310,11 @@ class _SegmentState extends State<_Segment> {
   static final _border = OutlineInputBorder(
     borderRadius: BorderRadius.circular(16),
     borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
+  );
+
+  static final _quiet = OutlineInputBorder(
+    borderRadius: BorderRadius.circular(16),
+    borderSide: BorderSide.none,
   );
 }
 

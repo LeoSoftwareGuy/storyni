@@ -63,6 +63,7 @@ class _SkyTimePickerSheetState extends State<SkyTimePickerSheet>
   var _applyingGlide = false;
 
   var _seenClamps = 0;
+  var _seenCompleted = 0;
   TimeSegment? _wasEditing;
   String? _lastAnnounced;
 
@@ -92,8 +93,13 @@ class _SkyTimePickerSheetState extends State<SkyTimePickerSheet>
     }
     // Any other input than the glide itself ends the glide.
     if (!_applyingGlide && _glide.isAnimating) _glide.stop();
-    // Typing finished: say the new time once.
-    if (_wasEditing != null && _entry.editing == null) _announce();
+    // Typing finished, or the minutes were typed through (the keyboard stays
+    // up, #531): say the new time once.
+    if ((_wasEditing != null && _entry.editing == null) ||
+        _entry.completedCount != _seenCompleted) {
+      _announce();
+    }
+    _seenCompleted = _entry.completedCount;
     _wasEditing = _entry.editing;
   }
 
@@ -160,7 +166,7 @@ class _SkyTimePickerSheetState extends State<SkyTimePickerSheet>
 
   void _done() {
     // Whatever is still being typed counts.
-    _entry.commit();
+    _entry.finishTyping();
     AppHaptics.done();
     final minutes = _entry.result;
     Navigator.of(context).pop(
