@@ -39,10 +39,6 @@ abstract final class CalendarMetrics {
   /// Hit-testing ignores this much of the top — the sticky month header.
   static const headerClamp = 40.0;
 
-  /// How far above the touch point the floating label's bottom edge sits.
-  static const labelLiftTouch = 78.0;
-  static const labelLiftMouse = 52.0;
-
   /// Months built each side of the anchor month (15 years).
   static const monthsEachSide = 180;
 }
