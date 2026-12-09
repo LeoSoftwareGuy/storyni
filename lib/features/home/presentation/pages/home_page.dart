@@ -20,6 +20,7 @@ import '../controllers/home_controller.dart';
 import '../controllers/home_state.dart';
 import '../controllers/home_profile_controller.dart';
 import '../controllers/profile_stats_controller.dart';
+import '../widgets/new_card_landing.dart';
 import '../widgets/coming_up_section.dart';
 import '../widgets/home_header.dart';
 import '../widgets/home_stats_bar.dart';
@@ -207,19 +208,22 @@ class _HomeContent extends ConsumerWidget {
               ),
             ),
             const SizedBox(height: AppSpacing.base),
-            UpcomingHeroCard(
-              trip: hero,
-              onPlanTap: () => _openPlan(context, hero),
-              onChecklistTap: () => context.pushNamed(
-                RouteNames.tripChecklist,
-                pathParameters: {'tripId': hero.id},
+            NewCardLanding(
+              tripId: hero.id,
+              child: UpcomingHeroCard(
+                trip: hero,
+                onPlanTap: () => _openPlan(context, hero),
+                onChecklistTap: () => context.pushNamed(
+                  RouteNames.tripChecklist,
+                  pathParameters: {'tripId': hero.id},
+                ),
+                onJournalTap: () => context.pushNamed(
+                  RouteNames.tripJournal,
+                  pathParameters: {'tripId': hero.id},
+                ),
+                onAddExpenseTap: () => _addExpense(context, ref, hero),
+                onLongPress: () => _openManageSheet(context, hero),
               ),
-              onJournalTap: () => context.pushNamed(
-                RouteNames.tripJournal,
-                pathParameters: {'tripId': hero.id},
-              ),
-              onAddExpenseTap: () => _addExpense(context, ref, hero),
-              onLongPress: () => _openManageSheet(context, hero),
             ),
           ],
           if (state.upcomingTrips.isNotEmpty) ...[

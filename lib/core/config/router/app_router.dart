@@ -164,7 +164,16 @@ GoRouter router(Ref ref) {
       GoRoute(
         path: RoutePaths.createMemory,
         name: RouteNames.createMemory,
-        builder: (context, state) => const CreateMemoryPage(),
+        // The journey brings its own take-off and finish (#514), so the
+        // route adds no transition and leaves Home painted underneath.
+        pageBuilder: (context, state) => CustomTransitionPage<void>(
+          key: state.pageKey,
+          opaque: false,
+          transitionDuration: Duration.zero,
+          reverseTransitionDuration: Duration.zero,
+          child: const CreateMemoryPage(),
+          transitionsBuilder: (context, animation, secondary, child) => child,
+        ),
       ),
       GoRoute(
         path: RoutePaths.expensesCompare,

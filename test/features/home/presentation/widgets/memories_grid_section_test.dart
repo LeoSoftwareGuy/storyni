@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:traviato/core/theme/app_spacing.dart';
 import 'package:traviato/features/home/presentation/widgets/memories_grid_section.dart';
@@ -15,18 +16,20 @@ Future<void> _pump(WidgetTester tester, {required double screenWidth}) async {
     ..devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    localizedApp(
-      locale: const Locale('en'),
-      home: Scaffold(
-        body: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: _side),
-          child: MemoriesGridSection(
-            trips: [
-              for (var i = 1; i <= 3; i++)
-                buildTripCard(id: 't$i', name: 'Memory $i'),
-            ],
-            onTripTap: (_) {},
-            onTripLongPress: (_) {},
+    ProviderScope(
+      child: localizedApp(
+        locale: const Locale('en'),
+        home: Scaffold(
+          body: SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(horizontal: _side),
+            child: MemoriesGridSection(
+              trips: [
+                for (var i = 1; i <= 3; i++)
+                  buildTripCard(id: 't$i', name: 'Memory $i'),
+              ],
+              onTripTap: (_) {},
+              onTripLongPress: (_) {},
+            ),
           ),
         ),
       ),
