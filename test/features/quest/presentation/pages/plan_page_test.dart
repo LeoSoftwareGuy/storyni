@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+import 'package:traviato/features/trip/presentation/widgets/create/range_calendar.dart';
 import 'package:traviato/core/config/router/route_constants.dart';
 import 'package:traviato/core/theme/app_theme.dart';
 import 'package:traviato/features/journal/presentation/providers/journal_note_providers.dart';
@@ -367,8 +368,8 @@ void main() {
 
       expect(find.text('Edit this memory'), findsOneWidget);
       expect(find.text('Dolomites, slowly'), findsWidgets);
-      expect(find.text('22 Aug 2026'), findsOneWidget);
-      expect(find.text('26 Aug 2026'), findsOneWidget);
+      expect(find.byKey(const Key('manage-dates-card')), findsOneWidget);
+      expect(find.text('Aug 22 – Aug 26, 2026'), findsOneWidget);
       expect(find.text('Delete this memory'), findsOneWidget);
       expect(find.text('Yes! Delete it forever'), findsNothing);
     });
@@ -429,7 +430,7 @@ void main() {
 
           expect(tripRepo.setTripDatesCallCount, 0);
           expect(tripRepo.previewTripDatesCallCount, 0);
-          expect(find.text('24 Aug 2026'), findsOneWidget);
+          expect(find.text('Aug 24 – Aug 26, 2026'), findsOneWidget);
           expect(find.text('Save dates'), findsOneWidget);
         },
       );
@@ -498,7 +499,7 @@ void main() {
         await tapButton(tester, 'Save dates');
         expect(find.text('Delete and save'), findsOneWidget);
 
-        await pickStart(tester, day: '23', current: '24 Aug 2026');
+        await pickStart(tester, day: '23');
 
         expect(find.text('Delete and save'), findsNothing);
         expect(find.text('Save dates'), findsOneWidget);
@@ -635,18 +636,25 @@ void main() {
   });
 }
 
-/// Opens the Manage sheet's Starts card picker and picks [day] in the
-/// month shown (#271).
+/// Opens the Manage sheet's dates card and picks [day]…[endDay] in the
+/// month shown (tap, tap), then Save (#271, #514).
 Future<void> pickStart(
   WidgetTester tester, {
   required String day,
-  String current = '22 Aug 2026',
+  String endDay = '26',
 }) async {
-  await tester.tap(find.text(current));
+  await tester.tap(find.byKey(const Key('manage-dates-card')));
   await tester.pumpAndSettle();
-  await tester.tap(find.text(day).last);
-  // The Manage sheet has its own Done; the picker's is the topmost one.
-  await tester.tap(find.text('Done').last);
+  final calendar = find.byType(RangeCalendar);
+  await tester.tap(
+    find.descendant(of: calendar, matching: find.text(day)).first,
+  );
+  await tester.pump();
+  await tester.tap(
+    find.descendant(of: calendar, matching: find.text(endDay)).first,
+  );
+  await tester.pump();
+  await tester.tap(find.byKey(const Key('edit-dates-save')));
   await tester.pumpAndSettle();
 }
 

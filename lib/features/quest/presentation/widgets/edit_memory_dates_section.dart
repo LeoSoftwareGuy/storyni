@@ -14,12 +14,14 @@ import '../../../photo/presentation/providers/photo_providers.dart';
 import '../../../trip/domain/entities/content_outside_dates.dart';
 import '../../../trip/domain/entities/trip_dates_change_entity.dart';
 import '../../../trip/presentation/pages/validate_memory_dates.dart';
-import '../../../trip/presentation/widgets/memory_date_range_field.dart';
+import '../../../trip/presentation/controllers/day_range.dart';
+import '../../../trip/presentation/widgets/create/dates_field.dart';
+import '../../../trip/presentation/widgets/create/edit_dates_sheet.dart';
 import '../controllers/plan_controller.dart';
 import '../mutations/manage_memory_mutations.dart';
 
-/// The Manage sheet's Starts / Ends cards (#271): tapping either opens the
-/// same date picker as Create memory. Once the picked range differs from
+/// The Manage sheet's dates card (#271, #514): tapping it opens the edit-dates
+/// sheet — the same drag-to-select calendar as Create memory. Once the picked range differs from
 /// the saved one a Save button appears. Save asks the server what the new
 /// range would delete; if nothing, it saves straight away, otherwise the
 /// button arms into a coral "Delete and save" with the exact counts, and
@@ -58,6 +60,21 @@ class _EditMemoryDatesSectionState
   /// outside the picked dates; they can't be saved until the dates change.
   ContentOutsideDates? _blocked;
   var _checking = false;
+
+  Future<void> _openSheet(DateTime start, DateTime end) async {
+    final trip = ref.read(planControllerProvider(widget.tripId)).value?.trip;
+    final picked = await EditDatesSheet.show(
+      context,
+      name: trip?.name ?? '',
+      initial: DayRange(start, end),
+    );
+    if (picked == null || !mounted) return;
+    // The calendar counts days as UTC midnights; trips keep local dates.
+    _pick(
+      start: DateTime(picked.start.year, picked.start.month, picked.start.day),
+      end: DateTime(picked.end.year, picked.end.month, picked.end.day),
+    );
+  }
 
   void _pick({DateTime? start, DateTime? end}) {
     setState(() {
@@ -160,14 +177,20 @@ class _EditMemoryDatesSectionState
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        MemoryDateRangeField(
-          startDate: start,
-          endDate: end,
-          onStartDateChanged: (date) => _pick(start: date),
-          onEndDateChanged: (date) => _pick(end: date),
-          errorText: error,
-          showHint: false,
-        ),
+        if (start != null && end != null)
+          Semantics(
+            button: true,
+            hint: l10n.editDates_change,
+            child: GestureDetector(
+              key: const Key('manage-dates-card'),
+              behavior: HitTestBehavior.opaque,
+              onTap: () => _openSheet(start, end),
+              child: DatesField(
+                range: DayRange(start, end),
+                pendingStart: null,
+              ),
+            ),
+          ),
         if (isDirty && error == null) ...[
           const SizedBox(height: AppSpacing.sm),
           _SaveDatesButton(
