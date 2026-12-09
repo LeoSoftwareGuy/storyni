@@ -250,10 +250,18 @@ class _SkyTimePickerSheetState extends State<SkyTimePickerSheet>
                             alignment: Alignment.centerLeft,
                             onPressed: () => Navigator.of(context).pop(),
                           ),
-                          ExcludeSemantics(
-                            child: Text(
-                              _title(l10n).toUpperCase(),
-                              style: AppTypography.mono,
+                          // Shrinks, never overflows, at large text sizes or in
+                          // a longer language (#515).
+                          Flexible(
+                            child: ExcludeSemantics(
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Text(
+                                  _title(l10n).toUpperCase(),
+                                  maxLines: 1,
+                                  style: AppTypography.mono,
+                                ),
+                              ),
                             ),
                           ),
                           _HeaderButton(

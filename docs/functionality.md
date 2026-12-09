@@ -147,7 +147,11 @@ set. Mockup copy showing other numbers is adjusted at implementation.
 - **No time** is for quests only (untimed); notes and photos always keep a
   time. The picker only sets a time — the day is the Journal day being
   viewed. Reduce motion shortens the sheet's fade and still dial. Results are
-  announced to screen readers.
+  announced to screen readers once per change (not per step of a hold or
+  drag). The header, big time and quick picks stay inside the screen at the
+  largest regular text size in both languages; every control is at least
+  44 pt. A manual VoiceOver / TalkBack checklist is in
+  `docs/design/time-picker/MANUAL_A11Y_CHECKLIST.md`.
 - No schema change: `quests.time`, `set_journal_note_time`, `set_photo_time`.
 
 ## 7. Checklist ✅ — redesigned
