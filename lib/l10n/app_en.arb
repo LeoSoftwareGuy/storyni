@@ -2770,5 +2770,171 @@
   "fieldNotes_signature": "Storyni · {name} · {month}",
   "@fieldNotes_signature": {"description": "Field Notes film (#494): the closing signature: the user's first name and the memory's month.", "placeholders": {"name": {"type": "String"}, "month": {"type": "String"}}},
   "fieldNotes_signatureNoName": "Storyni · {month}",
-  "@fieldNotes_signatureNoName": {"description": "Field Notes film (#494): the closing signature without a first name.", "placeholders": {"month": {"type": "String"}}}
+  "@fieldNotes_signatureNoName": {"description": "Field Notes film (#494): the closing signature without a first name.", "placeholders": {"month": {"type": "String"}}},
+  "createMemory_stepOf": "Step {step} of {total}",
+  "@createMemory_stepOf": {
+    "description": "Mono progress label, uppercased in code.",
+    "placeholders": {
+      "step": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "createMemory_eyebrowCover": "1 · Cover · optional — you can skip",
+  "@createMemory_eyebrowCover": {
+    "description": "Mono eyebrow, uppercased in code."
+  },
+  "createMemory_eyebrowName": "2 · Name · required",
+  "@createMemory_eyebrowName": {
+    "description": "Mono eyebrow, uppercased in code."
+  },
+  "createMemory_eyebrowWhere": "3 · Where · optional — you can skip",
+  "@createMemory_eyebrowWhere": {
+    "description": "Mono eyebrow, uppercased in code."
+  },
+  "createMemory_eyebrowDates": "4 · Dates · required",
+  "@createMemory_eyebrowDates": {
+    "description": "Mono eyebrow, uppercased in code."
+  },
+  "createMemory_eyebrowVibes": "5 · Vibes · optional",
+  "@createMemory_eyebrowVibes": {
+    "description": "Mono eyebrow, uppercased in code."
+  },
+  "createMemory_coverTitle": "Pick a cover",
+  "createMemory_coverSub": "Skip it and we'll choose one that suits the vibe.",
+  "createMemory_nameError": "Give it a name — a working title is fine.",
+  "createMemory_whereTitle": "Where did it happen?",
+  "createMemory_whereSub": "A town, a venue, a trail — whatever you'll want to remember.",
+  "createMemory_datesTitle": "When was it?",
+  "createMemory_vibesTitle": "What was the vibe?",
+  "createMemory_vibesSub": "Pick up to three. They shape the cover and the film.",
+  "createMemory_next": "Next →",
+  "createMemory_skip": "Skip this step",
+  "createMemory_datesLabel": "Dates",
+  "@createMemory_datesLabel": {
+    "description": "Mono field label, uppercased in code."
+  },
+  "createMemory_daysCount": "{count, plural, =1{1 day} other{{count} days}}",
+  "@createMemory_daysCount": {
+    "description": "The length of the picked range.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "createMemory_datesEmpty": "Pick the days",
+  "createMemory_hintEmpty": "Press and drag across the days — or tap the first and the last.",
+  "createMemory_hintFirstDay": "Now tap the last day — or {date} again for one day",
+  "@createMemory_hintFirstDay": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "createMemory_hintSwapped": "↺ Swapped so it reads forward",
+  "createMemory_errorDatesEmpty": "Pick the days it happened.",
+  "createMemory_errorDatesOnlyStart": "Tap the last day — or {date} again for a one-day memory.",
+  "@createMemory_errorDatesOnlyStart": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "createMemory_quickToday": "Today",
+  "createMemory_quickWeekend": "This weekend",
+  "createMemory_quickWeek": "1 week",
+  "createMemory_quickTwoWeeks": "2 weeks",
+  "createMemory_quickMonth": "1 month",
+  "createMemory_dayToday": ", today",
+  "@createMemory_dayToday": {
+    "description": "Appended to a day cell's spoken label."
+  },
+  "createMemory_dayRangeStart": ", range start",
+  "@createMemory_dayRangeStart": {
+    "description": "Appended to a day cell's spoken label."
+  },
+  "createMemory_dayRangeEnd": ", range end",
+  "@createMemory_dayRangeEnd": {
+    "description": "Appended to a day cell's spoken label."
+  },
+  "createMemory_dayInRange": ", in range",
+  "@createMemory_dayInRange": {
+    "description": "Appended to a day cell's spoken label."
+  },
+  "createMemory_daySelectedOne": ", selected, one day",
+  "@createMemory_daySelectedOne": {
+    "description": "Appended to a day cell's spoken label."
+  },
+  "createMemory_dayFirstPicked": ", first day picked",
+  "@createMemory_dayFirstPicked": {
+    "description": "Appended to a day cell's spoken label."
+  },
+  "createMemory_actionStartEarlier": "Move start one day earlier",
+  "@createMemory_actionStartEarlier": {
+    "description": "Screen-reader action on the range start."
+  },
+  "createMemory_actionStartLater": "Move start one day later",
+  "@createMemory_actionStartLater": {
+    "description": "Screen-reader action on the range start."
+  },
+  "createMemory_actionEndEarlier": "Move end one day earlier",
+  "@createMemory_actionEndEarlier": {
+    "description": "Screen-reader action on the range end."
+  },
+  "createMemory_actionEndLater": "Move end one day later",
+  "@createMemory_actionEndLater": {
+    "description": "Screen-reader action on the range end."
+  },
+  "createMemory_announceFirstDay": "First day {date}. Now pick the last day.",
+  "@createMemory_announceFirstDay": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "createMemory_announceRange": "Dates {range}, {days}",
+  "@createMemory_announceRange": {
+    "placeholders": {
+      "range": {
+        "type": "String"
+      },
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "createMemory_announceStep": "Step {step} of {total}, {name}",
+  "@createMemory_announceStep": {
+    "placeholders": {
+      "step": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "createMemory_announceOptional": "{step}, optional",
+  "@createMemory_announceOptional": {
+    "placeholders": {
+      "step": {
+        "type": "String"
+      }
+    }
+  },
+  "createMemory_stepCover": "Cover",
+  "createMemory_stepName": "Name",
+  "createMemory_stepWhere": "Where",
+  "createMemory_stepDates": "Dates",
+  "createMemory_stepVibes": "Vibes"
 }

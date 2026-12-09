@@ -22,6 +22,7 @@ class CreateMemoryField extends StatefulWidget {
     this.validator,
     this.maxLines = 1,
     this.focusNode,
+    this.hasError = false,
     super.key,
   });
 
@@ -44,6 +45,9 @@ class CreateMemoryField extends StatefulWidget {
   /// The caller's focus node, when it needs to know about focus (the
   /// place suggestions, #487); else the field owns one.
   final FocusNode? focusNode;
+
+  /// Coral border and label — the message itself is shown by the caller.
+  final bool hasError;
 
   @override
   State<CreateMemoryField> createState() => _CreateMemoryFieldState();
@@ -70,8 +74,16 @@ class _CreateMemoryFieldState extends State<CreateMemoryField> {
   @override
   Widget build(BuildContext context) {
     final focused = _focusNode.hasFocus;
-    final accentColor = focused ? AppColors.primary : AppColors.surfaceBorder;
-    final labelColor = focused ? AppColors.primary : AppColors.textTertiary;
+    final accentColor = widget.hasError
+        ? AppColors.accentCoral
+        : focused
+        ? AppColors.primary
+        : AppColors.surfaceBorder;
+    final labelColor = widget.hasError
+        ? AppColors.accentCoral
+        : focused
+        ? AppColors.primary
+        : AppColors.textTertiary;
 
     return Container(
       padding: const EdgeInsets.symmetric(

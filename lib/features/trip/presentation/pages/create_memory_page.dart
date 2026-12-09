@@ -1,121 +1,129 @@
-import 'dart:typed_data';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/experimental/mutation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/l10n/context_l10n.dart';
-import '../../../../core/l10n/inline_placeholder.dart';
-import '../../../../core/places/place.dart';
 import '../../../../core/places/place_index_provider.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_gradients.dart';
-import '../../../../core/theme/app_radius.dart';
-import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
+import '../../../../core/utils/announce.dart';
+import '../../../../core/utils/app_haptics.dart';
 import '../../../../core/widgets/show_failure_snackbar.dart';
 import '../../../notifications/presentation/widgets/notification_permission_prompt.dart';
 import '../../domain/entities/trip_place.dart';
+import '../controllers/create_memory_controller.dart';
+import '../controllers/create_memory_state.dart';
 import '../mutations/trip_mutations.dart';
 import '../widgets/cover_options.dart';
-import '../widgets/cover_picker.dart';
-import '../widgets/create_memory_field.dart';
-import '../widgets/memory_date_range_field.dart';
-import '../widgets/place_suggest_field.dart';
-import '../widgets/vibe_chip_group.dart';
-import 'validate_memory_dates.dart';
+import '../widgets/create/create_cover_step.dart';
+import '../widgets/create/create_dates_step.dart';
+import '../widgets/create/create_footer.dart';
+import '../widgets/create/create_name_step.dart';
+import '../widgets/create/create_vibes_step.dart';
+import '../widgets/create/create_where_step.dart';
 
+/// New memory: five short steps — Cover, Name, Where, Dates, Vibes — with
+/// Back and a primary button that reads Skip while an optional step is
+/// empty. Name and dates are required. Create-memory spec § 1.
 class CreateMemoryPage extends ConsumerStatefulWidget {
-  const CreateMemoryPage({super.key});
+  const CreateMemoryPage({this.today, super.key});
+
+  /// Today for the Dates step; the clock by default.
+  final DateTime? today;
 
   @override
   ConsumerState<CreateMemoryPage> createState() => _CreateMemoryPageState();
 }
 
 class _CreateMemoryPageState extends ConsumerState<CreateMemoryPage> {
-  final _formKey = GlobalKey<FormState>();
-  final _name = TextEditingController();
-  final _destination = TextEditingController();
-
-  /// The place picked from the suggestions, while the text is still it.
-  Place? _place;
-  var _autovalidate = AutovalidateMode.disabled;
-  DateTime? _startDate;
-  DateTime? _endDate;
-  String? _dateError;
-  final _vibes = <String>{};
-  String? _selectedCoverId;
-  Uint8List? _customCoverBytes;
-
-  @override
-  void dispose() {
-    _name.dispose();
-    _destination.dispose();
-    super.dispose();
+  String _stepName(CreateStep step) {
+    final l10n = context.l10n;
+    return switch (step) {
+      CreateStep.cover => l10n.createMemory_stepCover,
+      CreateStep.name => l10n.createMemory_stepName,
+      CreateStep.where => l10n.createMemory_stepWhere,
+      CreateStep.dates => l10n.createMemory_stepDates,
+      CreateStep.vibes => l10n.createMemory_stepVibes,
+    };
   }
 
-  String? _validateName(String? value) {
-    if ((value ?? '').trim().isEmpty) return context.l10n.trip_nameRequired;
-    return null;
-  }
-
-  bool _validateDates() {
-    final error = validateMemoryDates(
-      context.l10n,
-      _startDate,
-      _endDate,
-      // Missing dates are only flagged once Create has been tapped.
-      requireBoth: _autovalidate == AutovalidateMode.always,
+  void _announceStep(CreateStep step) {
+    final l10n = context.l10n;
+    var message = l10n.createMemory_announceStep(
+      step.index + 1,
+      CreateStep.count,
+      _stepName(step),
     );
-    setState(() => _dateError = error);
-    return error == null;
+    if (!step.isRequired) {
+      message = l10n.createMemory_announceOptional(message);
+    }
+    announce(context, message);
+  }
+
+  Future<void> _onPrimary() async {
+    final controller = ref.read(createMemoryControllerProvider.notifier);
+    final outcome = controller.advance();
+    switch (outcome) {
+      case AdvanceOutcome.advanced:
+        _announceStep(ref.read(createMemoryControllerProvider).step);
+      case AdvanceOutcome.blocked:
+        AppHaptics.validation();
+      case AdvanceOutcome.ready:
+        await _submit();
+    }
   }
 
   Future<void> _submit() async {
-    setState(() => _autovalidate = AutovalidateMode.always);
-    final formValid = _formKey.currentState?.validate() ?? false;
-    final datesValid = _validateDates();
-    if (!formValid || !datesValid) return;
-
-    final coverId = _selectedCoverId ?? suggestedCover(_vibes).id;
-
-    // Both non-null here: a submit validates with requireBoth.
-    final startDate = _startDate!;
-    final endDate = _endDate!;
-    final destination = _destination.text.trim();
+    final draft = ref.read(createMemoryControllerProvider);
+    // The Dates step won't advance without both, so both are set here.
+    final start = draft.start!;
+    final end = draft.end!;
+    final coverId = draft.coverId ?? suggestedCover(draft.vibes).id;
+    final destination = draft.destination.trim();
     // Typed exactly as a listed place ("Tallinn, Estonia") counts as picked.
     final place =
-        _place ??
+        draft.place ??
         (destination.isEmpty
             ? null
             : ref.read(placeIndexProvider).value?.exactMatch(destination));
     try {
       await runCreateMemory(
         ref: ref,
-        name: _name.text.trim(),
+        name: draft.name.trim(),
         destination: destination.isEmpty ? null : destination,
         place: place == null ? null : TripPlace.fromPlace(place),
-        startDate: startDate,
-        endDate: endDate,
-        vibes: _vibes.toList(),
+        // The memory's days are calendar dates, not instants.
+        startDate: DateTime(start.year, start.month, start.day),
+        endDate: DateTime(end.year, end.month, end.day),
+        vibes: draft.vibes.toList(),
         // Always a sensible bundled fallback, even when a custom cover is
         // also given — runCreateMemory keeps it if the upload step fails,
         // so trip creation itself is never blocked by that (issue #81).
         coverImagePath: assetCoverImagePath(coverId),
-        coverImageBytes: _customCoverBytes,
+        coverImageBytes: draft.customCoverBytes,
       );
     } catch (_) {
       // Surfaced to the user via the mutation's MutationError state below.
       return;
     }
     if (!mounted) return;
+    AppHaptics.created();
     // The memory's reminders are what the permission is for (#307), so ask
     // here, once. A no-op after the first time it's shown.
     await NotificationPermissionPrompt.maybeShow(context, ref);
     if (!mounted) return;
     context.pop();
   }
+
+  Widget _stepBody(CreateStep step) => switch (step) {
+    CreateStep.cover => const CreateCoverStep(),
+    CreateStep.name => const CreateNameStep(),
+    CreateStep.where => const CreateWhereStep(),
+    CreateStep.dates => CreateDatesStep(today: widget.today),
+    CreateStep.vibes => const CreateVibesStep(),
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -125,6 +133,8 @@ class _CreateMemoryPageState extends ConsumerState<CreateMemoryPage> {
       }
     });
     final isLoading = ref.watch(createMemoryMutation) is MutationPending;
+    final draft = ref.watch(createMemoryControllerProvider);
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
 
     return Scaffold(
       body: DecoratedBox(
@@ -134,119 +144,45 @@ class _CreateMemoryPageState extends ConsumerState<CreateMemoryPage> {
           ),
         ),
         child: SafeArea(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.lg,
-              vertical: AppSpacing.sm,
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _Header(onCancel: () => context.pop()),
-                const SizedBox(height: AppSpacing.base),
-                CoverPicker(
-                  selectedCoverId: _selectedCoverId,
-                  selectedVibes: _vibes,
-                  customCoverBytes: _customCoverBytes,
-                  onSelect: (id) => setState(() {
-                    _selectedCoverId = id;
-                    _customCoverBytes = null;
-                  }),
-                  onUploadCustom: (bytes) async {
-                    setState(() => _customCoverBytes = bytes);
+          child: Column(
+            children: [
+              _JourneyHeader(
+                step: draft.step,
+                onCancel: () => context.pop(),
+              ),
+              Expanded(
+                child: AnimatedSwitcher(
+                  duration: Duration(milliseconds: reduceMotion ? 200 : 260),
+                  switchInCurve: const Cubic(.2, .8, .2, 1),
+                  transitionBuilder: (child, animation) {
+                    final fade = FadeTransition(
+                      opacity: animation,
+                      child: child,
+                    );
+                    if (reduceMotion) return fade;
+                    // 18 px in from the direction of travel.
+                    final dx = (draft.movedForward ? 18 : -18) / 400;
+                    return SlideTransition(
+                      position: Tween(
+                        begin: Offset(dx, 0),
+                        end: Offset.zero,
+                      ).animate(animation),
+                      child: fade,
+                    );
                   },
-                ),
-                const SizedBox(height: AppSpacing.xl),
-                Text(
-                  context.l10n.trip_createTitleLead,
-                  style: AppTypography.screenTitle.copyWith(fontSize: 30),
-                ),
-                Text(
-                  context.l10n.trip_createTitleEmphasis,
-                  style: AppTypography.screenTitle.copyWith(
-                    fontSize: 30,
-                    fontStyle: FontStyle.italic,
-                    color: AppColors.primaryLight,
+                  child: KeyedSubtree(
+                    key: ValueKey(draft.step),
+                    child: _stepBody(draft.step),
                   ),
                 ),
-                const SizedBox(height: AppSpacing.xl),
-                Form(
-                  key: _formKey,
-                  autovalidateMode: _autovalidate,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      CreateMemoryField(
-                        label: context.l10n.trip_nameLabel,
-                        controller: _name,
-                        hintText: context.l10n.trip_nameHint,
-                        valueStyle: AppTypography.screenTitle.copyWith(
-                          fontSize: 19,
-                        ),
-                        textInputAction: TextInputAction.next,
-                        validator: _validateName,
-                      ),
-                      const SizedBox(height: AppSpacing.md),
-                      PlaceSuggestField(
-                        label: context.l10n.trip_whereLabel,
-                        controller: _destination,
-                        onPicked: (place) => _place = place,
-                        hintText: context.l10n.trip_whereHint,
-                        textInputAction: TextInputAction.done,
-                        trailing: const Icon(
-                          Icons.my_location,
-                          color: AppColors.primary,
-                          size: 16,
-                        ),
-                      ),
-                      const SizedBox(height: AppSpacing.md),
-                      MemoryDateRangeField(
-                        startDate: _startDate,
-                        endDate: _endDate,
-                        onStartDateChanged: (date) {
-                          setState(() => _startDate = date);
-                          _validateDates();
-                        },
-                        onEndDateChanged: (date) {
-                          setState(() => _endDate = date);
-                          _validateDates();
-                        },
-                        errorText: _dateError,
-                      ),
-                      const SizedBox(height: AppSpacing.lg),
-                      VibeChipGroup(
-                        selected: _vibes,
-                        onToggle: (vibe) => setState(() {
-                          if (!_vibes.remove(vibe)) _vibes.add(vibe);
-                        }),
-                      ),
-                      const SizedBox(height: AppSpacing.lg),
-                      const _RewardNudgeCard(),
-                      const SizedBox(height: AppSpacing.xl),
-                      SizedBox(
-                        width: double.infinity,
-                        child: ElevatedButton(
-                          onPressed: isLoading ? null : _submit,
-                          style: ElevatedButton.styleFrom(
-                            minimumSize: const Size.fromHeight(48),
-                          ),
-                          child: isLoading
-                              ? const SizedBox(
-                                  width: 18,
-                                  height: 18,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2,
-                                  ),
-                                )
-                              : Text(context.l10n.trip_createCta),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.xl),
-              ],
-            ),
+              ),
+              CreateFooter(
+                draft: draft,
+                isLoading: isLoading,
+                onBack: ref.read(createMemoryControllerProvider.notifier).back,
+                onPrimary: _onPrimary,
+              ),
+            ],
           ),
         ),
       ),
@@ -254,99 +190,47 @@ class _CreateMemoryPageState extends ConsumerState<CreateMemoryPage> {
   }
 }
 
-class _Header extends StatelessWidget {
-  const _Header({required this.onCancel});
+class _JourneyHeader extends StatelessWidget {
+  const _JourneyHeader({required this.step, required this.onCancel});
 
+  final CreateStep step;
   final VoidCallback onCancel;
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        InkWell(
-          onTap: onCancel,
-          borderRadius: AppRadius.badgeRadius,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(
+    final l10n = context.l10n;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 8, 22, 8),
+      child: Row(
+        children: [
+          Semantics(
+            button: true,
+            label: l10n.common_cancel,
+            excludeSemantics: true,
+            child: InkWell(
+              onTap: onCancel,
+              customBorder: const CircleBorder(),
+              child: Container(
+                width: 36,
+                height: 36,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: AppColors.tint(AppColors.background, .55),
+                ),
+                child: const Icon(
                   Icons.close,
                   size: 16,
                   color: AppColors.textSecondary,
                 ),
-                const SizedBox(width: AppSpacing.xs),
-                Text(
-                  context.l10n.common_cancel,
-                  style: AppTypography.chipLabel,
-                ),
-              ],
-            ),
-          ),
-        ),
-        Text(
-          context.l10n.trip_newMemory.toUpperCase(),
-          style: AppTypography.mono.copyWith(color: AppColors.textTertiary),
-        ),
-      ],
-    );
-  }
-}
-
-class _RewardNudgeCard extends StatelessWidget {
-  const _RewardNudgeCard();
-
-  @override
-  Widget build(BuildContext context) {
-    final stars = context.l10n.common_starCount(10);
-    final nudge = splitAroundPlaceholder(context.l10n.trip_rewardNudge);
-    return Container(
-      padding: const EdgeInsets.all(AppSpacing.md),
-      decoration: BoxDecoration(
-        color: AppColors.tint(AppColors.accentPurple, .1),
-        borderRadius: AppRadius.cardRadius,
-        border: Border.all(color: AppColors.tint(AppColors.accentPurple, .32)),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            width: 34,
-            height: 34,
-            alignment: Alignment.center,
-            decoration: const BoxDecoration(
-              color: AppColors.accentPurpleTint,
-              borderRadius: AppRadius.badgeRadius,
-            ),
-            child: Text(
-              '✦',
-              style: AppTypography.bodyInput.copyWith(
-                color: AppColors.accentPurple,
               ),
             ),
           ),
-          const SizedBox(width: AppSpacing.md),
-          Expanded(
-            child: RichText(
-              text: TextSpan(
-                style: AppTypography.chipLabel.copyWith(
-                  color: AppColors.textSecondary,
-                ),
-                children: [
-                  TextSpan(text: nudge.before),
-                  TextSpan(
-                    text: stars,
-                    style: AppTypography.chipLabel.copyWith(
-                      color: AppColors.primary,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  TextSpan(text: nudge.after),
-                ],
-              ),
-            ),
+          const SizedBox(width: 12),
+          Text(
+            l10n
+                .createMemory_stepOf(step.index + 1, CreateStep.count)
+                .toUpperCase(),
+            style: AppTypography.mono.copyWith(color: AppColors.textSecondary),
           ),
         ],
       ),

@@ -2987,5 +2987,267 @@
   "fieldNotes_signature": "Storyni · {name} · {month}",
   "@fieldNotes_signature": {"x-review": "pending"},
   "fieldNotes_signatureNoName": "Storyni · {month}",
-  "@fieldNotes_signatureNoName": {"x-review": "pending"}
+  "@fieldNotes_signatureNoName": {"x-review": "pending"},
+  "createMemory_stepOf": "Шаг {step} из {total}",
+  "@createMemory_stepOf": {
+    "description": "Mono progress label, uppercased in code.",
+    "placeholders": {
+      "step": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    },
+    "x-review": "pending"
+  },
+  "createMemory_eyebrowCover": "1 · Обложка · по желанию — можно пропустить",
+  "@createMemory_eyebrowCover": {
+    "description": "Mono eyebrow, uppercased in code.",
+    "x-review": "pending"
+  },
+  "createMemory_eyebrowName": "2 · Название · обязательно",
+  "@createMemory_eyebrowName": {
+    "description": "Mono eyebrow, uppercased in code.",
+    "x-review": "pending"
+  },
+  "createMemory_eyebrowWhere": "3 · Место · по желанию — можно пропустить",
+  "@createMemory_eyebrowWhere": {
+    "description": "Mono eyebrow, uppercased in code.",
+    "x-review": "pending"
+  },
+  "createMemory_eyebrowDates": "4 · Даты · обязательно",
+  "@createMemory_eyebrowDates": {
+    "description": "Mono eyebrow, uppercased in code.",
+    "x-review": "pending"
+  },
+  "createMemory_eyebrowVibes": "5 · Настроение · по желанию",
+  "@createMemory_eyebrowVibes": {
+    "description": "Mono eyebrow, uppercased in code.",
+    "x-review": "pending"
+  },
+  "createMemory_coverTitle": "Подберите обложку",
+  "@createMemory_coverTitle": {
+    "x-review": "pending"
+  },
+  "createMemory_coverSub": "Пропустите — и мы подберём подходящую по настроению.",
+  "@createMemory_coverSub": {
+    "x-review": "pending"
+  },
+  "createMemory_nameError": "Дайте название — рабочее тоже подойдёт.",
+  "@createMemory_nameError": {
+    "x-review": "pending"
+  },
+  "createMemory_whereTitle": "Где это было?",
+  "@createMemory_whereTitle": {
+    "x-review": "pending"
+  },
+  "createMemory_whereSub": "Город, место, тропа — всё, что захочется помнить.",
+  "@createMemory_whereSub": {
+    "x-review": "pending"
+  },
+  "createMemory_datesTitle": "Когда это было?",
+  "@createMemory_datesTitle": {
+    "x-review": "pending"
+  },
+  "createMemory_vibesTitle": "Какое было настроение?",
+  "@createMemory_vibesTitle": {
+    "x-review": "pending"
+  },
+  "createMemory_vibesSub": "Выберите до трёх. Они влияют на обложку и фильм.",
+  "@createMemory_vibesSub": {
+    "x-review": "pending"
+  },
+  "createMemory_next": "Далее →",
+  "@createMemory_next": {
+    "x-review": "pending"
+  },
+  "createMemory_skip": "Пропустить шаг",
+  "@createMemory_skip": {
+    "x-review": "pending"
+  },
+  "createMemory_datesLabel": "Даты",
+  "@createMemory_datesLabel": {
+    "description": "Mono field label, uppercased in code.",
+    "x-review": "pending"
+  },
+  "createMemory_daysCount": "{count, plural, one{{count} день} few{{count} дня} many{{count} дней} other{{count} дня}}",
+  "@createMemory_daysCount": {
+    "description": "The length of the picked range.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    },
+    "x-review": "pending"
+  },
+  "createMemory_datesEmpty": "Выберите дни",
+  "@createMemory_datesEmpty": {
+    "x-review": "pending"
+  },
+  "createMemory_hintEmpty": "Проведите пальцем по дням — или коснитесь первого и последнего.",
+  "@createMemory_hintEmpty": {
+    "x-review": "pending"
+  },
+  "createMemory_hintFirstDay": "Теперь коснитесь последнего дня — или {date} ещё раз для одного дня",
+  "@createMemory_hintFirstDay": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    },
+    "x-review": "pending"
+  },
+  "createMemory_hintSwapped": "↺ Поменяли местами, чтобы шло вперёд",
+  "@createMemory_hintSwapped": {
+    "x-review": "pending"
+  },
+  "createMemory_errorDatesEmpty": "Выберите дни, когда это было.",
+  "@createMemory_errorDatesEmpty": {
+    "x-review": "pending"
+  },
+  "createMemory_errorDatesOnlyStart": "Коснитесь последнего дня — или {date} ещё раз для воспоминания на один день.",
+  "@createMemory_errorDatesOnlyStart": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    },
+    "x-review": "pending"
+  },
+  "createMemory_quickToday": "Сегодня",
+  "@createMemory_quickToday": {
+    "x-review": "pending"
+  },
+  "createMemory_quickWeekend": "Выходные",
+  "@createMemory_quickWeekend": {
+    "x-review": "pending"
+  },
+  "createMemory_quickWeek": "1 неделя",
+  "@createMemory_quickWeek": {
+    "x-review": "pending"
+  },
+  "createMemory_quickTwoWeeks": "2 недели",
+  "@createMemory_quickTwoWeeks": {
+    "x-review": "pending"
+  },
+  "createMemory_quickMonth": "1 месяц",
+  "@createMemory_quickMonth": {
+    "x-review": "pending"
+  },
+  "createMemory_dayToday": ", сегодня",
+  "@createMemory_dayToday": {
+    "description": "Appended to a day cell's spoken label.",
+    "x-review": "pending"
+  },
+  "createMemory_dayRangeStart": ", начало периода",
+  "@createMemory_dayRangeStart": {
+    "description": "Appended to a day cell's spoken label.",
+    "x-review": "pending"
+  },
+  "createMemory_dayRangeEnd": ", конец периода",
+  "@createMemory_dayRangeEnd": {
+    "description": "Appended to a day cell's spoken label.",
+    "x-review": "pending"
+  },
+  "createMemory_dayInRange": ", в периоде",
+  "@createMemory_dayInRange": {
+    "description": "Appended to a day cell's spoken label.",
+    "x-review": "pending"
+  },
+  "createMemory_daySelectedOne": ", выбран, один день",
+  "@createMemory_daySelectedOne": {
+    "description": "Appended to a day cell's spoken label.",
+    "x-review": "pending"
+  },
+  "createMemory_dayFirstPicked": ", первый день выбран",
+  "@createMemory_dayFirstPicked": {
+    "description": "Appended to a day cell's spoken label.",
+    "x-review": "pending"
+  },
+  "createMemory_actionStartEarlier": "Начало на день раньше",
+  "@createMemory_actionStartEarlier": {
+    "description": "Screen-reader action on the range start.",
+    "x-review": "pending"
+  },
+  "createMemory_actionStartLater": "Начало на день позже",
+  "@createMemory_actionStartLater": {
+    "description": "Screen-reader action on the range start.",
+    "x-review": "pending"
+  },
+  "createMemory_actionEndEarlier": "Конец на день раньше",
+  "@createMemory_actionEndEarlier": {
+    "description": "Screen-reader action on the range end.",
+    "x-review": "pending"
+  },
+  "createMemory_actionEndLater": "Конец на день позже",
+  "@createMemory_actionEndLater": {
+    "description": "Screen-reader action on the range end.",
+    "x-review": "pending"
+  },
+  "createMemory_announceFirstDay": "Первый день: {date}. Теперь выберите последний.",
+  "@createMemory_announceFirstDay": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    },
+    "x-review": "pending"
+  },
+  "createMemory_announceRange": "Даты: {range}, {days}",
+  "@createMemory_announceRange": {
+    "placeholders": {
+      "range": {
+        "type": "String"
+      },
+      "days": {
+        "type": "String"
+      }
+    },
+    "x-review": "pending"
+  },
+  "createMemory_announceStep": "Шаг {step} из {total}: {name}",
+  "@createMemory_announceStep": {
+    "placeholders": {
+      "step": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    },
+    "x-review": "pending"
+  },
+  "createMemory_announceOptional": "{step}, по желанию",
+  "@createMemory_announceOptional": {
+    "placeholders": {
+      "step": {
+        "type": "String"
+      }
+    },
+    "x-review": "pending"
+  },
+  "createMemory_stepCover": "Обложка",
+  "@createMemory_stepCover": {
+    "x-review": "pending"
+  },
+  "createMemory_stepName": "Название",
+  "@createMemory_stepName": {
+    "x-review": "pending"
+  },
+  "createMemory_stepWhere": "Место",
+  "@createMemory_stepWhere": {
+    "x-review": "pending"
+  },
+  "createMemory_stepDates": "Даты",
+  "@createMemory_stepDates": {
+    "x-review": "pending"
+  },
+  "createMemory_stepVibes": "Настроение",
+  "@createMemory_stepVibes": {
+    "x-review": "pending"
+  }
 }

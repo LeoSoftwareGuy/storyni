@@ -3247,4 +3247,179 @@ class AppLocalizationsRu extends AppLocalizations {
   String fieldNotes_signatureNoName(String month) {
     return 'Storyni · $month';
   }
+
+  @override
+  String createMemory_stepOf(int step, int total) {
+    return 'Шаг $step из $total';
+  }
+
+  @override
+  String get createMemory_eyebrowCover =>
+      '1 · Обложка · по желанию — можно пропустить';
+
+  @override
+  String get createMemory_eyebrowName => '2 · Название · обязательно';
+
+  @override
+  String get createMemory_eyebrowWhere =>
+      '3 · Место · по желанию — можно пропустить';
+
+  @override
+  String get createMemory_eyebrowDates => '4 · Даты · обязательно';
+
+  @override
+  String get createMemory_eyebrowVibes => '5 · Настроение · по желанию';
+
+  @override
+  String get createMemory_coverTitle => 'Подберите обложку';
+
+  @override
+  String get createMemory_coverSub =>
+      'Пропустите — и мы подберём подходящую по настроению.';
+
+  @override
+  String get createMemory_nameError =>
+      'Дайте название — рабочее тоже подойдёт.';
+
+  @override
+  String get createMemory_whereTitle => 'Где это было?';
+
+  @override
+  String get createMemory_whereSub =>
+      'Город, место, тропа — всё, что захочется помнить.';
+
+  @override
+  String get createMemory_datesTitle => 'Когда это было?';
+
+  @override
+  String get createMemory_vibesTitle => 'Какое было настроение?';
+
+  @override
+  String get createMemory_vibesSub =>
+      'Выберите до трёх. Они влияют на обложку и фильм.';
+
+  @override
+  String get createMemory_next => 'Далее →';
+
+  @override
+  String get createMemory_skip => 'Пропустить шаг';
+
+  @override
+  String get createMemory_datesLabel => 'Даты';
+
+  @override
+  String createMemory_daysCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count дня',
+      many: '$count дней',
+      few: '$count дня',
+      one: '$count день',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get createMemory_datesEmpty => 'Выберите дни';
+
+  @override
+  String get createMemory_hintEmpty =>
+      'Проведите пальцем по дням — или коснитесь первого и последнего.';
+
+  @override
+  String createMemory_hintFirstDay(String date) {
+    return 'Теперь коснитесь последнего дня — или $date ещё раз для одного дня';
+  }
+
+  @override
+  String get createMemory_hintSwapped => '↺ Поменяли местами, чтобы шло вперёд';
+
+  @override
+  String get createMemory_errorDatesEmpty => 'Выберите дни, когда это было.';
+
+  @override
+  String createMemory_errorDatesOnlyStart(String date) {
+    return 'Коснитесь последнего дня — или $date ещё раз для воспоминания на один день.';
+  }
+
+  @override
+  String get createMemory_quickToday => 'Сегодня';
+
+  @override
+  String get createMemory_quickWeekend => 'Выходные';
+
+  @override
+  String get createMemory_quickWeek => '1 неделя';
+
+  @override
+  String get createMemory_quickTwoWeeks => '2 недели';
+
+  @override
+  String get createMemory_quickMonth => '1 месяц';
+
+  @override
+  String get createMemory_dayToday => ', сегодня';
+
+  @override
+  String get createMemory_dayRangeStart => ', начало периода';
+
+  @override
+  String get createMemory_dayRangeEnd => ', конец периода';
+
+  @override
+  String get createMemory_dayInRange => ', в периоде';
+
+  @override
+  String get createMemory_daySelectedOne => ', выбран, один день';
+
+  @override
+  String get createMemory_dayFirstPicked => ', первый день выбран';
+
+  @override
+  String get createMemory_actionStartEarlier => 'Начало на день раньше';
+
+  @override
+  String get createMemory_actionStartLater => 'Начало на день позже';
+
+  @override
+  String get createMemory_actionEndEarlier => 'Конец на день раньше';
+
+  @override
+  String get createMemory_actionEndLater => 'Конец на день позже';
+
+  @override
+  String createMemory_announceFirstDay(String date) {
+    return 'Первый день: $date. Теперь выберите последний.';
+  }
+
+  @override
+  String createMemory_announceRange(String range, String days) {
+    return 'Даты: $range, $days';
+  }
+
+  @override
+  String createMemory_announceStep(int step, int total, String name) {
+    return 'Шаг $step из $total: $name';
+  }
+
+  @override
+  String createMemory_announceOptional(String step) {
+    return '$step, по желанию';
+  }
+
+  @override
+  String get createMemory_stepCover => 'Обложка';
+
+  @override
+  String get createMemory_stepName => 'Название';
+
+  @override
+  String get createMemory_stepWhere => 'Место';
+
+  @override
+  String get createMemory_stepDates => 'Даты';
+
+  @override
+  String get createMemory_stepVibes => 'Настроение';
 }
