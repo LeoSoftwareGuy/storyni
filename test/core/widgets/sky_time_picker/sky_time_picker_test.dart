@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:traviato/core/widgets/sky_time_picker/sky_dial.dart';
@@ -18,6 +19,7 @@ Future<List<TimePickResult?>> _open(
   String? itemTitle,
   bool use24h = true,
   bool reduceMotion = true,
+  DateTime? now,
 }) async {
   setScreenSize(tester, width: 402, height: 874);
   final results = <TimePickResult?>[];
@@ -46,6 +48,7 @@ Future<List<TimePickResult?>> _open(
                 use: use,
                 initial: initial,
                 itemTitle: itemTitle,
+                now: now == null ? null : () => now,
               ),
             ),
             child: const Text('open'),
@@ -485,6 +488,286 @@ void main() {
       await _open(tester);
       await tester.pump(const Duration(seconds: 1));
       expect(tester.binding.transientCallbackCount, 0);
+    });
+  });
+
+  group('quick picks', () {
+    Future<TimeOfDay?> done(
+      WidgetTester tester,
+      List<TimePickResult?> results,
+    ) async {
+      await tester.tap(find.text('Done'));
+      await tester.pumpAndSettle();
+      return results.last?.time;
+    }
+
+    testWidgets('each tile sets its time exactly', (tester) async {
+      final results = await _open(tester);
+
+      for (final (label, time) in [
+        ('Morning', const TimeOfDay(hour: 9, minute: 0)),
+        ('Noon', const TimeOfDay(hour: 12, minute: 0)),
+        ('Evening', const TimeOfDay(hour: 19, minute: 0)),
+        ('Night', const TimeOfDay(hour: 22, minute: 0)),
+      ]) {
+        await tester.tap(find.bySemanticsLabel(RegExp('^$label')));
+        await tester.pump();
+        await tester.tap(find.text('Done'));
+        await tester.pumpAndSettle();
+        expect(results.last!.time, time);
+        await tester.tap(find.text('open'));
+        await tester.pumpAndSettle();
+      }
+    });
+
+    testWidgets('Now is the current minute, not snapped', (tester) async {
+      final results = await _open(tester, now: DateTime(2026, 8, 24, 14, 37));
+
+      await tester.tap(find.bySemanticsLabel('Now'));
+      await tester.pump();
+
+      expect(
+        await done(tester, results),
+        const TimeOfDay(hour: 14, minute: 37),
+      );
+    });
+
+    testWidgets('the tile that matches the time is selected; Now never', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      await _open(tester, initial: const TimeOfDay(hour: 12, minute: 0));
+
+      SemanticsNode tile(String label) =>
+          tester.getSemantics(find.bySemanticsLabel(RegExp('^$label')));
+      expect(tile('Noon').flagsCollection.isSelected.name, 'isTrue');
+      expect(tile('Morning').flagsCollection.isSelected.name, 'isFalse');
+      expect(tile('Now').flagsCollection.isSelected.name, 'isFalse');
+
+      await tester.tap(find.bySemanticsLabel(RegExp('^Evening')));
+      await tester.pump();
+      expect(tile('Evening').flagsCollection.isSelected.name, 'isTrue');
+      expect(tile('Noon').flagsCollection.isSelected.name, 'isFalse');
+      handle.dispose();
+    });
+
+    testWidgets('times read "9 am" on a 12-hour clock', (tester) async {
+      await _open(tester, use24h: false);
+
+      expect(find.text('9 am'), findsOneWidget);
+      expect(find.text('12 pm'), findsOneWidget);
+      expect(find.text('7 pm'), findsOneWidget);
+      expect(find.text('10 pm'), findsOneWidget);
+    });
+
+    testWidgets('with motion on the time glides over 300 ms', (tester) async {
+      final results = await _open(tester, reduceMotion: false);
+      final hours = find.bySemanticsLabel(RegExp('^Hours, '));
+      final handle = tester.ensureSemantics();
+
+      await tester.tap(find.bySemanticsLabel(RegExp('^Morning')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      final mid = tester.getSemantics(hours).label;
+      expect(mid, isNot(contains('Hours, 06')));
+      expect(mid, isNot(contains('Hours, 09')));
+
+      await tester.pump(const Duration(milliseconds: 250));
+      expect(tester.getSemantics(hours).label, contains('Hours, 09'));
+      handle.dispose();
+      await tester.tap(find.text('Done'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(results.last!.time, const TimeOfDay(hour: 9, minute: 0));
+    });
+
+    testWidgets('a drag cancels the glide', (tester) async {
+      final results = await _open(tester, reduceMotion: false);
+      await tester.tap(find.bySemanticsLabel(RegExp('^Night')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+
+      final origin = tester.getTopLeft(find.byType(SkyDial));
+      await tester.tapAt(origin + Offset(SkyGeometry.xOf(720), 60));
+      await tester.pump(const Duration(milliseconds: 400));
+
+      await tester.tap(find.text('Done'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(results.last!.time, const TimeOfDay(hour: 12, minute: 0));
+    });
+  });
+
+  group('No time (quests)', () {
+    testWidgets('only a quest has the switch', (tester) async {
+      await _open(tester);
+      expect(find.text('No time'), findsOneWidget);
+
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('a note has no switch, and without a time starts at noon', (
+      tester,
+    ) async {
+      final results = await _open(
+        tester,
+        use: TimePickerUse.note,
+        initial: null,
+      );
+
+      expect(find.text('No time'), findsNothing);
+      await tester.tap(find.text('Done'));
+      await tester.pumpAndSettle();
+      expect(results.single!.time, const TimeOfDay(hour: 12, minute: 0));
+    });
+
+    testWidgets('on: the result has no time; off: the last time returns', (
+      tester,
+    ) async {
+      final results = await _open(tester);
+
+      await tester.tap(find.text('No time'));
+      await tester.pump();
+      expect(_period(tester), 'UNTIMED');
+      expect(find.text('––'), findsNWidgets(2));
+      await tester.tap(find.text('Done'));
+      await tester.pumpAndSettle();
+      expect(results.last!.time, isNull);
+
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('No time'));
+      await tester.pump();
+      await tester.tap(find.text('No time'));
+      await tester.pump();
+      expect(find.text('––'), findsNothing);
+      await tester.tap(find.text('Done'));
+      await tester.pumpAndSettle();
+      expect(results.last!.time, const TimeOfDay(hour: 6, minute: 10));
+    });
+
+    testWidgets('any time input turns it off', (tester) async {
+      final results = await _open(tester, initial: null);
+      expect(find.text('––'), findsNWidgets(2));
+
+      await tester.tap(find.bySemanticsLabel(RegExp('^Noon')));
+      await tester.pump();
+
+      await tester.tap(find.text('Done'));
+      await tester.pumpAndSettle();
+      expect(results.last!.time, const TimeOfDay(hour: 12, minute: 0));
+    });
+
+    testWidgets('typing turns it off', (tester) async {
+      final results = await _open(tester, initial: null);
+
+      await tester.tap(_hours());
+      await tester.pump();
+      await tester.enterText(find.byType(TextField), '8');
+      await tester.pump();
+      await tester.tap(find.text('Done'));
+      await tester.pumpAndSettle();
+
+      expect(results.last!.time!.hour, 8);
+    });
+
+    testWidgets('the switch is a toggle for screen readers', (tester) async {
+      final handle = tester.ensureSemantics();
+      await _open(tester);
+
+      SemanticsNode node() =>
+          tester.getSemantics(find.bySemanticsLabel(RegExp('^No time')));
+      expect(node().flagsCollection.isToggled.name, 'isFalse');
+      await tester.tap(find.text('No time'));
+      await tester.pump();
+      expect(node().flagsCollection.isToggled.name, 'isTrue');
+      handle.dispose();
+    });
+  });
+
+  group('announcements', () {
+    final spoken = <String>[];
+    setUp(spoken.clear);
+
+    void listen(WidgetTester tester) {
+      tester.binding.defaultBinaryMessenger
+          .setMockDecodedMessageHandler<dynamic>(
+            SystemChannels.accessibility,
+            (message) async {
+              final data = (message as Map?)?['data'];
+              if (data is Map && data['message'] is String) {
+                spoken.add(data['message'] as String);
+              }
+              return null;
+            },
+          );
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger
+            .setMockDecodedMessageHandler<dynamic>(
+              SystemChannels.accessibility,
+              null,
+            ),
+      );
+    }
+
+    testWidgets('a quick pick, No time and typing each say it once', (
+      tester,
+    ) async {
+      listen(tester);
+      await _open(tester);
+
+      await tester.tap(find.bySemanticsLabel(RegExp('^Morning')));
+      await tester.pump();
+      await tester.tap(find.text('No time'));
+      await tester.pump();
+      await tester.tap(find.text('No time'));
+      await tester.pump();
+
+      expect(spoken, [
+        '09:00',
+        'No time. This item stays untimed.',
+        '09:00',
+      ]);
+    });
+
+    testWidgets('a − / + hold says the result once, on release', (
+      tester,
+    ) async {
+      listen(tester);
+      await _open(tester);
+
+      final gesture = await tester.startGesture(
+        tester.getCenter(find.bySemanticsLabel('One minute later')),
+      );
+      await tester.pump(const Duration(milliseconds: 380));
+      for (var i = 0; i < 5; i++) {
+        await tester.pump(const Duration(milliseconds: 70));
+      }
+      expect(spoken, isEmpty);
+      await gesture.up();
+      await tester.pump();
+
+      expect(spoken.length, 1);
+    });
+
+    testWidgets('a drag says the time once, when released', (tester) async {
+      listen(tester);
+      await _open(tester);
+      final origin = tester.getTopLeft(find.byType(SkyDial));
+
+      final gesture = await tester.startGesture(
+        origin + Offset(SkyGeometry.xOf(360), 60),
+      );
+      await gesture.moveTo(origin + Offset(SkyGeometry.xOf(900), 60));
+      await gesture.moveTo(origin + Offset(SkyGeometry.xOf(1185), 60));
+      expect(spoken, isEmpty);
+      await gesture.up();
+      await tester.pump();
+
+      expect(spoken, ['19:45']);
     });
   });
 }

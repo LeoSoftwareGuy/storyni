@@ -25,6 +25,7 @@ Future<TimePickResult?> showSkyTimePicker(
   required TimePickerUse use,
   TimeOfDay? initial,
   String? itemTitle,
+  @visibleForTesting DateTime Function()? now,
 }) {
   final use24h = MediaQuery.alwaysUse24HourFormatOf(context);
   final reduceMotion = MediaQuery.disableAnimationsOf(context);
@@ -37,6 +38,7 @@ Future<TimePickResult?> showSkyTimePicker(
         initial: initial,
         itemTitle: itemTitle,
         use24h: use24h,
+        now: now,
       ),
     ),
   );

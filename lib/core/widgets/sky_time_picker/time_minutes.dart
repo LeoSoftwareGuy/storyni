@@ -58,3 +58,18 @@ int withMeridiem(int minutes, {required bool pm}) {
   if (!pm && m >= 720) return m - 720;
   return m;
 }
+
+/// The quick pick tiles (spec § 2). [now] has no fixed time: it is the
+/// current minute, exact.
+enum TimeQuickPick {
+  now(null),
+  morning(540),
+  noon(720),
+  evening(1140),
+  night(1320);
+
+  const TimeQuickPick(this.minutes);
+
+  /// Minutes since midnight, or null for [now].
+  final int? minutes;
+}

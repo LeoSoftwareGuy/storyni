@@ -3078,5 +3078,50 @@
   "timePicker_untimedHint": "Drag here or pick a time to set one",
   "@timePicker_untimedHint": {
     "description": "Hint on the dial while the item is untimed."
+  },
+  "timePicker_quickGroup": "Quick picks",
+  "@timePicker_quickGroup": {
+    "description": "Screen-reader label of the quick pick tiles."
+  },
+  "timePicker_quickNow": "Now",
+  "@timePicker_quickNow": {
+    "description": "Quick pick: the current time."
+  },
+  "timePicker_quickMorning": "Morning",
+  "@timePicker_quickMorning": {
+    "description": "Quick pick: 09:00."
+  },
+  "timePicker_quickNoon": "Noon",
+  "@timePicker_quickNoon": {
+    "description": "Quick pick: 12:00."
+  },
+  "timePicker_quickEvening": "Evening",
+  "@timePicker_quickEvening": {
+    "description": "Quick pick: 19:00."
+  },
+  "timePicker_quickNight": "Night",
+  "@timePicker_quickNight": {
+    "description": "Quick pick: 22:00."
+  },
+  "timePicker_noTime": "No time",
+  "@timePicker_noTime": {
+    "description": "Title of the switch that makes a quest untimed."
+  },
+  "timePicker_noTimeSub": "The quest sits in the day without a time",
+  "@timePicker_noTimeSub": {
+    "description": "Sub-line of the No time switch."
+  },
+  "timePicker_announceNoTime": "No time. This item stays untimed.",
+  "@timePicker_announceNoTime": {
+    "description": "Announced when No time is switched on."
+  },
+  "timePicker_announceTime": "{time}",
+  "@timePicker_announceTime": {
+    "description": "Announced when a time is set (the time, in the phone's format).",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
   }
 }
