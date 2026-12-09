@@ -4962,6 +4962,150 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Change dates'**
   String get editDates_change;
+
+  /// The mono label in the time picker sheet for a quest's time.
+  ///
+  /// In en, this message translates to:
+  /// **'Quest time'**
+  String get timePicker_titleQuest;
+
+  /// The mono label in the time picker sheet for a journal note's time.
+  ///
+  /// In en, this message translates to:
+  /// **'Note time'**
+  String get timePicker_titleNote;
+
+  /// The mono label in the time picker sheet for a photo's time.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo time'**
+  String get timePicker_titlePhoto;
+
+  /// Period line under the big time (shown in mono capitals).
+  ///
+  /// In en, this message translates to:
+  /// **'Dawn'**
+  String get timePicker_periodDawn;
+
+  /// Period line under the big time.
+  ///
+  /// In en, this message translates to:
+  /// **'Morning'**
+  String get timePicker_periodMorning;
+
+  /// Period line under the big time.
+  ///
+  /// In en, this message translates to:
+  /// **'Midday'**
+  String get timePicker_periodMidday;
+
+  /// Period line under the big time.
+  ///
+  /// In en, this message translates to:
+  /// **'Afternoon'**
+  String get timePicker_periodAfternoon;
+
+  /// Period line under the big time.
+  ///
+  /// In en, this message translates to:
+  /// **'Golden hour'**
+  String get timePicker_periodGoldenHour;
+
+  /// Period line under the big time.
+  ///
+  /// In en, this message translates to:
+  /// **'Night'**
+  String get timePicker_periodNight;
+
+  /// Period line when the item has no time.
+  ///
+  /// In en, this message translates to:
+  /// **'Untimed'**
+  String get timePicker_untimed;
+
+  /// Period line while the hours are being typed.
+  ///
+  /// In en, this message translates to:
+  /// **'Type the hour'**
+  String get timePicker_typeHour;
+
+  /// Period line while the minutes are being typed.
+  ///
+  /// In en, this message translates to:
+  /// **'Type the minutes'**
+  String get timePicker_typeMinutes;
+
+  /// Shown when a typed hour is clamped on a 24-hour clock.
+  ///
+  /// In en, this message translates to:
+  /// **'Hours go up to 23'**
+  String get timePicker_errorHours24;
+
+  /// Shown when a typed hour is clamped on a 12-hour clock.
+  ///
+  /// In en, this message translates to:
+  /// **'Hours go from 1 to 12'**
+  String get timePicker_errorHours12;
+
+  /// Shown when typed minutes are clamped.
+  ///
+  /// In en, this message translates to:
+  /// **'Minutes go up to 59'**
+  String get timePicker_errorMinutes;
+
+  /// Screen-reader label of the hours button.
+  ///
+  /// In en, this message translates to:
+  /// **'Hours, {value}. Double-tap to type.'**
+  String timePicker_hoursLabel(String value);
+
+  /// Screen-reader label of the minutes button.
+  ///
+  /// In en, this message translates to:
+  /// **'Minutes, {value}. Double-tap to type.'**
+  String timePicker_minutesLabel(String value);
+
+  /// Screen-reader label of the hours button while untimed.
+  ///
+  /// In en, this message translates to:
+  /// **'Hours, not set. Double-tap to type.'**
+  String get timePicker_hoursNotSet;
+
+  /// Screen-reader label of the minutes button while untimed.
+  ///
+  /// In en, this message translates to:
+  /// **'Minutes, not set. Double-tap to type.'**
+  String get timePicker_minutesNotSet;
+
+  /// Label of the hours text field while typing.
+  ///
+  /// In en, this message translates to:
+  /// **'Hours'**
+  String get timePicker_hoursField;
+
+  /// Label of the minutes text field while typing.
+  ///
+  /// In en, this message translates to:
+  /// **'Minutes'**
+  String get timePicker_minutesField;
+
+  /// Screen-reader label of the − button.
+  ///
+  /// In en, this message translates to:
+  /// **'One minute earlier'**
+  String get timePicker_earlier;
+
+  /// Screen-reader label of the + button.
+  ///
+  /// In en, this message translates to:
+  /// **'One minute later'**
+  String get timePicker_later;
+
+  /// Screen-reader label of the AM / PM pair.
+  ///
+  /// In en, this message translates to:
+  /// **'AM or PM'**
+  String get timePicker_meridiemGroup;
 }
 
 class _AppLocalizationsDelegate

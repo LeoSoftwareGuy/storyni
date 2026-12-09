@@ -3261,5 +3261,111 @@
   "editDates_change": "Изменить даты",
   "@editDates_change": {
     "x-review": "pending"
+  },
+  "timePicker_titleQuest": "Время квеста",
+  "@timePicker_titleQuest": {
+    "x-review": "pending"
+  },
+  "timePicker_titleNote": "Время заметки",
+  "@timePicker_titleNote": {
+    "x-review": "pending"
+  },
+  "timePicker_titlePhoto": "Время фото",
+  "@timePicker_titlePhoto": {
+    "x-review": "pending"
+  },
+  "timePicker_periodDawn": "Рассвет",
+  "@timePicker_periodDawn": {
+    "x-review": "pending"
+  },
+  "timePicker_periodMorning": "Утро",
+  "@timePicker_periodMorning": {
+    "x-review": "pending"
+  },
+  "timePicker_periodMidday": "Полдень",
+  "@timePicker_periodMidday": {
+    "x-review": "pending"
+  },
+  "timePicker_periodAfternoon": "День",
+  "@timePicker_periodAfternoon": {
+    "x-review": "pending"
+  },
+  "timePicker_periodGoldenHour": "Золотой час",
+  "@timePicker_periodGoldenHour": {
+    "x-review": "pending"
+  },
+  "timePicker_periodNight": "Ночь",
+  "@timePicker_periodNight": {
+    "x-review": "pending"
+  },
+  "timePicker_untimed": "Без времени",
+  "@timePicker_untimed": {
+    "x-review": "pending"
+  },
+  "timePicker_typeHour": "Введите часы",
+  "@timePicker_typeHour": {
+    "x-review": "pending"
+  },
+  "timePicker_typeMinutes": "Введите минуты",
+  "@timePicker_typeMinutes": {
+    "x-review": "pending"
+  },
+  "timePicker_errorHours24": "Часы — до 23",
+  "@timePicker_errorHours24": {
+    "x-review": "pending"
+  },
+  "timePicker_errorHours12": "Часы — от 1 до 12",
+  "@timePicker_errorHours12": {
+    "x-review": "pending"
+  },
+  "timePicker_errorMinutes": "Минуты — до 59",
+  "@timePicker_errorMinutes": {
+    "x-review": "pending"
+  },
+  "timePicker_hoursLabel": "Часы, {value}. Нажмите дважды, чтобы ввести.",
+  "@timePicker_hoursLabel": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    },
+    "x-review": "pending"
+  },
+  "timePicker_minutesLabel": "Минуты, {value}. Нажмите дважды, чтобы ввести.",
+  "@timePicker_minutesLabel": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    },
+    "x-review": "pending"
+  },
+  "timePicker_hoursNotSet": "Часы не заданы. Нажмите дважды, чтобы ввести.",
+  "@timePicker_hoursNotSet": {
+    "x-review": "pending"
+  },
+  "timePicker_minutesNotSet": "Минуты не заданы. Нажмите дважды, чтобы ввести.",
+  "@timePicker_minutesNotSet": {
+    "x-review": "pending"
+  },
+  "timePicker_hoursField": "Часы",
+  "@timePicker_hoursField": {
+    "x-review": "pending"
+  },
+  "timePicker_minutesField": "Минуты",
+  "@timePicker_minutesField": {
+    "x-review": "pending"
+  },
+  "timePicker_earlier": "На минуту раньше",
+  "@timePicker_earlier": {
+    "x-review": "pending"
+  },
+  "timePicker_later": "На минуту позже",
+  "@timePicker_later": {
+    "x-review": "pending"
+  },
+  "timePicker_meridiemGroup": "AM или PM",
+  "@timePicker_meridiemGroup": {
+    "x-review": "pending"
   }
 }

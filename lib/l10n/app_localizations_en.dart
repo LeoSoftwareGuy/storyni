@@ -3347,4 +3347,81 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get editDates_change => 'Change dates';
+
+  @override
+  String get timePicker_titleQuest => 'Quest time';
+
+  @override
+  String get timePicker_titleNote => 'Note time';
+
+  @override
+  String get timePicker_titlePhoto => 'Photo time';
+
+  @override
+  String get timePicker_periodDawn => 'Dawn';
+
+  @override
+  String get timePicker_periodMorning => 'Morning';
+
+  @override
+  String get timePicker_periodMidday => 'Midday';
+
+  @override
+  String get timePicker_periodAfternoon => 'Afternoon';
+
+  @override
+  String get timePicker_periodGoldenHour => 'Golden hour';
+
+  @override
+  String get timePicker_periodNight => 'Night';
+
+  @override
+  String get timePicker_untimed => 'Untimed';
+
+  @override
+  String get timePicker_typeHour => 'Type the hour';
+
+  @override
+  String get timePicker_typeMinutes => 'Type the minutes';
+
+  @override
+  String get timePicker_errorHours24 => 'Hours go up to 23';
+
+  @override
+  String get timePicker_errorHours12 => 'Hours go from 1 to 12';
+
+  @override
+  String get timePicker_errorMinutes => 'Minutes go up to 59';
+
+  @override
+  String timePicker_hoursLabel(String value) {
+    return 'Hours, $value. Double-tap to type.';
+  }
+
+  @override
+  String timePicker_minutesLabel(String value) {
+    return 'Minutes, $value. Double-tap to type.';
+  }
+
+  @override
+  String get timePicker_hoursNotSet => 'Hours, not set. Double-tap to type.';
+
+  @override
+  String get timePicker_minutesNotSet =>
+      'Minutes, not set. Double-tap to type.';
+
+  @override
+  String get timePicker_hoursField => 'Hours';
+
+  @override
+  String get timePicker_minutesField => 'Minutes';
+
+  @override
+  String get timePicker_earlier => 'One minute earlier';
+
+  @override
+  String get timePicker_later => 'One minute later';
+
+  @override
+  String get timePicker_meridiemGroup => 'AM or PM';
 }
