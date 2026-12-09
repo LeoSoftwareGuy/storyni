@@ -11,6 +11,7 @@ import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/adaptive_button_pair.dart';
 import '../../../../core/widgets/bottom_sheet_chrome.dart';
 import '../../../../core/widgets/show_error_snackbar.dart';
+import '../../../../core/widgets/sky_time_picker/sky_time_picker.dart';
 import '../../../trip/presentation/widgets/create_memory_field.dart';
 import '../../domain/entities/quest_entity.dart';
 import '../mutations/quest_mutations.dart';
@@ -80,11 +81,15 @@ class _AddEditQuestSheetState extends ConsumerState<AddEditQuestSheet> {
   }
 
   Future<void> _pickTime() async {
-    final picked = await showTimePicker(
-      context: context,
-      initialTime: _time ?? TimeOfDay.now(),
+    final title = _title.text.trim();
+    final result = await showSkyTimePicker(
+      context,
+      use: TimePickerUse.quest,
+      initial: _time ?? TimeOfDay.now(),
+      itemTitle: title.isEmpty ? null : title,
     );
-    if (picked != null) setState(() => _time = picked);
+    // Null = Cancel; a result without a time = "No time".
+    if (result != null && mounted) setState(() => _time = result.time);
   }
 
   Future<void> _save() async {

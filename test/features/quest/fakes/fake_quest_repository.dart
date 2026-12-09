@@ -18,6 +18,7 @@ class FakeQuestRepository implements QuestRepository {
   var deleteQuestCallCount = 0;
   var toggleCallCount = 0;
   int? lastAddPosition;
+  Duration? lastAddTime;
 
   @override
   Future<Either<Failure, List<QuestEntity>>> getQuestsForTrip(
@@ -38,6 +39,7 @@ class FakeQuestRepository implements QuestRepository {
   }) async {
     addQuestCallCount++;
     lastAddPosition = position;
+    lastAddTime = time;
     return addQuestResult ??
         Right(
           buildQuestEntity(
