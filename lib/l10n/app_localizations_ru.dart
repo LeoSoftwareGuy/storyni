@@ -3422,4 +3422,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get createMemory_stepVibes => 'Настроение';
+
+  @override
+  String get createMemory_toastCreated => '✦ +10 звёзд · воспоминание создано';
 }

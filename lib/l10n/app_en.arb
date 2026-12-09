@@ -2936,5 +2936,9 @@
   "createMemory_stepName": "Name",
   "createMemory_stepWhere": "Where",
   "createMemory_stepDates": "Dates",
-  "createMemory_stepVibes": "Vibes"
+  "createMemory_stepVibes": "Vibes",
+  "createMemory_toastCreated": "✦ +10 stars · memory created",
+  "@createMemory_toastCreated": {
+    "description": "The star toast when a memory is created; 10 matches the award."
+  }
 }
