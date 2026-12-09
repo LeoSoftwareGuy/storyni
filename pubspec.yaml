@@ -226,5 +226,6 @@ flutter:
     - assets/images/covers/
     - assets/images/trip/
     - assets/images/create/
+    - assets/images/time_picker/
     - assets/images/journal/
     - assets/images/journal/balloons/
