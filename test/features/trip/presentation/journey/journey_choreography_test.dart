@@ -229,6 +229,109 @@ void main() {
     });
   });
 
+  group('cancel', () {
+    testWidgets('lifts Home out of its sink and brings the balloon back', (
+      tester,
+    ) async {
+      final (choreography, _, _) = await _pump(tester);
+      choreography.startTakeoff(reduced: false);
+      choreography.skip();
+      await tester.pump();
+      expect(choreography.homeSink, 1);
+
+      choreography.cancelJourney();
+      await tester.pump();
+      expect(choreography.phase, JourneyPhase.cancel);
+      await tester.pump(const Duration(milliseconds: 150));
+      expect(choreography.homeSink, inExclusiveRange(0, 1));
+      expect(choreography.buttonOpacity, inExclusiveRange(.22, 1));
+
+      await tester.pump(const Duration(milliseconds: 250));
+      expect(choreography.phase, JourneyPhase.idle);
+      expect(choreography.homeSink, 0);
+      expect(choreography.buttonOpacity, 1);
+    });
+
+    testWidgets('mid take-off: the flying balloon goes, Home rises', (
+      tester,
+    ) async {
+      final (choreography, _, _) = await _pump(tester);
+      choreography.startTakeoff(reduced: false);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+
+      choreography.cancelJourney();
+      await tester.pump();
+      expect(find.byType(JourneyBalloonLayer), findsNothing);
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(choreography.phase, JourneyPhase.idle);
+      expect(choreography.homeSink, 0);
+    });
+
+    testWidgets('reduced motion: back to idle at once', (tester) async {
+      final (choreography, _, _) = await _pump(tester);
+      choreography.startTakeoff(reduced: true);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 210));
+
+      choreography.cancelJourney();
+      expect(choreography.phase, JourneyPhase.idle);
+      expect(choreography.buttonOpacity, 1);
+    });
+
+    testWidgets('does nothing during the finish', (tester) async {
+      final (choreography, _, _) = await _pump(tester);
+      choreography.startTakeoff(reduced: false);
+      choreography.skip();
+      await tester.pump();
+      unawaited(choreography.startFinish());
+      await tester.pump();
+
+      choreography.cancelJourney();
+      expect(choreography.phase, JourneyPhase.finish);
+      await tester.pump(const Duration(seconds: 3));
+    });
+
+    testWidgets('leaving the journey screen by back lifts Home', (
+      tester,
+    ) async {
+      setScreenSize(tester, width: 402, height: 874);
+      final choreography = JourneyChoreography(whoosh: FakeWhoosh());
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            journeyChoreographyProvider.overrideWithValue(choreography),
+          ],
+          child: localizedApp(
+            locale: const Locale('en'),
+            home: JourneyTestHost(choreography, log: []),
+          ),
+        ),
+      );
+      final navigator = tester.state<NavigatorState>(find.byType(Navigator));
+      unawaited(
+        navigator.push(
+          MaterialPageRoute<void>(builder: (_) => const CreateMemoryPage()),
+        ),
+      );
+      choreography.startTakeoff(reduced: false);
+      await tester.pump();
+      // The sky keeps drifting, so time is pumped, not settled.
+      await tester.pump(const Duration(milliseconds: 1100));
+      expect(choreography.phase, JourneyPhase.journey);
+
+      await tester.binding.handlePopRoute();
+      await tester.pump();
+      expect(choreography.phase, JourneyPhase.cancel);
+      await tester.pump(const Duration(milliseconds: 600));
+      await tester.pump(const Duration(milliseconds: 400));
+
+      expect(find.byType(CreateMemoryPage), findsNothing);
+      expect(choreography.phase, JourneyPhase.idle);
+      expect(choreography.homeSink, 0);
+    });
+  });
+
   group('the balloon button', () {
     testWidgets('squishes to .88 as the balloon leaves and again as it is '
         'caught', (tester) async {

@@ -42,6 +42,12 @@ abstract final class JourneyTimeline {
   /// The footer follows 60 ms later.
   static const takeoffFooter = Interval(.76, 1, curve: rise);
 
+  // --- Cancel: 350 ms ----------------------------------------------------
+  /// Leaving the journey without creating (✕, back): Home rises from its
+  /// sink and the button's balloon comes back, alongside the page's pop.
+  static const cancelDuration = Duration(milliseconds: 350);
+  static const cancelRise = Curves.easeOutCubic;
+
   // --- Finish: 2320 ms ---------------------------------------------------
   static const finishDuration = Duration(milliseconds: 2320);
   static const reducedFinish = Duration(milliseconds: 400);
