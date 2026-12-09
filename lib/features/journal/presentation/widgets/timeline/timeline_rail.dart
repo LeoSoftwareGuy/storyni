@@ -39,7 +39,8 @@ class TimelineRailRow extends StatelessWidget {
     super.key,
   });
 
-  /// The clock time, or "LATER" for something added after the day.
+  /// The clock time, "LATER" for a note written after the day, or "ADDED
+  /// LATER".
   final String label;
   final bool isNote;
   final bool dictated;
@@ -68,10 +69,9 @@ class TimelineRailRow extends StatelessWidget {
                         softWrap: false,
                         overflow: TextOverflow.fade,
                         textAlign: TextAlign.right,
+                        // One colour for every label, photo or note (#533).
                         style: AppTypography.timelineTime.copyWith(
-                          color: isNote
-                              ? AppColors.primaryLight
-                              : AppColors.textMuted,
+                          color: AppColors.primaryLight,
                         ),
                       ),
                       if (dictated)
@@ -121,7 +121,7 @@ class TimelineRailRow extends StatelessWidget {
   }
 }
 
-/// "AFTER MIDNIGHT · FRI 24 OCT" / "LATER": a mono label across the
+/// "AFTER MIDNIGHT · FRI 24 OCT": a mono label across the
 /// timeline with a hairline after it.
 class TimelineDivider extends StatelessWidget {
   const TimelineDivider({required this.label, super.key});

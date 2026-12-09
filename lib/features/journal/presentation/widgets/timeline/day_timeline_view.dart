@@ -12,8 +12,7 @@ import 'timeline_photo_group.dart';
 import 'timeline_rail.dart';
 
 /// A day's "One timeline" (#401, docs/design/journal-notes/ §2–4): photos
-/// and notes on one rail, oldest first, with the AFTER MIDNIGHT and LATER
-/// dividers. [freshNoteId] is the note just saved: it slides in (a
+/// and notes on one rail, oldest first, with the AFTER MIDNIGHT divider. [freshNoteId] is the note just saved: it slides in (a
 /// crossfade under reduced motion), wears the JUST NOW chip, and gets
 /// [freshNoteKey] so the page can scroll to it.
 class DayTimelineView extends StatelessWidget {
@@ -79,7 +78,9 @@ class DayTimelineView extends StatelessWidget {
           L10nDates.weekdayDayMonth(locale).format(date),
         ),
       ),
-      TimelineLater() => TimelineDivider(label: l10n.timeline_later),
+      // Things added after the day sit at the end, each with its own rail
+      // label: no LATER divider (#533).
+      TimelineLater() => const SizedBox.shrink(),
       TimelinePhotoRow(:final photos, :final isLater) => TimelineRailRow(
         key: ValueKey('timeline-photo-row-${photos.first.id}'),
         // Not taken on this day (#483): no date or time, as a backfilled

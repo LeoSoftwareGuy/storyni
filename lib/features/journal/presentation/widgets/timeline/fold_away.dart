@@ -5,11 +5,20 @@ import '../../../../../core/theme/app_motion.dart';
 /// A deleted note leaving (#407, spec §7): it fades (250ms) while its
 /// height folds to 0 (340ms), so the cards below move up. Under reduced
 /// motion, a 200ms fade. The page removes the note once this is done.
+/// A photo in a sideways row folds its width instead (#533).
 class FoldAway extends StatefulWidget {
-  const FoldAway({required this.isLeaving, required this.child, super.key});
+  const FoldAway({
+    required this.isLeaving,
+    required this.child,
+    this.axis = Axis.vertical,
+    super.key,
+  });
 
   final bool isLeaving;
   final Widget child;
+
+  /// The direction that folds to 0.
+  final Axis axis;
 
   /// How long the page waits before removing the note.
   static Duration durationFor(BuildContext context) =>
@@ -84,11 +93,17 @@ class _FoldAwayState extends State<FoldAway>
         child: _reducedMotion
             ? child
             : ClipRect(
-                child: Align(
-                  alignment: Alignment.topCenter,
-                  heightFactor: 1 - _fold.value,
-                  child: child,
-                ),
+                child: widget.axis == Axis.vertical
+                    ? Align(
+                        alignment: Alignment.topCenter,
+                        heightFactor: 1 - _fold.value,
+                        child: child,
+                      )
+                    : Align(
+                        alignment: Alignment.centerLeft,
+                        widthFactor: 1 - _fold.value,
+                        child: child,
+                      ),
               ),
       ),
       child: widget.child,

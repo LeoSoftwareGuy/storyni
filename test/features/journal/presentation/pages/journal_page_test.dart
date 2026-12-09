@@ -573,35 +573,44 @@ void main() {
     expect(find.textContaining('2 photos'), findsOneWidget);
   });
 
-  testWidgets('a group of 5 photos shows 3 and "+2" opens the rest', (
-    tester,
-  ) async {
-    final tripRepo = FakeTripRepository()
-      ..tripCardResult = Right(
-        buildTripCard(id: 't1', startDate: _today, endDate: _today),
-      );
-    final photoRepo = FakePhotoRepository()
-      ..photosResult = Right([
-        for (var i = 0; i < 5; i++)
-          buildPhotoEntity(id: 'p$i', dayDate: _today),
-      ]);
-    await _pump(
+  testWidgets(
+    'a group of 5 photos: same-size tiles that scroll sideways (#533)',
+    (
       tester,
-      tripRepo: tripRepo,
-      photoRepo: photoRepo,
-      noteRepo: FakeJournalNoteRepository(),
-    );
-    await tester.pumpAndSettle();
+    ) async {
+      final tripRepo = FakeTripRepository()
+        ..tripCardResult = Right(
+          buildTripCard(id: 't1', startDate: _today, endDate: _today),
+        );
+      final photoRepo = FakePhotoRepository()
+        ..photosResult = Right([
+          for (var i = 0; i < 5; i++)
+            buildPhotoEntity(id: 'p$i', dayDate: _today),
+        ]);
+      await _pump(
+        tester,
+        tripRepo: tripRepo,
+        photoRepo: photoRepo,
+        noteRepo: FakeJournalNoteRepository(),
+      );
+      await tester.pumpAndSettle();
 
-    expect(find.text('+2'), findsOneWidget);
-    expect(find.byKey(const Key('timeline-photo-p4')), findsNothing);
-    await tester.tap(find.byKey(const Key('timeline-photos-more')));
-    await tester.pumpAndSettle();
-    expect(find.byKey(const Key('timeline-photo-p4')), findsOneWidget);
-    await tester.tap(find.byKey(const Key('timeline-photos-less')));
-    await tester.pumpAndSettle();
-    expect(find.text('+2'), findsOneWidget);
-  });
+      // Every tile the same size (#533); the rest scroll to the right.
+      expect(find.text('+2'), findsNothing);
+      final first = tester.getSize(find.byKey(const Key('timeline-photo-p0')));
+      final strip = find.byKey(const Key('timeline-photo-strip'));
+      expect(strip, findsOneWidget);
+      await tester.dragUntilVisible(
+        find.byKey(const Key('timeline-photo-p4')),
+        strip,
+        const Offset(-200, 0),
+      );
+      expect(
+        tester.getSize(find.byKey(const Key('timeline-photo-p4'))),
+        first,
+      );
+    },
+  );
 
   testWidgets(
     'tapping a photo opens the day-scoped viewer at that index (#117)',
@@ -1283,7 +1292,8 @@ void main() {
     ) async {
       await pumpDay(tester);
 
-      expect(find.text('LATER'), findsOneWidget);
+      // No LATER divider (#533): the row's own rail label says it.
+      expect(find.text('LATER'), findsNothing);
       expect(find.text('ADDED LATER'), findsOneWidget);
       expect(find.text('3:00 PM'), findsNothing);
       final later = tester.getTopLeft(find.text('ADDED LATER')).dy;
