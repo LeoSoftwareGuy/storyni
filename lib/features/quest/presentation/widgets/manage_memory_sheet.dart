@@ -22,7 +22,7 @@ import '../../../trip/domain/entities/trip_card_entity.dart';
 import '../../../trip/domain/entities/trip_place.dart';
 import '../../../trip/presentation/mutations/trip_mutations.dart';
 import '../../../trip/presentation/widgets/cover_options.dart';
-import '../../../trip/presentation/widgets/cover_picker.dart';
+import '../../../trip/presentation/widgets/cover_thumbnail_strip.dart';
 import '../../../trip/presentation/widgets/create_memory_field.dart';
 import '../../../trip/presentation/widgets/place_suggest_field.dart';
 import '../../../trip/presentation/widgets/vibe_label.dart';
