@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+import 'package:traviato/features/trip/presentation/widgets/create/edit_dates_sheet.dart';
 import 'package:traviato/features/trip/presentation/widgets/create/range_calendar.dart';
 import 'package:traviato/core/config/router/route_constants.dart';
 import 'package:traviato/core/theme/app_theme.dart';
@@ -412,47 +413,46 @@ void main() {
         WidgetTester tester,
         FakeTripRepository tripRepo, {
         String day = '24',
+        bool save = true,
       }) async {
         final questRepo = FakeQuestRepository()..questsResult = const Right([]);
         await _pump(tester, tripRepo: tripRepo, questRepo: questRepo);
         await tester.pumpAndSettle();
         await tester.tap(find.byKey(const Key('plan-manage-action')));
         await tester.pumpAndSettle();
-        await pickStart(tester, day: day);
+        await pickStart(tester, day: day, save: save);
       }
 
       testWidgets(
-        'tapping a date opens the picker instead of shifting it, and nothing '
-        'saves until Save dates',
+        'picking dates in the sheet saves nothing until its Save',
         (tester) async {
           final tripRepo = tripRepoFor22nd();
-          await openManageAndPickStart(tester, tripRepo);
+          await openManageAndPickStart(tester, tripRepo, save: false);
 
           expect(tripRepo.setTripDatesCallCount, 0);
           expect(tripRepo.previewTripDatesCallCount, 0);
           expect(find.text('Aug 24 – Aug 26, 2026'), findsOneWidget);
-          expect(find.text('Save dates'), findsOneWidget);
+          expect(find.text('Save dates'), findsNothing); // no second step
         },
       );
 
-      testWidgets('with nothing outside the new range it saves straight away', (
-        tester,
-      ) async {
-        final tripRepo = tripRepoFor22nd();
-        await openManageAndPickStart(tester, tripRepo);
+      testWidgets(
+        'with nothing outside the new range Save saves and closes the sheet',
+        (tester) async {
+          final tripRepo = tripRepoFor22nd();
+          await openManageAndPickStart(tester, tripRepo);
 
-        await tapButton(tester, 'Save dates');
-
-        expect(tripRepo.previewTripDatesCallCount, 1);
-        expect(tripRepo.setTripDatesCallCount, 1);
-        expect(tripRepo.lastSetStartDate, DateTime(2026, 8, 24));
-        expect(tripRepo.lastSetEndDate, DateTime(2026, 8, 26));
-        expect(find.text('Save dates'), findsNothing); // saved, not dirty
-      });
+          expect(tripRepo.previewTripDatesCallCount, 1);
+          expect(tripRepo.setTripDatesCallCount, 1);
+          expect(tripRepo.lastSetStartDate, DateTime(2026, 8, 24));
+          expect(tripRepo.lastSetEndDate, DateTime(2026, 8, 26));
+          expect(find.byType(EditDatesSheet), findsNothing);
+        },
+      );
 
       testWidgets(
-        'content outside the range arms a two-step warning with the counts; '
-        'only the second tap saves',
+        'content outside the range arms "Delete and save" in the sheet with '
+        'the counts; only the second tap saves',
         (tester) async {
           final tripRepo = tripRepoFor22nd()
             ..previewTripDatesResult = const Right(
@@ -465,9 +465,8 @@ void main() {
             );
           await openManageAndPickStart(tester, tripRepo);
 
-          await tapButton(tester, 'Save dates');
-
           expect(tripRepo.setTripDatesCallCount, 0);
+          expect(find.byType(EditDatesSheet), findsOneWidget);
           expect(
             find.text(
               'Outside 24 Aug 2026 – 26 Aug 2026: 6 notes, 23 photos, '
@@ -476,10 +475,12 @@ void main() {
             findsOneWidget,
           );
 
-          await tapButton(tester, 'Delete and save');
+          await tester.tap(find.byKey(const Key('edit-dates-delete-and-save')));
+          await tester.pumpAndSettle();
 
           expect(tripRepo.previewTripDatesCallCount, 1); // not re-asked
           expect(tripRepo.setTripDatesCallCount, 1);
+          expect(find.byType(EditDatesSheet), findsNothing);
         },
       );
 
@@ -496,13 +497,17 @@ void main() {
             ),
           );
         await openManageAndPickStart(tester, tripRepo);
-        await tapButton(tester, 'Save dates');
         expect(find.text('Delete and save'), findsOneWidget);
 
-        await pickStart(tester, day: '23');
+        await pickStart(
+          tester,
+          day: '9',
+          endDay: '10',
+          open: false,
+          save: false,
+        );
 
         expect(find.text('Delete and save'), findsNothing);
-        expect(find.text('Save dates'), findsOneWidget);
         expect(tripRepo.setTripDatesCallCount, 0);
       });
     });
@@ -637,14 +642,19 @@ void main() {
 }
 
 /// Opens the Manage sheet's dates card and picks [day]…[endDay] in the
-/// month shown (tap, tap), then Save (#271, #514).
+/// month shown (tap, tap); with [save], taps the sheet's Save too
+/// (#271, #514).
 Future<void> pickStart(
   WidgetTester tester, {
   required String day,
   String endDay = '26',
+  bool open = true,
+  bool save = true,
 }) async {
-  await tester.tap(find.byKey(const Key('manage-dates-card')));
-  await tester.pumpAndSettle();
+  if (open) {
+    await tester.tap(find.byKey(const Key('manage-dates-card')));
+    await tester.pumpAndSettle();
+  }
   final calendar = find.byType(RangeCalendar);
   await tester.tap(
     find.descendant(of: calendar, matching: find.text(day)).first,
@@ -654,8 +664,10 @@ Future<void> pickStart(
     find.descendant(of: calendar, matching: find.text(endDay)).first,
   );
   await tester.pump();
-  await tester.tap(find.byKey(const Key('edit-dates-save')));
-  await tester.pumpAndSettle();
+  if (save) {
+    await tester.tap(find.byKey(const Key('edit-dates-save')));
+    await tester.pumpAndSettle();
+  }
 }
 
 Future<void> tapButton(WidgetTester tester, String label) async {

@@ -90,6 +90,7 @@ Future<void> _open(
   await tester.pumpAndSettle();
 }
 
+/// Opens the dates card, picks [day]…26 and taps the sheet's Save.
 Future<void> _pickStart(WidgetTester tester, String day) async {
   await tester.tap(find.byKey(const Key('manage-dates-card')));
   await tester.pumpAndSettle();
@@ -138,7 +139,6 @@ void main() {
       );
 
       await _pickStart(tester, '24');
-      await _tap(tester, find.widgetWithText(ElevatedButton, 'Save dates'));
 
       expect(
         find.text(
@@ -149,10 +149,10 @@ void main() {
       );
       expect(tripRepo.previewTripDatesCallCount, 0);
       expect(tripRepo.setTripDatesCallCount, 0);
-      final save = tester.widget<ElevatedButton>(
-        find.widgetWithText(ElevatedButton, 'Save dates'),
+      final save = tester.widget<TextButton>(
+        find.byKey(const Key('edit-dates-save')),
       );
-      expect(save.onPressed, isNull);
+      expect(save.onPressed, isNull); // until the dates change
     });
 
     testWidgets('dates that keep everything inside save', (tester) async {
@@ -164,7 +164,6 @@ void main() {
       );
 
       await _pickStart(tester, '24');
-      await _tap(tester, find.widgetWithText(ElevatedButton, 'Save dates'));
 
       expect(find.byKey(const Key('manage-dates-blocked')), findsNothing);
       expect(tripRepo.setTripDatesCallCount, 1);
