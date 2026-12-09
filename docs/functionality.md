@@ -186,8 +186,12 @@ set. Mockup copy showing other numbers is adjusted at implementation.
   polaroid with its time and caption (else its place). A photo note keeps
   its own time on the timeline, with an "On photo" chip; the photo gets ✎.
 - **One timeline** (#401): the day is one rail of photos and notes by time
-  (photos ≤ 20 min apart share a row: 1 / 2 / 3 + "+N"), an AFTER MIDNIGHT
-  divider, and a LATER section for things added after the day was over.
+  (photos ≤ 20 min apart share a row), an AFTER MIDNIGHT divider, and things
+  added after the day was over at the end — no LATER divider since #533,
+  each row's rail label says it. **Every photo tile is one size** (#533):
+  half the row wide, 150 high — two fill a row, three or more scroll to the
+  right (no "+N"). Every rail label — times, LATER, ADDED LATER — is one
+  colour, photo or note.
   Notes fold at 4 lines ("more" / "less"); long-press → Edit / Delete (with
   a confirm), or on iOS swipe left → Delete. A saved note's slot opens and
   the card drops in with one orange glow; a deleted one folds away (#407;
