@@ -3167,4 +3167,175 @@ class AppLocalizationsEn extends AppLocalizations {
   String fieldNotes_signatureNoName(String month) {
     return 'Storyni · $month';
   }
+
+  @override
+  String createMemory_stepOf(int step, int total) {
+    return 'Step $step of $total';
+  }
+
+  @override
+  String get createMemory_eyebrowCover => '1 · Cover · optional — you can skip';
+
+  @override
+  String get createMemory_eyebrowName => '2 · Name · required';
+
+  @override
+  String get createMemory_eyebrowWhere => '3 · Where · optional — you can skip';
+
+  @override
+  String get createMemory_eyebrowDates => '4 · Dates · required';
+
+  @override
+  String get createMemory_eyebrowVibes => '5 · Vibes · optional';
+
+  @override
+  String get createMemory_coverTitle => 'Pick a cover';
+
+  @override
+  String get createMemory_coverSub =>
+      'Skip it and we\'ll choose one that suits the vibe.';
+
+  @override
+  String get createMemory_nameError =>
+      'Give it a name — a working title is fine.';
+
+  @override
+  String get createMemory_whereTitle => 'Where did it happen?';
+
+  @override
+  String get createMemory_whereSub =>
+      'A town, a venue, a trail — whatever you\'ll want to remember.';
+
+  @override
+  String get createMemory_datesTitle => 'When was it?';
+
+  @override
+  String get createMemory_vibesTitle => 'What was the vibe?';
+
+  @override
+  String get createMemory_vibesSub =>
+      'Pick up to three. They shape the cover and the film.';
+
+  @override
+  String get createMemory_next => 'Next →';
+
+  @override
+  String get createMemory_skip => 'Skip this step';
+
+  @override
+  String get createMemory_datesLabel => 'Dates';
+
+  @override
+  String createMemory_daysCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get createMemory_datesEmpty => 'Pick the days';
+
+  @override
+  String get createMemory_hintEmpty =>
+      'Press and drag across the days — or tap the first and the last.';
+
+  @override
+  String createMemory_hintFirstDay(String date) {
+    return 'Now tap the last day — or $date again for one day';
+  }
+
+  @override
+  String get createMemory_hintSwapped => '↺ Swapped so it reads forward';
+
+  @override
+  String get createMemory_errorDatesEmpty => 'Pick the days it happened.';
+
+  @override
+  String createMemory_errorDatesOnlyStart(String date) {
+    return 'Tap the last day — or $date again for a one-day memory.';
+  }
+
+  @override
+  String get createMemory_quickToday => 'Today';
+
+  @override
+  String get createMemory_quickWeekend => 'This weekend';
+
+  @override
+  String get createMemory_quickWeek => '1 week';
+
+  @override
+  String get createMemory_quickTwoWeeks => '2 weeks';
+
+  @override
+  String get createMemory_quickMonth => '1 month';
+
+  @override
+  String get createMemory_dayToday => ', today';
+
+  @override
+  String get createMemory_dayRangeStart => ', range start';
+
+  @override
+  String get createMemory_dayRangeEnd => ', range end';
+
+  @override
+  String get createMemory_dayInRange => ', in range';
+
+  @override
+  String get createMemory_daySelectedOne => ', selected, one day';
+
+  @override
+  String get createMemory_dayFirstPicked => ', first day picked';
+
+  @override
+  String get createMemory_actionStartEarlier => 'Move start one day earlier';
+
+  @override
+  String get createMemory_actionStartLater => 'Move start one day later';
+
+  @override
+  String get createMemory_actionEndEarlier => 'Move end one day earlier';
+
+  @override
+  String get createMemory_actionEndLater => 'Move end one day later';
+
+  @override
+  String createMemory_announceFirstDay(String date) {
+    return 'First day $date. Now pick the last day.';
+  }
+
+  @override
+  String createMemory_announceRange(String range, String days) {
+    return 'Dates $range, $days';
+  }
+
+  @override
+  String createMemory_announceStep(int step, int total, String name) {
+    return 'Step $step of $total, $name';
+  }
+
+  @override
+  String createMemory_announceOptional(String step) {
+    return '$step, optional';
+  }
+
+  @override
+  String get createMemory_stepCover => 'Cover';
+
+  @override
+  String get createMemory_stepName => 'Name';
+
+  @override
+  String get createMemory_stepWhere => 'Where';
+
+  @override
+  String get createMemory_stepDates => 'Dates';
+
+  @override
+  String get createMemory_stepVibes => 'Vibes';
 }

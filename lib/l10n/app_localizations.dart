@@ -4656,6 +4656,294 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Storyni · {month}'**
   String fieldNotes_signatureNoName(String month);
+
+  /// Mono progress label, uppercased in code.
+  ///
+  /// In en, this message translates to:
+  /// **'Step {step} of {total}'**
+  String createMemory_stepOf(int step, int total);
+
+  /// Mono eyebrow, uppercased in code.
+  ///
+  /// In en, this message translates to:
+  /// **'1 · Cover · optional — you can skip'**
+  String get createMemory_eyebrowCover;
+
+  /// Mono eyebrow, uppercased in code.
+  ///
+  /// In en, this message translates to:
+  /// **'2 · Name · required'**
+  String get createMemory_eyebrowName;
+
+  /// Mono eyebrow, uppercased in code.
+  ///
+  /// In en, this message translates to:
+  /// **'3 · Where · optional — you can skip'**
+  String get createMemory_eyebrowWhere;
+
+  /// Mono eyebrow, uppercased in code.
+  ///
+  /// In en, this message translates to:
+  /// **'4 · Dates · required'**
+  String get createMemory_eyebrowDates;
+
+  /// Mono eyebrow, uppercased in code.
+  ///
+  /// In en, this message translates to:
+  /// **'5 · Vibes · optional'**
+  String get createMemory_eyebrowVibes;
+
+  /// No description provided for @createMemory_coverTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a cover'**
+  String get createMemory_coverTitle;
+
+  /// No description provided for @createMemory_coverSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip it and we\'ll choose one that suits the vibe.'**
+  String get createMemory_coverSub;
+
+  /// No description provided for @createMemory_nameError.
+  ///
+  /// In en, this message translates to:
+  /// **'Give it a name — a working title is fine.'**
+  String get createMemory_nameError;
+
+  /// No description provided for @createMemory_whereTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Where did it happen?'**
+  String get createMemory_whereTitle;
+
+  /// No description provided for @createMemory_whereSub.
+  ///
+  /// In en, this message translates to:
+  /// **'A town, a venue, a trail — whatever you\'ll want to remember.'**
+  String get createMemory_whereSub;
+
+  /// No description provided for @createMemory_datesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'When was it?'**
+  String get createMemory_datesTitle;
+
+  /// No description provided for @createMemory_vibesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What was the vibe?'**
+  String get createMemory_vibesTitle;
+
+  /// No description provided for @createMemory_vibesSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick up to three. They shape the cover and the film.'**
+  String get createMemory_vibesSub;
+
+  /// No description provided for @createMemory_next.
+  ///
+  /// In en, this message translates to:
+  /// **'Next →'**
+  String get createMemory_next;
+
+  /// No description provided for @createMemory_skip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip this step'**
+  String get createMemory_skip;
+
+  /// Mono field label, uppercased in code.
+  ///
+  /// In en, this message translates to:
+  /// **'Dates'**
+  String get createMemory_datesLabel;
+
+  /// The length of the picked range.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day} other{{count} days}}'**
+  String createMemory_daysCount(int count);
+
+  /// No description provided for @createMemory_datesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick the days'**
+  String get createMemory_datesEmpty;
+
+  /// No description provided for @createMemory_hintEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Press and drag across the days — or tap the first and the last.'**
+  String get createMemory_hintEmpty;
+
+  /// No description provided for @createMemory_hintFirstDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Now tap the last day — or {date} again for one day'**
+  String createMemory_hintFirstDay(String date);
+
+  /// No description provided for @createMemory_hintSwapped.
+  ///
+  /// In en, this message translates to:
+  /// **'↺ Swapped so it reads forward'**
+  String get createMemory_hintSwapped;
+
+  /// No description provided for @createMemory_errorDatesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick the days it happened.'**
+  String get createMemory_errorDatesEmpty;
+
+  /// No description provided for @createMemory_errorDatesOnlyStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the last day — or {date} again for a one-day memory.'**
+  String createMemory_errorDatesOnlyStart(String date);
+
+  /// No description provided for @createMemory_quickToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get createMemory_quickToday;
+
+  /// No description provided for @createMemory_quickWeekend.
+  ///
+  /// In en, this message translates to:
+  /// **'This weekend'**
+  String get createMemory_quickWeekend;
+
+  /// No description provided for @createMemory_quickWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'1 week'**
+  String get createMemory_quickWeek;
+
+  /// No description provided for @createMemory_quickTwoWeeks.
+  ///
+  /// In en, this message translates to:
+  /// **'2 weeks'**
+  String get createMemory_quickTwoWeeks;
+
+  /// No description provided for @createMemory_quickMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'1 month'**
+  String get createMemory_quickMonth;
+
+  /// Appended to a day cell's spoken label.
+  ///
+  /// In en, this message translates to:
+  /// **', today'**
+  String get createMemory_dayToday;
+
+  /// Appended to a day cell's spoken label.
+  ///
+  /// In en, this message translates to:
+  /// **', range start'**
+  String get createMemory_dayRangeStart;
+
+  /// Appended to a day cell's spoken label.
+  ///
+  /// In en, this message translates to:
+  /// **', range end'**
+  String get createMemory_dayRangeEnd;
+
+  /// Appended to a day cell's spoken label.
+  ///
+  /// In en, this message translates to:
+  /// **', in range'**
+  String get createMemory_dayInRange;
+
+  /// Appended to a day cell's spoken label.
+  ///
+  /// In en, this message translates to:
+  /// **', selected, one day'**
+  String get createMemory_daySelectedOne;
+
+  /// Appended to a day cell's spoken label.
+  ///
+  /// In en, this message translates to:
+  /// **', first day picked'**
+  String get createMemory_dayFirstPicked;
+
+  /// Screen-reader action on the range start.
+  ///
+  /// In en, this message translates to:
+  /// **'Move start one day earlier'**
+  String get createMemory_actionStartEarlier;
+
+  /// Screen-reader action on the range start.
+  ///
+  /// In en, this message translates to:
+  /// **'Move start one day later'**
+  String get createMemory_actionStartLater;
+
+  /// Screen-reader action on the range end.
+  ///
+  /// In en, this message translates to:
+  /// **'Move end one day earlier'**
+  String get createMemory_actionEndEarlier;
+
+  /// Screen-reader action on the range end.
+  ///
+  /// In en, this message translates to:
+  /// **'Move end one day later'**
+  String get createMemory_actionEndLater;
+
+  /// No description provided for @createMemory_announceFirstDay.
+  ///
+  /// In en, this message translates to:
+  /// **'First day {date}. Now pick the last day.'**
+  String createMemory_announceFirstDay(String date);
+
+  /// No description provided for @createMemory_announceRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Dates {range}, {days}'**
+  String createMemory_announceRange(String range, String days);
+
+  /// No description provided for @createMemory_announceStep.
+  ///
+  /// In en, this message translates to:
+  /// **'Step {step} of {total}, {name}'**
+  String createMemory_announceStep(int step, int total, String name);
+
+  /// No description provided for @createMemory_announceOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'{step}, optional'**
+  String createMemory_announceOptional(String step);
+
+  /// No description provided for @createMemory_stepCover.
+  ///
+  /// In en, this message translates to:
+  /// **'Cover'**
+  String get createMemory_stepCover;
+
+  /// No description provided for @createMemory_stepName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get createMemory_stepName;
+
+  /// No description provided for @createMemory_stepWhere.
+  ///
+  /// In en, this message translates to:
+  /// **'Where'**
+  String get createMemory_stepWhere;
+
+  /// No description provided for @createMemory_stepDates.
+  ///
+  /// In en, this message translates to:
+  /// **'Dates'**
+  String get createMemory_stepDates;
+
+  /// No description provided for @createMemory_stepVibes.
+  ///
+  /// In en, this message translates to:
+  /// **'Vibes'**
+  String get createMemory_stepVibes;
 }
 
 class _AppLocalizationsDelegate
