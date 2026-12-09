@@ -91,6 +91,9 @@ class TimelinePhotoGroup extends StatelessWidget {
         return SingleChildScrollView(
           key: const Key('timeline-photo-strip'),
           scrollDirection: Axis.horizontal,
+          // Starts on the first photo and stops at both ends: no iOS
+          // bounce past the first one (#535).
+          physics: const ClampingScrollPhysics(),
           clipBehavior: Clip.none,
           child: row,
         );
