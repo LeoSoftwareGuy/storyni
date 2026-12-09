@@ -15,25 +15,54 @@ void main() {
       e.changeDraft('4');
       expect(e.editing, TimeSegment.minute); // 4 could still be 40–49
       e.changeDraft('40');
-      // Still typing (#531): the keyboard stays, the next digit starts
-      // over from the hours.
-      expect(e.editing, TimeSegment.hour);
-      expect(e.draft, '');
-      expect(e.completedCount, 1);
+      // Complete minutes end the typing: the number pad goes (#537).
+      expect(e.editing, isNull);
       expect(e.minutes, 21 * 60 + 40);
       expect(e.error, isNull);
     });
 
-    test('typing on after the minutes starts the time over (#531)', () {
+    test('the pad types digit by digit (#537)', () {
       final e = _entry()..startEditing(TimeSegment.hour);
-      for (final d in ['21', '4', '40', '0', '07', '3', '30']) {
-        e.changeDraft(d);
+      for (final d in [1, 9, 4, 5]) {
+        e.typeDigit(d);
       }
-      expect(e.minutes, 7 * 60 + 30);
-      expect(e.completedCount, 2);
+      expect(e.minutes, 19 * 60 + 45);
+      expect(e.editing, isNull);
+      e.typeDigit(3); // not typing: nothing happens
+      expect(e.minutes, 19 * 60 + 45);
     });
 
-    test('switching segment keeps what was half typed (#531)', () {
+    test('⌫ drops a digit, then goes back to the hours (#537)', () {
+      final e = _entry()..startEditing(TimeSegment.hour);
+      e.typeDigit(2);
+      e.backspace();
+      expect(e.draft, '');
+      expect(e.editing, TimeSegment.hour);
+      e.backspace(); // nothing typed in the hours: stays
+      expect(e.editing, TimeSegment.hour);
+      e
+        ..typeDigit(2)
+        ..typeDigit(1);
+      expect(e.editing, TimeSegment.minute);
+      e.backspace();
+      expect(e.editing, TimeSegment.hour);
+      expect(e.minutes ~/ 60, 21); // the typed hour is kept
+    });
+
+    test('− / + and AM / PM end the typing, keeping a draft (#537)', () {
+      final e = _entry()..startEditing(TimeSegment.minute);
+      e.typeDigit(4);
+      e.step(1);
+      expect(e.editing, isNull);
+      expect(e.minutes, 10 * 60 + 5);
+      final twelve = _entry(use24h: false)..startEditing(TimeSegment.hour);
+      twelve.typeDigit(1);
+      twelve.setPm(pm: true);
+      expect(twelve.editing, isNull);
+      expect(twelve.minutes ~/ 60, 13);
+    });
+
+    test('switching segment keeps what was half typed (#531, #537)', () {
       final e = _entry()..startEditing(TimeSegment.hour);
       e.changeDraft('1');
       e.startEditing(TimeSegment.minute);
@@ -42,7 +71,7 @@ void main() {
       expect(e.draft, '');
     });
 
-    test('finishTyping keeps a draft and ends the typing (#531)', () {
+    test('finishTyping keeps a draft and ends the typing (#531, #537)', () {
       final e = _entry()..startEditing(TimeSegment.minute);
       e.changeDraft('4');
       e.finishTyping();
@@ -65,7 +94,7 @@ void main() {
       final e = _entry()..startEditing(TimeSegment.minute);
       e.changeDraft('7');
       expect(e.minutes % 60, 7);
-      expect(e.editing, TimeSegment.hour);
+      expect(e.editing, isNull);
     });
 
     test('hours 25 clamp to 23 with an error', () {
