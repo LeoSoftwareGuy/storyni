@@ -647,14 +647,47 @@ class _StickyHeader extends StatelessWidget {
   }
 }
 
-/// The glow and arrow at the edge that is auto-scrolling.
-class _EdgeCue extends StatelessWidget {
+/// The glow and arrow at the edge that is auto-scrolling. The arrow pulses
+/// (spec § 2.7); under reduce motion it holds still.
+class _EdgeCue extends StatefulWidget {
   const _EdgeCue({required this.isTop});
 
   final bool isTop;
 
   @override
+  State<_EdgeCue> createState() => _EdgeCueState();
+}
+
+class _EdgeCueState extends State<_EdgeCue>
+    with SingleTickerProviderStateMixin {
+  static const _pulse = Duration(milliseconds: 700);
+  static const _travel = 3.0;
+
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: _pulse,
+  );
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _controller.stop();
+      _controller.value = 1;
+    } else if (!_controller.isAnimating) {
+      _controller.repeat(reverse: true);
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final isTop = widget.isTop;
     return Container(
       height: CalendarMetrics.edgeZone,
       alignment: isTop ? Alignment.topCenter : Alignment.bottomCenter,
@@ -669,9 +702,23 @@ class _EdgeCue extends StatelessWidget {
         ),
       ),
       child: ExcludeSemantics(
-        child: Icon(
-          isTop ? Icons.arrow_drop_up : Icons.arrow_drop_down,
-          color: AppColors.primaryLight,
+        child: AnimatedBuilder(
+          animation: _controller,
+          builder: (context, child) {
+            final t = Curves.easeInOut.transform(_controller.value);
+            return Opacity(
+              opacity: .45 + .55 * t,
+              // Drifts toward the edge it is scrolling to.
+              child: Transform.translate(
+                offset: Offset(0, (isTop ? -1 : 1) * _travel * t),
+                child: child,
+              ),
+            );
+          },
+          child: Icon(
+            isTop ? Icons.arrow_drop_up : Icons.arrow_drop_down,
+            color: AppColors.primaryLight,
+          ),
         ),
       ),
     );
