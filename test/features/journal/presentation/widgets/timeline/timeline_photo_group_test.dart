@@ -39,6 +39,50 @@ Finder _badge(String photoId, String kind) => find.descendant(
 );
 
 void main() {
+  group('one size for every photo (#533)', () {
+    Size sizeOf(WidgetTester tester, String id) => tester.getSize(
+      find
+          .descendant(
+            of: find.byKey(Key('timeline-photo-$id')),
+            matching: find.byType(ClipRRect),
+          )
+          .first,
+    );
+
+    for (final count in [1, 2, 3, 6]) {
+      testWidgets('$count photo(s): half the row wide, 150 high', (
+        tester,
+      ) async {
+        await _pump(
+          tester,
+          photos: [for (var i = 0; i < count; i++) buildPhotoEntity(id: 'p$i')],
+        );
+        expect(sizeOf(tester, 'p0'), const Size((320 - 6) / 2, 150));
+        expect(
+          find.byKey(const Key('timeline-photo-strip')),
+          count > 2 ? findsOneWidget : findsNothing,
+        );
+        expect(find.textContaining('+'), findsNothing);
+      });
+    }
+
+    testWidgets('three or more scroll to the right', (tester) async {
+      await _pump(
+        tester,
+        photos: [for (var i = 0; i < 5; i++) buildPhotoEntity(id: 'p$i')],
+      );
+      final last = find.byKey(const Key('timeline-photo-p4'));
+      expect(tester.getTopLeft(last).dx, greaterThan(320));
+      await tester.drag(
+        find.byKey(const Key('timeline-photo-strip')),
+        const Offset(-600, 0),
+      );
+      await tester.pumpAndSettle();
+      expect(tester.getTopRight(last).dx, lessThanOrEqualTo(320.5));
+      expect(sizeOf(tester, 'p4'), const Size((320 - 6) / 2, 150));
+    });
+  });
+
   testWidgets('tapping a photo reports that photo', (tester) async {
     PhotoEntity? tapped;
     await _pump(
