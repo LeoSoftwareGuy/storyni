@@ -15,7 +15,7 @@ import 'dates_field.dart';
 import 'quick_picks_row.dart';
 import 'range_calendar.dart';
 import 'range_calendar_controller.dart';
-import 'shake_on_change.dart';
+import '../../../../../core/widgets/shake_on_change.dart';
 import 'weekday_header.dart';
 
 /// Step 4 — Dates (required): one field, quick picks and one calendar for
