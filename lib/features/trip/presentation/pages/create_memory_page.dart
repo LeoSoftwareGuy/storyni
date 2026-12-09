@@ -7,7 +7,6 @@ import '../../../../core/l10n/context_l10n.dart';
 import '../../../../core/places/place_index_provider.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_gradients.dart';
-import '../../../../core/theme/app_typography.dart';
 import '../../../../core/utils/announce.dart';
 import '../../../../core/utils/app_haptics.dart';
 import '../../../../core/widgets/show_failure_snackbar.dart';
@@ -350,12 +349,12 @@ class _JourneyHeader extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(width: 12),
-          Text(
-            l10n
-                .createMemory_stepOf(step.index + 1, CreateStep.count)
-                .toUpperCase(),
-            style: AppTypography.mono.copyWith(color: AppColors.textSecondary),
+          // No visible step count (#529): the sky balloon shows the
+          // progress; screen readers still hear it.
+          Semantics(
+            container: true,
+            label: l10n.createMemory_stepOf(step.index + 1, CreateStep.count),
+            child: const SizedBox.shrink(),
           ),
         ],
       ),

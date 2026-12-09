@@ -568,11 +568,11 @@
   "@trip_nameRequired": {
     "x-review": "pending"
   },
-  "trip_whereLabel": "Где это было?",
+  "trip_whereLabel": "Где",
   "@trip_whereLabel": {
     "x-review": "pending"
   },
-  "trip_whereHint": "Где это происходило?",
+  "trip_whereHint": "Где?",
   "@trip_whereHint": {
     "x-review": "pending"
   },
@@ -618,22 +618,6 @@
   },
   "trip_coverChoose": "Выберите обложку",
   "@trip_coverChoose": {
-    "x-review": "pending"
-  },
-  "trip_coverChange": "Сменить обложку",
-  "@trip_coverChange": {
-    "x-review": "pending"
-  },
-  "trip_coverAutoHint": "или мы подберём её под настроение",
-  "@trip_coverAutoHint": {
-    "x-review": "pending"
-  },
-  "trip_coverYours": "Ваша обложка",
-  "@trip_coverYours": {
-    "x-review": "pending"
-  },
-  "trip_coverSuggested": "Предложено: {vibe}",
-  "@trip_coverSuggested": {
     "x-review": "pending"
   },
   "trip_coverUploadTitle": "Загрузить фото обложки",
@@ -3001,61 +2985,24 @@
     },
     "x-review": "pending"
   },
-  "createMemory_eyebrowCover": "1 · Обложка · по желанию — можно пропустить",
-  "@createMemory_eyebrowCover": {
-    "description": "Mono eyebrow, uppercased in code.",
-    "x-review": "pending"
-  },
-  "createMemory_eyebrowName": "2 · Название · обязательно",
-  "@createMemory_eyebrowName": {
-    "description": "Mono eyebrow, uppercased in code.",
-    "x-review": "pending"
-  },
-  "createMemory_eyebrowWhere": "3 · Место · по желанию — можно пропустить",
-  "@createMemory_eyebrowWhere": {
-    "description": "Mono eyebrow, uppercased in code.",
-    "x-review": "pending"
-  },
-  "createMemory_eyebrowDates": "4 · Даты · обязательно",
-  "@createMemory_eyebrowDates": {
-    "description": "Mono eyebrow, uppercased in code.",
-    "x-review": "pending"
-  },
-  "createMemory_eyebrowVibes": "5 · Настроение · по желанию",
-  "@createMemory_eyebrowVibes": {
-    "description": "Mono eyebrow, uppercased in code.",
-    "x-review": "pending"
-  },
   "createMemory_coverTitle": "Подберите обложку",
   "@createMemory_coverTitle": {
-    "x-review": "pending"
-  },
-  "createMemory_coverSub": "Пропустите — и мы подберём подходящую по настроению.",
-  "@createMemory_coverSub": {
     "x-review": "pending"
   },
   "createMemory_nameError": "Дайте название — рабочее тоже подойдёт.",
   "@createMemory_nameError": {
     "x-review": "pending"
   },
-  "createMemory_whereTitle": "Где это было?",
+  "createMemory_whereTitle": "Где это?",
   "@createMemory_whereTitle": {
     "x-review": "pending"
   },
-  "createMemory_whereSub": "Город, место, тропа — всё, что захочется помнить.",
-  "@createMemory_whereSub": {
-    "x-review": "pending"
-  },
-  "createMemory_datesTitle": "Когда это было?",
+  "createMemory_datesTitle": "Когда это?",
   "@createMemory_datesTitle": {
     "x-review": "pending"
   },
-  "createMemory_vibesTitle": "Какое было настроение?",
+  "createMemory_vibesTitle": "Какое настроение?",
   "@createMemory_vibesTitle": {
-    "x-review": "pending"
-  },
-  "createMemory_vibesSub": "Выберите до трёх. Они влияют на обложку и фильм.",
-  "@createMemory_vibesSub": {
     "x-review": "pending"
   },
   "createMemory_next": "Далее →",

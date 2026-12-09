@@ -119,7 +119,6 @@ class _CreateDatesStepState extends ConsumerState<CreateDatesStep> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               CreateStepHeader(
-                eyebrow: l10n.createMemory_eyebrowDates,
                 title: TextSpan(text: l10n.createMemory_datesTitle),
               ),
               ShakeOnChange(

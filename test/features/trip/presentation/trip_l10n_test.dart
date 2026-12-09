@@ -39,7 +39,7 @@ void main() {
       setScreenSize(tester, height: 800);
       await _pumpCreate(tester, const Locale('ru'));
 
-      expect(find.text('ШАГ 1 ИЗ 5'), findsOneWidget);
+      expect(find.bySemanticsLabel('Шаг 1 из 5'), findsOneWidget);
       expect(find.text('Подберите обложку'), findsOneWidget);
       expect(find.text('Пропустить шаг'), findsOneWidget);
 
@@ -50,10 +50,10 @@ void main() {
       );
       await tester.enterText(find.byType(TextFormField), 'Дача');
       await _next(tester);
-      expect(find.text('Где это было?'), findsWidgets);
+      expect(find.text('Где это?'), findsOneWidget);
 
       await _next(tester);
-      expect(find.text('Когда это было?'), findsOneWidget);
+      expect(find.text('Когда это?'), findsOneWidget);
       expect(find.text('Сегодня'), findsOneWidget);
       expect(find.text('Выберите дни'), findsOneWidget);
 
@@ -62,7 +62,7 @@ void main() {
       expect(find.text('7 ДНЕЙ'), findsOneWidget);
       await _next(tester);
 
-      expect(find.text('Какое было настроение?'), findsOneWidget);
+      expect(find.text('Какое настроение?'), findsOneWidget);
       expect(find.text('выбрано: 0'), findsOneWidget);
       expect(find.text('Автопутешествие'), findsOneWidget);
       expect(find.text('Road trip'), findsNothing);

@@ -164,11 +164,13 @@ void main() {
     ) async {
       await _pump(tester);
 
-      expect(find.text('STEP 1 OF 5'), findsOneWidget);
-      expect(
-        find.text('1 · COVER · OPTIONAL — YOU CAN SKIP'),
-        findsOneWidget,
-      );
+      expect(find.bySemanticsLabel('Step 1 of 5'), findsOneWidget);
+      // Only the title: no eyebrow, no subtitle, no visible step count
+      // (#529).
+      expect(find.text('Pick a cover'), findsOneWidget);
+      expect(find.textContaining('OPTIONAL'), findsNothing);
+      expect(find.textContaining('STEP'), findsNothing);
+      expect(find.byKey(const Key('cover-grid')), findsOneWidget);
       expect(find.text('Skip this step'), findsOneWidget);
       expect(find.byKey(const Key('create-back')), findsNothing);
     });
@@ -194,12 +196,12 @@ void main() {
       await _next(tester);
       await _enterName(tester);
       await _next(tester);
-      expect(find.text('STEP 3 OF 5'), findsOneWidget);
+      expect(find.bySemanticsLabel('Step 3 of 5'), findsOneWidget);
 
       await tester.tap(find.byKey(const Key('create-back')));
       await tester.pumpAndSettle();
 
-      expect(find.text('STEP 2 OF 5'), findsOneWidget);
+      expect(find.bySemanticsLabel('Step 2 of 5'), findsOneWidget);
       expect(find.text('Summer in Tokyo'), findsOneWidget);
     });
 
@@ -235,7 +237,7 @@ void main() {
 
       await _next(tester);
 
-      expect(find.text('STEP 2 OF 5'), findsOneWidget);
+      expect(find.bySemanticsLabel('Step 2 of 5'), findsOneWidget);
       expect(
         find.text('Give it a name — a working title is fine.'),
         findsOneWidget,
@@ -262,7 +264,7 @@ void main() {
       await _enterName(tester, '   ');
       await _next(tester);
 
-      expect(find.text('STEP 2 OF 5'), findsOneWidget);
+      expect(find.bySemanticsLabel('Step 2 of 5'), findsOneWidget);
     });
   });
 
@@ -275,11 +277,11 @@ void main() {
       await _enterName(tester);
       await _next(tester);
       await _next(tester);
-      expect(find.text('STEP 4 OF 5'), findsOneWidget);
+      expect(find.bySemanticsLabel('Step 4 of 5'), findsOneWidget);
 
       await _next(tester);
 
-      expect(find.text('STEP 4 OF 5'), findsOneWidget);
+      expect(find.bySemanticsLabel('Step 4 of 5'), findsOneWidget);
       expect(find.text('Pick the days it happened.'), findsOneWidget);
       expect(tripRepo.createTripCallCount, 0);
     });
@@ -299,7 +301,7 @@ void main() {
       );
 
       await _next(tester);
-      expect(find.text('STEP 4 OF 5'), findsOneWidget);
+      expect(find.bySemanticsLabel('Step 4 of 5'), findsOneWidget);
       expect(
         find.textContaining('Tap the last day', findRichText: true),
         findsOneWidget,

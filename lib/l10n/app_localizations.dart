@@ -953,13 +953,13 @@ abstract class AppLocalizations {
   /// No description provided for @trip_whereLabel.
   ///
   /// In en, this message translates to:
-  /// **'Where did it happen?'**
+  /// **'Where'**
   String get trip_whereLabel;
 
   /// No description provided for @trip_whereHint.
   ///
   /// In en, this message translates to:
-  /// **'Where did this happen?'**
+  /// **'Where?'**
   String get trip_whereHint;
 
   /// No description provided for @trip_startsLabel.
@@ -1027,30 +1027,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Choose a cover'**
   String get trip_coverChoose;
-
-  /// No description provided for @trip_coverChange.
-  ///
-  /// In en, this message translates to:
-  /// **'Change cover'**
-  String get trip_coverChange;
-
-  /// No description provided for @trip_coverAutoHint.
-  ///
-  /// In en, this message translates to:
-  /// **'or we\'ll pick one that suits the vibe'**
-  String get trip_coverAutoHint;
-
-  /// Mono tag, uppercased in code.
-  ///
-  /// In en, this message translates to:
-  /// **'Your cover'**
-  String get trip_coverYours;
-
-  /// Mono tag, uppercased in code.
-  ///
-  /// In en, this message translates to:
-  /// **'Suggested: {vibe}'**
-  String trip_coverSuggested(String vibe);
 
   /// No description provided for @trip_coverUploadTitle.
   ///
@@ -4663,47 +4639,11 @@ abstract class AppLocalizations {
   /// **'Step {step} of {total}'**
   String createMemory_stepOf(int step, int total);
 
-  /// Mono eyebrow, uppercased in code.
-  ///
-  /// In en, this message translates to:
-  /// **'1 · Cover · optional — you can skip'**
-  String get createMemory_eyebrowCover;
-
-  /// Mono eyebrow, uppercased in code.
-  ///
-  /// In en, this message translates to:
-  /// **'2 · Name · required'**
-  String get createMemory_eyebrowName;
-
-  /// Mono eyebrow, uppercased in code.
-  ///
-  /// In en, this message translates to:
-  /// **'3 · Where · optional — you can skip'**
-  String get createMemory_eyebrowWhere;
-
-  /// Mono eyebrow, uppercased in code.
-  ///
-  /// In en, this message translates to:
-  /// **'4 · Dates · required'**
-  String get createMemory_eyebrowDates;
-
-  /// Mono eyebrow, uppercased in code.
-  ///
-  /// In en, this message translates to:
-  /// **'5 · Vibes · optional'**
-  String get createMemory_eyebrowVibes;
-
   /// No description provided for @createMemory_coverTitle.
   ///
   /// In en, this message translates to:
   /// **'Pick a cover'**
   String get createMemory_coverTitle;
-
-  /// No description provided for @createMemory_coverSub.
-  ///
-  /// In en, this message translates to:
-  /// **'Skip it and we\'ll choose one that suits the vibe.'**
-  String get createMemory_coverSub;
 
   /// No description provided for @createMemory_nameError.
   ///
@@ -4714,32 +4654,20 @@ abstract class AppLocalizations {
   /// No description provided for @createMemory_whereTitle.
   ///
   /// In en, this message translates to:
-  /// **'Where did it happen?'**
+  /// **'Where is it?'**
   String get createMemory_whereTitle;
-
-  /// No description provided for @createMemory_whereSub.
-  ///
-  /// In en, this message translates to:
-  /// **'A town, a venue, a trail — whatever you\'ll want to remember.'**
-  String get createMemory_whereSub;
 
   /// No description provided for @createMemory_datesTitle.
   ///
   /// In en, this message translates to:
-  /// **'When was it?'**
+  /// **'When is it?'**
   String get createMemory_datesTitle;
 
   /// No description provided for @createMemory_vibesTitle.
   ///
   /// In en, this message translates to:
-  /// **'What was the vibe?'**
+  /// **'What\'s the vibe?'**
   String get createMemory_vibesTitle;
-
-  /// No description provided for @createMemory_vibesSub.
-  ///
-  /// In en, this message translates to:
-  /// **'Pick up to three. They shape the cover and the film.'**
-  String get createMemory_vibesSub;
 
   /// No description provided for @createMemory_next.
   ///
