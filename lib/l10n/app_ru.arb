@@ -3249,5 +3249,9 @@
   "createMemory_stepVibes": "Настроение",
   "@createMemory_stepVibes": {
     "x-review": "pending"
+  },
+  "createMemory_toastCreated": "✦ +10 звёзд · воспоминание создано",
+  "@createMemory_toastCreated": {
+    "x-review": "pending"
   }
 }

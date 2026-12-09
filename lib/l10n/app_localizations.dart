@@ -4944,6 +4944,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Vibes'**
   String get createMemory_stepVibes;
+
+  /// The star toast when a memory is created; 10 matches the award.
+  ///
+  /// In en, this message translates to:
+  /// **'✦ +10 stars · memory created'**
+  String get createMemory_toastCreated;
 }
 
 class _AppLocalizationsDelegate

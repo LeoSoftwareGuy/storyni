@@ -3338,4 +3338,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get createMemory_stepVibes => 'Vibes';
+
+  @override
+  String get createMemory_toastCreated => '✦ +10 stars · memory created';
 }

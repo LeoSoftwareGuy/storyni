@@ -1,3 +1,4 @@
+import 'new_card_landing.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../core/l10n/context_l10n.dart';
@@ -65,10 +66,14 @@ class MemoriesGridSection extends StatelessWidget {
                         child: AspectRatio(
                           aspectRatio: _tileAspectRatio,
                           child: j < trips.length
-                              ? _MemoryGridCard(
-                                  trip: trips[j],
-                                  onTap: () => onTripTap(trips[j]),
-                                  onLongPress: () => onTripLongPress(trips[j]),
+                              ? NewCardLanding(
+                                  tripId: trips[j].id,
+                                  child: _MemoryGridCard(
+                                    trip: trips[j],
+                                    onTap: () => onTripTap(trips[j]),
+                                    onLongPress: () =>
+                                        onTripLongPress(trips[j]),
+                                  ),
                                 )
                               : const SizedBox.shrink(),
                         ),

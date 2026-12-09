@@ -15,6 +15,7 @@ import '../../../notifications/presentation/widgets/notification_permission_prom
 import '../../domain/entities/trip_place.dart';
 import '../controllers/create_memory_controller.dart';
 import '../controllers/create_memory_state.dart';
+import '../journey/journey_choreography.dart';
 import '../mutations/trip_mutations.dart';
 import '../widgets/cover_options.dart';
 import '../widgets/create/create_cover_step.dart';
@@ -90,6 +91,9 @@ class _CreateMemoryPageState extends ConsumerState<CreateMemoryPage> {
         (destination.isEmpty
             ? null
             : ref.read(placeIndexProvider).value?.exactMatch(destination));
+    final choreography = ref.read(journeyChoreographyProvider);
+    final animate = choreography.isAttached;
+    if (animate) choreography.expectLanding();
     try {
       await runCreateMemory(
         ref: ref,
@@ -108,9 +112,17 @@ class _CreateMemoryPageState extends ConsumerState<CreateMemoryPage> {
       );
     } catch (_) {
       // Surfaced to the user via the mutation's MutationError state below.
+      if (animate) choreography.cancelLanding();
       return;
     }
     if (!mounted) return;
+    if (animate) {
+      // The finish plays on over Home; this screen leaves at 700 ms. The
+      // reminders prompt (#307) waits until the balloon is home.
+      await choreography.startFinish();
+      if (mounted) context.pop();
+      return;
+    }
     AppHaptics.created();
     // The memory's reminders are what the permission is for (#307), so ask
     // here, once. A no-op after the first time it's shown.
@@ -138,83 +150,160 @@ class _CreateMemoryPageState extends ConsumerState<CreateMemoryPage> {
     final draft = ref.watch(createMemoryControllerProvider);
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
 
-    return Scaffold(
-      body: DecoratedBox(
-        decoration: BoxDecoration(
-          gradient: AppGradients.screenGroundRadial(
-            AppGradients.groundTopLandingAuth,
+    final choreography = ref.watch(journeyChoreographyProvider);
+
+    // A tap anywhere skips a running take-off or finish and still reaches
+    // what was tapped.
+    return Listener(
+      behavior: HitTestBehavior.translucent,
+      onPointerDown: (_) => choreography.skip(),
+      child: Scaffold(
+        // Transparent: Home shows through while the journey fades in/out.
+        backgroundColor: Colors.transparent,
+        body: AnimatedBuilder(
+          animation: choreography.listenable,
+          builder: (context, _) => _buildJourney(
+            context,
+            draft: draft,
+            isLoading: isLoading,
+            reduceMotion: reduceMotion,
+            choreography: choreography,
           ),
         ),
-        child: Stack(
-          children: [
-            Positioned(
-              top: 0,
-              left: 0,
-              right: 0,
-              child: SkyBand(station: draft.step.index),
-            ),
-            SafeArea(
-              top: false,
-              child: Column(
-                children: [
-                  SizedBox(
-                    height: SkyMetrics.height,
-                    child: Align(
-                      alignment: Alignment.topLeft,
-                      child: Padding(
-                        // Under the status bar, over the sky.
-                        padding: EdgeInsets.only(
-                          top: MediaQuery.paddingOf(context).top + 3,
-                        ),
-                        child: _JourneyHeader(
-                          step: draft.step,
-                          onCancel: () => context.pop(),
-                        ),
-                      ),
-                    ),
-                  ),
-                  Expanded(
-                    child: AnimatedSwitcher(
-                      duration: Duration(
-                        milliseconds: reduceMotion ? 200 : 260,
-                      ),
-                      switchInCurve: const Cubic(.2, .8, .2, 1),
-                      transitionBuilder: (child, animation) {
-                        final fade = FadeTransition(
-                          opacity: animation,
-                          child: child,
-                        );
-                        if (reduceMotion) return fade;
-                        // 18 px in from the direction of travel.
-                        final dx = (draft.movedForward ? 18 : -18) / 400;
-                        return SlideTransition(
-                          position: Tween(
-                            begin: Offset(dx, 0),
-                            end: Offset.zero,
-                          ).animate(animation),
-                          child: fade,
-                        );
-                      },
-                      child: KeyedSubtree(
-                        key: ValueKey(draft.step),
-                        child: _stepBody(draft.step),
-                      ),
-                    ),
-                  ),
-                  CreateFooter(
-                    draft: draft,
-                    isLoading: isLoading,
-                    onBack: ref
-                        .read(createMemoryControllerProvider.notifier)
-                        .back,
-                    onPrimary: _onPrimary,
-                  ),
-                ],
+      ),
+    );
+  }
+
+  Widget _buildJourney(
+    BuildContext context, {
+    required CreateMemoryState draft,
+    required bool isLoading,
+    required bool reduceMotion,
+    required JourneyChoreography choreography,
+  }) {
+    final curves = choreography.curves;
+    final takeoff = choreography.takeoffValue;
+    final finish = choreography.finishValue;
+    final isFinishing = choreography.phase == JourneyPhase.finish;
+
+    // How far each part is in/out (take-off brings them in, finish drops
+    // them away).
+    final fall = curves.finishContentFall.transform(finish);
+    Widget rise(Interval interval, Widget child) {
+      final shown = interval.transform(takeoff);
+      final dy = reduceMotion ? 0.0 : (1 - shown) * 22 + fall * 28;
+      return Opacity(
+        opacity: (shown * (1 - fall)).clamp(0, 1),
+        child: Transform.translate(offset: Offset(0, dy), child: child),
+      );
+    }
+
+    final background =
+        curves.takeoffBackground.transform(takeoff) *
+        (1 - curves.finishBackgroundFade.transform(finish));
+    final skyOpacity = 1 - curves.finishSkyFade.transform(finish);
+    final skyReveal = curves.takeoffSkyUnroll.transform(takeoff);
+
+    return Stack(
+      children: [
+        Positioned.fill(
+          child: Opacity(
+            opacity: background.clamp(0, 1),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: AppGradients.screenGroundRadial(
+                  AppGradients.groundTopLandingAuth,
+                ),
               ),
             ),
-          ],
+          ),
         ),
-      ),
+        Positioned(
+          top: 0,
+          left: 0,
+          right: 0,
+          child: Opacity(
+            opacity: skyOpacity.clamp(0, 1),
+            // The band unrolls down from the top edge.
+            child: ClipRect(
+              child: Align(
+                alignment: Alignment.topCenter,
+                heightFactor: skyReveal.clamp(0, 1),
+                child: SkyBand(
+                  station: draft.step.index,
+                  showBalloon: takeoff >= 1 && !isFinishing,
+                ),
+              ),
+            ),
+          ),
+        ),
+        SafeArea(
+          top: false,
+          child: Column(
+            children: [
+              SizedBox(
+                height: SkyMetrics.height,
+                child: Align(
+                  alignment: Alignment.topLeft,
+                  child: Padding(
+                    // Under the status bar, over the sky.
+                    padding: EdgeInsets.only(
+                      top: MediaQuery.paddingOf(context).top + 3,
+                    ),
+                    child: rise(
+                      curves.takeoffContent,
+                      _JourneyHeader(
+                        step: draft.step,
+                        onCancel: () => context.pop(),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              Expanded(
+                child: rise(
+                  curves.takeoffContent,
+                  AnimatedSwitcher(
+                    duration: Duration(milliseconds: reduceMotion ? 200 : 260),
+                    switchInCurve: const Cubic(.2, .8, .2, 1),
+                    transitionBuilder: (child, animation) {
+                      final fade = FadeTransition(
+                        opacity: animation,
+                        child: child,
+                      );
+                      if (reduceMotion) return fade;
+                      // 18 px in from the direction of travel.
+                      final dx = (draft.movedForward ? 18 : -18) / 400;
+                      return SlideTransition(
+                        position: Tween(
+                          begin: Offset(dx, 0),
+                          end: Offset.zero,
+                        ).animate(animation),
+                        child: fade,
+                      );
+                    },
+                    child: KeyedSubtree(
+                      key: ValueKey(draft.step),
+                      child: _stepBody(draft.step),
+                    ),
+                  ),
+                ),
+              ),
+              rise(
+                curves.takeoffFooter,
+                CreateFooter(
+                  draft: draft,
+                  isLoading: isLoading,
+                  onBack: ref
+                      .read(createMemoryControllerProvider.notifier)
+                      .back,
+                  onPrimary: _onPrimary,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }

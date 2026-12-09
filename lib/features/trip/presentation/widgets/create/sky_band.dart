@@ -16,10 +16,13 @@ import 'sky_trail_painter.dart';
 ///
 /// Purely decorative, so it is hidden from screen readers.
 class SkyBand extends StatefulWidget {
-  const SkyBand({required this.station, super.key});
+  const SkyBand({required this.station, this.showBalloon = true, super.key});
 
   /// The station the balloon is heading for: the step's index (0–4).
   final int station;
+
+  /// Off while the journey's own balloon is flying over the band.
+  final bool showBalloon;
 
   @override
   State<SkyBand> createState() => _SkyBandState();
@@ -137,7 +140,10 @@ class _SkyBandState extends State<SkyBand> with SingleTickerProviderStateMixin {
                         ? Duration.zero
                         : const Duration(milliseconds: 380),
                     curve: _goingUp ? _up : _down,
-                    child: _DriftingBalloon(drift: _driftCurve),
+                    child: Opacity(
+                      opacity: widget.showBalloon ? 1 : 0,
+                      child: _DriftingBalloon(drift: _driftCurve),
+                    ),
                   ),
                   const Positioned.fill(
                     child: SkyCloudLayer(

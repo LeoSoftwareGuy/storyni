@@ -34,6 +34,7 @@ class AppBottomNavBar extends StatelessWidget {
     required this.items,
     required this.onFabTap,
     required this.fabSemanticLabel,
+    this.fabBuilder,
     super.key,
   });
 
@@ -43,7 +44,14 @@ class AppBottomNavBar extends StatelessWidget {
   /// Screen-reader label of the balloon ("Create a memory").
   final String fabSemanticLabel;
 
+  /// Wraps the balloon — Home's shell uses it to fade and squish the button
+  /// while the create-memory balloon is away and when it comes home.
+  final Widget Function(BuildContext context, Widget balloon)? fabBuilder;
+
   static const _fabPullUp = 22.0;
+
+  Widget _wrapFab(BuildContext context, Widget balloon) =>
+      fabBuilder?.call(context, balloon) ?? balloon;
 
   /// Icon size of a tab (#424: was 15).
   static const double iconSize = 28;
@@ -97,9 +105,12 @@ class AppBottomNavBar extends StatelessWidget {
               ),
               Positioned(
                 top: -_fabPullUp,
-                child: BalloonCreateButton(
-                  onTap: onFabTap,
-                  semanticLabel: fabSemanticLabel,
+                child: _wrapFab(
+                  context,
+                  BalloonCreateButton(
+                    onTap: onFabTap,
+                    semanticLabel: fabSemanticLabel,
+                  ),
                 ),
               ),
             ],

@@ -1,3 +1,4 @@
+import 'new_card_landing.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../core/l10n/context_l10n.dart';
@@ -47,10 +48,13 @@ class ComingUpSection extends StatelessWidget {
                 const SizedBox(width: AppSpacing.sm),
             itemBuilder: (context, index) {
               final trip = trips[index];
-              return _UpcomingListCard(
-                trip: trip,
-                onTap: () => onTripTap(trip),
-                onLongPress: () => onTripLongPress(trip),
+              return NewCardLanding(
+                tripId: trip.id,
+                child: _UpcomingListCard(
+                  trip: trip,
+                  onTap: () => onTripTap(trip),
+                  onLongPress: () => onTripLongPress(trip),
+                ),
               );
             },
           ),
