@@ -154,20 +154,27 @@ class _CreateMemoryPageState extends ConsumerState<CreateMemoryPage> {
 
     // A tap anywhere skips a running take-off or finish and still reaches
     // what was tapped.
-    return Listener(
-      behavior: HitTestBehavior.translucent,
-      onPointerDown: (_) => choreography.skip(),
-      child: Scaffold(
-        // Transparent: Home shows through while the journey fades in/out.
-        backgroundColor: Colors.transparent,
-        body: AnimatedBuilder(
-          animation: choreography.listenable,
-          builder: (context, _) => _buildJourney(
-            context,
-            draft: draft,
-            isLoading: isLoading,
-            reduceMotion: reduceMotion,
-            choreography: choreography,
+    // Leaving without a memory (✕, back swipe, system back) lifts Home out
+    // of its sink; the finish's own pop is a no-op here.
+    return PopScope(
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop) choreography.cancelJourney();
+      },
+      child: Listener(
+        behavior: HitTestBehavior.translucent,
+        onPointerDown: (_) => choreography.skip(),
+        child: Scaffold(
+          // Transparent: Home shows through while the journey fades in/out.
+          backgroundColor: Colors.transparent,
+          body: AnimatedBuilder(
+            animation: choreography.listenable,
+            builder: (context, _) => _buildJourney(
+              context,
+              draft: draft,
+              isLoading: isLoading,
+              reduceMotion: reduceMotion,
+              choreography: choreography,
+            ),
           ),
         ),
       ),

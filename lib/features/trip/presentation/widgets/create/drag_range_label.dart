@@ -68,6 +68,12 @@ class DragLabelLayout extends SingleChildLayoutDelegate {
   final Offset pointer;
   final bool isMouse;
 
+  /// The overlay hands down the whole screen, tightly; the pill takes only
+  /// what it needs (else it fills the screen, #527).
+  @override
+  BoxConstraints getConstraintsForChild(BoxConstraints constraints) =>
+      constraints.loosen();
+
   @override
   Offset getPositionForChild(Size size, Size childSize) {
     final lift = isMouse

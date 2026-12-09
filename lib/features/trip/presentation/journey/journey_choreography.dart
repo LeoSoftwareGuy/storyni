@@ -10,7 +10,7 @@ import 'journey_timeline.dart';
 import 'whoosh_player.dart';
 
 /// Where the create-memory journey is, from Home's point of view.
-enum JourneyPhase { idle, takeoff, journey, finish }
+enum JourneyPhase { idle, takeoff, journey, cancel, finish }
 
 /// The two one-time sequences around the create-memory journey: the
 /// **take-off** (Home balloon button → step 1) and the **finish** (step 5
@@ -48,6 +48,8 @@ class JourneyChoreography {
   var screenWidth = SkyMetrics.designWidth;
 
   Set<String>? _existingTripIds;
+  var _cancelSinkFrom = 0.0;
+  var _cancelButtonFrom = 1.0;
   Completer<void>? _pageGone;
   var _toastShown = false;
   var _liftOffTapped = true;
@@ -131,12 +133,48 @@ class JourneyChoreography {
   }
 
   void _onTakeoffStatus(AnimationStatus status) {
-    if (status == AnimationStatus.completed && phase == JourneyPhase.takeoff) {
+    if (status != AnimationStatus.completed) return;
+    if (phase == JourneyPhase.takeoff) {
       phase = JourneyPhase.journey;
       _removeEntry();
       _notify();
+    } else if (phase == JourneyPhase.cancel) {
+      phase = JourneyPhase.idle;
+      _notify();
     }
   }
+
+  // --- Cancel --------------------------------------------------------------
+
+  /// The journey screen is leaving without a memory (✕, a back swipe, the
+  /// system back): Home rises from wherever it has sunk to and the button's
+  /// balloon comes back. A no-op during the finish, which brings Home back
+  /// itself, and when nothing is playing.
+  void cancelJourney() {
+    if (!isAttached) return;
+    if (phase != JourneyPhase.takeoff && phase != JourneyPhase.journey) {
+      return;
+    }
+    _removeEntry();
+    _cancelSinkFrom = homeSink;
+    _cancelButtonFrom = buttonOpacity;
+    _existingTripIds = null;
+    if (curves.reduced) {
+      phase = JourneyPhase.idle;
+      _notify();
+      return;
+    }
+    // The take-off's controller is free now; it times the return.
+    phase = JourneyPhase.cancel;
+    _takeoff!
+      ..duration = JourneyTimeline.cancelDuration
+      ..value = 0;
+    _notify();
+    unawaited(_takeoff!.forward(from: 0));
+  }
+
+  double get _cancelValue =>
+      JourneyTimeline.cancelRise.transform(_takeoff!.value);
 
   // --- Finish --------------------------------------------------------------
 
@@ -208,7 +246,7 @@ class JourneyChoreography {
   /// tap through.
   void skip() {
     switch (phase) {
-      case JourneyPhase.takeoff:
+      case JourneyPhase.takeoff || JourneyPhase.cancel:
         _takeoff!.value = 1;
       case JourneyPhase.finish:
         _finish!.value = 1;
@@ -230,6 +268,8 @@ class JourneyChoreography {
             : JourneyTimeline.takeoffSink.transform(_takeoff!.value);
       case JourneyPhase.journey:
         return curves.reduced ? 0 : 1;
+      case JourneyPhase.cancel:
+        return _cancelSinkFrom * (1 - _cancelValue);
       case JourneyPhase.finish:
         return curves.reduced
             ? 0
@@ -244,6 +284,8 @@ class JourneyChoreography {
     JourneyPhase.takeoff =>
       1 - .78 * curves.takeoffButtonFade.transform(_takeoff!.value),
     JourneyPhase.journey => .22,
+    JourneyPhase.cancel =>
+      _cancelButtonFrom + (1 - _cancelButtonFrom) * _cancelValue,
     JourneyPhase.finish =>
       .22 + .78 * curves.finishCatch.transform(_finish!.value),
   };
