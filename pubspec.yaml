@@ -215,6 +215,7 @@ flutter:
   assets:
     - .env
     - assets/audio/
+    - assets/sfx/
     - assets/film/field_notes/green/
     - assets/film/first_snow/
     - assets/film/last_round/

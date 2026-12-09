@@ -35,6 +35,9 @@ abstract class AppHaptics {
   /// Next with the name or dates missing.
   static void validation() => _fire(HapticFeedback.heavyImpact);
 
+  /// The balloon leaves for the finish, and is caught back home.
+  static void strong() => _fire(HapticFeedback.heavyImpact);
+
   /// The memory was created.
   static void created() => _fire(HapticFeedback.mediumImpact);
 
