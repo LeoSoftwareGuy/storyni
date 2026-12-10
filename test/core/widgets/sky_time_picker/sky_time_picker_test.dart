@@ -181,7 +181,9 @@ void main() {
       expect(find.byType(TextField), findsNothing);
       expect(tester.testTextInput.isVisible, isFalse);
       final pad = find.byKey(const Key('time-pad'));
-      expect(tester.getRect(pad), dial);
+      // Under the dial, never over it, and inside the sheet.
+      expect(tester.getRect(pad).top, greaterThanOrEqualTo(dial.bottom));
+      expect(tester.getRect(find.byType(SkyDial)), dial);
       expect(
         tester.widget<Container>(pad).decoration,
         isA<BoxDecoration>().having(

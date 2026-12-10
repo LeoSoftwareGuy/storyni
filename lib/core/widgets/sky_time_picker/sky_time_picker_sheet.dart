@@ -346,14 +346,13 @@ class _SkyTimePickerSheetState extends State<SkyTimePickerSheet>
                         ),
                       ),
                       const SizedBox(height: AppSpacing.md),
-                      // While the hours or minutes are typed, the number pad
-                      // covers the dial, in the sheet: nothing moves (#537).
+                      // The dial stays in view while the time is typed; a
+                      // hardware keyboard types too (#537).
                       Focus(
                         focusNode: _keys,
                         onKeyEvent: _onKey,
-                        child: _DialOrPad(
-                          typing: _entry.editing != null,
-                          dial: SkyDial(
+                        child: Center(
+                          child: SkyDial(
                             minutes: _entry.minutes,
                             isNone: _entry.isNone,
                             use24h: _entry.use24h,
@@ -361,27 +360,45 @@ class _SkyTimePickerSheetState extends State<SkyTimePickerSheet>
                             onChangeEnd: _announce,
                             animateSky: !_glide.isAnimating,
                           ),
-                          pad: TimeDigitPad(
-                            onDigit: _entry.typeDigit,
-                            onBackspace: _entry.backspace,
-                            onDone: _entry.finishTyping,
-                          ),
                         ),
                       ),
                       const SizedBox(height: AppSpacing.md),
-                      QuickPicksGrid(
-                        selected: _entry.isNone
-                            ? null
-                            : TimeQuickPick.values
-                                  .where((p) => p.minutes == _entry.minutes)
-                                  .firstOrNull,
-                        use24h: _entry.use24h,
-                        onPick: _quickPick,
+                      // While the hours or minutes are typed, the number pad
+                      // rises from the bottom of the sheet over the quick
+                      // picks. The zone keeps one height either way, so
+                      // nothing above it moves (#537).
+                      _PicksOrPad(
+                        typing: _entry.editing != null,
+                        picks: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            QuickPicksGrid(
+                              selected: _entry.isNone
+                                  ? null
+                                  : TimeQuickPick.values
+                                        .where(
+                                          (p) => p.minutes == _entry.minutes,
+                                        )
+                                        .firstOrNull,
+                              use24h: _entry.use24h,
+                              onPick: _quickPick,
+                            ),
+                            if (_canBeUntimed) ...[
+                              const SizedBox(height: 14),
+                              NoTimeRow(
+                                isOn: _entry.isNone,
+                                onChanged: _setNone,
+                              ),
+                            ],
+                          ],
+                        ),
+                        pad: TimeDigitPad(
+                          onDigit: _entry.typeDigit,
+                          onBackspace: _entry.backspace,
+                          onDone: _entry.finishTyping,
+                        ),
                       ),
-                      if (_canBeUntimed) ...[
-                        const SizedBox(height: 14),
-                        NoTimeRow(isOn: _entry.isNone, onChanged: _setNone),
-                      ],
                     ],
                   );
                 },
@@ -394,40 +411,51 @@ class _SkyTimePickerSheetState extends State<SkyTimePickerSheet>
   }
 }
 
-/// The dial, with the number pad laid over its area while typing. The pad fades in and out; the dial stays laid out underneath,
-/// so the sheet keeps its height.
-class _DialOrPad extends StatelessWidget {
-  const _DialOrPad({
+/// The quick picks and "No time" row, with the number pad rising over them
+/// from the bottom while typing. The picks stay laid out underneath and the
+/// zone is never shorter than the pad, so the sheet keeps its height.
+class _PicksOrPad extends StatelessWidget {
+  const _PicksOrPad({
     required this.typing,
-    required this.dial,
+    required this.picks,
     required this.pad,
   });
 
   final bool typing;
-  final Widget dial;
+  final Widget picks;
   final Widget pad;
 
   @override
   Widget build(BuildContext context) {
-    final duration = Duration(
-      milliseconds: MediaQuery.disableAnimationsOf(context) ? 100 : 160,
-    );
+    final reduce = MediaQuery.disableAnimationsOf(context);
     return Stack(
       children: [
-        // Never shorter than the pad needs, typing or not, so the sheet
-        // keeps one height (a narrow phone's dial is scaled down).
         ConstrainedBox(
           constraints: const BoxConstraints(minHeight: TimeDigitPad.minHeight),
-          child: Center(
+          child: Align(
+            alignment: Alignment.topCenter,
             child: ExcludeSemantics(
               excluding: typing,
-              child: IgnorePointer(ignoring: typing, child: dial),
+              child: IgnorePointer(ignoring: typing, child: picks),
             ),
           ),
         ),
         Positioned.fill(
           child: AnimatedSwitcher(
-            duration: duration,
+            duration: Duration(milliseconds: reduce ? 100 : 240),
+            switchInCurve: Curves.easeOutCubic,
+            switchOutCurve: Curves.easeInCubic,
+            transitionBuilder: (child, animation) {
+              final fade = FadeTransition(opacity: animation, child: child);
+              if (reduce) return fade;
+              return SlideTransition(
+                position: Tween<Offset>(
+                  begin: const Offset(0, .35),
+                  end: Offset.zero,
+                ).animate(animation),
+                child: fade,
+              );
+            },
             child: typing ? pad : const SizedBox.shrink(),
           ),
         ),
