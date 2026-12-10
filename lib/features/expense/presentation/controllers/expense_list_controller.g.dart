@@ -34,7 +34,7 @@ final class ExpenseListControllerProvider
 }
 
 String _$expenseListControllerHash() =>
-    r'8d46bb94c68053ba35ecc1d720284e79da1334f9';
+    r'186d1825aae62b2b233b5128f7d4a3039189ee50';
 
 abstract class _$ExpenseListController
     extends $AsyncNotifier<ExpenseListState> {

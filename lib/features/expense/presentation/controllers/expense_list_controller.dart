@@ -18,7 +18,10 @@ class ExpenseListController extends _$ExpenseListController {
   @override
   Future<ExpenseListState> build() async {
     final sub = ref.watch(globalEventBusProvider).stream.listen(_onEvent);
-    ref.onDispose(sub.cancel);
+    ref.onDispose(() {
+      unawaited(sub.cancel());
+      _highlightTimer?.cancel();
+    });
 
     final repo = ref.watch(expenseRepositoryProvider);
     final result = await repo.getSummaries();
@@ -61,6 +64,7 @@ class ExpenseListController extends _$ExpenseListController {
                 place: trip.destination,
                 startDate: trip.startDate,
                 durationDays: trip.durationDays,
+                coverImagePath: trip.coverImagePath,
                 totalAmount: 0,
                 itemCount: 0,
               ),
@@ -95,6 +99,7 @@ class ExpenseListController extends _$ExpenseListController {
                     place: trip.destination,
                     startDate: trip.startDate,
                     durationDays: trip.durationDays,
+                    coverImagePath: trip.coverImagePath,
                     totalAmount: s.totalAmount,
                     itemCount: s.itemCount,
                   )
@@ -186,33 +191,108 @@ class ExpenseListController extends _$ExpenseListController {
   void applyExpenseAdded(ExpenseEntity expense) {
     final current = state.value;
     if (current == null) return;
+    state = AsyncData(
+      _withExpenseAdded(current, expense).copyWith(
+        highlightedExpenseId: expense.id,
+      ),
+    );
+    _clearHighlightLater(expense.id);
+  }
 
+  /// Called by the edit mutation: the totals move by the difference — or
+  /// from one memory to the other when the memory changed (#516).
+  void applyExpenseUpdated(ExpenseEntity before, ExpenseEntity after) {
+    final current = state.value;
+    if (current == null) return;
+    state = AsyncData(
+      _withExpenseAdded(
+        _withExpenseRemoved(current, before),
+        after,
+      ).copyWith(highlightedExpenseId: after.id),
+    );
+    _clearHighlightLater(after.id);
+  }
+
+  /// Called by the delete mutation (soft delete, #516).
+  void applyExpenseDeleted(ExpenseEntity expense) {
+    final current = state.value;
+    if (current == null) return;
+    state = AsyncData(_withExpenseRemoved(current, expense));
+  }
+
+  /// Undo of a delete: the row is back.
+  void applyExpenseRestored(ExpenseEntity expense) {
+    final current = state.value;
+    if (current == null) return;
+    state = AsyncData(_withExpenseAdded(current, expense));
+  }
+
+  Timer? _highlightTimer;
+
+  /// The new row's flash lasts 1.4 s (#516); reduce motion shows it static
+  /// for the same time.
+  void _clearHighlightLater(String id) {
+    _highlightTimer?.cancel();
+    _highlightTimer = Timer(const Duration(milliseconds: 1400), () {
+      final current = state.value;
+      if (current == null || current.highlightedExpenseId != id) return;
+      state = AsyncData(current.copyWith(clearHighlightedExpenseId: true));
+    });
+  }
+
+  static int _cents(double amount) => (amount * 100).round();
+
+  /// [expense] counted into its memory's total and, when that memory's list
+  /// is the open one, into the list. Whole cents, so no float drift.
+  static ExpenseListState _withExpenseAdded(
+    ExpenseListState current,
+    ExpenseEntity expense,
+  ) {
     final summaries = [
       for (final s in current.summaries)
         if (s.tripId == expense.tripId)
-          ExpenseSummaryEntity(
-            tripId: s.tripId,
-            tripName: s.tripName,
-            place: s.place,
-            durationDays: s.durationDays,
-            totalAmount: s.totalAmount + expense.amount,
+          s.copyWith(
+            totalAmount: (_cents(s.totalAmount) + expense.amountCents) / 100,
+            // An edit keeps the item count: the removal half already
+            // dropped one, so the add half puts it back.
             itemCount: s.itemCount + 1,
           )
         else
           s,
     ];
-
     final selectedExpenses = current.selectedTripId == expense.tripId
         ? ([expense, ...?current.selectedTripExpenses]..sort(
             (a, b) => b.spentOn.compareTo(a.spentOn),
           ))
         : current.selectedTripExpenses;
+    return current.copyWith(
+      summaries: summaries,
+      selectedTripExpenses: selectedExpenses,
+    );
+  }
 
-    state = AsyncData(
-      current.copyWith(
-        summaries: summaries,
-        selectedTripExpenses: selectedExpenses,
-      ),
+  static ExpenseListState _withExpenseRemoved(
+    ExpenseListState current,
+    ExpenseEntity expense,
+  ) {
+    final summaries = [
+      for (final s in current.summaries)
+        if (s.tripId == expense.tripId)
+          s.copyWith(
+            totalAmount: (_cents(s.totalAmount) - expense.amountCents) / 100,
+            itemCount: s.itemCount > 0 ? s.itemCount - 1 : 0,
+          )
+        else
+          s,
+    ];
+    final selectedExpenses = current.selectedTripId == expense.tripId
+        ? current.selectedTripExpenses
+              ?.where((e) => e.id != expense.id)
+              .toList()
+        : current.selectedTripExpenses;
+    return current.copyWith(
+      summaries: summaries,
+      selectedTripExpenses: selectedExpenses,
     );
   }
 }

@@ -1155,6 +1155,115 @@ class AppLocalizationsEn extends AppLocalizations {
   String get expense_catOther => 'Other';
 
   @override
+  String get expense_editExpense => 'Edit expense';
+
+  @override
+  String expense_newExpenseAdded(int count) {
+    return 'New expense · $count added';
+  }
+
+  @override
+  String get expense_spentLabel => 'Spent';
+
+  @override
+  String get expense_amountError => 'Enter an amount above € 0';
+
+  @override
+  String get expense_descriptionPlaceholder => 'What was it? (optional)';
+
+  @override
+  String get expense_descriptionSemantic => 'Description, optional';
+
+  @override
+  String get expense_suggestionsGroup => 'Earlier expenses in this memory';
+
+  @override
+  String expense_useSuggestion(String description, String category) {
+    return 'Use $description, $category';
+  }
+
+  @override
+  String get expense_dayGroup => 'Day';
+
+  @override
+  String get expense_keypadGroup => 'Amount keypad';
+
+  @override
+  String get expense_keyDecimal => 'Decimal point';
+
+  @override
+  String get expense_keyDelete => 'Delete digit. Hold to clear';
+
+  @override
+  String get expense_clearAmount => 'Clear amount';
+
+  @override
+  String expense_memoryChipLabel(String name) {
+    return 'Memory: $name. Change memory';
+  }
+
+  @override
+  String get expense_switcherTitle => 'Add to which memory?';
+
+  @override
+  String get expense_nowBadge => 'Now';
+
+  @override
+  String get expense_saveAndAddAnother => 'Save & add another';
+
+  @override
+  String get expense_saveChanges => 'Save changes';
+
+  @override
+  String get expense_deleteExpenseSemantic => 'Delete expense';
+
+  @override
+  String expense_deleteConfirm(String name, String amount) {
+    return 'Delete $name · $amount?';
+  }
+
+  @override
+  String get expense_keep => 'Keep';
+
+  @override
+  String get expense_discardTitle => 'Discard this expense?';
+
+  @override
+  String get expense_discardKeep => 'Keep editing';
+
+  @override
+  String get expense_discardConfirm => 'Discard';
+
+  @override
+  String expense_addedToast(String memory) {
+    return '✓ Added to $memory';
+  }
+
+  @override
+  String get expense_changesSavedToast => '✓ Changes saved';
+
+  @override
+  String expense_deletedToast(String name) {
+    return '$name deleted';
+  }
+
+  @override
+  String get expense_undo => 'Undo';
+
+  @override
+  String get expense_noAmount => 'No amount';
+
+  @override
+  String expense_savedAnnounce(String amount, String memory) {
+    return 'Saved. $amount added to $memory';
+  }
+
+  @override
+  String expense_rowSemantic(String name, String amount) {
+    return 'Edit $name, $amount';
+  }
+
+  @override
   String get compare_eyebrow => 'Compare';
 
   @override

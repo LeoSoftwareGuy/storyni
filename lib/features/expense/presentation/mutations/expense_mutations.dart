@@ -8,12 +8,14 @@ import '../controllers/expense_list_controller.dart';
 import '../providers/expense_providers.dart';
 
 final addExpenseMutation = Mutation<ExpenseEntity>();
+final updateExpenseMutation = Mutation<ExpenseEntity>();
+final deleteExpenseMutation = Mutation<void>();
 
 Future<ExpenseEntity> runAddExpense({
   required WidgetRef ref,
   required String tripId,
   required String title,
-  required double amount,
+  required int amountCents,
   required ExpenseCategory category,
   required DateTime spentOn,
 }) {
@@ -23,18 +25,64 @@ Future<ExpenseEntity> runAddExpense({
     final result = await repo.addExpense(
       tripId: tripId,
       title: title,
-      amount: amount,
+      amountCents: amountCents,
       category: category,
       spentOn: spentOn,
     );
     return result.fold(
       (failure) => throw PresentationFailureException(failure),
-      (
-        expense,
-      ) {
+      (expense) {
         controller.applyExpenseAdded(expense);
         return expense;
       },
+    );
+  });
+}
+
+/// Edit expense (#516): [before] is the row as it was, so the totals move by
+/// the difference (or between memories when the memory changed).
+Future<ExpenseEntity> runUpdateExpense({
+  required WidgetRef ref,
+  required ExpenseEntity before,
+  required String tripId,
+  required String title,
+  required int amountCents,
+  required ExpenseCategory category,
+  required DateTime spentOn,
+}) {
+  return updateExpenseMutation.run(ref, (tsx) async {
+    final repo = tsx.get(expenseRepositoryProvider);
+    final controller = tsx.get(expenseListControllerProvider.notifier);
+    final result = await repo.updateExpense(
+      id: before.id,
+      tripId: tripId,
+      title: title,
+      amountCents: amountCents,
+      category: category,
+      spentOn: spentOn,
+    );
+    return result.fold(
+      (failure) => throw PresentationFailureException(failure),
+      (after) {
+        controller.applyExpenseUpdated(before, after);
+        return after;
+      },
+    );
+  });
+}
+
+/// Soft delete (#516) — the toast can offer Undo.
+Future<void> runDeleteExpense({
+  required WidgetRef ref,
+  required ExpenseEntity expense,
+}) {
+  return deleteExpenseMutation.run(ref, (tsx) async {
+    final repo = tsx.get(expenseRepositoryProvider);
+    final controller = tsx.get(expenseListControllerProvider.notifier);
+    final result = await repo.deleteExpense(expense.id);
+    result.fold(
+      (failure) => throw PresentationFailureException(failure),
+      (_) => controller.applyExpenseDeleted(expense),
     );
   });
 }

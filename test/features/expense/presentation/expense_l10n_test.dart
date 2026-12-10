@@ -2,12 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:traviato/features/expense/domain/entities/expense_category.dart';
 import 'package:traviato/features/expense/presentation/controllers/expense_sort_mode.dart';
+import 'package:traviato/features/expense/presentation/expense_sheet/expense_sheet.dart';
 import 'package:traviato/features/expense/presentation/pages/expense_compare_page.dart';
 import 'package:traviato/features/expense/presentation/pages/expenses_page.dart';
 import 'package:traviato/features/expense/presentation/providers/expense_providers.dart';
-import 'package:traviato/features/expense/presentation/widgets/add_expense_sheet.dart';
 import 'package:traviato/features/expense/presentation/widgets/expense_compare_verdict.dart';
 import 'package:traviato/features/expense/presentation/widgets/expense_labels.dart';
 import 'package:traviato/features/expense/presentation/widgets/expense_money_format.dart';
@@ -49,6 +50,8 @@ FakeExpenseRepository _repo() => FakeExpenseRepository()
   ]);
 
 void main() {
+  setUp(() => SharedPreferences.setMockInitialValues({}));
+
   group('money', () {
     test('English keeps its format; Russian puts the euro last', () {
       expect(formatEuro(1234.5, 'en'), '€1,234.50');
@@ -183,10 +186,8 @@ void main() {
       });
     }
   }
-
-  testWidgets('add-expense sheet saves an amount typed with a comma', (
-    tester,
-  ) async {
+  testWidgets('add-expense sheet saves an amount typed on the keypad in '
+      'Russian (#516)', (tester) async {
     final repo = FakeExpenseRepository()
       ..addExpenseResult = Right(buildExpenseEntity(amount: 12.5));
     await tester.pumpWidget(
@@ -197,7 +198,7 @@ void main() {
           home: Scaffold(
             body: Builder(
               builder: (context) => ElevatedButton(
-                onPressed: () => AddExpenseSheet.show(
+                onPressed: () => ExpenseSheet.show(
                   context,
                   trips: [buildExpenseSummaryEntity(tripId: 't1')],
                   initialTripId: 't1',
@@ -212,17 +213,16 @@ void main() {
     await tester.tap(find.text('Open'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Новый расход'), findsOneWidget);
-    expect(find.textContaining('Сегодня ·'), findsOneWidget);
-    await tester.enterText(
-      find.widgetWithText(TextFormField, 'Ужин на закате'),
-      'Кофе',
-    );
-    await tester.enterText(find.widgetWithText(TextFormField, '0'), '12,50');
-    await tester.ensureVisible(find.text('Сохранить расход'));
-    await tester.tap(find.text('Сохранить расход'));
+    expect(find.text('НОВЫЙ РАСХОД'.toUpperCase()), findsOneWidget);
+    for (final key in ['1', '2', '.', '5']) {
+      await tester.tap(find.byKey(Key('expense-key-$key')));
+    }
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('expense-save')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 1500));
     await tester.pumpAndSettle();
 
-    expect(repo.lastAddExpenseArgs?['amount'], 12.5);
+    expect(repo.lastAddExpenseArgs?['amountCents'], 1250);
   });
 }

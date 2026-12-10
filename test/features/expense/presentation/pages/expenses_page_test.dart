@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:traviato/core/events/global_event.dart';
 import 'package:traviato/core/events/global_event_bus.dart';
 import 'package:traviato/core/theme/app_theme.dart';
@@ -28,6 +29,8 @@ Future<void> _pump(
 }
 
 void main() {
+  setUp(() => SharedPreferences.setMockInitialValues({}));
+
   testWidgets('renders each memory with its total and item count', (
     tester,
   ) async {
@@ -187,7 +190,7 @@ void main() {
 
       await tester.tap(pill);
       await tester.pumpAndSettle();
-      expect(find.text('New expense'), findsOneWidget);
+      expect(find.text('NEW EXPENSE'), findsOneWidget);
     });
 
     testWidgets('no pill while there is no memory', (tester) async {
@@ -196,6 +199,61 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byKey(const Key('expenses-add-expense')), findsNothing);
+    });
+  });
+
+  group('Edit expense (#516)', () {
+    FakeExpenseRepository repo() => FakeExpenseRepository()
+      ..summariesResult = Right([
+        buildExpenseSummaryEntity(
+          tripId: 't1',
+          tripName: 'Iceland',
+          startDate: DateTime(2026, 1, 1),
+          durationDays: 5,
+          totalAmount: 16.5,
+          itemCount: 2,
+        ),
+      ])
+      ..expensesForTripResult = Right([
+        buildExpenseEntity(
+          id: 'e1',
+          title: 'Bintang ×2',
+          amount: 6.5,
+          category: ExpenseCategory.drinks,
+        ),
+        buildExpenseEntity(
+          id: 'e2',
+          title: '',
+          amount: 10,
+          category: ExpenseCategory.transport,
+        ),
+      ]);
+
+    testWidgets('an expense without a description shows its category', (
+      tester,
+    ) async {
+      await _pump(tester, repo: repo());
+      await tester.pumpAndSettle();
+
+      expect(find.text('Bintang ×2'), findsOneWidget);
+      // The row's title and the By category list both say it.
+      expect(find.text('Transport'), findsWidgets);
+    });
+
+    testWidgets('tapping a row opens it in the sheet, ready to edit', (
+      tester,
+    ) async {
+      await _pump(tester, repo: repo());
+      await tester.pumpAndSettle();
+
+      await tester.ensureVisible(find.byKey(const Key('expense-row-e1')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('expense-row-e1')));
+      await tester.pumpAndSettle();
+
+      expect(find.text('EDIT EXPENSE'), findsOneWidget);
+      expect(find.text('6.50'), findsOneWidget);
+      expect(find.text('Save changes'), findsOneWidget);
     });
   });
 }

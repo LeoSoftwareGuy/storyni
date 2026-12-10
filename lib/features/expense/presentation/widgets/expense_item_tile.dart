@@ -12,11 +12,16 @@ import 'expense_money_format.dart';
 
 /// One row of the selected memory's itemized expense list — zebra striped,
 /// "DAY N · CATEGORY" subtitle (`docs/design/README.md` § 8, "ALL EXPENSES").
+/// A tap opens it in the Edit expense sheet (#516); a row just saved flashes
+/// primary at .28 back to its own fill over 1.4 s (a static highlight under
+/// reduce motion).
 class ExpenseItemTile extends StatelessWidget {
   const ExpenseItemTile({
     required this.expense,
     required this.dayNumber,
     required this.isEven,
+    this.onTap,
+    this.isHighlighted = false,
     super.key,
   });
 
@@ -26,12 +31,19 @@ class ExpenseItemTile extends StatelessWidget {
   /// start date to compute it from.
   final int? dayNumber;
   final bool isEven;
+  final VoidCallback? onTap;
+  final bool isHighlighted;
 
   @override
   Widget build(BuildContext context) {
-    final category = expenseCategoryLabel(context.l10n, expense.category);
-    return Container(
-      color: isEven ? AppColors.tint(AppColors.surface, .55) : null,
+    final l10n = context.l10n;
+    final category = expenseCategoryLabel(l10n, expense.category);
+    final title = expense.title.trim().isEmpty ? category : expense.title;
+    final baseFill = isEven ? AppColors.tint(AppColors.surface, .55) : null;
+    final flash = AppColors.tint(AppColors.primary, .28);
+
+    Widget row(Color? fill) => Container(
+      color: fill,
       padding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.sm,
         vertical: AppSpacing.sm,
@@ -58,14 +70,14 @@ class ExpenseItemTile extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  expense.title,
+                  title,
                   style: AppTypography.bodyEmphasis,
                   overflow: TextOverflow.ellipsis,
                 ),
                 Text(
                   (dayNumber == null
                           ? category
-                          : '${context.l10n.plan_dayN(dayNumber!)} · $category')
+                          : '${l10n.plan_dayN(dayNumber!)} · $category')
                       .toUpperCase(),
                   style: AppTypography.mono,
                 ),
@@ -73,10 +85,40 @@ class ExpenseItemTile extends StatelessWidget {
             ),
           ),
           Text(
-            formatEuro(expense.amount, context.l10n.localeName),
+            formatEuro(expense.amount, l10n.localeName),
             style: AppTypography.headlineSerif.copyWith(fontSize: 16),
           ),
         ],
+      ),
+    );
+
+    final Widget body;
+    if (!isHighlighted) {
+      body = row(baseFill);
+    } else if (MediaQuery.disableAnimationsOf(context)) {
+      body = row(flash);
+    } else {
+      body = TweenAnimationBuilder<Color?>(
+        tween: ColorTween(begin: flash, end: baseFill ?? Colors.transparent),
+        duration: const Duration(milliseconds: 1400),
+        curve: Curves.easeOut,
+        builder: (context, color, _) => row(color),
+      );
+    }
+
+    if (onTap == null) return body;
+    return Semantics(
+      button: true,
+      label: l10n.expense_rowSemantic(
+        title,
+        formatEuro(expense.amount, l10n.localeName),
+      ),
+      excludeSemantics: true,
+      onTap: onTap,
+      child: InkWell(
+        key: Key('expense-row-${expense.id}'),
+        onTap: onTap,
+        child: body,
       ),
     );
   }

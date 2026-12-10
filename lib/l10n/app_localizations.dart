@@ -1922,6 +1922,192 @@ abstract class AppLocalizations {
   /// **'Other'**
   String get expense_catOther;
 
+  /// No description provided for @expense_editExpense.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit expense'**
+  String get expense_editExpense;
+
+  /// No description provided for @expense_newExpenseAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'New expense · {count} added'**
+  String expense_newExpenseAdded(int count);
+
+  /// No description provided for @expense_spentLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Spent'**
+  String get expense_spentLabel;
+
+  /// No description provided for @expense_amountError.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an amount above € 0'**
+  String get expense_amountError;
+
+  /// No description provided for @expense_descriptionPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'What was it? (optional)'**
+  String get expense_descriptionPlaceholder;
+
+  /// No description provided for @expense_descriptionSemantic.
+  ///
+  /// In en, this message translates to:
+  /// **'Description, optional'**
+  String get expense_descriptionSemantic;
+
+  /// No description provided for @expense_suggestionsGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Earlier expenses in this memory'**
+  String get expense_suggestionsGroup;
+
+  /// No description provided for @expense_useSuggestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Use {description}, {category}'**
+  String expense_useSuggestion(String description, String category);
+
+  /// No description provided for @expense_dayGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Day'**
+  String get expense_dayGroup;
+
+  /// No description provided for @expense_keypadGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount keypad'**
+  String get expense_keypadGroup;
+
+  /// No description provided for @expense_keyDecimal.
+  ///
+  /// In en, this message translates to:
+  /// **'Decimal point'**
+  String get expense_keyDecimal;
+
+  /// No description provided for @expense_keyDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete digit. Hold to clear'**
+  String get expense_keyDelete;
+
+  /// No description provided for @expense_clearAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear amount'**
+  String get expense_clearAmount;
+
+  /// No description provided for @expense_memoryChipLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Memory: {name}. Change memory'**
+  String expense_memoryChipLabel(String name);
+
+  /// No description provided for @expense_switcherTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to which memory?'**
+  String get expense_switcherTitle;
+
+  /// No description provided for @expense_nowBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Now'**
+  String get expense_nowBadge;
+
+  /// No description provided for @expense_saveAndAddAnother.
+  ///
+  /// In en, this message translates to:
+  /// **'Save & add another'**
+  String get expense_saveAndAddAnother;
+
+  /// No description provided for @expense_saveChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'Save changes'**
+  String get expense_saveChanges;
+
+  /// No description provided for @expense_deleteExpenseSemantic.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete expense'**
+  String get expense_deleteExpenseSemantic;
+
+  /// No description provided for @expense_deleteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {name} · {amount}?'**
+  String expense_deleteConfirm(String name, String amount);
+
+  /// No description provided for @expense_keep.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep'**
+  String get expense_keep;
+
+  /// No description provided for @expense_discardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard this expense?'**
+  String get expense_discardTitle;
+
+  /// No description provided for @expense_discardKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep editing'**
+  String get expense_discardKeep;
+
+  /// No description provided for @expense_discardConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get expense_discardConfirm;
+
+  /// No description provided for @expense_addedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'✓ Added to {memory}'**
+  String expense_addedToast(String memory);
+
+  /// No description provided for @expense_changesSavedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'✓ Changes saved'**
+  String get expense_changesSavedToast;
+
+  /// No description provided for @expense_deletedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} deleted'**
+  String expense_deletedToast(String name);
+
+  /// No description provided for @expense_undo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get expense_undo;
+
+  /// No description provided for @expense_noAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'No amount'**
+  String get expense_noAmount;
+
+  /// No description provided for @expense_savedAnnounce.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved. {amount} added to {memory}'**
+  String expense_savedAnnounce(String amount, String memory);
+
+  /// No description provided for @expense_rowSemantic.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit {name}, {amount}'**
+  String expense_rowSemantic(String name, String amount);
+
   /// Mono eyebrow, uppercased in code.
   ///
   /// In en, this message translates to:

@@ -270,12 +270,18 @@ set. Mockup copy showing other numbers is adjusted at implementation.
   CATEGORY card, BY CATEGORY bars (÷ largest category; the % label is the
   category's share of the total since #482), ALL EXPENSES list
   (zebra rows, sorted by amount desc). Empty state prompts selection.
-- Add-expense sheet: memory selector, description, amount (€), 7 category chips
-  (Food, Drinks, Transport, Accommodation, Activities, Shopping, Other), date.
-  **Food and Drinks** are separate since #486 (Drinks: bars, coffee, alcohol);
-  older "Food & Drinks" expenses became Food. The date starts on today while
-  the memory is happening, else on its first day (past or upcoming), and
-  follows the chosen memory until the user picks one (#486).
+- **Add-expense sheet (#516, `docs/design/add-expense/`):** amount first, on
+  the app's own keypad (no system keyboard; hold ⌫ clears; 5 integer digits,
+  2 decimals), 7 category tiles (Food, Drinks, Transport, Accommodation,
+  Activities, Shopping, Other) with the **last-used category preselected**,
+  an optional description with **suggestion chips** from the memory's earlier
+  expenses (a tap fills description and category), a memory chip with its
+  running total and a switcher, and **day chips** instead of a calendar. The
+  day starts on today when inside the memory's dates, else its **last** day.
+  Save flies a coin into the total (count-up, haptics; reduce motion skips
+  it), **Save & add another** keeps the sheet open. Tapping an expense row
+  edits it in the same sheet; delete asks inline, is a soft delete and offers
+  Undo. **Food and Drinks** are separate since #486.
 - **Add expense is secondary (#486):** a small "+ Expense" pill in the
   Expenses header; the nav's balloon always creates a memory. On Home,
   long-press a past memory → **Add expense** (in its edit sheet, §5) opens

@@ -21,6 +21,7 @@ class ExpenseListState extends Equatable {
     this.selectedTripId,
     this.selectedTripExpenses,
     this.visibleExpenseCount = kExpenseListPageSize,
+    this.highlightedExpenseId,
   });
 
   final List<ExpenseSummaryEntity> summaries;
@@ -33,6 +34,9 @@ class ExpenseListState extends Equatable {
   /// while nothing is selected yet or the detail fetch is in flight.
   final List<ExpenseEntity>? selectedTripExpenses;
   final int visibleExpenseCount;
+
+  /// The row just added or edited, flashing for 1.4 s (#516).
+  final String? highlightedExpenseId;
 
   bool get isEmpty => summaries.isEmpty;
 
@@ -124,6 +128,8 @@ class ExpenseListState extends Equatable {
     List<ExpenseEntity>? selectedTripExpenses,
     bool clearSelectedTripExpenses = false,
     int? visibleExpenseCount,
+    String? highlightedExpenseId,
+    bool clearHighlightedExpenseId = false,
   }) => ExpenseListState(
     summaries: summaries ?? this.summaries,
     searchQuery: searchQuery ?? this.searchQuery,
@@ -136,6 +142,9 @@ class ExpenseListState extends Equatable {
         ? null
         : (selectedTripExpenses ?? this.selectedTripExpenses),
     visibleExpenseCount: visibleExpenseCount ?? this.visibleExpenseCount,
+    highlightedExpenseId: clearHighlightedExpenseId
+        ? null
+        : (highlightedExpenseId ?? this.highlightedExpenseId),
   );
 
   @override
@@ -147,5 +156,6 @@ class ExpenseListState extends Equatable {
     selectedTripId,
     selectedTripExpenses,
     visibleExpenseCount,
+    highlightedExpenseId,
   ];
 }
