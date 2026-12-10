@@ -5,8 +5,9 @@ import '../../theme/app_colors.dart';
 import '../../theme/app_typography.dart';
 import '../../utils/app_haptics.dart';
 
-/// The time picker's own number pad (#537), laid over the sky dial (and
-/// sized by it) while the hours or minutes are typed: 1–5 · 6–0 · ⌫ ✓. It lives
+/// The time picker's own number pad (#537), rising from the bottom of the
+/// sheet over the quick picks, under the dial, while the hours or minutes are
+/// typed: 1–5 · 6–0 · ⌫ ✓. It lives
 /// inside the sheet, so typing never brings up the system keyboard and the
 /// sheet never moves. Every key is at least 44 pt.
 class TimeDigitPad extends StatelessWidget {
@@ -25,8 +26,8 @@ class TimeDigitPad extends StatelessWidget {
 
   static const _gap = 8.0;
 
-  /// Three rows of 44 pt keys with their gaps: the least the dial's area
-  /// may be, so a narrow phone's smaller dial still fits full-size keys.
+  /// Three rows of 44 pt keys with their gaps: the least the zone's area
+  /// may be, so full-size keys always fit.
   static const minHeight = 3 * 44 + 4 * _gap + 2; // + the 1 pt border
 
   @override

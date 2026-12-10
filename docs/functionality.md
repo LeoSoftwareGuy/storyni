@@ -153,8 +153,8 @@ set. Mockup copy showing other numbers is adjusted at implementation.
   a 24-hour **sky dial** (sun and moon, drag to set, 5-minute snap, keys and
   screen-reader slider), **quick picks** (Now · Morning · Noon · Evening ·
   Night) and Done / Cancel. 12/24 h follows the phone. Typing uses the
-  sheet's own number pad, laid over the dial in the app's background
-  colour (#537): no system keyboard, so the sheet never moves; it goes
+  sheet's own number pad, rising from the bottom of the sheet over the quick
+  picks and under the dial, which stays in view (#537): no system keyboard, so the sheet never moves; it goes
   once the minutes are typed (or on ✓), and only Done closes the picker.
 - **No time** is for quests only (untimed); notes and photos always keep a
   time. The picker only sets a time — the day is the Journal day being
