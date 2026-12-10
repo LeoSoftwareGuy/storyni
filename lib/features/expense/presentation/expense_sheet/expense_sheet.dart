@@ -107,7 +107,7 @@ class ExpenseSheet extends ConsumerStatefulWidget {
   ) async {
     final result = await container
         .read(expenseRepositoryProvider)
-        .restoreExpense(expense.id);
+        .restoreExpense(expense);
     result.fold(
       (failure) {
         if (!context.mounted) return;

@@ -19,7 +19,7 @@ final class ExpenseSheetSaved extends ExpenseSheetResult {
   final bool wasEdit;
 }
 
-/// The row was (soft) deleted.
+/// The row was deleted.
 final class ExpenseSheetDeleted extends ExpenseSheetResult {
   const ExpenseSheetDeleted({required this.expense});
 

@@ -438,7 +438,7 @@ void main() {
       expect(repo.deletedExpenseIds, isEmpty);
     });
 
-    testWidgets('confirming deletes (soft) and offers Undo', (tester) async {
+    testWidgets('confirming deletes and offers Undo', (tester) async {
       final repo = FakeExpenseRepository();
       await _open(tester, repo: repo, editing: row);
 

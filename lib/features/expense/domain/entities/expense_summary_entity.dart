@@ -71,13 +71,17 @@ class ExpenseSummaryEntity extends Equatable {
   }
 
   /// The day Add expense starts on (#516): today when it falls inside the
-  /// memory's dates, else the memory's last day. An undated memory starts
-  /// on today.
+  /// memory's dates, the first day when the memory is in the future, the
+  /// last day when it is in the past. An undated memory starts on today.
   DateTime defaultDay(DateTime now) {
     final today = DateTime(now.year, now.month, now.day);
+    final start = startDate;
     final end = endDate;
-    if (end == null) return today;
-    return isHappeningOn(now) ? today : end;
+    if (start == null || end == null) return today;
+    if (isHappeningOn(now)) return today;
+    return today.isBefore(DateTime(start.year, start.month, start.day))
+        ? DateTime(start.year, start.month, start.day)
+        : end;
   }
 
   /// The memory Add expense opens on when none is given (#516): the one

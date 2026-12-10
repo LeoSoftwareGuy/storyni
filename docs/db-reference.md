@@ -198,8 +198,7 @@ Owner-via-parent-trip, all ops.
 
 ### `expenses`
 `id` · `trip_id` FK cascade · `title` · `amount numeric(10,2) > 0` (EUR-only,
-no currency column) · `category` (7-way check) · `spent_on` · `deleted_at` (#516, soft
-delete with Undo; every read and `expense_total` filter `deleted_at is null`).
+no currency column) · `category` (7-way check) · `spent_on`.
 Owner-via-parent-trip.
 
 ### `points_ledger`

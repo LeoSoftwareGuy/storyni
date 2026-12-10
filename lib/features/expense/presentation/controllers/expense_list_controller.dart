@@ -213,7 +213,7 @@ class ExpenseListController extends _$ExpenseListController {
     _clearHighlightLater(after.id);
   }
 
-  /// Called by the delete mutation (soft delete, #516).
+  /// Called by the delete mutation (#516).
   void applyExpenseDeleted(ExpenseEntity expense) {
     final current = state.value;
     if (current == null) return;

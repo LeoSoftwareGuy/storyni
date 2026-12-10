@@ -96,7 +96,7 @@ the current UI language; custom items (code null) keep their `title`.
 ### `expenses`
 As v2: `amount numeric(10,2) > 0`, category check (`food, drinks, transport,
 accommodation, activities, shopping, other`), `spent_on`, EUR-only.
-**Soft delete** (#516): `deleted_at timestamptz?` — the sheet's delete sets it and Undo clears it; reads and `expense_summary_view` / `trip_card_view` ignore deleted rows. The amount is entered as integer cents and stored `cents / 100`.
+**Amounts** (#516): entered as integer cents in the app only and stored in the existing `amount numeric(10,2)` as `cents / 100`. Delete is a real delete; the sheet's Undo re-inserts the row with its original id from memory. No schema change.
 `food_drinks` was split into `food` and `drinks` in #486; its rows became
 `food` (the app still reads an old `food_drinks` as Food).
 Breakdown (per-day avg, biggest category, per-category bars) and Compare are

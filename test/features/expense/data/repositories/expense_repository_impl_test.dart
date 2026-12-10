@@ -7,6 +7,7 @@ import 'package:traviato/features/expense/data/models/expense_model.dart';
 import 'package:traviato/features/expense/data/repositories/expense_repository_impl.dart';
 import 'package:traviato/features/expense/domain/entities/expense_category.dart';
 
+import '../../fakes/fake_expense_repository.dart';
 import '../../../trip/fakes/fake_trip_repository.dart';
 
 class _FakeExpenseRemoteDataSource implements ExpenseRemoteDataSource {
@@ -18,7 +19,6 @@ class _FakeExpenseRemoteDataSource implements ExpenseRemoteDataSource {
   Map<String, dynamic>? lastAddExpenseArgs;
   Map<String, dynamic>? lastUpdateExpenseArgs;
   String? deletedId;
-  String? restoredId;
 
   @override
   Future<Map<String, int>> getExpenseItemCounts() async {
@@ -102,21 +102,6 @@ class _FakeExpenseRemoteDataSource implements ExpenseRemoteDataSource {
   Future<void> deleteExpense(String id) async {
     if (exception != null) throw exception!;
     deletedId = id;
-  }
-
-  @override
-  Future<ExpenseModel> restoreExpense(String id) async {
-    if (exception != null) throw exception!;
-    restoredId = id;
-    return ExpenseModel(
-      id: id,
-      tripId: 't1',
-      title: 'Back',
-      amount: 1,
-      category: ExpenseCategory.other,
-      spentOn: DateTime(2026, 1, 1),
-      createdAt: DateTime(2026, 1, 1),
-    );
   }
 }
 
@@ -298,7 +283,7 @@ void main() {
       });
     });
 
-    test('deleteExpense soft-deletes and restoreExpense undoes it', () async {
+    test('deleteExpense deletes and restoreExpense re-inserts it', () async {
       final remote = _FakeExpenseRemoteDataSource();
       final repo = ExpenseRepositoryImpl(
         remote: remote,
@@ -306,9 +291,19 @@ void main() {
       );
       expect((await repo.deleteExpense('e9')).isRight(), isTrue);
       expect(remote.deletedId, 'e9');
-      final restored = await repo.restoreExpense('e9');
+      final gone = buildExpenseEntity(
+        id: 'e9',
+        tripId: 't3',
+        title: 'Bintang',
+        amount: 6.5,
+        category: ExpenseCategory.drinks,
+      );
+      final restored = await repo.restoreExpense(gone);
       expect(restored.isRight(), isTrue);
-      expect(remote.restoredId, 'e9');
+      expect(remote.lastAddExpenseArgs!['id'], 'e9');
+      expect(remote.lastAddExpenseArgs!['tripId'], 't3');
+      expect(remote.lastAddExpenseArgs!['title'], 'Bintang');
+      expect(remote.lastAddExpenseArgs!['amountCents'], 650);
     });
 
     test('a network failure while deleting is a NetworkFailure', () async {

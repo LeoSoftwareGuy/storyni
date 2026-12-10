@@ -50,7 +50,6 @@ class SupabaseExpenseRemoteDataSource implements ExpenseRemoteDataSource {
           .from(Tables.expenses)
           .select()
           .eq('trip_id', tripId)
-          .isFilter('deleted_at', null)
           .order('spent_on', ascending: false);
       return rows
           .map((row) => ExpenseModel.fromJson(row))
@@ -113,33 +112,23 @@ class SupabaseExpenseRemoteDataSource implements ExpenseRemoteDataSource {
           'spent_on': _date(spentOn),
         })
         .eq('id', id)
-        .isFilter('deleted_at', null)
         .select()
         .single(),
   );
 
   @override
   Future<void> deleteExpense(String id) async {
-    await _write(
-      () => _client
-          .from(Tables.expenses)
-          .update({'deleted_at': DateTime.now().toUtc().toIso8601String()})
-          .eq('id', id)
-          .isFilter('deleted_at', null)
-          .select()
-          .single(),
-    );
+    _guardAuthenticated();
+    try {
+      await _client.from(Tables.expenses).delete().eq('id', id);
+    } on PostgrestException catch (e) {
+      throw _mapPostgrestException(e);
+    } on SocketException {
+      throw const NetworkException();
+    } catch (e) {
+      throw UnknownException(message: e.toString());
+    }
   }
-
-  @override
-  Future<ExpenseModel> restoreExpense(String id) => _write(
-    () => _client
-        .from(Tables.expenses)
-        .update({'deleted_at': null})
-        .eq('id', id)
-        .select()
-        .single(),
-  );
 
   Future<ExpenseModel> _write(
     Future<Map<String, dynamic>> Function() query,

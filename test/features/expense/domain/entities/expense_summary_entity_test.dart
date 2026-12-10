@@ -60,8 +60,8 @@ void main() {
       expect(memory.defaultDay(DateTime(2026, 9, 1)), DateTime(2026, 6, 12));
     });
 
-    test('an upcoming memory → its last day', () {
-      expect(memory.defaultDay(DateTime(2026, 5, 1)), DateTime(2026, 6, 12));
+    test('an upcoming memory → its first day', () {
+      expect(memory.defaultDay(DateTime(2026, 5, 1)), DateTime(2026, 6, 10));
     });
 
     test('an undated memory → today', () {

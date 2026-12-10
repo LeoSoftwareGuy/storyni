@@ -277,10 +277,10 @@ set. Mockup copy showing other numbers is adjusted at implementation.
   an optional description with **suggestion chips** from the memory's earlier
   expenses (a tap fills description and category), a memory chip with its
   running total and a switcher, and **day chips** instead of a calendar. The
-  day starts on today when inside the memory's dates, else its **last** day.
+  day starts on today when inside the memory's dates, its **first** day when the memory is ahead, its **last** when it is behind.
   Save flies a coin into the total (count-up, haptics; reduce motion skips
   it), **Save & add another** keeps the sheet open. Tapping an expense row
-  edits it in the same sheet; delete asks inline, is a soft delete and offers
+  edits it in the same sheet; delete asks inline, is a real delete and offers
   Undo. **Food and Drinks** are separate since #486.
 - **Add expense is secondary (#486):** a small "+ Expense" pill in the
   Expenses header; the nav's balloon always creates a memory. On Home,

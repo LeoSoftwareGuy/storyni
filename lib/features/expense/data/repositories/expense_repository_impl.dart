@@ -108,8 +108,18 @@ class ExpenseRepositoryImpl implements ExpenseRepository {
       _guard(() => _remote.deleteExpense(id));
 
   @override
-  Future<Either<Failure, ExpenseEntity>> restoreExpense(String id) =>
-      _guard(() => _remote.restoreExpense(id));
+  Future<Either<Failure, ExpenseEntity>> restoreExpense(
+    ExpenseEntity expense,
+  ) => _guard(
+    () => _remote.addExpense(
+      id: expense.id,
+      tripId: expense.tripId,
+      title: expense.title,
+      amountCents: expense.amountCents,
+      category: expense.category,
+      spentOn: expense.spentOn,
+    ),
+  );
 
   Future<Either<Failure, T>> _guard<T>(Future<T> Function() run) async {
     try {

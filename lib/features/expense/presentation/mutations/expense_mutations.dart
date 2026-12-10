@@ -71,7 +71,7 @@ Future<ExpenseEntity> runUpdateExpense({
   });
 }
 
-/// Soft delete (#516) — the toast can offer Undo.
+/// Real delete (#516) — the toast can offer Undo, which re-inserts it.
 Future<void> runDeleteExpense({
   required WidgetRef ref,
   required ExpenseEntity expense,

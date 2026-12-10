@@ -27,8 +27,6 @@ abstract interface class ExpenseRemoteDataSource {
     required DateTime spentOn,
   });
 
-  /// Soft delete — sets `deleted_at` (#516).
+  /// A real delete; the sheet's Undo re-inserts the row with [addExpense].
   Future<void> deleteExpense(String id);
-
-  Future<ExpenseModel> restoreExpense(String id);
 }

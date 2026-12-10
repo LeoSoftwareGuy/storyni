@@ -37,10 +37,10 @@ abstract interface class ExpenseRepository {
     required DateTime spentOn,
   });
 
-  /// Soft delete (#516): the row stays, hidden everywhere, so the "deleted"
-  /// toast can offer Undo.
+  /// A real delete (#516). The sheet holds the deleted expense in memory so
+  /// its Undo can [restoreExpense] it.
   Future<Either<Failure, void>> deleteExpense(String id);
 
-  /// Undo of [deleteExpense].
-  Future<Either<Failure, ExpenseEntity>> restoreExpense(String id);
+  /// Undo of [deleteExpense]: re-inserts [expense] with its original id.
+  Future<Either<Failure, ExpenseEntity>> restoreExpense(ExpenseEntity expense);
 }

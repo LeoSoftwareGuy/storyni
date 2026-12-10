@@ -103,9 +103,11 @@ class FakeExpenseRepository implements ExpenseRepository {
   }
 
   @override
-  Future<Either<Failure, ExpenseEntity>> restoreExpense(String id) async {
-    restoredExpenseIds.add(id);
-    return restoreExpenseResult ?? Right(buildExpenseEntity(id: id));
+  Future<Either<Failure, ExpenseEntity>> restoreExpense(
+    ExpenseEntity expense,
+  ) async {
+    restoredExpenseIds.add(expense.id);
+    return restoreExpenseResult ?? Right(expense);
   }
 }
 
