@@ -50,6 +50,7 @@ class SupabaseExpenseRemoteDataSource implements ExpenseRemoteDataSource {
           .from(Tables.expenses)
           .select()
           .eq('trip_id', tripId)
+          .isFilter('deleted_at', null)
           .order('spent_on', ascending: false);
       return rows
           .map((row) => ExpenseModel.fromJson(row))
@@ -63,30 +64,89 @@ class SupabaseExpenseRemoteDataSource implements ExpenseRemoteDataSource {
     }
   }
 
+  /// `numeric(10,2)` from integer cents: `2450` → `24.5`. A value with two
+  /// decimals round-trips exactly through JSON, so nothing drifts.
+  static double _amount(int cents) => cents / 100;
+
+  static String _date(DateTime day) =>
+      DateTime(day.year, day.month, day.day).toIso8601String().split('T').first;
+
   @override
   Future<ExpenseModel> addExpense({
     required String id,
     required String tripId,
     required String title,
-    required double amount,
+    required int amountCents,
     required ExpenseCategory category,
     required DateTime spentOn,
-  }) async {
+  }) => _write(
+    () => _client
+        .from(Tables.expenses)
+        .insert({
+          'id': id,
+          'trip_id': tripId,
+          'title': title,
+          'amount': _amount(amountCents),
+          'category': category.dbValue,
+          'spent_on': _date(spentOn),
+        })
+        .select()
+        .single(),
+  );
+
+  @override
+  Future<ExpenseModel> updateExpense({
+    required String id,
+    required String tripId,
+    required String title,
+    required int amountCents,
+    required ExpenseCategory category,
+    required DateTime spentOn,
+  }) => _write(
+    () => _client
+        .from(Tables.expenses)
+        .update({
+          'trip_id': tripId,
+          'title': title,
+          'amount': _amount(amountCents),
+          'category': category.dbValue,
+          'spent_on': _date(spentOn),
+        })
+        .eq('id', id)
+        .isFilter('deleted_at', null)
+        .select()
+        .single(),
+  );
+
+  @override
+  Future<void> deleteExpense(String id) async {
+    await _write(
+      () => _client
+          .from(Tables.expenses)
+          .update({'deleted_at': DateTime.now().toUtc().toIso8601String()})
+          .eq('id', id)
+          .isFilter('deleted_at', null)
+          .select()
+          .single(),
+    );
+  }
+
+  @override
+  Future<ExpenseModel> restoreExpense(String id) => _write(
+    () => _client
+        .from(Tables.expenses)
+        .update({'deleted_at': null})
+        .eq('id', id)
+        .select()
+        .single(),
+  );
+
+  Future<ExpenseModel> _write(
+    Future<Map<String, dynamic>> Function() query,
+  ) async {
     _guardAuthenticated();
     try {
-      final row = await _client
-          .from(Tables.expenses)
-          .insert({
-            'id': id,
-            'trip_id': tripId,
-            'title': title,
-            'amount': amount,
-            'category': category.dbValue,
-            'spent_on': spentOn.toIso8601String().split('T').first,
-          })
-          .select()
-          .single();
-      return ExpenseModel.fromJson(row);
+      return ExpenseModel.fromJson(await query());
     } on PostgrestException catch (e) {
       throw _mapPostgrestException(e);
     } on SocketException {

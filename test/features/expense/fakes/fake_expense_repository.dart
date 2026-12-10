@@ -11,7 +11,14 @@ class FakeExpenseRepository implements ExpenseRepository {
   Either<Failure, List<ExpenseSummaryEntity>>? summariesResult;
   Either<Failure, List<ExpenseEntity>>? expensesForTripResult;
   Either<Failure, ExpenseEntity>? addExpenseResult;
+  Either<Failure, ExpenseEntity>? updateExpenseResult;
+  Either<Failure, void>? deleteExpenseResult;
+  Either<Failure, ExpenseEntity>? restoreExpenseResult;
+  Map<String, dynamic>? lastUpdateExpenseArgs;
+  final deletedExpenseIds = <String>[];
+  final restoredExpenseIds = <String>[];
   var getSummariesCallCount = 0;
+  var addCallCount = 0;
   var getExpensesForTripCallCount = 0;
   String? lastExpensesForTripId;
   Map<String, dynamic>? lastAddExpenseArgs;
@@ -35,14 +42,15 @@ class FakeExpenseRepository implements ExpenseRepository {
   Future<Either<Failure, ExpenseEntity>> addExpense({
     required String tripId,
     required String title,
-    required double amount,
+    required int amountCents,
     required ExpenseCategory category,
     required DateTime spentOn,
   }) async {
+    addCallCount++;
     lastAddExpenseArgs = {
       'tripId': tripId,
       'title': title,
-      'amount': amount,
+      'amountCents': amountCents,
       'category': category,
       'spentOn': spentOn,
     };
@@ -51,11 +59,53 @@ class FakeExpenseRepository implements ExpenseRepository {
           buildExpenseEntity(
             tripId: tripId,
             title: title,
-            amount: amount,
+            amount: amountCents / 100,
             category: category,
             spentOn: spentOn,
           ),
         );
+  }
+
+  @override
+  Future<Either<Failure, ExpenseEntity>> updateExpense({
+    required String id,
+    required String tripId,
+    required String title,
+    required int amountCents,
+    required ExpenseCategory category,
+    required DateTime spentOn,
+  }) async {
+    lastUpdateExpenseArgs = {
+      'id': id,
+      'tripId': tripId,
+      'title': title,
+      'amountCents': amountCents,
+      'category': category,
+      'spentOn': spentOn,
+    };
+    return updateExpenseResult ??
+        Right(
+          buildExpenseEntity(
+            id: id,
+            tripId: tripId,
+            title: title,
+            amount: amountCents / 100,
+            category: category,
+            spentOn: spentOn,
+          ),
+        );
+  }
+
+  @override
+  Future<Either<Failure, void>> deleteExpense(String id) async {
+    deletedExpenseIds.add(id);
+    return deleteExpenseResult ?? const Right(null);
+  }
+
+  @override
+  Future<Either<Failure, ExpenseEntity>> restoreExpense(String id) async {
+    restoredExpenseIds.add(id);
+    return restoreExpenseResult ?? Right(buildExpenseEntity(id: id));
   }
 }
 
@@ -65,6 +115,7 @@ ExpenseSummaryEntity buildExpenseSummaryEntity({
   String? place = 'Vik, Iceland',
   DateTime? startDate,
   int? durationDays = 11,
+  String? coverImagePath,
   double totalAmount = 0,
   int itemCount = 0,
 }) => ExpenseSummaryEntity(
@@ -73,6 +124,7 @@ ExpenseSummaryEntity buildExpenseSummaryEntity({
   place: place,
   startDate: startDate,
   durationDays: durationDays,
+  coverImagePath: coverImagePath,
   totalAmount: totalAmount,
   itemCount: itemCount,
 );

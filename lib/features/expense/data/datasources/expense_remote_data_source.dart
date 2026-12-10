@@ -13,8 +13,22 @@ abstract interface class ExpenseRemoteDataSource {
     required String id,
     required String tripId,
     required String title,
-    required double amount,
+    required int amountCents,
     required ExpenseCategory category,
     required DateTime spentOn,
   });
+
+  Future<ExpenseModel> updateExpense({
+    required String id,
+    required String tripId,
+    required String title,
+    required int amountCents,
+    required ExpenseCategory category,
+    required DateTime spentOn,
+  });
+
+  /// Soft delete — sets `deleted_at` (#516).
+  Future<void> deleteExpense(String id);
+
+  Future<ExpenseModel> restoreExpense(String id);
 }

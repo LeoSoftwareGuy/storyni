@@ -16,6 +16,9 @@ class _FakeExpenseRemoteDataSource implements ExpenseRemoteDataSource {
   Map<String, int>? itemCounts;
   String? lastExpensesForTripId;
   Map<String, dynamic>? lastAddExpenseArgs;
+  Map<String, dynamic>? lastUpdateExpenseArgs;
+  String? deletedId;
+  String? restoredId;
 
   @override
   Future<Map<String, int>> getExpenseItemCounts() async {
@@ -45,7 +48,7 @@ class _FakeExpenseRemoteDataSource implements ExpenseRemoteDataSource {
     required String id,
     required String tripId,
     required String title,
-    required double amount,
+    required int amountCents,
     required ExpenseCategory category,
     required DateTime spentOn,
   }) async {
@@ -54,7 +57,7 @@ class _FakeExpenseRemoteDataSource implements ExpenseRemoteDataSource {
       'id': id,
       'tripId': tripId,
       'title': title,
-      'amount': amount,
+      'amountCents': amountCents,
       'category': category,
       'spentOn': spentOn,
     };
@@ -62,10 +65,57 @@ class _FakeExpenseRemoteDataSource implements ExpenseRemoteDataSource {
       id: id,
       tripId: tripId,
       title: title,
-      amount: amount,
+      amount: amountCents / 100,
       category: category,
       spentOn: spentOn,
       createdAt: spentOn,
+    );
+  }
+
+  @override
+  Future<ExpenseModel> updateExpense({
+    required String id,
+    required String tripId,
+    required String title,
+    required int amountCents,
+    required ExpenseCategory category,
+    required DateTime spentOn,
+  }) async {
+    if (exception != null) throw exception!;
+    lastUpdateExpenseArgs = {
+      'id': id,
+      'tripId': tripId,
+      'amountCents': amountCents,
+    };
+    return ExpenseModel(
+      id: id,
+      tripId: tripId,
+      title: title,
+      amount: amountCents / 100,
+      category: category,
+      spentOn: spentOn,
+      createdAt: spentOn,
+    );
+  }
+
+  @override
+  Future<void> deleteExpense(String id) async {
+    if (exception != null) throw exception!;
+    deletedId = id;
+  }
+
+  @override
+  Future<ExpenseModel> restoreExpense(String id) async {
+    if (exception != null) throw exception!;
+    restoredId = id;
+    return ExpenseModel(
+      id: id,
+      tripId: 't1',
+      title: 'Back',
+      amount: 1,
+      category: ExpenseCategory.other,
+      spentOn: DateTime(2026, 1, 1),
+      createdAt: DateTime(2026, 1, 1),
     );
   }
 }
@@ -192,7 +242,7 @@ void main() {
       final result = await repo.addExpense(
         tripId: 't1',
         title: 'Fuel fill-up',
-        amount: 55,
+        amountCents: 5500,
         category: ExpenseCategory.transport,
         spentOn: DateTime(2026, 1, 3),
       );
@@ -201,7 +251,7 @@ void main() {
       expect(remote.lastAddExpenseArgs!['id'], isNotEmpty);
       expect(remote.lastAddExpenseArgs!['tripId'], 't1');
       expect(remote.lastAddExpenseArgs!['title'], 'Fuel fill-up');
-      expect(remote.lastAddExpenseArgs!['amount'], 55);
+      expect(remote.lastAddExpenseArgs!['amountCents'], 5500);
     });
 
     test('maps other AppExceptions to UnknownFailure', () async {
@@ -214,12 +264,63 @@ void main() {
       final result = await repo.addExpense(
         tripId: 't1',
         title: 'Fuel fill-up',
-        amount: 55,
+        amountCents: 5500,
         category: ExpenseCategory.transport,
         spentOn: DateTime(2026, 1, 3),
       );
       result.fold(
         (failure) => expect(failure, const UnknownFailure(message: 'boom')),
+        (_) => fail('expected Left'),
+      );
+    });
+  });
+
+  group('ExpenseRepositoryImpl edit and delete (#516)', () {
+    test('updateExpense passes the row and amount in cents through', () async {
+      final remote = _FakeExpenseRemoteDataSource();
+      final repo = ExpenseRepositoryImpl(
+        remote: remote,
+        tripRepository: FakeTripRepository(),
+      );
+      final result = await repo.updateExpense(
+        id: 'e9',
+        tripId: 't2',
+        title: 'Bintang ×2',
+        amountCents: 650,
+        category: ExpenseCategory.drinks,
+        spentOn: DateTime(2026, 1, 3),
+      );
+      expect(result.isRight(), isTrue);
+      expect(remote.lastUpdateExpenseArgs, {
+        'id': 'e9',
+        'tripId': 't2',
+        'amountCents': 650,
+      });
+    });
+
+    test('deleteExpense soft-deletes and restoreExpense undoes it', () async {
+      final remote = _FakeExpenseRemoteDataSource();
+      final repo = ExpenseRepositoryImpl(
+        remote: remote,
+        tripRepository: FakeTripRepository(),
+      );
+      expect((await repo.deleteExpense('e9')).isRight(), isTrue);
+      expect(remote.deletedId, 'e9');
+      final restored = await repo.restoreExpense('e9');
+      expect(restored.isRight(), isTrue);
+      expect(remote.restoredId, 'e9');
+    });
+
+    test('a network failure while deleting is a NetworkFailure', () async {
+      final repo = ExpenseRepositoryImpl(
+        remote: _FakeExpenseRemoteDataSource(
+          exception: const NetworkException(),
+        ),
+        tripRepository: FakeTripRepository(),
+      );
+      final result = await repo.deleteExpense('e9');
+      result.fold(
+        (failure) => expect(failure, const NetworkFailure()),
         (_) => fail('expected Left'),
       );
     });

@@ -36,6 +36,7 @@ class ExpenseRepositoryImpl implements ExpenseRepository {
               place: trip.destination,
               startDate: trip.startDate,
               durationDays: trip.durationDays,
+              coverImagePath: trip.coverImagePath,
               totalAmount: trip.expenseTotal,
               itemCount: itemCounts[trip.id] ?? 0,
             ),
@@ -69,21 +70,50 @@ class ExpenseRepositoryImpl implements ExpenseRepository {
   Future<Either<Failure, ExpenseEntity>> addExpense({
     required String tripId,
     required String title,
-    required double amount,
+    required int amountCents,
     required ExpenseCategory category,
     required DateTime spentOn,
-  }) async {
+  }) => _guard(
+    () => _remote.addExpense(
+      id: const Uuid().v4(),
+      tripId: tripId,
+      title: title,
+      amountCents: amountCents,
+      category: category,
+      spentOn: spentOn,
+    ),
+  );
+
+  @override
+  Future<Either<Failure, ExpenseEntity>> updateExpense({
+    required String id,
+    required String tripId,
+    required String title,
+    required int amountCents,
+    required ExpenseCategory category,
+    required DateTime spentOn,
+  }) => _guard(
+    () => _remote.updateExpense(
+      id: id,
+      tripId: tripId,
+      title: title,
+      amountCents: amountCents,
+      category: category,
+      spentOn: spentOn,
+    ),
+  );
+
+  @override
+  Future<Either<Failure, void>> deleteExpense(String id) =>
+      _guard(() => _remote.deleteExpense(id));
+
+  @override
+  Future<Either<Failure, ExpenseEntity>> restoreExpense(String id) =>
+      _guard(() => _remote.restoreExpense(id));
+
+  Future<Either<Failure, T>> _guard<T>(Future<T> Function() run) async {
     try {
-      return Right(
-        await _remote.addExpense(
-          id: const Uuid().v4(),
-          tripId: tripId,
-          title: title,
-          amount: amount,
-          category: category,
-          spentOn: spentOn,
-        ),
-      );
+      return Right(await run());
     } on AuthenticationException catch (e) {
       return Left(AuthenticationFailure(message: e.message));
     } on NetworkException {
