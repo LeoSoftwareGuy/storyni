@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#F2A65A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+  <!-- Transport · primary light -->
+  <path d="M5 16V11l2-5h10l2 5v5"/>
+  <path d="M4 16h16v3H4z"/>
+  <circle cx="8" cy="13.5" r=".6" fill="#F2A65A"/><circle cx="16" cy="13.5" r=".6" fill="#F2A65A"/>
+  <path d="M6.5 19v1.5M17.5 19v1.5"/>
+</svg>

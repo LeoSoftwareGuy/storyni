@@ -49,6 +49,15 @@ abstract class AppColors {
   // Success / positive — Activities category color.
   static const Color success = Color(0xFF5FBF8E);
 
+  // Add expense sheet (#516): category tile and icon colors that sit
+  // between the app's accents — Drinks, Accommodation and Shopping. Each is
+  // at least 3:1 on `surface`.
+  static const Color expenseDrinks = Color(0xFFB89AE8);
+  static const Color expenseAccommodation = Color(0xFFA98BE0);
+  static const Color expenseShopping = Color(0xFFFF9AA3);
+  // The memory switcher panel, a step above the sheet.
+  static const Color sheetRaised = Color(0xFF1A1F45);
+
   /// Journal timeline (#401, docs/design/journal-notes/): a photo row's dot
   /// on the rail (notes use [primary]).
   static const Color timelinePhotoDot = Color(0xFF4B4A63);

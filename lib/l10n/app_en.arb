@@ -923,6 +923,105 @@
   "expense_catActivities": "Activities",
   "expense_catShopping": "Shopping",
   "expense_catOther": "Other",
+  "expense_editExpense": "Edit expense",
+  "expense_newExpenseAdded": "New expense · {count} added",
+  "@expense_newExpenseAdded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "expense_spentLabel": "Spent",
+  "expense_amountError": "Enter an amount above € 0",
+  "expense_descriptionPlaceholder": "What was it? (optional)",
+  "expense_descriptionSemantic": "Description, optional",
+  "expense_suggestionsGroup": "Earlier expenses in this memory",
+  "expense_useSuggestion": "Use {description}, {category}",
+  "@expense_useSuggestion": {
+    "placeholders": {
+      "description": {
+        "type": "String"
+      },
+      "category": {
+        "type": "String"
+      }
+    }
+  },
+  "expense_dayGroup": "Day",
+  "expense_keypadGroup": "Amount keypad",
+  "expense_keyDecimal": "Decimal point",
+  "expense_keyDelete": "Delete digit. Hold to clear",
+  "expense_clearAmount": "Clear amount",
+  "expense_memoryChipLabel": "Memory: {name}. Change memory",
+  "@expense_memoryChipLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "expense_switcherTitle": "Add to which memory?",
+  "expense_nowBadge": "Now",
+  "expense_saveAndAddAnother": "Save & add another",
+  "expense_saveChanges": "Save changes",
+  "expense_deleteExpenseSemantic": "Delete expense",
+  "expense_deleteConfirm": "Delete {name} · {amount}?",
+  "@expense_deleteConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "expense_keep": "Keep",
+  "expense_discardTitle": "Discard this expense?",
+  "expense_discardKeep": "Keep editing",
+  "expense_discardConfirm": "Discard",
+  "expense_addedToast": "✓ Added to {memory}",
+  "@expense_addedToast": {
+    "placeholders": {
+      "memory": {
+        "type": "String"
+      }
+    }
+  },
+  "expense_changesSavedToast": "✓ Changes saved",
+  "expense_deletedToast": "{name} deleted",
+  "@expense_deletedToast": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "expense_undo": "Undo",
+  "expense_noAmount": "No amount",
+  "expense_savedAnnounce": "Saved. {amount} added to {memory}",
+  "@expense_savedAnnounce": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "memory": {
+        "type": "String"
+      }
+    }
+  },
+  "expense_rowSemantic": "Edit {name}, {amount}",
+  "@expense_rowSemantic": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "compare_eyebrow": "Compare",
   "@compare_eyebrow": {
     "description": "Mono eyebrow, uppercased in code."

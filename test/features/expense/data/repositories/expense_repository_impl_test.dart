@@ -7,6 +7,7 @@ import 'package:traviato/features/expense/data/models/expense_model.dart';
 import 'package:traviato/features/expense/data/repositories/expense_repository_impl.dart';
 import 'package:traviato/features/expense/domain/entities/expense_category.dart';
 
+import '../../fakes/fake_expense_repository.dart';
 import '../../../trip/fakes/fake_trip_repository.dart';
 
 class _FakeExpenseRemoteDataSource implements ExpenseRemoteDataSource {
@@ -16,6 +17,8 @@ class _FakeExpenseRemoteDataSource implements ExpenseRemoteDataSource {
   Map<String, int>? itemCounts;
   String? lastExpensesForTripId;
   Map<String, dynamic>? lastAddExpenseArgs;
+  Map<String, dynamic>? lastUpdateExpenseArgs;
+  String? deletedId;
 
   @override
   Future<Map<String, int>> getExpenseItemCounts() async {
@@ -45,7 +48,7 @@ class _FakeExpenseRemoteDataSource implements ExpenseRemoteDataSource {
     required String id,
     required String tripId,
     required String title,
-    required double amount,
+    required int amountCents,
     required ExpenseCategory category,
     required DateTime spentOn,
   }) async {
@@ -54,7 +57,7 @@ class _FakeExpenseRemoteDataSource implements ExpenseRemoteDataSource {
       'id': id,
       'tripId': tripId,
       'title': title,
-      'amount': amount,
+      'amountCents': amountCents,
       'category': category,
       'spentOn': spentOn,
     };
@@ -62,11 +65,43 @@ class _FakeExpenseRemoteDataSource implements ExpenseRemoteDataSource {
       id: id,
       tripId: tripId,
       title: title,
-      amount: amount,
+      amount: amountCents / 100,
       category: category,
       spentOn: spentOn,
       createdAt: spentOn,
     );
+  }
+
+  @override
+  Future<ExpenseModel> updateExpense({
+    required String id,
+    required String tripId,
+    required String title,
+    required int amountCents,
+    required ExpenseCategory category,
+    required DateTime spentOn,
+  }) async {
+    if (exception != null) throw exception!;
+    lastUpdateExpenseArgs = {
+      'id': id,
+      'tripId': tripId,
+      'amountCents': amountCents,
+    };
+    return ExpenseModel(
+      id: id,
+      tripId: tripId,
+      title: title,
+      amount: amountCents / 100,
+      category: category,
+      spentOn: spentOn,
+      createdAt: spentOn,
+    );
+  }
+
+  @override
+  Future<void> deleteExpense(String id) async {
+    if (exception != null) throw exception!;
+    deletedId = id;
   }
 }
 
@@ -192,7 +227,7 @@ void main() {
       final result = await repo.addExpense(
         tripId: 't1',
         title: 'Fuel fill-up',
-        amount: 55,
+        amountCents: 5500,
         category: ExpenseCategory.transport,
         spentOn: DateTime(2026, 1, 3),
       );
@@ -201,7 +236,31 @@ void main() {
       expect(remote.lastAddExpenseArgs!['id'], isNotEmpty);
       expect(remote.lastAddExpenseArgs!['tripId'], 't1');
       expect(remote.lastAddExpenseArgs!['title'], 'Fuel fill-up');
-      expect(remote.lastAddExpenseArgs!['amount'], 55);
+      expect(remote.lastAddExpenseArgs!['amountCents'], 5500);
+    });
+
+    test('saving each of the 7 categories round-trips', () async {
+      expect(ExpenseCategory.values, hasLength(7));
+      for (final category in ExpenseCategory.values) {
+        final repo = ExpenseRepositoryImpl(
+          remote: _FakeExpenseRemoteDataSource(),
+          tripRepository: FakeTripRepository(),
+        );
+        final saved = await repo.addExpense(
+          tripId: 't1',
+          title: '',
+          amountCents: 1250,
+          category: category,
+          spentOn: DateTime(2026, 1, 3),
+        );
+        saved.fold(
+          (_) => fail('expected Right for $category'),
+          (expense) {
+            expect(expense.category, category);
+            expect(expense.amountCents, 1250);
+          },
+        );
+      }
     });
 
     test('maps other AppExceptions to UnknownFailure', () async {
@@ -214,12 +273,73 @@ void main() {
       final result = await repo.addExpense(
         tripId: 't1',
         title: 'Fuel fill-up',
-        amount: 55,
+        amountCents: 5500,
         category: ExpenseCategory.transport,
         spentOn: DateTime(2026, 1, 3),
       );
       result.fold(
         (failure) => expect(failure, const UnknownFailure(message: 'boom')),
+        (_) => fail('expected Left'),
+      );
+    });
+  });
+
+  group('ExpenseRepositoryImpl edit and delete (#516)', () {
+    test('updateExpense passes the row and amount in cents through', () async {
+      final remote = _FakeExpenseRemoteDataSource();
+      final repo = ExpenseRepositoryImpl(
+        remote: remote,
+        tripRepository: FakeTripRepository(),
+      );
+      final result = await repo.updateExpense(
+        id: 'e9',
+        tripId: 't2',
+        title: 'Bintang ×2',
+        amountCents: 650,
+        category: ExpenseCategory.drinks,
+        spentOn: DateTime(2026, 1, 3),
+      );
+      expect(result.isRight(), isTrue);
+      expect(remote.lastUpdateExpenseArgs, {
+        'id': 'e9',
+        'tripId': 't2',
+        'amountCents': 650,
+      });
+    });
+
+    test('deleteExpense deletes and restoreExpense re-inserts it', () async {
+      final remote = _FakeExpenseRemoteDataSource();
+      final repo = ExpenseRepositoryImpl(
+        remote: remote,
+        tripRepository: FakeTripRepository(),
+      );
+      expect((await repo.deleteExpense('e9')).isRight(), isTrue);
+      expect(remote.deletedId, 'e9');
+      final gone = buildExpenseEntity(
+        id: 'e9',
+        tripId: 't3',
+        title: 'Bintang',
+        amount: 6.5,
+        category: ExpenseCategory.drinks,
+      );
+      final restored = await repo.restoreExpense(gone);
+      expect(restored.isRight(), isTrue);
+      expect(remote.lastAddExpenseArgs!['id'], 'e9');
+      expect(remote.lastAddExpenseArgs!['tripId'], 't3');
+      expect(remote.lastAddExpenseArgs!['title'], 'Bintang');
+      expect(remote.lastAddExpenseArgs!['amountCents'], 650);
+    });
+
+    test('a network failure while deleting is a NetworkFailure', () async {
+      final repo = ExpenseRepositoryImpl(
+        remote: _FakeExpenseRemoteDataSource(
+          exception: const NetworkException(),
+        ),
+        tripRepository: FakeTripRepository(),
+      );
+      final result = await repo.deleteExpense('e9');
+      result.fold(
+        (failure) => expect(failure, const NetworkFailure()),
         (_) => fail('expected Left'),
       );
     });

@@ -1216,6 +1216,182 @@
   "@expense_catOther": {
     "x-review": "pending"
   },
+  "expense_editExpense": "Изменить расход",
+  "@expense_editExpense": {
+    "x-review": "pending"
+  },
+  "expense_newExpenseAdded": "Новый расход · добавлено: {count}",
+  "@expense_newExpenseAdded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    },
+    "x-review": "pending"
+  },
+  "expense_spentLabel": "Потрачено",
+  "@expense_spentLabel": {
+    "x-review": "pending"
+  },
+  "expense_amountError": "Введите сумму больше € 0",
+  "@expense_amountError": {
+    "x-review": "pending"
+  },
+  "expense_descriptionPlaceholder": "Что это было? (необязательно)",
+  "@expense_descriptionPlaceholder": {
+    "x-review": "pending"
+  },
+  "expense_descriptionSemantic": "Описание, необязательно",
+  "@expense_descriptionSemantic": {
+    "x-review": "pending"
+  },
+  "expense_suggestionsGroup": "Прошлые расходы в этом воспоминании",
+  "@expense_suggestionsGroup": {
+    "x-review": "pending"
+  },
+  "expense_useSuggestion": "Выбрать: {description}, {category}",
+  "@expense_useSuggestion": {
+    "placeholders": {
+      "description": {
+        "type": "String"
+      },
+      "category": {
+        "type": "String"
+      }
+    },
+    "x-review": "pending"
+  },
+  "expense_dayGroup": "День",
+  "@expense_dayGroup": {
+    "x-review": "pending"
+  },
+  "expense_keypadGroup": "Клавиатура суммы",
+  "@expense_keypadGroup": {
+    "x-review": "pending"
+  },
+  "expense_keyDecimal": "Десятичная точка",
+  "@expense_keyDecimal": {
+    "x-review": "pending"
+  },
+  "expense_keyDelete": "Удалить цифру. Удерживайте, чтобы очистить",
+  "@expense_keyDelete": {
+    "x-review": "pending"
+  },
+  "expense_clearAmount": "Очистить сумму",
+  "@expense_clearAmount": {
+    "x-review": "pending"
+  },
+  "expense_memoryChipLabel": "Воспоминание: {name}. Сменить воспоминание",
+  "@expense_memoryChipLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    },
+    "x-review": "pending"
+  },
+  "expense_switcherTitle": "В какое воспоминание добавить?",
+  "@expense_switcherTitle": {
+    "x-review": "pending"
+  },
+  "expense_nowBadge": "Сейчас",
+  "@expense_nowBadge": {
+    "x-review": "pending"
+  },
+  "expense_saveAndAddAnother": "Сохранить и добавить ещё",
+  "@expense_saveAndAddAnother": {
+    "x-review": "pending"
+  },
+  "expense_saveChanges": "Сохранить изменения",
+  "@expense_saveChanges": {
+    "x-review": "pending"
+  },
+  "expense_deleteExpenseSemantic": "Удалить расход",
+  "@expense_deleteExpenseSemantic": {
+    "x-review": "pending"
+  },
+  "expense_deleteConfirm": "Удалить {name} · {amount}?",
+  "@expense_deleteConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    },
+    "x-review": "pending"
+  },
+  "expense_keep": "Оставить",
+  "@expense_keep": {
+    "x-review": "pending"
+  },
+  "expense_discardTitle": "Отменить этот расход?",
+  "@expense_discardTitle": {
+    "x-review": "pending"
+  },
+  "expense_discardKeep": "Продолжить",
+  "@expense_discardKeep": {
+    "x-review": "pending"
+  },
+  "expense_discardConfirm": "Отменить",
+  "@expense_discardConfirm": {
+    "x-review": "pending"
+  },
+  "expense_addedToast": "✓ Добавлено: {memory}",
+  "@expense_addedToast": {
+    "placeholders": {
+      "memory": {
+        "type": "String"
+      }
+    },
+    "x-review": "pending"
+  },
+  "expense_changesSavedToast": "✓ Изменения сохранены",
+  "@expense_changesSavedToast": {
+    "x-review": "pending"
+  },
+  "expense_deletedToast": "Удалено: {name}",
+  "@expense_deletedToast": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    },
+    "x-review": "pending"
+  },
+  "expense_undo": "Вернуть",
+  "@expense_undo": {
+    "x-review": "pending"
+  },
+  "expense_noAmount": "Сумма не указана",
+  "@expense_noAmount": {
+    "x-review": "pending"
+  },
+  "expense_savedAnnounce": "Сохранено. {amount} добавлено: {memory}",
+  "@expense_savedAnnounce": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "memory": {
+        "type": "String"
+      }
+    },
+    "x-review": "pending"
+  },
+  "expense_rowSemantic": "Изменить {name}, {amount}",
+  "@expense_rowSemantic": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    },
+    "x-review": "pending"
+  },
   "compare_eyebrow": "Сравнение",
   "@compare_eyebrow": {
     "x-review": "pending"

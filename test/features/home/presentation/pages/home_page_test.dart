@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:go_router/go_router.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:traviato/core/config/router/route_constants.dart';
 import 'package:traviato/core/errors/failures.dart';
 import 'package:traviato/core/events/global_event.dart';
@@ -78,6 +79,7 @@ Future<void> _pump(
 }
 
 void main() {
+  setUp(() => SharedPreferences.setMockInitialValues({}));
   testWidgets('shows a spinner while loading', (tester) async {
     final tripRepo = FakeTripRepository()
       ..tripsResult = const Right([])
@@ -285,7 +287,10 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(expenseRepo.getSummariesCallCount, 1);
-      expect(find.text('Description'), findsOneWidget); // sheet is open
+      expect(
+        find.byKey(const Key('expense-save')),
+        findsOneWidget,
+      ); // sheet is open
       // The hero card's trip is pre-selected in the memory dropdown.
       expect(find.text('Mountain cabin retreat'), findsWidgets);
     },
@@ -883,12 +888,11 @@ void main() {
         await tester.tap(find.byKey(const Key('memory-sheet-add-expense')));
         await tester.pumpAndSettle();
 
-        expect(find.text('New expense'), findsOneWidget);
+        expect(find.byKey(const Key('expense-save')), findsOneWidget);
         expect(find.text('Delete this memory'), findsNothing);
         // Pre-selected in the dropdown (and on the card behind the sheet).
         expect(find.text('Atlas high road'), findsWidgets);
         expect(find.text('Other trip'), findsNothing);
-        expect(find.text('Jan 1, 2025'), findsOneWidget);
       },
     );
 

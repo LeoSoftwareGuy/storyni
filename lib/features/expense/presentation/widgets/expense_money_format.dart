@@ -24,3 +24,14 @@ double? parseEuroAmount(String input) {
   if (normalized.isEmpty) return null;
   return double.tryParse(normalized);
 }
+
+/// `€ 24.50` — the Add expense sheet's money layout (#516): always two
+/// decimals, the symbol apart with a thin space, in the UI language's
+/// separators (`€ 1 234,50` in Russian).
+String formatEuroCents(int cents, String locale) {
+  final number = NumberFormat.decimalPatternDigits(
+    locale: locale,
+    decimalDigits: 2,
+  ).format(cents / 100);
+  return '€ $number';
+}

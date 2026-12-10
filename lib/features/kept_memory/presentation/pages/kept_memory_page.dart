@@ -11,7 +11,7 @@ import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/async_error_retry_scaffold.dart';
 import '../../../../core/widgets/show_error_snackbar.dart';
 import '../../../expense/presentation/providers/expense_providers.dart';
-import '../../../expense/presentation/widgets/add_expense_sheet.dart';
+import '../../../expense/presentation/expense_sheet/expense_sheet.dart';
 import '../../../quest/presentation/widgets/manage_memory_sheet.dart';
 import '../../../wrap_up/presentation/controllers/wrap_up_controller.dart';
 import '../../../wrap_up/presentation/film/timeline/template_timeline.dart';
@@ -102,7 +102,7 @@ class _KeptMemoryScroll extends ConsumerWidget {
         context,
         message: presentationFailureMessage(failure, context.l10n),
       ),
-      (summaries) => AddExpenseSheet.show(
+      (summaries) => ExpenseSheet.show(
         context,
         trips: summaries,
         initialTripId: _tripId,

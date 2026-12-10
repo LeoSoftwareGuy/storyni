@@ -1185,6 +1185,115 @@ class AppLocalizationsRu extends AppLocalizations {
   String get expense_catOther => 'Другое';
 
   @override
+  String get expense_editExpense => 'Изменить расход';
+
+  @override
+  String expense_newExpenseAdded(int count) {
+    return 'Новый расход · добавлено: $count';
+  }
+
+  @override
+  String get expense_spentLabel => 'Потрачено';
+
+  @override
+  String get expense_amountError => 'Введите сумму больше € 0';
+
+  @override
+  String get expense_descriptionPlaceholder => 'Что это было? (необязательно)';
+
+  @override
+  String get expense_descriptionSemantic => 'Описание, необязательно';
+
+  @override
+  String get expense_suggestionsGroup => 'Прошлые расходы в этом воспоминании';
+
+  @override
+  String expense_useSuggestion(String description, String category) {
+    return 'Выбрать: $description, $category';
+  }
+
+  @override
+  String get expense_dayGroup => 'День';
+
+  @override
+  String get expense_keypadGroup => 'Клавиатура суммы';
+
+  @override
+  String get expense_keyDecimal => 'Десятичная точка';
+
+  @override
+  String get expense_keyDelete => 'Удалить цифру. Удерживайте, чтобы очистить';
+
+  @override
+  String get expense_clearAmount => 'Очистить сумму';
+
+  @override
+  String expense_memoryChipLabel(String name) {
+    return 'Воспоминание: $name. Сменить воспоминание';
+  }
+
+  @override
+  String get expense_switcherTitle => 'В какое воспоминание добавить?';
+
+  @override
+  String get expense_nowBadge => 'Сейчас';
+
+  @override
+  String get expense_saveAndAddAnother => 'Сохранить и добавить ещё';
+
+  @override
+  String get expense_saveChanges => 'Сохранить изменения';
+
+  @override
+  String get expense_deleteExpenseSemantic => 'Удалить расход';
+
+  @override
+  String expense_deleteConfirm(String name, String amount) {
+    return 'Удалить $name · $amount?';
+  }
+
+  @override
+  String get expense_keep => 'Оставить';
+
+  @override
+  String get expense_discardTitle => 'Отменить этот расход?';
+
+  @override
+  String get expense_discardKeep => 'Продолжить';
+
+  @override
+  String get expense_discardConfirm => 'Отменить';
+
+  @override
+  String expense_addedToast(String memory) {
+    return '✓ Добавлено: $memory';
+  }
+
+  @override
+  String get expense_changesSavedToast => '✓ Изменения сохранены';
+
+  @override
+  String expense_deletedToast(String name) {
+    return 'Удалено: $name';
+  }
+
+  @override
+  String get expense_undo => 'Вернуть';
+
+  @override
+  String get expense_noAmount => 'Сумма не указана';
+
+  @override
+  String expense_savedAnnounce(String amount, String memory) {
+    return 'Сохранено. $amount добавлено: $memory';
+  }
+
+  @override
+  String expense_rowSemantic(String name, String amount) {
+    return 'Изменить $name, $amount';
+  }
+
+  @override
   String get compare_eyebrow => 'Сравнение';
 
   @override

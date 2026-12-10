@@ -66,3 +66,32 @@ Color expenseCategoryTint(ExpenseCategory category) {
       return AppColors.tint(AppColors.textSecondary, .14);
   }
 }
+
+/// The tile / icon color of a category in the Add expense sheet (#516,
+/// `ADD_EXPENSE_SPEC.md` § 2). The tile's selected fill is this at 18%.
+Color expenseSheetColor(ExpenseCategory category) {
+  switch (category) {
+    case ExpenseCategory.food:
+      return AppColors.accentCoral;
+    case ExpenseCategory.drinks:
+      return AppColors.expenseDrinks;
+    case ExpenseCategory.transport:
+      return AppColors.primaryLight;
+    case ExpenseCategory.accommodation:
+      return AppColors.expenseAccommodation;
+    case ExpenseCategory.activities:
+      return AppColors.primary;
+    case ExpenseCategory.shopping:
+      return AppColors.expenseShopping;
+    case ExpenseCategory.other:
+      return AppColors.textSecondary;
+  }
+}
+
+/// The bundled artwork of a category (`assets/images/expense/`, #516) — its
+/// stroke already carries [expenseSheetColor].
+String expenseCategoryArt(ExpenseCategory category) =>
+    'assets/images/expense/${category.dbValue}.svg';
+
+/// The coin that drops into the running total on Save (#516).
+const expenseCoinArt = 'assets/images/expense/coin.svg';

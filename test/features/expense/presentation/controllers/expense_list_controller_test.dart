@@ -234,4 +234,119 @@ void main() {
     expect(summary.itemCount, 3);
     expect(state.selectedTripExpenses!.any((e) => e.id == 'new'), isTrue);
   });
+
+  test(
+    'applyExpenseUpdated moves the total by the difference (#516)',
+    () async {
+      final repo = FakeExpenseRepository()
+        ..summariesResult = Right([
+          buildExpenseSummaryEntity(
+            tripId: 't1',
+            startDate: DateTime(2026, 1, 1),
+            totalAmount: 100.1,
+            itemCount: 2,
+          ),
+        ])
+        ..expensesForTripResult = Right([
+          buildExpenseEntity(id: 'e1', tripId: 't1', amount: 40.2),
+        ]);
+      final container = _buildContainer(repo);
+      addTearDown(container.dispose);
+      container.listen(expenseListControllerProvider, (_, _) {});
+      await container.read(expenseListControllerProvider.future);
+      final notifier = container.read(expenseListControllerProvider.notifier);
+
+      notifier.applyExpenseUpdated(
+        buildExpenseEntity(id: 'e1', tripId: 't1', amount: 40.2),
+        buildExpenseEntity(id: 'e1', tripId: 't1', amount: 50.3),
+      );
+
+      final state = container.read(expenseListControllerProvider).value!;
+      expect(state.summaries.single.totalAmount, 110.2);
+      expect(state.summaries.single.itemCount, 2);
+      // The memory's start date survives the update (it used to be dropped).
+      expect(state.summaries.single.startDate, DateTime(2026, 1, 1));
+      expect(state.selectedTripExpenses!.single.amount, 50.3);
+      expect(state.highlightedExpenseId, 'e1');
+    },
+  );
+
+  test('moving an expense to another memory moves its total (#516)', () async {
+    final repo = FakeExpenseRepository()
+      ..summariesResult = Right([
+        buildExpenseSummaryEntity(tripId: 't1', totalAmount: 30, itemCount: 1),
+        buildExpenseSummaryEntity(tripId: 't2', totalAmount: 5, itemCount: 1),
+      ])
+      ..expensesForTripResult = Right([
+        buildExpenseEntity(id: 'e1', tripId: 't1', amount: 30),
+      ]);
+    final container = _buildContainer(repo);
+    addTearDown(container.dispose);
+    container.listen(expenseListControllerProvider, (_, _) {});
+    await container.read(expenseListControllerProvider.future);
+
+    container
+        .read(expenseListControllerProvider.notifier)
+        .applyExpenseUpdated(
+          buildExpenseEntity(id: 'e1', tripId: 't1', amount: 30),
+          buildExpenseEntity(id: 'e1', tripId: 't2', amount: 30),
+        );
+
+    final state = container.read(expenseListControllerProvider).value!;
+    expect(state.summaries[0].totalAmount, 0);
+    expect(state.summaries[0].itemCount, 0);
+    expect(state.summaries[1].totalAmount, 35);
+    expect(state.summaries[1].itemCount, 2);
+  });
+
+  test('delete then restore puts the row and the total back (#516)', () async {
+    final row = buildExpenseEntity(id: 'e1', tripId: 't1', amount: 6.5);
+    final repo = FakeExpenseRepository()
+      ..summariesResult = Right([
+        buildExpenseSummaryEntity(tripId: 't1', totalAmount: 6.5, itemCount: 1),
+      ])
+      ..expensesForTripResult = Right([row]);
+    final container = _buildContainer(repo);
+    addTearDown(container.dispose);
+    container.listen(expenseListControllerProvider, (_, _) {});
+    await container.read(expenseListControllerProvider.future);
+    final notifier = container.read(expenseListControllerProvider.notifier);
+
+    notifier.applyExpenseDeleted(row);
+    var state = container.read(expenseListControllerProvider).value!;
+    expect(state.summaries.single.totalAmount, 0);
+    expect(state.summaries.single.itemCount, 0);
+    expect(state.selectedTripExpenses, isEmpty);
+
+    notifier.applyExpenseRestored(row);
+    state = container.read(expenseListControllerProvider).value!;
+    expect(state.summaries.single.totalAmount, 6.5);
+    expect(state.selectedTripExpenses, [row]);
+  });
+
+  test('the new row stops flashing after 1.4 s (#516)', () async {
+    final repo = FakeExpenseRepository()
+      ..summariesResult = Right([
+        buildExpenseSummaryEntity(tripId: 't1', totalAmount: 0, itemCount: 0),
+      ])
+      ..expensesForTripResult = const Right([]);
+    final container = _buildContainer(repo);
+    addTearDown(container.dispose);
+    container.listen(expenseListControllerProvider, (_, _) {});
+    await container.read(expenseListControllerProvider.future);
+
+    container
+        .read(expenseListControllerProvider.notifier)
+        .applyExpenseAdded(buildExpenseEntity(id: 'new', tripId: 't1'));
+    expect(
+      container.read(expenseListControllerProvider).value!.highlightedExpenseId,
+      'new',
+    );
+
+    await Future<void>.delayed(const Duration(milliseconds: 1500));
+    expect(
+      container.read(expenseListControllerProvider).value!.highlightedExpenseId,
+      isNull,
+    );
+  });
 }

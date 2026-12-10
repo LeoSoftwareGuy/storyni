@@ -14,7 +14,7 @@ import '../../domain/entities/expense_entity.dart';
 import '../../domain/entities/expense_summary_entity.dart';
 import '../controllers/expense_list_controller.dart';
 import '../controllers/expense_list_state.dart';
-import '../widgets/add_expense_sheet.dart';
+import '../expense_sheet/expense_sheet.dart';
 import '../widgets/expense_biggest_category_card.dart';
 import '../widgets/expense_category_breakdown.dart';
 import '../widgets/expense_empty_selection_panel.dart';
@@ -75,7 +75,7 @@ class _ExpensesContent extends ConsumerWidget {
           // one primary action (create a memory).
           onAddExpenseTap: state.isEmpty
               ? null
-              : () => AddExpenseSheet.show(
+              : () => ExpenseSheet.show(
                   context,
                   trips: state.summaries,
                   initialTripId: state.selectedTripId,
@@ -380,6 +380,13 @@ class _SelectedMemoryDetail extends ConsumerWidget {
                         expense: expense,
                         dayNumber: state.dayNumberFor(expense.spentOn),
                         isEven: index.isEven,
+                        isHighlighted: state.highlightedExpenseId == expense.id,
+                        onTap: () => ExpenseSheet.show(
+                          context,
+                          trips: state.summaries,
+                          initialTripId: expense.tripId,
+                          editing: expense,
+                        ),
                       ),
                   ],
                 ),

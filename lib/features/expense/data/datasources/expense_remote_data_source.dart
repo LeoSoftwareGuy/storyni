@@ -13,8 +13,20 @@ abstract interface class ExpenseRemoteDataSource {
     required String id,
     required String tripId,
     required String title,
-    required double amount,
+    required int amountCents,
     required ExpenseCategory category,
     required DateTime spentOn,
   });
+
+  Future<ExpenseModel> updateExpense({
+    required String id,
+    required String tripId,
+    required String title,
+    required int amountCents,
+    required ExpenseCategory category,
+    required DateTime spentOn,
+  });
+
+  /// A real delete; the sheet's Undo re-inserts the row with [addExpense].
+  Future<void> deleteExpense(String id);
 }
