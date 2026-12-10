@@ -239,6 +239,30 @@ void main() {
       expect(remote.lastAddExpenseArgs!['amountCents'], 5500);
     });
 
+    test('saving each of the 7 categories round-trips', () async {
+      expect(ExpenseCategory.values, hasLength(7));
+      for (final category in ExpenseCategory.values) {
+        final repo = ExpenseRepositoryImpl(
+          remote: _FakeExpenseRemoteDataSource(),
+          tripRepository: FakeTripRepository(),
+        );
+        final saved = await repo.addExpense(
+          tripId: 't1',
+          title: '',
+          amountCents: 1250,
+          category: category,
+          spentOn: DateTime(2026, 1, 3),
+        );
+        saved.fold(
+          (_) => fail('expected Right for $category'),
+          (expense) {
+            expect(expense.category, category);
+            expect(expense.amountCents, 1250);
+          },
+        );
+      }
+    });
+
     test('maps other AppExceptions to UnknownFailure', () async {
       final repo = ExpenseRepositoryImpl(
         remote: _FakeExpenseRemoteDataSource(
