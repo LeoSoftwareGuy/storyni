@@ -5,6 +5,7 @@ If an issue, spec or design disagrees with a line here, **this file wins**: ask 
 
 ## 2026-12
 
+- 2026-12-11 · monetization · Free plan keeps 40 photos per memory; Pro unlimited; revisit with real user data (#543).
 - 2026-12-11 · process · The repo is the single source of truth for chat, Claude Design and Claude Code; every behaviour-changing PR updates `docs/` and this file.
 - 2026-12-11 · expenses · Add expense v2: only price, name (optional), category and day, plus a small memory switcher in the header. No suggestions, no running total in the header (the total shows in the save toast), no coin flight. Fits a 375×667 screen without scrolling (#516).
 - 2026-12-10 · expenses · Delete is a **real delete**. Undo re-inserts the row from memory with its original id. No soft-delete column (#516).

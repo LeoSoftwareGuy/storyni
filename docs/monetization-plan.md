@@ -9,7 +9,9 @@
 > 2. **Free photo cap vs film size.** This file caps free memories at **40 photos**, and that
 >    cap is live (`TRV02`, migration `20260922145629`). Films now show up to **60 photos**
 >    (`functionality.md` §8, #432). So a free memory's film tops out at 40 photos, and
->    "unlimited photos" doesn't mean a bigger film than 60 for Pro. Decide whether 40 stays.
+>    "unlimited photos" doesn't mean a bigger film than 60 for Pro. **Decided 2026-12-11:**
+>    the free plan keeps 40 photos per memory, Pro is unlimited; revisit with real user data
+>    (`decisions.md`).
 > 3. **What the AI writes.** This file says "only four short text fragments are
 >    model-generated". `decisions.md`: **no AI-written sentences**. The director only picks ids
 >    from code's candidate lists, and the classic film's lines come from the notes by code
@@ -21,7 +23,8 @@
 >
 > Not checked against `decisions.md`, because it has no lines on them: prices, vendor costs and
 > the per-wrap-up Anthropic cost. The cost estimate assumes one call per memory, but the director
-> now runs per memory with a photo analysis and up to 4 runs, so re-estimate before pricing.
+> now runs per memory with a photo analysis and up to 4 runs. For measured costs per memory, use
+> [`docs/director-cost-baseline.md`](director-cost-baseline.md), not this file's estimate.
 
 # Trevy — Monetization Plan (v1)
 
