@@ -1,0 +1,65 @@
+# Decisions
+
+One line per decision, newest first. Format: `YYYY-MM-DD · area · decision (issue/PR)`.
+If an issue, spec or design disagrees with a line here, **this file wins**: ask before changing a decision.
+
+## 2026-12
+
+- 2026-12-11 · process · The repo is the single source of truth for chat, Claude Design and Claude Code; every behaviour-changing PR updates `docs/` and this file.
+- 2026-12-11 · expenses · Add expense v2: only price, name (optional), category and day, plus a small memory switcher in the header. No suggestions, no running total in the header (the total shows in the save toast), no coin flight. Fits a 375×667 screen without scrolling (#516).
+- 2026-12-10 · expenses · Delete is a **real delete**. Undo re-inserts the row from memory with its original id. No soft-delete column (#516).
+- 2026-12-10 · expenses · 7 categories: food, drinks, transport, accommodation, activities, shopping, other. Old `food_drinks` rows became `food` (#486, migration `20261203164005`).
+- 2026-12-10 · expenses · Default day: today if inside the memory; the first day if the memory is ahead; the last day if it's behind (#516).
+- 2026-12-10 · expenses · Amounts are integer cents in the app only, saved to `amount numeric(10,2)`. EUR only (#516).
+- 2026-12-09 · time picker · One shared sky-dial picker for quest, note and photo times. There is **no Day row, ever**: items belong to the Journal day they were added on (#515).
+- 2026-12-09 · time picker · "No time" is for **quests only**. Notes and photos always have a time; unknown photo times use "added later" (#515).
+- 2026-12-09 · time picker · Only the three existing entry points (quest sheet, note Edit time, photo Edit time). No footer chip or bulk-fix for now (#515).
+- 2026-12-09 · create memory · Create memory is a 5-step balloon journey: Cover, Name, Where, Dates, Vibes. One drag-to-select range calendar replaces Starts/Ends (#514).
+- 2026-12-09 · create memory · Edit dates: one Save does everything. The delete warning shows inside the sheet; past memories can't drop days that have content (#514).
+- 2026-12-09 · motion · Follow the phone's Reduce Motion setting only; no in-app setting (#514).
+- 2026-12-08 · films · First Snow: the planner splits a 1-day memory at the longest break (shared rule), not at designer-picked chapters (#510).
+- 2026-12-08 · films · First Snow plays with a placeholder track until a licensed one is in; a licensed track for every film is needed before release (#508).
+- 2026-12-07 · routing · Template routing, first match wins:
+  1. Romantic → Golden Vows;
+  2. Nightlife → Neon Night;
+  3. Hiking & camping → Field Notes;
+  4. Winter → First Snow;
+  5. everything else → Sky Story.
+
+  Adventure, Road trip and Wildlife no longer pick a template (#507).
+- 2026-12-07 · routing · Winter means either ≥ 30 % snow/ice photos (from photo descriptions), or winter months in that hemisphere at |lat| ≥ 40° with at least 10 % snow photos. A mild Rome Christmas stays Sky Story (#507).
+- 2026-12-07 · routing · Drafts keep their saved route. They re-route only when the vibes change, or once for old drafts. Kept films never change (#507).
+- 2026-12-06 · templates · Templates must be generic (true of any trip of that kind), not tied to one landscape. Sun-season Field Notes was dropped (#507).
+- 2026-12-06 · templates · Last Round (bar template) is paused: it's not routed to, but its code is kept (#477).
+
+## Wrap-up film rules (standing)
+
+- 2026-12 · films · The director (AI) only picks ids from per-slot candidate lists. Code builds the film's skeleton. Stored picks are re-applied by id. Kept films are frozen, except for name, cover and photo rebuild (#484).
+- 2026-12 · films · Text rules:
+  - no AI-written sentences, so every word is the user's caption, note line, place or title;
+  - captions over times;
+  - no repeated text;
+  - titles are noun-like: no fragments, no ending on a linking word or a present-tense verb, "Day N" only as a last resort;
+  - headlines match the scene's photos;
+  - names stay exact;
+  - nothing from photo descriptions;
+  - no explicit drug words in system-picked lines (coded ones are allowed, and the user's own captions always show as written);
+  - profanity allowed;
+  - never cut a clause at or after a number.
+- 2026-12 · films · Lines belong to their scene's photos: the photo's own note, else a note written within 90 min, else the nearest. A line that doesn't belong is dropped; the scene stays.
+- 2026-12 · films · Journal day is the truth:
+  - a logical day runs to 08:00, so anything before 08:00 belongs to the day before, unless there's a gap of 4 h or more;
+  - backfilled notes are placed by their content;
+  - "yesterday" moves a note back only when it was written during the trip.
+- 2026-12 · films · Coverage: under 30 photos, every photo appears in a scene; otherwise at least ~70 %, and all of them in the finale.
+- 2026-12 · films · Length ≤ 75 s. Reading time is 0.8 s + 1 s per 12 characters. No photo is held over ~3 s unless its line needs it.
+- 2026-12 · films · Never the same scene type twice in a row. **Variety first**: no type repeats before every type that fits has been used. No scene below or above its photo limits (#503, #513).
+- 2026-12 · films · The note page always shows the strongest line in full, never a clause (#513).
+- 2026-11 · films · Memories need at least 15 photos for a film; at most 3 vibes.
+
+## Product (standing)
+
+- 2026-10-11 · naming · The app is **Storyni**. Repo, codename and bundle id (`com.leo.storyni`) stay internal.
+- 2026-10 · data · Points are ✦ stars: quest = 1, photo = 2. Unfinished bonus tasks vanish silently (no failure state).
+- 2026-10 · ui · Dark theme only.
+- 2026-10 · languages · UI is EN and RU only (#220, #245). New RU strings are marked `x-review: pending`.
