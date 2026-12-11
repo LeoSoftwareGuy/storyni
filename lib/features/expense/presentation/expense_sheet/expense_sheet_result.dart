@@ -12,11 +12,15 @@ final class ExpenseSheetSaved extends ExpenseSheetResult {
     required this.expense,
     required this.tripName,
     required this.wasEdit,
+    required this.totalCents,
   });
 
   final ExpenseEntity expense;
   final String tripName;
   final bool wasEdit;
+
+  /// The memory's total after this save, in cents — the toast's "total €126.88".
+  final int totalCents;
 }
 
 /// The row was deleted.

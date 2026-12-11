@@ -5,15 +5,17 @@ import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 
-/// The big `€ 24.50` of the Add expense sheet (#516): the euro sign in
-/// primary light, the typed value in cream, decimals not yet typed faint,
-/// and a blinking primary caret. Screen readers get it as an editable text
-/// field (`onSetText` runs the keypad's own rules).
+/// The hero price of the Add expense sheet (v2): `€` in Fraunces 32 (28 on a
+/// short phone) in primary light, the value in Fraunces 62 (54) exactly as
+/// typed — `€ 8`, `€ 8.5` — a faint `0` when empty, and a 2 px blinking
+/// primary caret. Screen readers get it as an editable text field
+/// (`onSetText` runs the keypad's own rules).
 class AmountDisplay extends StatelessWidget {
   const AmountDisplay({
     required this.text,
     required this.hasError,
     required this.showCaret,
+    required this.isCompact,
     required this.semanticLabel,
     required this.semanticValue,
     required this.onSetText,
@@ -24,6 +26,9 @@ class AmountDisplay extends StatelessWidget {
   final String text;
   final bool hasError;
   final bool showCaret;
+
+  /// A short phone (iPhone SE): smaller price.
+  final bool isCompact;
   final String semanticLabel;
   final String semanticValue;
   final ValueChanged<String> onSetText;
@@ -34,15 +39,13 @@ class AmountDisplay extends StatelessWidget {
     final valueColor = hasError
         ? AppColors.accentCoral
         : (isEmpty ? AppColors.textTertiary : AppColors.textPrimary);
+    final fontSize = isCompact ? 54.0 : 62.0;
     final style = AppTypography.serif(
-      fontSize: 56,
+      fontSize: fontSize,
       height: 1,
-      letterSpacing: -.56,
+      letterSpacing: -.6,
       color: valueColor,
     );
-    final dot = text.indexOf('.');
-    final whole = dot == -1 ? text : text.substring(0, dot);
-    final typedDecimals = dot == -1 ? null : text.substring(dot + 1);
 
     return Semantics(
       textField: true,
@@ -51,7 +54,7 @@ class AmountDisplay extends StatelessWidget {
       onSetText: onSetText,
       child: ExcludeSemantics(
         child: SizedBox(
-          height: 66,
+          height: isCompact ? 64 : 76,
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             crossAxisAlignment: CrossAxisAlignment.baseline,
@@ -60,36 +63,19 @@ class AmountDisplay extends StatelessWidget {
               Text(
                 '€',
                 style: AppTypography.serif(
-                  fontSize: 30,
+                  fontSize: isCompact ? 28 : 32,
                   color: hasError
                       ? AppColors.accentCoral
                       : AppColors.primaryLight,
                 ),
               ),
               const SizedBox(width: 8),
-              if (isEmpty)
-                Text('0.00', style: style)
-              else
-                Text.rich(
-                  TextSpan(
-                    style: style,
-                    children: [
-                      TextSpan(text: whole.isEmpty ? '0' : whole),
-                      if (typedDecimals != null)
-                        TextSpan(text: '.$typedDecimals'),
-                      if (typedDecimals != null && typedDecimals.length < 2)
-                        TextSpan(
-                          text: '00'.substring(typedDecimals.length),
-                          style: style.copyWith(
-                            color: hasError
-                                ? AppColors.accentCoral
-                                : AppColors.textTertiary,
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-              if (showCaret) _Caret(text: text),
+              Text(
+                isEmpty ? '0' : text,
+                key: const Key('expense-amount'),
+                style: style,
+              ),
+              if (showCaret) _Caret(text: text, height: fontSize * .7),
             ],
           ),
         ),
@@ -102,10 +88,11 @@ class AmountDisplay extends StatelessWidget {
 /// for a few seconds after, then rests solid — an endless blink would also
 /// keep every frame scheduled. Steady under reduce motion.
 class _Caret extends StatefulWidget {
-  const _Caret({required this.text});
+  const _Caret({required this.text, required this.height});
 
   /// The typed amount: a change restarts the blink.
   final String text;
+  final double height;
 
   @override
   State<_Caret> createState() => _CaretState();
@@ -159,7 +146,7 @@ class _CaretState extends State<_Caret> with SingleTickerProviderStateMixin {
         opacity: _blink.value < .5 ? 1 : 0,
         child: Container(
           width: 2,
-          height: 44,
+          height: widget.height,
           margin: const EdgeInsets.only(left: 4),
           color: AppColors.primary,
         ),

@@ -9,8 +9,8 @@ import 'package:traviato/features/expense/data/expense_category_prefs.dart';
 import 'package:traviato/features/expense/domain/entities/expense_category.dart';
 import 'package:traviato/features/expense/domain/entities/expense_entity.dart';
 import 'package:traviato/features/expense/domain/entities/expense_summary_entity.dart';
-import 'package:traviato/features/expense/presentation/expense_sheet/coin_flight.dart';
 import 'package:traviato/features/expense/presentation/expense_sheet/expense_sheet.dart';
+import 'package:traviato/features/expense/presentation/expense_sheet/memory_switcher.dart';
 import 'package:traviato/features/expense/presentation/providers/expense_providers.dart';
 
 import '../../../../helpers/localized_app.dart';
@@ -49,8 +49,10 @@ Future<void> _open(
   String? initialTripId = 'bali',
   ExpenseEntity? editing,
   Locale locale = const Locale('en'),
+  double width = 402,
+  double height = 874,
 }) async {
-  setScreenSize(tester, width: 402, height: 874);
+  setScreenSize(tester, width: width, height: height);
   await tester.pumpWidget(
     ProviderScope(
       overrides: [expenseRepositoryProvider.overrideWithValue(repo)],
@@ -76,6 +78,9 @@ Future<void> _open(
   await tester.pumpAndSettle();
 }
 
+String? _price(WidgetTester tester) =>
+    tester.widget<Text>(find.byKey(const Key('expense-amount'))).data;
+
 Future<void> _type(WidgetTester tester, String keys) async {
   for (final key in keys.split(' ')) {
     await tester.tap(find.byKey(Key('expense-key-$key')));
@@ -99,18 +104,9 @@ Future<void> _settle(WidgetTester tester) async {
 /// Lets the save finish and the sheet close, but stops while the toast is
 /// still up (`pumpAndSettle` would run it to its end).
 Future<void> _letToastShow(WidgetTester tester) async {
-  await tester.pump(const Duration(milliseconds: 1400));
-  await tester.pump(const Duration(milliseconds: 600));
-}
-
-/// Plays the coin save frame by frame up to the moment the total has
-/// counted up (≈ 1.1 s) — one big `pump(duration)` would give the count-up's
-/// ticker no frame to start on.
-Future<void> _playCoinSave(WidgetTester tester) async {
   await tester.pump();
-  for (final ms in const [300, 300, 100, 400]) {
-    await tester.pump(Duration(milliseconds: ms));
-  }
+  await tester.pump(const Duration(milliseconds: 300));
+  await tester.pump(const Duration(milliseconds: 500));
 }
 
 void main() {
@@ -121,12 +117,12 @@ void main() {
     final repo = FakeExpenseRepository();
     await _open(tester, repo: repo);
 
-    expect(find.text('0.00'), findsOneWidget);
+    expect(_price(tester), '0');
     await _save(tester);
 
     expect(find.text('Enter an amount above € 0'), findsOneWidget);
     expect(repo.lastAddExpenseArgs, isNull);
-    expect(find.text('NEW EXPENSE'), findsOneWidget);
+    expect(find.byKey(const Key('expense-save')), findsOneWidget);
   });
 
   testWidgets('a typed 0.00 is still not an amount', (tester) async {
@@ -157,7 +153,10 @@ void main() {
     expect(args['title'], '');
     expect(args['spentOn'], _today);
     // The sheet closed and said so.
-    expect(find.text('✓ Added to Long overdue Bali'), findsOneWidget);
+    expect(
+      find.text('✓ Added to Long overdue Bali · total €34.50'),
+      findsOneWidget,
+    );
     expect(find.byKey(const Key('expense-save')), findsNothing);
   });
 
@@ -183,45 +182,6 @@ void main() {
     expect(await const ExpenseCategoryPrefs().read(), ExpenseCategory.drinks);
   });
 
-  testWidgets('a suggestion fills the description and its category', (
-    tester,
-  ) async {
-    final repo = FakeExpenseRepository()
-      ..expensesForTripResult = Right([
-        buildExpenseEntity(
-          id: 'a',
-          tripId: 'bali',
-          title: 'Taxi to airport',
-          category: ExpenseCategory.transport,
-          createdAt: DateTime(2026, 1, 2),
-        ),
-        buildExpenseEntity(
-          id: 'b',
-          tripId: 'bali',
-          title: 'Coffee',
-          category: ExpenseCategory.food,
-          createdAt: DateTime(2026, 1, 1),
-        ),
-      ]);
-    await _open(tester, repo: repo);
-
-    await tester.tap(find.byKey(const Key('expense-suggestion-0')));
-    await tester.pump();
-    expect(
-      tester
-          .widget<TextField>(find.byKey(const Key('expense-description')))
-          .controller!
-          .text,
-      'Taxi to airport',
-    );
-
-    await _type(tester, '1 8');
-    await _save(tester);
-    final args = repo.lastAddExpenseArgs!;
-    expect(args['title'], 'Taxi to airport');
-    expect(args['category'], ExpenseCategory.transport);
-  });
-
   testWidgets('switching memory resets the day to that memory\'s default', (
     tester,
   ) async {
@@ -235,6 +195,20 @@ void main() {
     await tester.tap(find.byKey(const Key('expense-memory-chip')));
     await tester.pumpAndSettle();
     expect(find.text('ADD TO WHICH MEMORY?'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(MemorySwitcher),
+        matching: find.textContaining('€'),
+      ),
+      findsNothing,
+    ); // v2: no totals
+    expect(
+      find.descendant(
+        of: find.byType(MemorySwitcher),
+        matching: find.textContaining('€'),
+      ),
+      findsNothing,
+    ); // v2: no totals
     expect(find.text('NOW'), findsOneWidget); // only Bali is happening
     await tester.tap(find.byKey(const Key('expense-switch-lisbon')));
     await tester.pumpAndSettle();
@@ -261,7 +235,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500));
     await hold.up();
     await tester.pump();
-    expect(find.text('0.00'), findsOneWidget);
+    expect(_price(tester), '0');
   });
 
   testWidgets('the hardware keyboard types into the amount; Enter saves', (
@@ -281,7 +255,7 @@ void main() {
   });
 
   group('Save & add another', () {
-    testWidgets('stays open, counts up, keeps category/day/memory', (
+    testWidgets('stays open, toasts inside, keeps category/day/memory', (
       tester,
     ) async {
       final repo = FakeExpenseRepository();
@@ -291,39 +265,55 @@ void main() {
       await tester.pump();
       await _type(tester, '9');
       await tester.tap(find.byKey(const Key('expense-save-another')));
-      await _settle(tester);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
 
-      expect(find.text('NEW EXPENSE · 1 ADDED'), findsOneWidget);
-      expect(find.text('0.00'), findsOneWidget); // amount cleared
-      expect(find.text(_eur('19.00')), findsOneWidget); // 10 + 9
+      expect(_price(tester), '0'); // price cleared
+      expect(
+        find.text('✓ Added to Long overdue Bali · total €19'),
+        findsOneWidget,
+      ); // 10 + 9
+      expect(find.byKey(const Key('expense-save')), findsOneWidget);
 
       await _type(tester, '1');
       await tester.tap(find.byKey(const Key('expense-save-another')));
-      await _settle(tester);
-      expect(find.text('NEW EXPENSE · 2 ADDED'), findsOneWidget);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(
+        find.text('✓ Added to Long overdue Bali · total €20'),
+        findsOneWidget,
+      );
       expect(repo.lastAddExpenseArgs!['category'], ExpenseCategory.shopping);
       expect(repo.lastAddExpenseArgs!['tripId'], 'bali');
+
+      // The toast leaves after 2.4 s (no timer is left running).
+      await tester.pump(const Duration(milliseconds: 2600));
+      await tester.pumpAndSettle();
     });
   });
 
-  group('the coin save', () {
-    testWidgets('a coin flies, the total counts up to the new value', (
+  group('the light save', () {
+    testWidgets('the price drops away, then the sheet closes with the toast', (
       tester,
     ) async {
       await _open(tester, repo: FakeExpenseRepository());
       await _type(tester, '2 4 . 5');
-      expect(find.text(_eur('10.00')), findsOneWidget);
+      expect(find.text('24.5'), findsOneWidget); // exactly as typed
 
       await tester.tap(find.byKey(const Key('expense-save')));
       await tester.pump();
-      await tester.pump(const Duration(milliseconds: 300));
-      expect(find.byType(CoinFlight), findsOneWidget);
-
-      for (final ms in const [300, 100, 400]) {
-        await tester.pump(Duration(milliseconds: ms));
-      }
-      expect(find.text(_eur('34.50')), findsOneWidget);
-      await _settle(tester);
+      await tester.pump(const Duration(milliseconds: 130));
+      final fading = tester.widget<Opacity>(
+        find
+            .ancestor(of: find.text('24.5'), matching: find.byType(Opacity))
+            .first,
+      );
+      expect(fading.opacity, lessThan(1));
+      await _letToastShow(tester);
+      expect(
+        find.text('✓ Added to Long overdue Bali · total €34.50'),
+        findsOneWidget,
+      );
     });
 
     testWidgets('both Save buttons are disabled while saving (no double '
@@ -341,7 +331,7 @@ void main() {
       expect(repo.addCallCount, 1);
     });
 
-    testWidgets('reduce motion: no coin, the total crossfades, still saves', (
+    testWidgets('reduce motion: fades, still saves', (
       tester,
     ) async {
       tester.platformDispatcher.accessibilityFeaturesTestValue =
@@ -354,18 +344,15 @@ void main() {
       await _type(tester, '2 4 . 5');
 
       await tester.tap(find.byKey(const Key('expense-save')));
-      await tester.pump(const Duration(milliseconds: 100));
-      expect(find.byType(CoinFlight), findsNothing);
-      await tester.pump(const Duration(milliseconds: 250));
-      expect(find.text(_eur('34.50')), findsOneWidget);
       await _settle(tester);
 
       expect(repo.lastAddExpenseArgs!['amountCents'], 2450);
       expect(find.byKey(const Key('expense-save')), findsNothing);
     });
 
-    testWidgets('a failed write keeps the sheet and what was typed, and '
-        'puts the total back', (tester) async {
+    testWidgets('a failed write keeps the sheet and what was typed', (
+      tester,
+    ) async {
       final repo = FakeExpenseRepository()
         ..addExpenseResult = const Left(NetworkFailure());
       await _open(tester, repo: repo);
@@ -377,7 +364,6 @@ void main() {
       expect(find.text('Please check your connection.'), findsOneWidget);
       expect(find.byKey(const Key('expense-save')), findsOneWidget);
       expect(find.text('24'), findsOneWidget);
-      expect(find.text(_eur('10.00')), findsOneWidget);
     });
   });
 
@@ -391,19 +377,20 @@ void main() {
       spentOn: _day(-1),
     );
 
-    testWidgets('opens on the row; the total moves by the difference', (
+    testWidgets('opens on the row and saves the change', (
       tester,
     ) async {
       final repo = FakeExpenseRepository();
       await _open(tester, repo: repo, editing: row);
 
       expect(find.text('EDIT EXPENSE'), findsOneWidget);
+      expect(find.byKey(const Key('expense-trash')), findsNothing);
       expect(find.text('Bintang ×2'), findsOneWidget);
       expect(find.text('6.50'), findsOneWidget);
       expect(find.text('Save changes'), findsOneWidget);
       expect(find.text('Save & add another'), findsNothing);
 
-      // 6.50 → 9: the €10.00 total becomes 10 − 6.50 + 9 = 12.50.
+      // 6.50 → 9.
       final hold = await tester.startGesture(
         tester.getCenter(find.byKey(const Key('expense-key-del'))),
       );
@@ -413,8 +400,6 @@ void main() {
       await _type(tester, '9');
 
       await tester.tap(find.byKey(const Key('expense-save')));
-      await _playCoinSave(tester);
-      expect(find.text(_eur('12.50')), findsOneWidget);
       await _letToastShow(tester);
 
       expect(repo.lastUpdateExpenseArgs!['id'], 'e5');
@@ -442,7 +427,7 @@ void main() {
       final repo = FakeExpenseRepository();
       await _open(tester, repo: repo, editing: row);
 
-      await tester.tap(find.byKey(const Key('expense-trash')));
+      await tester.tap(find.byKey(const Key('expense-delete')));
       await tester.pump();
       await tester.tap(find.byKey(const Key('expense-delete-confirm')));
       await _letToastShow(tester);
@@ -501,7 +486,7 @@ void main() {
     });
   });
 
-  testWidgets('every control is at least 44 × 44 (keys 48, tiles 58)', (
+  testWidgets('every control is at least 44 × 44 (keys 52, save 50)', (
     tester,
   ) async {
     await _open(tester, repo: FakeExpenseRepository());
@@ -509,6 +494,7 @@ void main() {
       'expense-key-1',
       'expense-key-del',
       'expense-category-food',
+      'expense-category-other',
       'expense-memory-chip',
       'expense-save',
       'expense-save-another',
@@ -518,11 +504,55 @@ void main() {
       expect(size.width, greaterThanOrEqualTo(44), reason: key);
       expect(size.height, greaterThanOrEqualTo(44), reason: key);
     }
-    expect(tester.getSize(find.byKey(const Key('expense-key-5'))).height, 48);
-    expect(
-      tester.getSize(find.byKey(const Key('expense-category-food'))).height,
-      58,
+    expect(tester.getSize(find.byKey(const Key('expense-key-5'))).height, 52);
+    expect(tester.getSize(find.byKey(const Key('expense-save'))).height, 50);
+  });
+
+  testWidgets('only the selected category shows its name', (tester) async {
+    await _open(tester, repo: FakeExpenseRepository());
+    final label = find.byKey(const Key('expense-category-label'));
+    expect(label, findsOneWidget);
+    expect(tester.widget<Text>(label).data, 'Food');
+    await tester.tap(find.byKey(const Key('expense-category-accommodation')));
+    await tester.pumpAndSettle();
+    expect(tester.widget<Text>(label).data, 'Accommodation');
+    // Clamped inside the row, never clipped by the screen.
+    final box = tester.getRect(label);
+    expect(box.left, greaterThanOrEqualTo(0));
+    expect(box.right, lessThanOrEqualTo(402));
+  });
+
+  testWidgets('the name field swaps the keypad for the phone keyboard', (
+    tester,
+  ) async {
+    await _open(tester, repo: FakeExpenseRepository());
+    expect(find.byKey(const Key('expense-key-1')), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('expense-description')));
+    await tester.pump();
+    expect(find.byKey(const Key('expense-key-1')), findsNothing);
+    expect(find.byKey(const Key('expense-save')), findsNothing);
+
+    // Done on the keyboard brings them back.
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('expense-key-1')), findsOneWidget);
+    expect(find.byKey(const Key('expense-save')), findsOneWidget);
+  });
+
+  testWidgets('a short phone (375 × 667) fits with no overflow', (
+    tester,
+  ) async {
+    await _open(
+      tester,
+      repo: FakeExpenseRepository(),
+      width: 375,
+      height: 667,
     );
+    expect(tester.takeException(), isNull);
+    expect(tester.getSize(find.byKey(const Key('expense-key-5'))).height, 44);
+    final save = tester.getRect(find.byKey(const Key('expense-save')));
+    expect(save.bottom, lessThanOrEqualTo(667));
   });
 
   testWidgets('the amount is exposed to screen readers as an editable text '
@@ -550,7 +580,6 @@ void main() {
       repo: FakeExpenseRepository(),
       locale: const Locale('ru'),
     );
-    expect(find.text('НОВЫЙ РАСХОД'), findsOneWidget);
     expect(find.text('Сохранить и добавить ещё'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });

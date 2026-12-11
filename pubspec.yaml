@@ -224,7 +224,7 @@ flutter:
     - assets/places/
     - assets/images/guest/
     - assets/images/covers/
-    # Add expense sheet (#516): the category icons and the coin.
+    # Add expense sheet (#516): the category icons.
     - assets/images/expense/
     - assets/images/trip/
     - assets/images/create/

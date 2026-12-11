@@ -66,7 +66,7 @@ final class ExpenseDraftControllerProvider
 }
 
 String _$expenseDraftControllerHash() =>
-    r'1ff15927d466ce61d5445c5a88b7b390b27396dc';
+    r'0eda613cae24a16c61da4a064eaaf2324b14c1dc';
 
 /// The Add / Edit expense sheet's draft (#516). Pure state and rules — the
 /// widget owns animation, focus and the save flow.

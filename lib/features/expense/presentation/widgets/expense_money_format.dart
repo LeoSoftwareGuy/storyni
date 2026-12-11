@@ -35,3 +35,8 @@ String formatEuroCents(int cents, String locale) {
   ).format(cents / 100);
   return '€ $number';
 }
+
+/// `€126.88` / `€8` — a total in a toast (Add expense v2): no space after
+/// the symbol, decimals only when there are cents.
+String formatEuroTotal(int cents, String locale) =>
+    formatEuro(cents / 100, locale);

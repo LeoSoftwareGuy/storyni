@@ -1096,9 +1096,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'You\'ll see the total, where it went, and every expense as you logged it.';
 
   @override
-  String get expense_newExpense => 'New expense';
-
-  @override
   String get expense_memoryLabel => 'Memory';
 
   @override
@@ -1158,14 +1155,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get expense_editExpense => 'Edit expense';
 
   @override
-  String expense_newExpenseAdded(int count) {
-    return 'New expense · $count added';
-  }
-
-  @override
-  String get expense_spentLabel => 'Spent';
-
-  @override
   String get expense_amountError => 'Enter an amount above € 0';
 
   @override
@@ -1173,14 +1162,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get expense_descriptionSemantic => 'Description, optional';
-
-  @override
-  String get expense_suggestionsGroup => 'Earlier expenses in this memory';
-
-  @override
-  String expense_useSuggestion(String description, String category) {
-    return 'Use $description, $category';
-  }
 
   @override
   String get expense_dayGroup => 'Day';
@@ -1235,8 +1216,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get expense_discardConfirm => 'Discard';
 
   @override
-  String expense_addedToast(String memory) {
-    return '✓ Added to $memory';
+  String expense_addedToast(String memory, String total) {
+    return '✓ Added to $memory · total $total';
   }
 
   @override

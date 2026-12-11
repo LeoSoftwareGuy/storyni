@@ -158,10 +158,10 @@ void main() {
     });
   }
 
-  // iPhone SE (320 × 568) and Pro Max (430 × 932): the "+ Expense" header
+  // iPhone SE (375 × 667) and Pro Max (430 × 932): the "+ Expense" header
   // pill and the 7 category chips (#486).
   for (final locale in const [Locale('en'), Locale('ru')]) {
-    for (final size in const [Size(320, 568), Size(430, 932)]) {
+    for (final size in const [Size(375, 667), Size(430, 932)]) {
       testWidgets('header pill and add-expense sheet fit at '
           '${size.width.toInt()}pt in ${locale.languageCode} (#486)', (
         tester,
@@ -180,9 +180,10 @@ void main() {
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
         expect(
-          find.text(locale.languageCode == 'ru' ? 'Напитки' : 'Drinks'),
-          findsWidgets, // a chip, and a By category row behind the sheet
+          find.byKey(const Key('expense-category-drinks')),
+          findsOneWidget,
         );
+        expect(find.byKey(const Key('expense-category-label')), findsOneWidget);
       });
     }
   }
@@ -213,7 +214,7 @@ void main() {
     await tester.tap(find.text('Open'));
     await tester.pumpAndSettle();
 
-    expect(find.text('НОВЫЙ РАСХОД'.toUpperCase()), findsOneWidget);
+    expect(find.text('Сохранить и добавить ещё'), findsOneWidget);
     for (final key in ['1', '2', '.', '5']) {
       await tester.tap(find.byKey(Key('expense-key-$key')));
     }

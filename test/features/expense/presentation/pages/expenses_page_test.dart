@@ -190,7 +190,7 @@ void main() {
 
       await tester.tap(pill);
       await tester.pumpAndSettle();
-      expect(find.text('NEW EXPENSE'), findsOneWidget);
+      expect(find.byKey(const Key('expense-save')), findsOneWidget);
     });
 
     testWidgets('no pill while there is no memory', (tester) async {

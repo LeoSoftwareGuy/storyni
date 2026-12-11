@@ -891,7 +891,6 @@
   },
   "expense_pickMemoryTitle": "Pick a memory above",
   "expense_pickMemoryBody": "You'll see the total, where it went, and every expense as you logged it.",
-  "expense_newExpense": "New expense",
   "expense_memoryLabel": "Memory",
   "expense_memoryRequired": "Pick which memory this belongs to.",
   "expense_descriptionLabel": "Description",
@@ -924,30 +923,9 @@
   "expense_catShopping": "Shopping",
   "expense_catOther": "Other",
   "expense_editExpense": "Edit expense",
-  "expense_newExpenseAdded": "New expense · {count} added",
-  "@expense_newExpenseAdded": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "expense_spentLabel": "Spent",
   "expense_amountError": "Enter an amount above € 0",
   "expense_descriptionPlaceholder": "What was it? (optional)",
   "expense_descriptionSemantic": "Description, optional",
-  "expense_suggestionsGroup": "Earlier expenses in this memory",
-  "expense_useSuggestion": "Use {description}, {category}",
-  "@expense_useSuggestion": {
-    "placeholders": {
-      "description": {
-        "type": "String"
-      },
-      "category": {
-        "type": "String"
-      }
-    }
-  },
   "expense_dayGroup": "Day",
   "expense_keypadGroup": "Amount keypad",
   "expense_keyDecimal": "Decimal point",
@@ -981,10 +959,13 @@
   "expense_discardTitle": "Discard this expense?",
   "expense_discardKeep": "Keep editing",
   "expense_discardConfirm": "Discard",
-  "expense_addedToast": "✓ Added to {memory}",
+  "expense_addedToast": "✓ Added to {memory} · total {total}",
   "@expense_addedToast": {
     "placeholders": {
       "memory": {
+        "type": "String"
+      },
+      "total": {
         "type": "String"
       }
     }

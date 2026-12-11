@@ -42,9 +42,9 @@ class ExpenseSheetArgs extends Equatable {
   ];
 }
 
-/// The sheet's form state. The amount is the typed string (so `24.5` can
-/// show a faint trailing zero) and integer cents once parsed — never a
-/// `double`.
+/// The sheet's form state: price, name, category, day and memory (v2). The
+/// amount is the typed string (so `8.` and `8.5` show exactly as typed) and
+/// integer cents once parsed — never a `double`.
 class ExpenseDraft extends Equatable {
   const ExpenseDraft({
     required this.amountText,
@@ -53,7 +53,6 @@ class ExpenseDraft extends Equatable {
     required this.tripId,
     required this.day,
     this.editingId,
-    this.usedSuggestion,
   });
 
   final String amountText;
@@ -66,10 +65,6 @@ class ExpenseDraft extends Equatable {
 
   /// The row being edited; null for a new expense.
   final String? editingId;
-
-  /// The suggestion chip that filled the description, while the text still
-  /// matches it — highlights the chip and the field.
-  final String? usedSuggestion;
 
   bool get isEditing => editingId != null;
 
@@ -84,8 +79,6 @@ class ExpenseDraft extends Equatable {
     String? description,
     String? tripId,
     DateTime? day,
-    String? usedSuggestion,
-    bool clearUsedSuggestion = false,
   }) => ExpenseDraft(
     amountText: amountText ?? this.amountText,
     category: category ?? this.category,
@@ -93,9 +86,6 @@ class ExpenseDraft extends Equatable {
     tripId: tripId ?? this.tripId,
     day: day ?? this.day,
     editingId: editingId,
-    usedSuggestion: clearUsedSuggestion
-        ? null
-        : (usedSuggestion ?? this.usedSuggestion),
   );
 
   @override
@@ -106,6 +96,5 @@ class ExpenseDraft extends Equatable {
     tripId,
     day,
     editingId,
-    usedSuggestion,
   ];
 }

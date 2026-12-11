@@ -5,10 +5,11 @@ import '../../../../core/l10n/inline_placeholder.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 
-/// The bottom action row (#516). New: **Save & add another** (ghost) +
-/// **Save** (primary). Edit: **Delete** (coral outline) + **Save changes**.
-/// Asking to delete swaps the row for an inline confirmation — never a
-/// system dialog.
+/// The save area (Add expense v2). New: a full-width **Save** (50 tall,
+/// primary) with a small **Save & add another** text button under it. Edit:
+/// a coral **Delete** text button left of **Save changes** — no "add
+/// another". Asking to delete swaps the row for an inline confirmation (50
+/// tall) — never a system dialog.
 class ExpenseActions extends StatelessWidget {
   const ExpenseActions({
     required this.isEditing,
@@ -60,87 +61,99 @@ class ExpenseActions extends StatelessWidget {
         child: DecoratedBox(
           decoration: BoxDecoration(
             color: AppColors.tint(AppColors.accentCoral, .1),
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(14),
             border: Border.all(
               color: AppColors.tint(AppColors.accentCoral, .4),
             ),
           ),
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(14, 6, 6, 6),
-            child: Row(
-              children: [
-                Expanded(
-                  child: ExcludeSemantics(
-                    child: Text.rich(
-                      TextSpan(
-                        style: body,
-                        children: [
-                          TextSpan(text: parts.before),
-                          TextSpan(
-                            text: deleteName,
-                            style: body.copyWith(fontWeight: FontWeight.w600),
-                          ),
-                          TextSpan(text: parts.after),
-                        ],
+            padding: const EdgeInsets.fromLTRB(14, 0, 3, 0),
+            child: SizedBox(
+              height: 48,
+              child: Row(
+                children: [
+                  Expanded(
+                    child: ExcludeSemantics(
+                      child: Text.rich(
+                        TextSpan(
+                          style: body,
+                          children: [
+                            TextSpan(text: parts.before),
+                            TextSpan(
+                              text: deleteName,
+                              style: body.copyWith(fontWeight: FontWeight.w600),
+                            ),
+                            TextSpan(text: parts.after),
+                          ],
+                        ),
                       ),
                     ),
                   ),
-                ),
-                _SmallButton(
-                  key: const Key('expense-delete-keep'),
-                  label: l10n.expense_keep,
-                  onTap: onKeep,
-                ),
-                const SizedBox(width: 4),
-                _SmallButton(
-                  key: const Key('expense-delete-confirm'),
-                  label: l10n.common_delete,
-                  onTap: onDelete,
-                  isFilled: true,
-                ),
-              ],
+                  _SmallButton(
+                    key: const Key('expense-delete-keep'),
+                    label: l10n.expense_keep,
+                    onTap: onKeep,
+                  ),
+                  const SizedBox(width: 4),
+                  _SmallButton(
+                    key: const Key('expense-delete-confirm'),
+                    label: l10n.common_delete,
+                    onTap: onDelete,
+                    isFilled: true,
+                  ),
+                ],
+              ),
             ),
           ),
         ),
       );
     }
 
-    final save = Expanded(
-      flex: 2,
-      child: _BigButton(
-        key: const Key('expense-save'),
-        label: isEditing ? l10n.expense_saveChanges : l10n.common_save,
-        onTap: isSaving ? null : onSave,
-        style: _BigStyle.primary,
-      ),
+    final save = _BigButton(
+      key: const Key('expense-save'),
+      label: isEditing ? l10n.expense_saveChanges : l10n.common_save,
+      onTap: isSaving ? null : onSave,
+      style: _BigStyle.primary,
     );
-    return Row(
-      children: [
-        if (isEditing)
+    if (isEditing) {
+      return Row(
+        children: [
           _BigButton(
             key: const Key('expense-delete'),
             label: l10n.common_delete,
-            onTap: onAskDelete,
+            onTap: isSaving ? null : onAskDelete,
             style: _BigStyle.danger,
-          )
-        else
-          Flexible(
-            flex: 3,
-            child: _BigButton(
-              key: const Key('expense-save-another'),
-              label: l10n.expense_saveAndAddAnother,
-              onTap: isSaving ? null : onSaveAndAdd,
-              style: _BigStyle.ghost,
+          ),
+          const SizedBox(width: 8),
+          Expanded(child: save),
+        ],
+      );
+    }
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        SizedBox(width: double.infinity, child: save),
+        TextButton(
+          key: const Key('expense-save-another'),
+          onPressed: isSaving ? null : onSaveAndAdd,
+          style: TextButton.styleFrom(
+            minimumSize: const Size(44, 44),
+            foregroundColor: AppColors.textSecondary,
+          ),
+          child: Text(
+            l10n.expense_saveAndAddAnother,
+            style: AppTypography.chipLabel.copyWith(
+              fontSize: 13,
+              color: AppColors.textSecondary,
             ),
           ),
-        const SizedBox(width: 8),
-        save,
+        ),
       ],
     );
   }
 }
 
-enum _BigStyle { primary, ghost, danger }
+enum _BigStyle { primary, danger }
 
 class _BigButton extends StatelessWidget {
   const _BigButton({
@@ -156,48 +169,50 @@ class _BigButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final (fill, border, ink) = switch (style) {
-      _BigStyle.primary => (
-        AppColors.primary,
-        Colors.transparent,
-        AppColors.background,
-      ),
-      _BigStyle.ghost => (
-        AppColors.tint(AppColors.background, .6),
-        AppColors.tint(AppColors.textSecondary, .28),
-        AppColors.textPrimary,
-      ),
-      _BigStyle.danger => (
-        Colors.transparent,
-        AppColors.tint(AppColors.accentCoral, .45),
-        AppColors.accentCoral,
-      ),
-    };
     final disabled = onTap == null;
+    if (style == _BigStyle.danger) {
+      return Opacity(
+        opacity: disabled ? .55 : 1,
+        child: TextButton(
+          onPressed: onTap,
+          style: TextButton.styleFrom(
+            minimumSize: const Size(64, 50),
+            padding: const EdgeInsets.symmetric(horizontal: 14),
+            foregroundColor: AppColors.accentCoral,
+          ),
+          child: Text(
+            label,
+            maxLines: 1,
+            style: AppTypography.buttonLabel.copyWith(
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
+              color: AppColors.accentCoral,
+            ),
+          ),
+        ),
+      );
+    }
     return Opacity(
       opacity: disabled ? .55 : 1,
       child: Material(
-        color: fill,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
-          side: BorderSide(color: border),
-        ),
+        color: AppColors.primary,
+        borderRadius: BorderRadius.circular(14),
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(14),
           child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 52, minWidth: 52),
+            constraints: const BoxConstraints(minHeight: 50, minWidth: 52),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: Center(
-                widthFactor: 1,
                 child: Text(
                   label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: AppTypography.buttonLabel.copyWith(
-                    fontSize: style == _BigStyle.primary ? 15 : 13.5,
-                    color: ink,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.background,
                   ),
                 ),
               ),
