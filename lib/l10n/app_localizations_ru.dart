@@ -1125,9 +1125,6 @@ class AppLocalizationsRu extends AppLocalizations {
       'Вы увидите итог, на что ушли деньги, и каждый расход так, как вы его записали.';
 
   @override
-  String get expense_newExpense => 'Новый расход';
-
-  @override
   String get expense_memoryLabel => 'Событие';
 
   @override
@@ -1188,14 +1185,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get expense_editExpense => 'Изменить расход';
 
   @override
-  String expense_newExpenseAdded(int count) {
-    return 'Новый расход · добавлено: $count';
-  }
-
-  @override
-  String get expense_spentLabel => 'Потрачено';
-
-  @override
   String get expense_amountError => 'Введите сумму больше € 0';
 
   @override
@@ -1203,14 +1192,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get expense_descriptionSemantic => 'Описание, необязательно';
-
-  @override
-  String get expense_suggestionsGroup => 'Прошлые расходы в этом воспоминании';
-
-  @override
-  String expense_useSuggestion(String description, String category) {
-    return 'Выбрать: $description, $category';
-  }
 
   @override
   String get expense_dayGroup => 'День';
@@ -1265,8 +1246,8 @@ class AppLocalizationsRu extends AppLocalizations {
   String get expense_discardConfirm => 'Отменить';
 
   @override
-  String expense_addedToast(String memory) {
-    return '✓ Добавлено: $memory';
+  String expense_addedToast(String memory, String total) {
+    return '✓ Добавлено: $memory · всего $total';
   }
 
   @override

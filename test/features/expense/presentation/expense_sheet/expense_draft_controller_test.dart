@@ -1,7 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:traviato/features/expense/domain/entities/expense_category.dart';
-import 'package:traviato/features/expense/domain/entities/expense_suggestion.dart';
 import 'package:traviato/features/expense/presentation/expense_sheet/expense_draft.dart';
 import 'package:traviato/features/expense/presentation/expense_sheet/expense_draft_controller.dart';
 
@@ -96,40 +95,6 @@ void main() {
     expect(notifier.pressKey('5'), isTrue);
     expect(notifier.pressKey('5'), isTrue);
     expect(notifier.pressKey('5'), isFalse);
-  });
-
-  test('a suggestion fills the description and its category', () {
-    final a = args();
-    final container = containerFor(a);
-    container
-        .read(expenseDraftControllerProvider(a).notifier)
-        .useSuggestion(
-          const ExpenseSuggestion(
-            description: 'Taxi to airport',
-            category: ExpenseCategory.transport,
-          ),
-        );
-    final draft = container.read(expenseDraftControllerProvider(a));
-    expect(draft.description, 'Taxi to airport');
-    expect(draft.category, ExpenseCategory.transport);
-    expect(draft.usedSuggestion, 'Taxi to airport');
-  });
-
-  test('typing in the description clears the suggestion highlight', () {
-    final a = args();
-    final container = containerFor(a);
-    final notifier = container.read(expenseDraftControllerProvider(a).notifier)
-      ..useSuggestion(
-        const ExpenseSuggestion(
-          description: 'Coffee',
-          category: ExpenseCategory.food,
-        ),
-      );
-    notifier.setDescription('Coffee x2');
-    expect(
-      container.read(expenseDraftControllerProvider(a)).usedSuggestion,
-      isNull,
-    );
   });
 
   test('switching memory resets the day to that memory\'s default', () {

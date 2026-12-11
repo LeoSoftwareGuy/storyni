@@ -1808,12 +1808,6 @@ abstract class AppLocalizations {
   /// **'You\'ll see the total, where it went, and every expense as you logged it.'**
   String get expense_pickMemoryBody;
 
-  /// No description provided for @expense_newExpense.
-  ///
-  /// In en, this message translates to:
-  /// **'New expense'**
-  String get expense_newExpense;
-
   /// No description provided for @expense_memoryLabel.
   ///
   /// In en, this message translates to:
@@ -1928,18 +1922,6 @@ abstract class AppLocalizations {
   /// **'Edit expense'**
   String get expense_editExpense;
 
-  /// No description provided for @expense_newExpenseAdded.
-  ///
-  /// In en, this message translates to:
-  /// **'New expense · {count} added'**
-  String expense_newExpenseAdded(int count);
-
-  /// No description provided for @expense_spentLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Spent'**
-  String get expense_spentLabel;
-
   /// No description provided for @expense_amountError.
   ///
   /// In en, this message translates to:
@@ -1957,18 +1939,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Description, optional'**
   String get expense_descriptionSemantic;
-
-  /// No description provided for @expense_suggestionsGroup.
-  ///
-  /// In en, this message translates to:
-  /// **'Earlier expenses in this memory'**
-  String get expense_suggestionsGroup;
-
-  /// No description provided for @expense_useSuggestion.
-  ///
-  /// In en, this message translates to:
-  /// **'Use {description}, {category}'**
-  String expense_useSuggestion(String description, String category);
 
   /// No description provided for @expense_dayGroup.
   ///
@@ -2069,8 +2039,8 @@ abstract class AppLocalizations {
   /// No description provided for @expense_addedToast.
   ///
   /// In en, this message translates to:
-  /// **'✓ Added to {memory}'**
-  String expense_addedToast(String memory);
+  /// **'✓ Added to {memory} · total {total}'**
+  String expense_addedToast(String memory, String total);
 
   /// No description provided for @expense_changesSavedToast.
   ///

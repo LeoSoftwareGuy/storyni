@@ -6,16 +6,23 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../domain/entities/expense_summary_entity.dart';
 
-/// `Day 4 · Wed` chips instead of a calendar (#516). Today carries a 4 px
-/// primary-light dot; the row opens scrolled to centre the selected day.
+/// `Day 4 · Wed` chips instead of a calendar (Add expense v2): compact, 36
+/// tall, bleeding to the sheet's edges and scrolling sideways. The selected
+/// chip is kept centred — on open, on a memory switch and on tap (a jump
+/// under reduce motion).
 class ExpenseDayRow extends StatefulWidget {
   const ExpenseDayRow({
     required this.trip,
     required this.selected,
     required this.today,
     required this.onSelect,
+    this.edgeInset = 0,
     super.key,
   });
+
+  /// The sheet's side padding, so the row can run to the screen edge and
+  /// still line up with the rest at rest.
+  final double edgeInset;
 
   final ExpenseSummaryEntity trip;
   final DateTime selected;
@@ -68,9 +75,10 @@ class _ExpenseDayRowState extends State<ExpenseDayRow> {
       Scrollable.ensureVisible(
         ctx,
         alignment: .5,
+        curve: Curves.easeOut,
         duration: MediaQuery.disableAnimationsOf(context)
             ? Duration.zero
-            : const Duration(milliseconds: 200),
+            : const Duration(milliseconds: 260),
       );
     });
   }
@@ -83,11 +91,15 @@ class _ExpenseDayRowState extends State<ExpenseDayRow> {
       container: true,
       label: l10n.expense_dayGroup,
       child: SizedBox(
-        height: 44,
+        height: 36,
         // A SingleChildScrollView (not a lazy list) so the selected chip is
         // always built and can be centred.
         child: SingleChildScrollView(
           scrollDirection: Axis.horizontal,
+          // Bleeds past the sheet's side padding; the first and last chip
+          // still start inside it.
+          padding: EdgeInsets.symmetric(horizontal: widget.edgeInset),
+          clipBehavior: Clip.none,
           child: Row(
             children: [
               for (final day in days) ...[
@@ -106,7 +118,6 @@ class _ExpenseDayRowState extends State<ExpenseDayRow> {
                     widget.today,
                   ),
                   isSelected: DateUtils.isSameDay(day, widget.selected),
-                  isToday: DateUtils.isSameDay(day, widget.today),
                   onTap: () => widget.onSelect(day),
                 ),
               ],
@@ -123,7 +134,6 @@ class _DayChip extends StatelessWidget {
     required this.label,
     required this.semantic,
     required this.isSelected,
-    required this.isToday,
     required this.onTap,
     super.key,
   });
@@ -131,7 +141,6 @@ class _DayChip extends StatelessWidget {
   final String label;
   final String semantic;
   final bool isSelected;
-  final bool isToday;
   final VoidCallback onTap;
 
   @override
@@ -146,10 +155,10 @@ class _DayChip extends StatelessWidget {
         onTap: onTap,
         child: Material(
           color: isSelected
-              ? AppColors.tint(AppColors.primary, .18)
-              : AppColors.tint(AppColors.background, .6),
+              ? AppColors.tint(AppColors.primary, .16)
+              : Colors.transparent,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(10),
             side: BorderSide(
               color: isSelected
                   ? AppColors.tint(AppColors.primary, .55)
@@ -158,41 +167,23 @@ class _DayChip extends StatelessWidget {
           ),
           child: InkWell(
             onTap: onTap,
-            borderRadius: BorderRadius.circular(12),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 44),
-              child: Stack(
-                alignment: Alignment.center,
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 11),
-                    child: Text(
-                      label,
-                      maxLines: 1,
-                      style: AppTypography.chipLabel.copyWith(
-                        fontSize: 11.5,
-                        color: isSelected
-                            ? AppColors.primary
-                            : AppColors.textSecondary,
-                      ),
+            borderRadius: BorderRadius.circular(10),
+            child: SizedBox(
+              height: 36,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 11),
+                child: Center(
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    style: AppTypography.chipLabel.copyWith(
+                      fontSize: 12,
+                      color: isSelected
+                          ? AppColors.primary
+                          : AppColors.textSecondary,
                     ),
                   ),
-                  if (isToday)
-                    const Positioned(
-                      top: 5,
-                      right: 5,
-                      child: SizedBox(
-                        width: 4,
-                        height: 4,
-                        child: DecoratedBox(
-                          decoration: BoxDecoration(
-                            color: AppColors.primaryLight,
-                            shape: BoxShape.circle,
-                          ),
-                        ),
-                      ),
-                    ),
-                ],
+                ),
               ),
             ),
           ),

@@ -1,3 +1,12 @@
+> **Superseded by v2** — see [`ADD_EXPENSE_V2_CHANGES.md`](ADD_EXPENSE_V2_CHANGES.md).
+> v2 removes the running total, suggestion chips and coin save, and replaces
+> the category grid and layout. Anything v2 does not mention still follows
+> this v1 spec. The v2 prototype (`Add Expense v2.dc.html`) was not in the
+> repo handoff and is not copied here.
+>
+> Deviation from v2's text: delete stays a **real delete with an in-memory
+> Undo** (as in `docs/data-model.md`), not a `deleted_at` soft delete.
+
 # Add expense: quick at the till
 
 This redesigns the **New expense** sheet so that adding an expense takes an amount and one tap, and edits and deletes use the same sheet.

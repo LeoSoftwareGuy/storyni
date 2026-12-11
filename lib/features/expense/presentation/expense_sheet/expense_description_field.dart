@@ -3,57 +3,72 @@ import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 
-/// "What was it? (optional)" — r14, 44 tall (#516). Its border lights up
-/// while a suggestion's text is in it.
+/// "What was it? (optional)" — one quiet line (Add expense v2): 44 tall,
+/// centred Roboto 16, a 1 px bottom rule that turns primary while focused.
+/// Focusing it brings up the phone keyboard in place of the sheet's keypad.
 class ExpenseDescriptionField extends StatelessWidget {
   const ExpenseDescriptionField({
     required this.controller,
     required this.focusNode,
-    required this.isHighlighted,
     required this.hint,
     required this.semanticLabel,
     required this.onChanged,
+    required this.onDone,
     super.key,
   });
 
   final TextEditingController controller;
   final FocusNode focusNode;
-  final bool isHighlighted;
   final String hint;
   final String semanticLabel;
   final ValueChanged<String> onChanged;
 
+  /// Keyboard Done / Return.
+  final VoidCallback onDone;
+
   @override
   Widget build(BuildContext context) {
-    final border = OutlineInputBorder(
-      borderRadius: BorderRadius.circular(14),
-      borderSide: BorderSide(
-        color: isHighlighted
-            ? AppColors.tint(AppColors.primary, .55)
-            : AppColors.hairline,
-      ),
-    );
+    final isFocused = focusNode.hasFocus;
     return SizedBox(
       height: 44,
       child: Semantics(
         label: semanticLabel,
-        child: TextField(
-          key: const Key('expense-description'),
-          controller: controller,
-          focusNode: focusNode,
-          onChanged: onChanged,
-          textInputAction: TextInputAction.done,
-          cursorColor: AppColors.primary,
-          style: AppTypography.bodyInput,
-          decoration: InputDecoration(
-            hintText: hint,
-            filled: true,
-            fillColor: AppColors.tint(AppColors.background, .6),
-            contentPadding: const EdgeInsets.symmetric(horizontal: 14),
-            border: border,
-            enabledBorder: border,
-            focusedBorder: border.copyWith(
-              borderSide: const BorderSide(color: AppColors.primaryLight),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            border: Border(
+              bottom: BorderSide(
+                color: isFocused
+                    ? AppColors.tint(AppColors.primary, .55)
+                    : AppColors.hairline,
+              ),
+            ),
+          ),
+          child: TextField(
+            key: const Key('expense-description'),
+            controller: controller,
+            focusNode: focusNode,
+            onChanged: onChanged,
+            onSubmitted: (_) => onDone(),
+            textAlign: TextAlign.center,
+            textInputAction: TextInputAction.done,
+            cursorColor: AppColors.primary,
+            style: AppTypography.bodyInput.copyWith(
+              fontSize: 16,
+              fontWeight: FontWeight.w400,
+            ),
+            decoration: InputDecoration(
+              hintText: hint,
+              hintStyle: AppTypography.bodyInput.copyWith(
+                fontSize: 16,
+                fontWeight: FontWeight.w400,
+                color: AppColors.textTertiary,
+              ),
+              isCollapsed: true,
+              contentPadding: const EdgeInsets.symmetric(vertical: 13),
+              border: InputBorder.none,
+              enabledBorder: InputBorder.none,
+              focusedBorder: InputBorder.none,
+              filled: false,
             ),
           ),
         ),

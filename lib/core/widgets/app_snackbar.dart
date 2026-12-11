@@ -14,32 +14,36 @@ enum AppSnackbarKind { info, error }
 /// overrides that, keeping an action snackbar up only while a screen reader
 /// is on (`accessibleNavigation`) — a timed-out button is unreachable for
 /// someone navigating by focus. Showing a new message replaces the current
-/// one instead of queueing behind it.
+/// one instead of queueing behind it. [duration] overrides the default for
+/// a message with its own spec'd length.
 void showAppSnackbar(
   BuildContext context,
   String message, {
   AppSnackbarKind kind = AppSnackbarKind.info,
   String? actionLabel,
   VoidCallback? onAction,
+  Duration? duration,
 }) {
   assert(
     (actionLabel == null) == (onAction == null),
     'actionLabel and onAction go together',
   );
   final hasAction = actionLabel != null && onAction != null;
-  final duration = hasAction
-      ? AppMotion.snackbarActionDuration
-      : switch (kind) {
-          AppSnackbarKind.info => AppMotion.snackbarInfoDuration,
-          AppSnackbarKind.error => AppMotion.snackbarErrorDuration,
-        };
+  final shownFor =
+      duration ??
+      (hasAction
+          ? AppMotion.snackbarActionDuration
+          : switch (kind) {
+              AppSnackbarKind.info => AppMotion.snackbarInfoDuration,
+              AppSnackbarKind.error => AppMotion.snackbarErrorDuration,
+            });
 
   ScaffoldMessenger.of(context)
     ..hideCurrentSnackBar()
     ..showSnackBar(
       SnackBar(
         content: Text(message),
-        duration: duration,
+        duration: shownFor,
         persist: hasAction && MediaQuery.accessibleNavigationOf(context),
         backgroundColor: kind == AppSnackbarKind.error
             ? AppColors.accentCoral

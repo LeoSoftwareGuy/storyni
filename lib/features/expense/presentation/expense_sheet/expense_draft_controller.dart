@@ -2,7 +2,6 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../domain/entities/expense_amount_input.dart';
 import '../../domain/entities/expense_category.dart';
-import '../../domain/entities/expense_suggestion.dart';
 import '../../domain/entities/expense_summary_entity.dart';
 import 'expense_draft.dart';
 
@@ -77,38 +76,22 @@ class ExpenseDraftController extends _$ExpenseDraftController {
   void selectCategory(ExpenseCategory category) =>
       state = state.copyWith(category: category);
 
-  /// Typing in the description clears the suggestion highlight.
-  void setDescription(String text) => state = state.copyWith(
-    description: text,
-    clearUsedSuggestion: text != state.usedSuggestion,
-  );
-
-  /// A suggestion fills the description **and** its category.
-  void useSuggestion(ExpenseSuggestion suggestion) => state = state.copyWith(
-    description: suggestion.description,
-    category: suggestion.category,
-    usedSuggestion: suggestion.description,
-  );
+  void setDescription(String text) => state = state.copyWith(description: text);
 
   void selectDay(DateTime day) =>
       state = state.copyWith(day: DateTime(day.year, day.month, day.day));
 
-  /// Switching memory resets the day to that memory's default and drops the
-  /// suggestion highlight (the suggestions themselves swap).
+  /// Switching memory resets the day to that memory's default.
   void selectTrip(ExpenseSummaryEntity trip) {
     if (trip.tripId == state.tripId) return;
     state = state.copyWith(
       tripId: trip.tripId,
       day: trip.defaultDay(args.now),
-      clearUsedSuggestion: true,
     );
   }
 
   /// After "Save & add another": the amount and description clear; category,
   /// day and memory stay.
-  void resetForNext() => state = state.copyWith(
-    amountText: '',
-    description: '',
-    clearUsedSuggestion: true,
-  );
+  void resetForNext() =>
+      state = state.copyWith(amountText: '', description: '');
 }

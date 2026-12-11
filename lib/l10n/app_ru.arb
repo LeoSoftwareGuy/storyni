@@ -1140,10 +1140,6 @@
   "@expense_pickMemoryBody": {
     "x-review": "pending"
   },
-  "expense_newExpense": "Новый расход",
-  "@expense_newExpense": {
-    "x-review": "pending"
-  },
   "expense_memoryLabel": "Событие",
   "@expense_memoryLabel": {
     "x-review": "pending"
@@ -1220,19 +1216,6 @@
   "@expense_editExpense": {
     "x-review": "pending"
   },
-  "expense_newExpenseAdded": "Новый расход · добавлено: {count}",
-  "@expense_newExpenseAdded": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    },
-    "x-review": "pending"
-  },
-  "expense_spentLabel": "Потрачено",
-  "@expense_spentLabel": {
-    "x-review": "pending"
-  },
   "expense_amountError": "Введите сумму больше € 0",
   "@expense_amountError": {
     "x-review": "pending"
@@ -1243,22 +1226,6 @@
   },
   "expense_descriptionSemantic": "Описание, необязательно",
   "@expense_descriptionSemantic": {
-    "x-review": "pending"
-  },
-  "expense_suggestionsGroup": "Прошлые расходы в этом воспоминании",
-  "@expense_suggestionsGroup": {
-    "x-review": "pending"
-  },
-  "expense_useSuggestion": "Выбрать: {description}, {category}",
-  "@expense_useSuggestion": {
-    "placeholders": {
-      "description": {
-        "type": "String"
-      },
-      "category": {
-        "type": "String"
-      }
-    },
     "x-review": "pending"
   },
   "expense_dayGroup": "День",
@@ -1338,10 +1305,13 @@
   "@expense_discardConfirm": {
     "x-review": "pending"
   },
-  "expense_addedToast": "✓ Добавлено: {memory}",
+  "expense_addedToast": "✓ Добавлено: {memory} · всего {total}",
   "@expense_addedToast": {
     "placeholders": {
       "memory": {
+        "type": "String"
+      },
+      "total": {
         "type": "String"
       }
     },

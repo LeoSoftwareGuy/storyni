@@ -880,6 +880,10 @@ void main() {
               durationDays: 9,
             ),
           ]);
+        // The add-expense sheet is built for 375 × 667 and taller.
+        tester.view.physicalSize = const Size(375, 800);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
         await _pump(tester, tripRepo: tripRepo, expenseRepo: expenseRepo);
         await tester.pumpAndSettle();
 

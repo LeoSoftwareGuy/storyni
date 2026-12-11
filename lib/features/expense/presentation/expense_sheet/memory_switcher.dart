@@ -6,16 +6,14 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../trip/presentation/widgets/trip_cover_image.dart';
 import '../../domain/entities/expense_summary_entity.dart';
-import '../widgets/expense_money_format.dart';
 
 /// "Add to which memory?" — the panel over the top of the sheet (#516).
 /// Each row: cover, name, a NOW badge while the memory is happening, and its
-/// dates and total in mono; the current memory has a check.
+/// dates in mono (v2: no totals); the current memory has a check.
 class MemorySwitcher extends StatelessWidget {
   const MemorySwitcher({
     required this.trips,
     required this.currentTripId,
-    required this.totalsCents,
     required this.now,
     required this.onPick,
     super.key,
@@ -24,8 +22,6 @@ class MemorySwitcher extends StatelessWidget {
   final List<ExpenseSummaryEntity> trips;
   final String currentTripId;
 
-  /// Running totals per memory, in cents (they move as expenses are saved).
-  final Map<String, int> totalsCents;
   final DateTime now;
   final ValueChanged<ExpenseSummaryEntity> onPick;
 
@@ -72,10 +68,6 @@ class MemorySwitcher extends StatelessWidget {
                       if (trip.startDate != null && trip.endDate != null)
                         '${dates.format(trip.startDate!)} – '
                             '${dates.format(trip.endDate!)}',
-                      formatEuroCents(
-                        totalsCents[trip.tripId] ?? trip.totalCents,
-                        locale,
-                      ),
                     ].join(' · ').toUpperCase(),
                     onTap: () => onPick(trip),
                   ),

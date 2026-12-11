@@ -92,6 +92,3 @@ Color expenseSheetColor(ExpenseCategory category) {
 /// stroke already carries [expenseSheetColor].
 String expenseCategoryArt(ExpenseCategory category) =>
     'assets/images/expense/${category.dbValue}.svg';
-
-/// The coin that drops into the running total on Save (#516).
-const expenseCoinArt = 'assets/images/expense/coin.svg';

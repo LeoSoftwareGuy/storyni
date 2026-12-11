@@ -270,18 +270,28 @@ set. Mockup copy showing other numbers is adjusted at implementation.
   CATEGORY card, BY CATEGORY bars (÷ largest category; the % label is the
   category's share of the total since #482), ALL EXPENSES list
   (zebra rows, sorted by amount desc). Empty state prompts selection.
-- **Add-expense sheet (#516, `docs/design/add-expense/`):** amount first, on
-  the app's own keypad (no system keyboard; hold ⌫ clears; 5 integer digits,
-  2 decimals), 7 category tiles (Food, Drinks, Transport, Accommodation,
-  Activities, Shopping, Other) with the **last-used category preselected**,
-  an optional description with **suggestion chips** from the memory's earlier
-  expenses (a tap fills description and category), a memory chip with its
-  running total and a switcher, and **day chips** instead of a calendar. The
-  day starts on today when inside the memory's dates, its **first** day when the memory is ahead, its **last** when it is behind.
-  Save flies a coin into the total (count-up, haptics; reduce motion skips
-  it), **Save & add another** keeps the sheet open. Tapping an expense row
-  edits it in the same sheet; delete asks inline, is a real delete and offers
-  Undo. **Food and Drinks** are separate since #486.
+- **Add-expense sheet (#516, v2 — `docs/design/add-expense/ADD_EXPENSE_V2_CHANGES.md`):**
+  an expense is just **price, name, category and day**; the memory is a small
+  switcher in the header (cover, name ▼; Cancel on the left). The price is the
+  hero, on the app's own keypad (no system keyboard; hold ⌫ clears; 5 integer
+  digits, 2 decimals), shown exactly as typed (`€ 8`, `€ 8.5`). The optional
+  name is one quiet line; focusing it swaps the keypad and Save for the phone
+  keyboard (Done or a tap on the price brings them back). **All 7 categories
+  in one row** of icon buttons (Food, Drinks, Transport, Accommodation,
+  Activities, Shopping, Other) — only the selected one shows its name — with
+  the **last-used category preselected**; **day chips** in one scrolling row
+  that keeps the selected day centred. The day starts on today when inside
+  the memory's dates, its **first** day when the memory is ahead, its **last**
+  when it is behind. No scrolling: it fits 375 × 667 and covers the nav bar.
+  **No running total, no suggestion chips, no coin** (removed from v1).
+  Save: medium haptic, the price drops away, the sheet closes and the
+  Expenses screen toasts "✓ Added to {memory} · total €126.88" (2.6 s) with
+  the new row flashing; **Save & add another** (a small text button) keeps the
+  sheet, clears price and name and shows the same toast inside the sheet.
+  Tapping an expense row edits it in the same sheet (a coral Delete next to
+  Save changes). **Delete is a real delete** (not a soft delete): it asks
+  inline, the sheet closes and an Undo snackbar (4 s) re-inserts the row from
+  memory. **Food and Drinks** are separate since #486.
 - **Add expense is secondary (#486):** a small "+ Expense" pill in the
   Expenses header; the nav's balloon always creates a memory. On Home,
   long-press a past memory → **Add expense** (in its edit sheet, §5) opens

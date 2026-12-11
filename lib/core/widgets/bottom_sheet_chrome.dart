@@ -19,11 +19,20 @@ const _sheetGradient = LinearGradient(
 /// sheet gradient, a primary-tinted top border, and a `riseIn` entrance.
 /// Wrap sheet content with this instead of building chrome per-screen.
 class BottomSheetChrome extends StatelessWidget {
-  const BottomSheetChrome({required this.child, super.key});
+  const BottomSheetChrome({
+    required this.child,
+    this.topRadius = 26,
+    this.grabberWidth = 40,
+    super.key,
+  });
 
   final Widget child;
 
-  static const _topRadius = Radius.circular(26);
+  /// The top corners' radius (26 by default).
+  final double topRadius;
+
+  /// The grab handle's width (40 by default, 4 tall).
+  final double grabberWidth;
 
   @override
   Widget build(BuildContext context) {
@@ -31,10 +40,7 @@ class BottomSheetChrome extends StatelessWidget {
       child: DecoratedBox(
         decoration: BoxDecoration(
           gradient: _sheetGradient,
-          borderRadius: const BorderRadius.only(
-            topLeft: _topRadius,
-            topRight: _topRadius,
-          ),
+          borderRadius: BorderRadius.vertical(top: Radius.circular(topRadius)),
           border: Border(
             top: BorderSide(color: AppColors.tint(AppColors.primary, .35)),
           ),
@@ -47,7 +53,7 @@ class BottomSheetChrome extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Container(
-                  width: 40,
+                  width: grabberWidth,
                   height: 4,
                   decoration: const BoxDecoration(
                     color: AppColors.surfaceBorder,
@@ -71,13 +77,16 @@ const appSheetTopGap = AppSpacing.xxl;
 
 /// Convenience wrapper around [showModalBottomSheet] that applies
 /// [BottomSheetChrome] around [builder]'s content. A tall sheet stops
-/// [appSheetTopGap] below the safe area, so its grab handle and title never
+/// [topGap] (default [appSheetTopGap]) below the safe area, so its grab handle and title never
 /// sit under the status bar (#499); a short one is unchanged.
 Future<T?> showAppBottomSheet<T>({
   required BuildContext context,
   required WidgetBuilder builder,
   bool isScrollControlled = true,
   bool enableDrag = true,
+  double topGap = appSheetTopGap,
+  double topRadius = 26,
+  double grabberWidth = 40,
 }) {
   return showModalBottomSheet<T>(
     context: context,
@@ -86,13 +95,17 @@ Future<T?> showAppBottomSheet<T>({
     useSafeArea: true,
     backgroundColor: Colors.transparent,
     builder: (context) {
-      final sheet = BottomSheetChrome(child: builder(context));
+      final sheet = BottomSheetChrome(
+        topRadius: topRadius,
+        grabberWidth: grabberWidth,
+        child: builder(context),
+      );
       if (!isScrollControlled) return sheet;
       // The route's height is already below the safe area.
       return LayoutBuilder(
         builder: (context, constraints) => ConstrainedBox(
           constraints: BoxConstraints(
-            maxHeight: constraints.maxHeight - appSheetTopGap,
+            maxHeight: constraints.maxHeight - topGap,
           ),
           child: sheet,
         ),
