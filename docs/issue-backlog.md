@@ -1,186 +1,215 @@
-# Storyni — Issue Backlog (MVP, v5)
+> **Note (2026-12-11): this file is older than [`docs/decisions.md`](decisions.md), and that file wins.**
+> Below is the v6 backlog as kept in the chat project (status as of 2026-10-26). Read it
+> as history and context. Where it disagrees with `decisions.md`, follow `decisions.md`.
+> Contradictions found so far:
+>
+> 1. **Bundle id and URL scheme.** This file says `com.leo.travy` (naming section, #157's
+>    `com.leo.travy://` scheme). `decisions.md`: `com.leo.storyni` (#200, #210); the deep-link
+>    scheme is `com.leo.storyni://`.
+> 2. **Who picks the film's look.** Milestone 7 has the user pick a *theme* before generating
+>    (theme picker, `theme_id` on `wrap_ups`, free vs Pro themes, switch afterwards).
+>    `decisions.md`: the template is **routed automatically**, first match wins
+>    (Romantic → Golden Vows, Nightlife → Neon Night, Hiking & camping → Field Notes,
+>    winter → First Snow, else Sky Story; #507). There's no theme picker, and nothing about
+>    templates is decided as a free/Pro split.
+> 3. **AI-written lines.** This file has the AI write the film's lines: #293 "AI-written lines
+>    … + regenerate / edit", "regenerate just the 4 AI lines in the new theme's voice", and an
+>    "AI voice" per theme. `decisions.md`: **no AI-written sentences**. Every word is the user's
+>    caption, note line, place or title, and the director only picks ids from code's candidate
+>    lists (#484).
+> 4. **Default film.** This file says today's film is "Quiet Keepsake" (free).
+>    `decisions.md`: the default is **Sky Story**.
+> 5. **Kept films.** This file has themes switched and re-rendered after generation.
+>    `decisions.md`: kept films are frozen, except for name, cover and a photo rebuild.
+>    Drafts keep their saved route and re-route only when the vibes change (#507).
+>
+> Not a contradiction, just out of date: the "Open" table (#157, #162) and the issue counts
+> are as of 2026-10-26. GitHub is the live status.
 
-Design source: `docs/design/` handoff (13 screens). Numbering rule unchanged:
-real numbers at issue creation; working IDs until then.
+# Storyni (formerly Trevy) — Issue Backlog (MVP, v6)
 
----
-
-## Milestone 1 — Foundation ✅ DONE (#1–#5)
-## Milestone 2 — Memories & planning ✅ DONE (#11–#15 + checklist pair)
-
----
-
-## Milestone R — Redesign alignment (new; can interleave with M3)
-
-Built screens predate the handoff. Tokens already match the repo, so this is
-layout/component work, not a re-theme. Do R-1 first; the rest in any order.
-
-### R-1 Theme additions + shared redesign components
-JetBrains Mono font + `AppTypography.mono`; new colors (primaryLight,
-accentPurpleLight, accentBlue, scrim) + tinted-fill helpers; the three gradient
-recipes; **star award toast** (awardPop, single success affordance);
-bottom nav + gradient FAB restyle; bottom-sheet chrome (riseIn); photo-scrim
-helper; motion constants. Tests for toast + nav.
-
-### R-2 Guest landing + auth restyle
-Handoff §1–2: polaroid hero, occasion chips, how-it-works, testimonial, pulsing
-CTA; auth segmented toggle, focus states, reward-tease card. Copy says Storyni.
-
-### R-3 Home restyle
-Handoff §3: mono eyebrow header, tappable stars badge → Bonus, hero card with
-trip-progress bar + dashed Checklist row, Coming up cards with planning state
-(whole card → Plan), Kept forever grid → Wrap-up (route stub until M4).
-
-### R-4 Create memory: cover picker (+restyle)
-Handoff §4: 8 bundled cover options, vibe-based auto-suggestion (mapping per
-handoff), selected/empty states; `cover_image_path = asset:<id>`; upload pill
-deferred (open question). Reward-nudge card.
-
-### R-5 Plan: banner + manage-memory sheet (+restyle)
-Handoff §5 + manage sheet: cover banner, day pager segments, timeline rail;
-⋯/Edit → sheet: rename, date shift ±1d (re-dates quests/notes/photos in one
-repo operation + event), cover change, two-step delete (copy: stars are KEPT).
-Quest ✦ badge: uniform ✦1 or none — decide in plan comment.
-
-### R-6 Checklist restyle
-Handoff §6: gradient overall bar, tab inline counts, Essential coral badges,
-packed toast (no stars).
+**Status (2026-10-26): MVP feature-complete; real-trip test done (Amsterdam, 3 days) — app worked well; wrap-up film judged "boring" → improvements below.**
+(Status 2026-10-06: in manual QA on a physical iPhone.)
+Synced against GitHub (`LeoSoftwareGuy/traviato`): 90 issues closed, 2 open.
+QA workflow: run the build on device via Claude Code (terminal, USB) → each bug
+or change found becomes a GitHub issue → fixed via PR.
 
 ---
 
-## Milestone 3 — During the trip
+## 🏷️ Naming decision (2026-10-11): **Storyni** (sto-REE-nee)
+Title "Storyni: Memory Films", subtitle "Trips, weddings & birthdays".
+(Balloon Days, decided 2026-10-08, was rejected. Full research: `naming.md`.)
+Repo `traviato` and bundle ID `com.leo.travy` stay as-is (internal).
+To do before release:
+- [ ] GitHub issue: rename all user-facing "Trevy"/"Traviato"/"Wander" → Storyni
+      (UI copy, iOS display name, Android app label, guest landing, auth, paywall,
+      notifications, Wrap-Up Film keepsake mark, AI prompt text if it names the app)
+- [ ] Register storyni.com + storyni.app (Leo)
+- [ ] Grab @storyni on Instagram / TikTok
+- [ ] Manual EU check on TMview (classes 9, 41, 42)
+- [ ] Professional trademark check before store submission
+- [ ] Reserve name in App Store Connect + Play Console
 
-### M3-1 Migration: day_notes + photos + storage bucket
-As before **plus `photos.use_in_wrap_up bool default false`**.
+## 🟡 Open — remaining before release
 
-### M3-2 Journal screen
-Handoff §7: photo day tabs, day title/sub-line, note card (serif italic body,
-EDITED/WORDS footer, ✦1 via RPC seam), photos strip (add tile ✦2 copy),
-To Do → Plan, wrap-up gradient button (disabled until M4), achievement-nudge
-card (stub until M3-3). Delete moved to manage sheet (R-5) — not here.
-
-### M3-3 Migration: points_ledger + bonus + achievements + RPCs
-Unchanged from v3 draft (canonical values; 8 badges; profile_stats_view;
-trip_card_view stars).
-
-### M3-4 Migration: expenses + expense_summary_view — unchanged
-
-### M3-5 Expenses feature — EXPANDED per handoff §8
-Overview (search, sort latest-first⇄biggest, relative bars, load-3-more) +
-**selected-memory breakdown** (total/per-day cards, biggest category, by-category
-bars, all-expenses zebra list, empty state) + add-expense sheet. Compare link
-present → M3-9.
-
-### M3-6 Photo capture & upload
-As before; award ✦2; success toast; feeds Journal strips/tabs.
-
-### M3-7a Migration: bonus tables reshape + template seed
-Amends M3-3 tables per data-model v4: templates gain code/phase/kind, drop
-duration_hours/trigger; assignments gain day_date, drop status/expires_at
-(+ unique constraint). Reseed ~30–35 templates (≥20 anytime+middle, 3–4
-arrival, 2–3 departure, 1 starter, 2–3 stretch, 3 milestone, 1 streak-saver).
-Update award RPC seam if it read dropped columns. RLS/grants; db reset.
-
-### M3-7b Bonus tasks feature (daily tray)
-Handoff §10 layout with intentional deviations (no countdowns/urgency).
-Deterministic 2-per-day draw (day-one 3 + starter), phase filter, 10-day
-no-repeat, idempotent assignment insert; slot filling from trip context;
-tray UI + earned state + opt-in stretch; streak-saver condition (2 quiet
-days); milestone days 7/14/21; completion via photo capture → RPC + toast;
-COMPLETED section with day. Entry: Home stars badge + Journal contexts.
-Tests: draw determinism/no-repeat/phase rules, day-one composition,
-streak-saver + milestone triggers, completion flow.
-
-### M3-7c Bonus notifications (local)
-flutter_local_notifications (justify dep). Morning 9:00 if yesterday had
-activity; evening 19:00 if undone AND app opened today; arrival-day from
-start_date; never after 21:00; skip when tray complete; mute after 3
-ignored (approximation documented). Permission prompt UX; scheduling on
-app lifecycle events; tests for the rule matrix (time-injectable).
-
-### M3-8 Photo detail + tagging — NEW (handoff §13)
-Full-bleed pager, place row (+coords), people chips (free-text tag/untag),
-caption edit, **Set as cover** (writes cover_image_path storage path),
-**Use in wrap-up** toggle (use_in_wrap_up). From Journal photo tap.
-
-### M3-9 Expenses · Compare — NEW (handoff §9)
-Pair selection (A orange / B purple, promote/swap rules), comparison table
-(larger-value emphasis, — for missing, total + per-day rows), computed verdict
-card, done-comparing reset. Pure client-side derivation; tests for pairing
-rules + verdict math.
+| # | Title | Notes |
+|---|---|---|
+| #157 | Email confirmation deep linking | `com.leo.travy://` scheme, Supabase redirect URL, cold/warm start, expired-link errors. **Do first.** |
+| #162 | No feedback after signup while email confirmation pending | Largely superseded by #157 — re-scope to the "check your email" waiting state (+ optional throttled resend) once #157 lands. |
 
 ---
 
-## Milestone 4 — Wrap-up & profile
+## ✅ Done — milestones
 
-### M4-1 Migration: wrap_ups + edge function generate_wrap_up
-Unchanged; generator prioritizes `use_in_wrap_up` photos.
+### Milestone 1 — Foundation (#1–#5)
+Scaffold + CI (#1), Supabase wiring (#2), theme from Figma tokens (#3),
+profiles migration + signup trigger (#4), auth feature (#5).
 
-### M4-2 Wrap-up playback — NOW DESIGNED (handoff §12)
-Controlled-scroll recap: ken-burns hero + staggered reveal, route-draw chapter,
-photo beats + second-person narrative, animated number cards, achievement
-moment, close CTAs. Mapbox route per screenplay; fallback for no-location
-memories; mapbox_maps_flutter dep justified.
+### Milestone 2 — Trips & planning (#11–#15, #21–#22)
+trips + trip_card_view (#11), Home (#12), Create memory (#13), quests (#14),
+Plan timeline (#15), checklist tables + seed (#21), Checklist UI (#22).
 
-### M4-3 Wrap-up publish (editing TBD)
-Playback ships with "Keep forever" → published_at. Block editing UI is NOT in
-the handoff — design it or defer editing post-MVP (open decision).
+### Milestone R — Redesign alignment (#37–#42)
+R-1 theme + shared components (#37), R-2 guest landing + auth (#38),
+R-3 Home (#39), R-4 cover picker (#40), R-5 Plan banner + manage sheet (#41),
+R-6 Checklist (#42).
 
-### M4-4 Profile & achievements — handoff §11
-Avatar + stars pill, @handle, bio, joined, stats row, achievements grid with
-locked-state progress bars (our seeded 8); logout.
+### Milestone 3 — During the trip
+- M3-1 day_notes + photos + bucket (#25)
+- M3-2 Journal (#26; follow-ups #59, #113, #118)
+- M3-3 points_ledger + bonus + achievements + RPCs (#27)
+- M3-4 expenses + expense_summary_view (#28)
+- M3-5 Expenses feature (#29; reworked per handoff §8 in #54)
+- M3-6 Photo capture & upload (#30; multi-select #116)
+- M3-7a bonus tables reshape + seed (#31)
+- M3-7b Bonus tasks daily tray (#64)
+- M3-7c Bonus notifications (#65; fixes #71, #73, #79)
+- M3-8 Photo detail (#117 swipeable viewer, #149 snap strip + full-screen swiper)
+- M3-9 Expenses Compare — built within #54 (verified on device)
+
+### Milestone 4 — Wrap-up & profile (#93–#96)
+- M4-1 wrap_ups + `generate_wrap_up` edge function (#93; grants #109, #129; logging #166)
+- M4-2 Wrap-up playback (#94) → evolved into the **Wrap-Up Film** player
+  (#125 data contract, #126 player, #134, #151 collage v2, #178, #187)
+- M4-3 Wrap-up publish (#95) — block editing UI: not built (post-MVP)
+- M4-4 Profile & achievements (#96; back nav #176)
+- Entry gating: trip end + minimum content (#103, #107, #101)
+
+### Milestone 6 — Monetization (#137–#142) — shipped in MVP
+M6-1 entitlements table + server-side limit checks (#137), M6-2 RevenueCat
+integration + purchase flow (#138), M6-3 server-side limits for memories &
+photos (#139), M6-4 wrap-up content gate + Journal nudge (#140),
+M6-5 Paywall (#141), M6-6 Profile subscription section (#142).
+Related fixes: #153 (plan-limit snackbar), #156 (crash without RevenueCat key).
+
+### Additional scope shipped
+- Social sign-in: Apple + Google (#84)
+- Custom cover upload (#81) — closes the old "cover upload pill" gap
+- Trip editing via long-press on Home (#115)
+- Photo deletion (#165, #175) + orphaned storage cleanup on memory delete (#170)
+- App icon on all platforms (#167)
+- Home query performance: index + N+1 fix (#131)
+
+### QA fixes closed so far (Sep–Oct)
+#155, #158 auth/signup · #163 calendar picker + last journal day ·
+#164 no planning for past memories · #177 card button styling ·
+#179 journal photo caching · #185 toast underline ·
+#186 single-day memory labelling · plus earlier polish (#50, #52, #77, #82,
+#83, #105, #111, #122).
+
+---
+
+## Post-MVP / open decisions
+- Wrap-up **edit mode** (block editing) — not in handoff, not built.
+- MP4 export of the Wrap-Up Film (possible higher paid tier).
+- Confirm final pricing (tiers, monthly vs annual) in RevenueCat before store submission.
 
 ---
 
+## 🎬 Wrap-Up Film improvements (from the Amsterdam real-trip test, 2026-10-26)
 
-## Milestone 5 — Monetization (post-MVP, not yet scoped into issues)
+| # | Title | Type |
+|---|---|---|
+| #291 | Journal day photos are in reverse order (newest first) | Bug |
+| #292 | Wrap-Up Film shows content out of chronological order | Bug |
+| #293 | Make the AI-written lines specific and personal (+ regenerate / edit) | Improvement |
+| #294 | Let the user choose which photos become the main moments | Feature |
 
-Parked here so it isn't lost. Needs real product/pricing decisions before it
-becomes issues — each bullet below is a question to answer first, not a task.
-
-### Open decisions (answer before drafting M5 issues)
-1. **Price & tiers.** Confirmed direction so far: free tier capped at 3
-   memories + basics; paid tier unlocks unlimited memories + full features +
-   export. Still needed: actual price point(s), monthly vs. annual, and
-   whether there's more than one paid tier (e.g. a higher tier for the
-   future MP4 export once that exists).
-2. **Enforcement points** — where limits are actually checked:
-   - Memories per account (already noted app-side in data-model.md; needs
-     moving server-side — a client-only check is trivially bypassed)
-   - Photos per memory (NEW — not yet in data-model; needs a limit value
-     decided, e.g. free = N photos/memory, paid = unlimited or a much
-     higher cap)
-   - Possibly: wrap-up generations, since each one costs a real Anthropic
-     API call (a free-tier cap here directly protects your margin)
-3. **Billing platform.** In-app purchase / subscription via
-   RevenueCat (recommended — handles both App Store + Play Store receipt
-   validation and entitlement state in one place) vs. rolling your own
-   StoreKit/Play Billing integration. RevenueCat is the standard choice for
-   a solo/small team; flag if you want to evaluate alternatives.
-4. **Entitlement source of truth** — server-side, not client-side. A
-   `subscriptions` or `entitlements` table (or RevenueCat's own webhook
-   updating one) that RLS/RPCs check before allowing an over-limit action —
-   never trust the app's own "am I premium" flag for anything that gates a
-   write.
-
-### Anticipated issues (draft once the above is decided)
-- M5-1 Migration: subscription/entitlement tracking (table + RLS + a
-  `has_active_subscription()` or tier-check helper used by other RPCs)
-- M5-2 RevenueCat (or chosen platform) integration + purchase flow UI
-- M5-3 Server-side enforcement: memories-per-account limit moved from
-  app-side check to a DB-level guard (RPC or trigger)
-- M5-4 Photo-per-memory limit: schema + enforcement + UI (upload blocked/
-  upsell prompt at the cap)
-- M5-5 Paywall / upgrade screens (design not started)
-- M5-6 Restore purchases, subscription management entry point (links to
-  App Store/Play Store subscription settings — cannot be built custom,
-  platform policy)
+Suggested order: #291 + #292 (bugs) → #293 (cheap, quick win) → #294 → Milestone 7 themes + music.
+Decided against: a Reels/CapCut-style timeline editor (trim, speed per part) — too big for a solo dev and
+turns "automatic film" into "edit a video yourself". Length options: not now.
 
 ---
+
+## Milestone 7 — Wrap-Up themes (post-MVP, not yet issues)
+
+Goal: user picks a theme before generating the Wrap-Up Film. Pro perk and a
+clear differentiator vs. Apple/Google Photos Memories. Real-trip test (2026-10-26)
+confirmed the need: the single fixed style feels boring. Plan after #291–#294.
+
+### Build steps (Phase A)
+1. **Refactor:** film renderer reads all styling from a `theme` object
+   (no visible change; today's film = theme "Quiet Keepsake").
+2. **Ship 2–3 themes**, each with one bundled music track.
+3. **Theme picker** before generation + switch afterwards (re-render only;
+   regenerate just the 4 AI lines in the new theme's voice).
+4. Free: 1–2 themes; Pro: the rest.
+
+### What a theme controls (per the 18-scene film)
+| Part | Examples |
+|---|---|
+| Look | colour grade, grain, light leaks |
+| Typography | title / bridge / keepsake fonts |
+| Single moments | card flip · polaroid drop · slide projector |
+| Flurries | prints on a table · film strip · postcards on a fridge |
+| Pace | slow & calm ↔ quick & bouncy |
+| Music | one matching bundled track |
+| AI voice | wistful · playful · cinematic (prompt preset) |
+
+Candidate themes: Quiet Keepsake (current, free), Old Money 70s, Party Night
+(birthdays), Postcard (travel), Super 8 Home Movie.
+
+### Music (decided 2026-10-26)
+- **Not possible:** Spotify / SoundCloud / Apple Music — their terms forbid
+  syncing their music to other apps' video/slideshows.
+- **Start:** bundled library of ~10–20 instrumental tracks (1–2 per theme),
+  bought/licensed with a licence that explicitly covers **in-app
+  distribution** (many "free music" licences don't).
+- **Later (with MP4 export/sharing):** a music API for apps, e.g. Epidemic
+  Sound (free prototyping tier, custom pricing; covers end users, can cut
+  tracks to length) or Soundstripe.
+- AI-generated music: not now (legal uncertainty).
+
+### Phase A — Style themes (no AI photo editing) — build first
+Theme = everything *around* the photos; photos stay real.
+- Look: color grade (LUT/shader), grain, light leaks, vignette — on-device.
+- Type & layout: fonts, title cards, frames (polaroid / slide / torn paper).
+- Motion & sound: transition style, pacing, music track (licensed/royalty-free).
+- Voice: AI bridge + closing lines written in the theme's tone (prompt per theme).
+- Theme picker before generation; theme stored on `wrap_ups` (e.g. `theme_id`).
+- Entitlements: 1–2 free themes, 6–8 Pro (server-side check, reuse M6 entitlements).
+- Cost: ~zero per film; works offline; no privacy change.
+- Example themes (generic genres only): Old Money 70s, Super 8 Home Movie,
+  Noir, Postcard 1950s, Pastel Symmetry, Space Opera.
+
+### Phase B — AI photo restyling — later experiment
+- Open-source image models via GPU hosting; restyle **only cover/keepsake
+  card**, opt-in, not every photo.
+- Risks to resolve first: per-image cost and generation time; face
+  distortion on real people; sending private photos to a third party
+  (privacy policy + EU/GDPR); model licenses (several popular models are
+  non-commercial).
+
+### Rules
+- **No copyrighted/trademarked franchises** (e.g. Star Wars) in theme names,
+  visuals, fonts or music — generic genres only. App Store + legal risk.
+
+### Open decisions
+1. Number of free vs Pro themes.
+2. ~~Music sourcing/licensing~~ → bundled licensed tracks first (see Music).
+3. ~~Theme change after generation~~ → yes: re-render + regenerate only the 4 lines.
+4. Which 2–3 themes ship first, and their tracks.
 
 ## Notes
-- Copy the handoff into the repo: `docs/design/` (README + dc.html + assets;
-  incl. `journal/balloons_wide.png` into `assets/images/journal/`).
-- Suggested weave: R-1 → M3-1 → M3-3 → R-3/R-5 → M3-2 → M3-6 → M3-8 →
-  M3-4 → M3-5 → M3-9 → M3-7 → R-2/R-4/R-6 anytime → M4.
-- Residual design gaps: wrap-up EDIT mode; cover upload pill.
+- Design source: `docs/design/` handoff (13 screens).
+- Issue numbers above are real GitHub numbers.
