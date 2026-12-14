@@ -790,6 +790,29 @@ set. Mockup copy showing other numbers is adjusted at implementation.
   version. **Particle tier:** chosen once when a film starts, from the
   device (`FsQuality`), never per frame; an MP4 export always uses full
   quality.
+- **First Snow v2 motion, part B — balloon, transitions, tier (#544):**
+  **Themed transitions** replace the crossfades; the cut is always on the
+  new scene's first beat. Into a day transition a **snow gust wipe**
+  (feathered edge, fog band, gust streaks, a 900 px/s gust that blows the
+  snow); out of a hero, frozen photo or pair an **ice shatter** (cracks, a
+  flash, 33 shards of the old frame falling — the outgoing frame is
+  recorded once per transition); into a window, the note page, the list or
+  the ending a **breath fog**; into a reveal or the finale a **frost
+  creep** (frost grows in from the edges, melts out from the centre with
+  drips); never the same type twice in a row. **The balloon** flies across
+  every scene change (not into the ending), alternating direction; the
+  opening's balloon hands over to the first flight and the last flight
+  climbs the footprint trail in the ending. **One switch**
+  (`FsMotionSwitches.flights`: `all`, `daysAndEnds`, `off`) limits the
+  flights to the opening's handoff, the day transitions and the last
+  flight, or removes them. **Reduce Motion:** every transition is a
+  ½-beat crossfade and there are no flights. **Particle tier:** picked
+  once when a film starts (`FsQualityProbe`: the median UI-thread time to
+  record a dozen of the film's heaviest frames; over 7 ms the light tier;
+  debug builds always full; MP4 export always full), never per frame.
+  **Music:** the placeholder bed now has a soft low pulse on every beat
+  (stronger on 1 and 3), off-beat ticks and a small bell on each
+  downbeat, on the film's beat grid.
 - **First Snow after Lapland (#512, the first real memory: 17 photos,
   4 days):** the note page writes the strongest line **in full** — a
   whole sentence of a note, or the whole note, up to 3 lines (about 96

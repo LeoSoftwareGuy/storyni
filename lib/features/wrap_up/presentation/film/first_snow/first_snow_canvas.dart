@@ -10,6 +10,7 @@ import 'first_snow_story.dart';
 import 'fs_images.dart';
 import 'fs_motion.dart';
 import 'fs_painter.dart';
+import 'fs_quality_probe.dart';
 import 'fs_text.dart';
 import 'fs_timeline.dart';
 import 'fs_tokens.dart';
@@ -27,7 +28,7 @@ class FirstSnowCanvas extends StatefulWidget {
     required this.story,
     required this.photo,
     this.reduced = false,
-    this.quality = FsQuality.full,
+    this.quality,
     this.beat,
     this.music,
     this.muted = false,
@@ -45,9 +46,10 @@ class FirstSnowCanvas extends StatefulWidget {
   /// half speed. Follows the phone's reduce motion.
   final bool reduced;
 
-  /// How many particles it draws, decided once by the caller when the film
-  /// starts (never per frame; an MP4 export uses [FsQuality.full]).
-  final FsQuality quality;
+  /// How many particles it draws. Null: picked once from the device when
+  /// the film starts ([FsQualityProbe]; never per frame). An MP4 export
+  /// passes [FsQuality.full].
+  final FsQuality? quality;
 
   /// The film's clock: the story's tempo (92 bpm) unless given.
   final FsBeat? beat;
@@ -129,18 +131,29 @@ class _FirstSnowCanvasState extends State<FirstSnowCanvas>
         if (!mounted || _images != images) return;
         setState(() {
           _ready = true;
-          _painter = FsFilmPainter(
-            story: _story,
-            timeline: _timeline,
-            images: images,
-            text: _text,
-            grain: _grain,
-            quality: widget.quality,
-          );
+          _painter = _painterFor(images);
         });
         _play();
       }),
     );
+  }
+
+  /// The film's painter at the tier the caller gave, else the device's.
+  FsFilmPainter _painterFor(FsImages images) {
+    FsFilmPainter build(FsQuality q) => FsFilmPainter(
+      story: _story,
+      timeline: _timeline,
+      images: images,
+      text: _text,
+      grain: _grain,
+      quality: q,
+    );
+    final given = widget.quality;
+    if (given != null) return build(given);
+    final full = build(FsQuality.full);
+    return FsQualityProbe.pick(full, _timeline) == FsQuality.full
+        ? full
+        : build(FsQuality.light);
   }
 
   void _syncMusic() =>

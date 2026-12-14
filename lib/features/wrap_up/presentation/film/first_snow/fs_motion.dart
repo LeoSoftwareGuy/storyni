@@ -58,7 +58,11 @@ class FsGusts {
   const FsGusts(this.list);
 
   /// On about 30 % of bars (seeded), a 2-beat gust of 520 px/s.
-  factory FsGusts.forFilm({required double total, required double beat}) {
+  factory FsGusts.forFilm({
+    required double total,
+    required double beat,
+    List<FsGust> transitions = const [],
+  }) {
     final out = <FsGust>[];
     final bars = (total / (4 * beat)).floor();
     for (var m = 1; m < bars; m++) {
@@ -68,7 +72,15 @@ class FsGusts {
         );
       }
     }
-    return FsGusts(out);
+    // Every gust transition adds a strong one (900 px/s); of two that
+    // overlap, the later one goes (the engine's filter compares each with
+    // its predecessor in the sorted list, kept or not).
+    out.addAll(transitions);
+    out.sort((a, b) => a.t0.compareTo(b.t0));
+    return FsGusts([
+      for (final (i, g) in out.indexed)
+        if (i == 0 || g.t0 >= out[i - 1].t0 + out[i - 1].d) g,
+    ]);
   }
 
   static const empty = FsGusts([]);

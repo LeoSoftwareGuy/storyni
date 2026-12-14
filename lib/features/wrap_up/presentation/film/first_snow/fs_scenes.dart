@@ -33,6 +33,10 @@ class FsScenes {
   /// its start): the ambient layer and gusts run on it. Set by [draw].
   double _time = 0;
 
+  /// Scene-local seconds at which the opening's balloon hands over to its
+  /// first flight (null: no flight takes it, it stays). Set by the painter.
+  double? openingFlyAt;
+
   FsText get _text => kit.text;
 
   static const double w = FsFrame.width;
@@ -1491,22 +1495,25 @@ class FsScenes {
     final v2 = !reduce && kit.images.plate(FsPlate.p04Clean) != null;
     if (v2) {
       // v2 (#544): frame 04 without the baked balloon; the glass balloon
-      // rises in and bobs (the flights take it over from the next PR).
+      // rises in and bobs until its first flight takes it over.
       final cam = _cam(s);
       FsCamera.withCam(ctx, cam, 1, () => kit.plate(ctx, FsPlate.p04Clean));
       final bp = FsEase.out(_seg(t, 0, 2 * b));
-      ctx.scoped(() {
-        ctx.fade(bp);
-        kit.balloon(
-          ctx,
-          _balloonHome.dx,
-          _balloonHome.dy + (1 - bp) * 160 + math.sin(_time * 1.1) * 14,
-          210,
-          FsBalloon.glass,
-          _time,
-          glow: 1 + 0.7 * FsPulse.pulse(_time, b, 3),
-        );
-      });
+      final flyAt = openingFlyAt;
+      if (flyAt == null || t < flyAt) {
+        ctx.scoped(() {
+          ctx.fade(bp);
+          kit.balloon(
+            ctx,
+            _balloonHome.dx,
+            _balloonHome.dy + (1 - bp) * 160 + math.sin(_time * 1.1) * 14,
+            210,
+            FsBalloon.glass,
+            _time,
+            glow: 1 + 0.7 * FsPulse.pulse(_time, b, 3),
+          );
+        });
+      }
       ambient.draw(
         ctx,
         sc.type,
