@@ -55,7 +55,7 @@ final class PasswordRecoveryControllerProvider
 }
 
 String _$passwordRecoveryControllerHash() =>
-    r'0000000000000000000000000000000000000485';
+    r'66605cd4355189dd9b43236f6bbdb7e506b40a31';
 
 /// Whether the user came in through a password reset link and still has to
 /// set a new password (#485). The router holds a signed-in user on the Set

@@ -51,7 +51,7 @@ final class CreateMemoryControllerProvider
 }
 
 String _$createMemoryControllerHash() =>
-    r'9d7b8cc8ab2dddf8940f90b768415cc84a6f3fa5';
+    r'cad2e0959f1d5261fac1b9577ac6feab8983c840';
 
 /// The create-memory journey's draft and step (spec § 1, § 8). Name and
 /// dates are required; everything else may be skipped. A step's field

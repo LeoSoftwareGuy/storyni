@@ -73,7 +73,7 @@ final class KeptMemoryProvider
   }
 }
 
-String _$keptMemoryHash() => r'3bc764b7bbcd1486553b158030011680c21842d4';
+String _$keptMemoryHash() => r'27eeb347818934506a04fec6d970f54bc1416be1';
 
 /// Everything the Kept Memory page shows (#279), fetched concurrently and
 /// grouped by [buildKeptMemory]. Read-only — the page edits nothing, so

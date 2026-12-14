@@ -50,7 +50,7 @@ final class JournalControllerProvider
   }
 }
 
-String _$journalControllerHash() => r'd9d59c1275c4827840380a638594a4fb58a0fea9';
+String _$journalControllerHash() => r'c0854c5df201ec3d354e35f036efcf00e49bd2f6';
 
 final class JournalControllerFamily extends $Family
     with
