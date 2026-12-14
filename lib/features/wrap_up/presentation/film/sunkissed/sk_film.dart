@@ -114,7 +114,14 @@ abstract final class SkFilm {
         hide: carry,
         lowTier: lowTier,
       );
-      SkTransitions.composite(canvas, pa, pb, p, b.transitionIn);
+      SkTransitions.composite(
+        canvas,
+        pa,
+        pb,
+        p,
+        b.transitionIn,
+        lowTier: lowTier,
+      );
       pa.dispose();
       pb.dispose();
       if (carry != null) _flight(canvas, plan, a, b, carry, p, images);

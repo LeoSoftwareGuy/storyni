@@ -237,16 +237,13 @@ void main() {
     'something always moves: no still stretch beyond 1.5 s in any scene',
     (tester) async {
       // The #549 method: a pixel moved when its red changed by more than 16
-      // over 0.1 s; a frame is still when under 0.5 % moved.
+      // over 0.1 s; a frame is still when under 0.5 % moved. Every scene
+      // passes, the fogged note page included (its light glint).
       await tester.runAsync(() async {
         final images = SkTestImages();
         try {
           await images.load(skTestPhotos(8));
           for (final type in _scenes) {
-            // The fogged note page is low-contrast by design, so this coarse
-            // red-channel meter under-reads it; the spec's own meter below
-            // covers it.
-            if (type == SkSceneType.note) continue;
             for (final n in {type.minPhotos, type.maxPhotos}) {
               final spec = _spec(type, n);
               var stillSince = -1.0;

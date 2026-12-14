@@ -45,6 +45,10 @@ class SkNoteScene extends SkSceneDef {
   static const lineHeight = 56.0;
   static const _fontSize = 50.0;
 
+  /// A light glint sweeps down the glass every 2 s: the fogged page is low
+  /// contrast and read as frozen on its own (#549).
+  static const glintEvery = 2.0;
+
   @override
   SkCamera cam(SkSceneSpec spec, double u) {
     final p = skSat(u / spec.dur);
@@ -332,7 +336,34 @@ class SkNoteScene extends SkSceneDef {
       dot.color = ui.Color.fromRGBO(255, 255, 255, skSat(0.85 * a));
       canvas.drawCircle(ui.Offset(x - r * 0.35, y - r * 0.35), r * 0.3, dot);
     }
+    _glint(canvas, t);
     SkDraw.dust(canvas, t, 85, 10, 0.4);
+    canvas.restore();
+  }
+
+  /// A soft light glint sweeping down the glass, a slanted band that
+  /// brightens what it crosses.
+  void _glint(ui.Canvas canvas, double t) {
+    final q = (t / glintEvery) % 1;
+    final y = _h * (-0.15 + 1.3 * q);
+    canvas.save();
+    canvas.translate(_w * 0.5, y);
+    canvas.rotate(-0.32);
+    canvas.drawRect(
+      const ui.Rect.fromLTWH(-_w, -70, _w * 2, 140),
+      ui.Paint()
+        ..blendMode = ui.BlendMode.screen
+        ..shader = ui.Gradient.linear(
+          const ui.Offset(0, -70),
+          const ui.Offset(0, 70),
+          const [
+            ui.Color.fromRGBO(255, 240, 215, 0),
+            ui.Color.fromRGBO(255, 244, 225, 0.6),
+            ui.Color.fromRGBO(255, 240, 215, 0),
+          ],
+          const [0, 0.5, 1],
+        ),
+    );
     canvas.restore();
   }
 

@@ -102,10 +102,15 @@ SkPlan _plan() {
   return SkPlan(scenes: scenes, trip: skTestTrip);
 }
 
-Future<Uint8List> _frame(SkTestImages images, SkPlan plan, double t) async {
+Future<Uint8List> _frame(
+  SkTestImages images,
+  SkPlan plan,
+  double t, {
+  bool lowTier = false,
+}) async {
   final rec = ui.PictureRecorder();
   final canvas = ui.Canvas(rec, SkFrame.rect);
-  SkFilm.paint(canvas, plan, t, images);
+  SkFilm.paint(canvas, plan, t, images, lowTier: lowTier);
   final pic = rec.endRecording();
   final img = pic.toImageSync(68, 120);
   pic.dispose();
@@ -242,6 +247,7 @@ void main() {
             final cut = plan.scenes[i].start;
             for (final p in [0.0, 0.2, 0.5, 0.8, 1.0]) {
               await _frame(images, plan, cut - 0.5 + p);
+              await _frame(images, plan, cut - 0.5 + p, lowTier: true);
             }
           }
           // A tail frame past the end holds the last frame.

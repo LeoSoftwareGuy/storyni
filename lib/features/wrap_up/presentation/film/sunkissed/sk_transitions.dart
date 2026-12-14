@@ -16,8 +16,9 @@ abstract final class SkTransitions {
     ui.Picture a,
     ui.Picture b,
     double p,
-    SkTransitionKind kind,
-  ) {
+    SkTransitionKind kind, {
+    bool lowTier = false,
+  }) {
     switch (kind) {
       case SkTransitionKind.leak:
         _leak(canvas, a, b, p);
@@ -26,7 +27,7 @@ abstract final class SkTransitions {
       case SkTransitionKind.flash:
         _flash(canvas, a, b, p);
       case SkTransitionKind.splash:
-        _splash(canvas, a, b, p);
+        _splash(canvas, a, b, p, lowTier ? 1 : 2);
     }
   }
 
@@ -168,27 +169,34 @@ abstract final class SkTransitions {
     }
   }
 
-  /// A scene as an image at 2× (the slices read it row by row).
-  static ui.Image _image(ui.Picture pic) {
+  /// A scene as an image at [scale]× (the slices read it row by row): 2×
+  /// on the full particle tier and in an MP4, 1× on the light tier.
+  static ui.Image _image(ui.Picture pic, int scale) {
     final rec = ui.PictureRecorder();
     final c = ui.Canvas(rec);
-    c.scale(2, 2);
+    c.scale(scale.toDouble(), scale.toDouble());
     c.drawPicture(pic);
     final p2 = rec.endRecording();
-    final img = p2.toImageSync((_w * 2).round(), (_h * 2).round());
+    final img = p2.toImageSync((_w * scale).round(), (_h * scale).round());
     p2.dispose();
     return img;
   }
 
-  static void _splash(ui.Canvas canvas, ui.Picture a, ui.Picture b, double p) {
+  static void _splash(
+    ui.Canvas canvas,
+    ui.Picture a,
+    ui.Picture b,
+    double p,
+    int scale,
+  ) {
     final amp = 16 * math.sin(math.pi * p);
     final srcPic = p < 0.5 ? a : b;
     final otherPic = p < 0.5 ? b : a;
     final mix = p < 0.5
         ? SkEase.sine(skSeg(p, 0.3, 0.5)) * 0.5
         : 0.5 * (1 - SkEase.sine(skSeg(p, 0.5, 0.7)));
-    final src = _image(srcPic);
-    final other = mix > 0 ? _image(otherPic) : null;
+    final src = _image(srcPic, scale);
+    final other = mix > 0 ? _image(otherPic, scale) : null;
     // The displaced slices uncover a sliver at each edge: paper under them.
     canvas.drawRect(
       SkFrame.rect,
@@ -204,7 +212,7 @@ abstract final class SkTransitions {
           amp *
           math.sin(y * 0.045 - p * 18) *
           (0.6 + 0.4 * math.cos(dy * 0.004));
-      final from = ui.Rect.fromLTWH(0, y * 2, _w * 2, 12);
+      final from = ui.Rect.fromLTWH(0, y * scale, _w * scale, 6.0 * scale);
       canvas.drawImageRect(
         src,
         from,
