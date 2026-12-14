@@ -1,0 +1,14 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Sunkissed frame renderer</title></head><body style="margin:0">
+<canvas id="c" width="540" height="960"></canvas>
+<script src="../src/engine.js"></script>
+<script>
+// Headless helper for tools/render_video.py: R.frame(photoCount, T) returns a JPEG data URL of renderFrame(T).
+window.R = { ready: false, plan: {} };
+SK.loadAll().then(() => document.fonts.load('700 40px SKHand')).then(() => {
+  const cv = document.getElementById('c'), env = { grade: 'auto', tier: 'high' };
+  const P = (n) => R.plan[n] || (R.plan[n] = SK.buildPlan(n, null));
+  R.total = (n) => P(n).total;
+  R.frame = (n, T) => { SK.renderFrame(cv, P(n), T, env); return cv.toDataURL('image/jpeg', 0.9); };
+  R.ready = true;
+});
+</script></body></html>

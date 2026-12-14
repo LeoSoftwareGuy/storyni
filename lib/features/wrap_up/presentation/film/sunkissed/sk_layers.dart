@@ -1,0 +1,78 @@
+import 'dart:ui' as ui;
+
+import 'sk_images.dart';
+import 'sk_math.dart';
+import 'sk_tokens.dart';
+
+/// The film-wide layers drawn over every frame (#551, spec §1 and §4): a
+/// warm vignette and film grain.
+abstract final class SkLayers {
+  static const _tile = 192.0;
+
+  /// Grain is re-picked this many times a second.
+  static const grainFps = 24;
+
+  /// The warm radial vignette `rgba(90,40,10,0.32)` at the edges, from
+  /// the engine: centre (W/2, 0.48 H) radius 0.42 W to (W/2, 0.5 H)
+  /// radius 0.72 H.
+  static void vignette(ui.Canvas canvas) {
+    canvas.drawRect(
+      SkFrame.rect,
+      ui.Paint()
+        ..shader = ui.Gradient.radial(
+          const ui.Offset(SkFrame.width / 2, SkFrame.height * 0.5),
+          SkFrame.height * 0.72,
+          const [
+            ui.Color.fromRGBO(90, 40, 10, 0),
+            ui.Color.fromRGBO(90, 40, 10, 0.32),
+          ],
+          null,
+          ui.TileMode.clamp,
+          null,
+          const ui.Offset(SkFrame.width / 2, SkFrame.height * 0.48),
+          SkFrame.width * 0.42,
+        ),
+    );
+  }
+
+  /// The grain frame for film time [t]: which of the four tiles, and
+  /// where the tiling starts (seeded by the frame, never random).
+  static ({int tile, double ox, double oy}) grainAt(double t, [int shift = 0]) {
+    final fi = (t * grainFps).floor() + shift;
+    return (
+      tile: fi % 4,
+      ox: -(skH2(fi, 1) * _tile).floorToDouble(),
+      oy: -(skH2(fi, 2) * _tile).floorToDouble(),
+    );
+  }
+
+  /// Four seeded 192 px tiles at α ≈ 0.10, overlay blend, re-chosen 24
+  /// times a second. [shift] lets an MP4 offset it.
+  static void grain(
+    ui.Canvas canvas,
+    SkImageSource images,
+    double t, [
+    int shift = 0,
+  ]) {
+    final g = grainAt(t, shift);
+    final tile = images.sprite(SkSprite.grains[g.tile]);
+    if (tile == null) return;
+    final paint = ui.Paint()..blendMode = ui.BlendMode.overlay;
+    final src = ui.Rect.fromLTWH(
+      0,
+      0,
+      tile.width.toDouble(),
+      tile.height.toDouble(),
+    );
+    for (var y = g.oy; y < SkFrame.height; y += _tile) {
+      for (var x = g.ox; x < SkFrame.width; x += _tile) {
+        canvas.drawImageRect(
+          tile,
+          src,
+          ui.Rect.fromLTWH(x, y, _tile, _tile),
+          paint,
+        );
+      }
+    }
+  }
+}
