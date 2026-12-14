@@ -84,7 +84,10 @@ class _RangeCalendarState extends State<RangeCalendar>
   final _scrollLocked = ValueNotifier<bool>(false);
   final _edgeCue = ValueNotifier<int>(0);
 
-  late final Ticker _ticker = createTicker(_onTick);
+  // Created on first use: a lazy `late final` that was never used would be
+  // created inside dispose(), where a ticker can't look up its TickerMode.
+  Ticker? _tickerOrNull;
+  Ticker get _ticker => _tickerOrNull ??= createTicker(_onTick);
   Duration _lastElapsed = Duration.zero;
 
   // --- Pointer state ---------------------------------------------------
@@ -137,7 +140,7 @@ class _RangeCalendarState extends State<RangeCalendar>
   void dispose() {
     widget.controller?.detach();
     _holdTimer?.cancel();
-    _ticker.dispose();
+    _tickerOrNull?.dispose();
     _scroll?.dispose();
     _drag.dispose();
     _scrollLocked.dispose();
@@ -419,7 +422,7 @@ class _RangeCalendarState extends State<RangeCalendar>
     _holdTimer?.cancel();
     final wasDragging = _mode == _Mode.selecting || _mode == _Mode.adjusting;
     final range = _drag.value?.range;
-    if (_ticker.isActive) _ticker.stop();
+    if (_tickerOrNull?.isActive ?? false) _tickerOrNull!.stop();
     _scrollLocked.value = false;
     _edgeCue.value = 0;
     _drag.value = null;
