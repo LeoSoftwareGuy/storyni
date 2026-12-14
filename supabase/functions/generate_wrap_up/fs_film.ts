@@ -408,6 +408,31 @@ export function firstSnowFilm(
       plan_dropped: false,
       photos_below_coverage: 0,
     };
+    // First the cheapest cut: two strips of one chapter become one (no photo
+    // is lost; the second strip's lead-in and tail beats go). A strip that
+    // carries a line is kept as the first; neighbours never end up as the
+    // same type twice in a row.
+    while (hard && total() > maxSec - FIT_MARGIN) {
+      const strips = scenes.filter((s) => s.type === "strip");
+      let pair: [WorkScene, WorkScene] | null = null;
+      for (let i = 0; i < strips.length && !pair; i++) {
+        for (let j = i + 1; j < strips.length; j++) {
+          const a = strips[i], b = strips[j];
+          if (a.chapter !== b.chapter) continue;
+          if (a.photos.length + b.photos.length > FS_CAP.strip[1]) continue;
+          if (a.line && b.line) continue;
+          pair = [a, b];
+          break;
+        }
+      }
+      if (!pair) break;
+      const [a, b] = pair;
+      a.photos = [...a.photos, ...b.photos].sort((x, y) => x.t - y.t);
+      a.line = a.line ?? b.line;
+      a.slot = a.line === b.line && b.line ? b.slot : a.slot;
+      scenes.splice(scenes.indexOf(b), 1);
+      trims.push("two film strips of one chapter became one for length");
+    }
     const list = scenes.find((s) => s.type === "list");
     if (hard && list) {
       const order = [
@@ -472,7 +497,18 @@ export function firstSnowFilm(
   let best = runs.reduce((a, b) => (b.score > a.score ? b : a));
   // No cut fits: 75 s is a hard limit, so the best one gives up the plan,
   // then photos below coverage.
-  if (best.dur > maxSec) best = runFor(best.group, best.short, true);
+  if (best.dur > maxSec) {
+    // Every cut gives up the least it can; the one that loses the fewest
+    // photos below coverage, then the least plan, wins (the score breaks ties).
+    const loss = (r: Run) =>
+      (r.fallback?.photos_below_coverage ?? 0) * 1000 +
+      (r.fallback?.plan_dropped ? 100 : 0) +
+      (r.fallback?.quests_removed ?? 0);
+    const hards = runs.map((r) => runFor(r.group, r.short, true));
+    best = hards.reduce((a, b) =>
+      loss(b) < loss(a) || (loss(b) === loss(a) && b.score > a.score) ? b : a
+    );
+  }
 
   // 4. Short films stretch toward their floor.
   const floor = fsFloorSeconds(N);

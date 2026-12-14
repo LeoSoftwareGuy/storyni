@@ -113,7 +113,7 @@ export const MAX_DIRECTOR_RUNS = 4;
 // is the film's day; #469: readable clauses of run-on notes, headlines
 // that match their page; #508: First Snow picks from code's lists). A
 // record made under older rules runs again once, within MAX_DIRECTOR_RUNS.
-export const DIRECTOR_VERSION = 13;
+export const DIRECTOR_VERSION = 14;
 
 export type DirectorCall = TokenUsage & {
   call: "analysis" | "plan" | "section";
