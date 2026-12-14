@@ -113,6 +113,9 @@ class SkSceneSpec extends Equatable {
     this.questItems = const [],
     this.note = '',
     this.line,
+    this.label,
+    this.title,
+    this.lines = const [],
     this.carryIn,
     this.balloon = false,
     this.balloonCarry = false,
@@ -137,6 +140,16 @@ class SkSceneSpec extends Equatable {
 
   /// A photo scene's handwritten line of a note (#557), else null.
   final String? line;
+
+  /// A day page's chapter opener (#559): its day label ("Day 3",
+  /// "Days 4–6"), a title and up to 2 lines of its days' notes. With
+  /// neither a title nor lines the page shows "Day N · place" as before.
+  final String? label;
+  final String? title;
+  final List<String> lines;
+
+  /// Whether this day page opens a chapter with words of its notes.
+  bool get opens => title != null || lines.isNotEmpty;
 
   /// A photo carried in from the scene before (it is already settled).
   final String? carryIn;
@@ -165,6 +178,9 @@ class SkSceneSpec extends Equatable {
     questItems: questItems,
     note: note,
     line: line,
+    label: label,
+    title: title,
+    lines: lines,
     carryIn: carryIn,
     balloon: balloon,
     balloonCarry: balloonCarry,
@@ -185,6 +201,9 @@ class SkSceneSpec extends Equatable {
     questItems,
     note,
     line,
+    label,
+    title,
+    lines,
     carryIn,
     balloon,
     balloonCarry,
@@ -197,10 +216,17 @@ class SkSceneSpec extends Equatable {
 /// A Sunkissed film as the player draws it: its scenes in order and its
 /// photos by id (the engine's `plan`).
 class SkPlan extends Equatable {
-  const SkPlan({required this.scenes, required this.trip});
+  const SkPlan({
+    required this.scenes,
+    required this.trip,
+    this.wordsBy = 'code',
+  });
 
   final List<SkSceneSpec> scenes;
   final SkTrip trip;
+
+  /// Who picked the words (#559): `director` or `code` (the inspector).
+  final String wordsBy;
 
   double get total => scenes.isEmpty ? 0 : scenes.last.end;
 
@@ -208,10 +234,11 @@ class SkPlan extends Equatable {
   SkPlan asStill() => SkPlan(
     scenes: [for (final s in scenes) s.asStill()],
     trip: trip,
+    wordsBy: wordsBy,
   );
 
   @override
-  List<Object?> get props => [scenes, trip];
+  List<Object?> get props => [scenes, trip, wordsBy];
 
   /// The index of the scene playing at film time [t] (the last one past
   /// the end).

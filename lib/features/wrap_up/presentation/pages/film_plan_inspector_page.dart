@@ -211,7 +211,10 @@ String sunkissedStoryboard(SkPlan plan) {
     ..writeln('# Sunkissed · ${plan.trip.title}')
     ..writeln()
     ..writeln(
-      '${plan.scenes.length} scenes · ${plan.total.toStringAsFixed(1)} s',
+      '${plan.scenes.length} scenes · ${plan.total.toStringAsFixed(1)} s · '
+      'words picked by ${plan.wordsBy} · '
+      '${sunkissedNoteWords(plan)} note lines · '
+      '${plan.scenes.where((s) => s.title != null).length} chapter titles',
     )
     ..writeln()
     ..writeln('| # | at | s | scene | in | band | photos | words |')
@@ -229,9 +232,27 @@ String sunkissedStoryboard(SkPlan plan) {
   return b.toString();
 }
 
-/// What scene [s] writes: its note page's text or its note line, the
-/// quest list, else its photos' captions / places.
+/// How many of the user's note lines plan [plan] shows (#559): note
+/// pages, chapter-opener lines and scene lines. (Titles and captions from
+/// notes are counted on the server, `note_words`.)
+int sunkissedNoteWords(SkPlan plan) => plan.scenes.fold(
+  0,
+  (n, s) =>
+      n +
+      (s.type == SkSceneType.note && s.note.isNotEmpty ? 1 : 0) +
+      (s.line == null ? 0 : 1) +
+      s.lines.length,
+);
+
+/// What scene [s] writes: its chapter opener (#559: day label, title,
+/// lines), its note page's text or its note line, the quest list, else
+/// its photos' captions / places.
 List<String> _sunkissedWords(SkSceneSpec s) => [
+  if (s.opens) ...[
+    ?s.label,
+    if (s.title case final title?) '# $title',
+    for (final line in s.lines) '✎ $line',
+  ],
   if (s.type == SkSceneType.note && s.note.isNotEmpty) '“${s.note}”',
   if (s.line case final line?) '✎ $line',
   if (s.questItems.isNotEmpty) '${s.questItems.length} quests',

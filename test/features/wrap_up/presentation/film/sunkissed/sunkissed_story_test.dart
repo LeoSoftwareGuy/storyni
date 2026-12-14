@@ -136,6 +136,57 @@ void main() {
       expect(p.orientation, SkOrientation.landscape);
     });
 
+    test('a day page opens its chapter; a print takes its chosen caption '
+        '(#559)', () {
+      final c = Map<String, dynamic>.of(SkExample.named('n12').content);
+      final scenes = [
+        for (final s in c['scenes'] as List)
+          Map<String, dynamic>.of(s as Map<String, dynamic>),
+      ];
+      final day = scenes.indexWhere((s) => s['type'] == 'day');
+      final hero = scenes.indexWhere(
+        (s) => s['type'] == 'hero' || s['type'] == 'pair',
+      );
+      final heroPhoto = (scenes[hero]['photo_ids'] as List).first as String;
+      scenes[day] = {
+        ...scenes[day],
+        'days': [4, 6],
+        'title': {'text': 'Waterfall inside', 'note_id': 'n1'},
+        'lines': [
+          {'text': 'It\'s not crowded amazing.', 'note_id': 'n2'},
+          {'text': ' ', 'note_id': 'n3'},
+        ],
+      };
+      scenes[hero] = {
+        ...scenes[hero],
+        'captions': {
+          heroPhoto: {'text': 'Habibi in da house', 'note_id': 'n4'},
+        },
+      };
+      final film = parseWrapUpSunkissed({
+        'sunkissed': {...c, 'scenes': scenes, 'language': 'ru'},
+      })!;
+      expect(film.scenes[day].title, 'Waterfall inside');
+      expect(film.scenes[day].titleFromNote, isTrue);
+      expect(film.scenes[day].lines, ['It\'s not crowded amazing.']);
+      final plan = skPlanFromWrapUp(
+        film,
+        available: {...film.photos.keys},
+      );
+      expect(plan.scenes[day].label, 'Дни 4–6');
+      expect(plan.scenes[day].opens, isTrue);
+      expect(
+        plan.scenes[hero].photos.firstWhere((p) => p.id == heroPhoto).caption,
+        'Habibi in da house',
+      );
+      // Content before #559: no opener, the page as before.
+      final old = skPlanFromWrapUp(
+        SkExample.named('n12').film,
+        available: {...film.photos.keys},
+      );
+      expect(old.scenes.where((s) => s.opens), isEmpty);
+    });
+
     test('equal plans are equal (the state compares them)', () {
       expect(SkExample.named('n12').plan, SkExample.named('n12').plan);
       expect(SkExample.named('n12').plan, isNot(SkExample.named('n18').plan));
