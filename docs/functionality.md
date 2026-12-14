@@ -783,7 +783,7 @@ set. Mockup copy showing other numbers is adjusted at implementation.
   each window patch, the note page's line is written in 2 s, warm prints
   fall like snowflakes, the finale's arms spiral in two per beat and the
   ending is pressed word by word. **The film strip is longer:**
-  2 + (n + 5) · step beats (step 0.75 b up to 8 photos, 0.5 b from 9);
+  2 + (n + 5) · step beats (step 0.5 b from 5 photos, 0.75 b for 3–4);
   the edge function's cut uses the same length (`fs_skeleton.ts`).
   The label strip under a frozen print is never empty (no label, no
   strip; text 30 → 20 px). **Reduce Motion** keeps every scene's v1

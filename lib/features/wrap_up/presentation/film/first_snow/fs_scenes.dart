@@ -759,7 +759,7 @@ class FsScenes {
     if (reduce) return false;
     final cam = _cam(s);
     final n = sc.photos.length;
-    final sB = (n > 8 ? 0.5 : 0.75) * b;
+    final sB = (n >= 5 ? 0.5 : 0.75) * b;
     final st = math.max(0.0, t / sB - 1);
     final k = st.floorToDouble();
     final off = -5 + k + FsEase.out(FsEase.clamp((st - k) / 0.4));

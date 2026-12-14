@@ -151,10 +151,11 @@ export function fsBaseBeats(
     case "icicle":
       return 2.5 + 1.25 * photos;
     case "strip":
-      // v2 motion (#544): the film advances one frame per step — 0.75 b
-      // (up to 8 photos) or 0.5 b (9+) — after 2 b in and 5 empty frames
-      // out: 2 + (n + 5) · step.
-      return 2 + (photos + 5) * (photos > 8 ? 0.5 : 0.75);
+      // v2 motion (#544): the film advances one frame per step — 0.5 b
+      // from 5 photos, 0.75 b for 3–4 (the design's 0.75 b up to 8 was
+      // changed by Leo) — after 2 b in and 5 empty frames out:
+      // 2 + (n + 5) · step.
+      return 2 + (photos + 5) * (photos >= 5 ? 0.5 : 0.75);
     case "window":
       return 2.5 + 1.25 * photos;
     case "warm":

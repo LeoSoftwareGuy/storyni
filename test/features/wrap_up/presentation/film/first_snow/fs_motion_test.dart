@@ -110,17 +110,17 @@ void main() {
     });
   });
 
-  group('film strip length (§8)', () {
+  group('film strip length (§8, step changed by Leo)', () {
     FsScene strip(int n) => FsScene(
       type: WrapUpFsSceneType.strip,
       beats: 1,
       photos: [for (var i = 0; i < n; i++) FsPhoto(id: 's$i')],
     );
 
-    test('2 + (n + 5) · step: 0.75 b up to 8 photos, 0.5 b from 9', () {
+    test('2 + (n + 5) · step: 0.75 b for 3–4 photos, 0.5 b from 5', () {
       expect(FsFit.baseBeats(strip(3), 0), 8);
-      expect(FsFit.baseBeats(strip(5), 0), 9.5);
-      expect(FsFit.baseBeats(strip(8), 0), 11.75);
+      expect(FsFit.baseBeats(strip(4), 0), 8.75);
+      expect(FsFit.baseBeats(strip(5), 0), 7);
       expect(FsFit.baseBeats(strip(9), 0), 9);
       expect(FsFit.baseBeats(strip(15), 0), 12);
     });
