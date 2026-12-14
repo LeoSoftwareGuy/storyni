@@ -156,10 +156,16 @@ abstract final class FsCamera {
     final c = _table[type] ?? const [1.05, 1.1, 0, 0, 0, 0, 0, 0];
     final u = FsEase.sine(FsEase.clamp(t / dur));
     final bump = 1 + 0.008 * FsPulse.bar(film, b);
+    final scale = FsEase.lerp(c[0], c[1], u);
+    // "Every pan stays inside (s − 1) · W / 2" (spec §1): a table value a
+    // couple of px past it (frozen, pair) is held there, so a plate never
+    // shows its edge.
+    final maxX = (scale - 1) * FsFrame.width / 2;
+    final maxY = (scale - 1) * FsFrame.height / 2;
     return FsCam(
-      FsEase.lerp(c[0], c[1], u) * bump,
-      FsEase.lerp(c[2], c[3], u),
-      FsEase.lerp(c[4], c[5], u),
+      scale * bump,
+      FsEase.lerp(c[2], c[3], u).clamp(-maxX, maxX),
+      FsEase.lerp(c[4], c[5], u).clamp(-maxY, maxY),
       FsEase.lerp(c[6], c[7], u),
     );
   }

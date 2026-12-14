@@ -751,6 +751,740 @@ class FsScenes {
     return true;
   }
 
+  // v2 film strip: the film runs through the windows, advancing one frame
+  // on every step (0.75 b, or 0.5 b from 9 photos); frames beyond the
+  // photos stay frosted. The light leak pulses on every beat.
+  bool _stripV2(FsCtx ctx, _S s) {
+    final (:sc, :t, :b, :reduce, idx: _, film: _) = s;
+    if (reduce) return false;
+    final cam = _cam(s);
+    final n = sc.photos.length;
+    final sB = (n > 8 ? 0.5 : 0.75) * b;
+    final st = math.max(0.0, t / sB - 1);
+    final k = st.floorToDouble();
+    final off = -5 + k + FsEase.out(FsEase.clamp((st - k) / 0.4));
+    final qs = [for (final q in FsSlots.strip) FsQuad.of(q)];
+    final c0 = Offset(qs[0].cx, qs[0].cy);
+    final d = Offset(qs[1].cx - qs[0].cx, qs[1].cy - qs[0].cy);
+    final fw = qs[0].w + 12;
+    FsCamera.withCam(ctx, cam, 1, () {
+      ctx.fillRect(FsFrame.rect, const Color(0xFFC9D6E3));
+      ctx.scoped(() {
+        final hole = Path();
+        for (final q in qs) {
+          hole.addPath(q.path(), Offset.zero);
+        }
+        ctx.canvas.clipPath(hole);
+        for (var j = off.floor() - 1; j <= off.ceil() + 6; j++) {
+          final kk = j - off;
+          ctx.scoped(() {
+            ctx.translate(c0.dx + d.dx * kk, c0.dy + d.dy * kk);
+            ctx.rotate(qs[0].a);
+            final box = Rect.fromLTWH(-fw / 2, -fw / 2, fw, fw);
+            if (j >= 0 && j < n) {
+              kit.cover(
+                ctx,
+                _photo(sc.photos[j]),
+                box.left,
+                box.top,
+                fw,
+                fw,
+                zoom: 1.04,
+              );
+            } else {
+              ctx.fillRect(box, const Color(0xFFDCE6F0));
+              ctx.scoped(() {
+                ctx.fade(0.85);
+                kit.texture(ctx, FsTexture.frostFull, box);
+              });
+            }
+          });
+        }
+      });
+      kit.plate(ctx, FsPlate.p01);
+    });
+    if (ctx.alpha > 0) {
+      final lp = 0.08 + 0.1 * FsPulse.pulse(_time, b, 3);
+      ctx.canvas.drawRect(
+        FsFrame.rect,
+        Paint()
+          ..blendMode = BlendMode.screen
+          ..shader = ui.Gradient.radial(
+            const Offset(900, 900),
+            560,
+            [
+              ctx.tint(const Color.fromRGBO(255, 200, 140, 0)),
+              ctx.tint(const Color.fromRGBO(255, 200, 140, 0)),
+              ctx.tint(Color.fromRGBO(255, 210, 150, lp)),
+              ctx.tint(const Color.fromRGBO(255, 255, 255, 0)),
+            ],
+            const [0, 250 / 560, 250 / 560 + (1 - 250 / 560) * 0.85, 1],
+          ),
+      );
+    }
+    ambient.draw(ctx, sc.type, _time, b, cam);
+    final mid = (off + 2).round();
+    final cp = mid >= 0 && mid < n ? sc.photos[mid] : null;
+    final cap = cp?.caption;
+    if (cap != null) {
+      ctx.scoped(() {
+        ctx.fade(FsEase.clamp(1 - (off + 2 - mid).abs() * 3));
+        final f = _text.fit(cap, FsFont.marker, 520, 2, 58, 40);
+        for (final (i, l) in f.lines.indexed) {
+          _text.line(
+            ctx,
+            l,
+            FsFont.marker,
+            f.size,
+            FsColors.ink,
+            1020,
+            1500 + i * f.size * 1.1,
+            align: FsAlign.right,
+            glow: const FsGlow(Color.fromRGBO(255, 255, 255, 0.9), 12),
+          );
+        }
+      });
+    }
+    final line = sc.line;
+    if (line != null) {
+      kit.lineBand(ctx, line, _seg(t, 1.5 * b, 2.5 * b), FsBand.snow, 1700);
+    }
+    return true;
+  }
+
+  /// The engine's `wipePath`: three zig-zag strokes across a patch.
+  static List<Offset> _wipePath(double cx, double cy, double rx, double ry) => [
+    Offset(cx - rx * 1.15, cy - ry * 0.55),
+    Offset(cx + rx * 1.1, cy - ry * 0.5),
+    Offset(cx - rx * 1.05, cy),
+    Offset(cx + rx * 1.05, cy + ry * 0.05),
+    Offset(cx - rx * 0.95, cy + ry * 0.55),
+    Offset(cx + rx * 0.95, cy + ry * 0.6),
+  ];
+
+  /// The engine's `partial`: the first [p] of [path] by length.
+  static List<Offset> _partial(List<Offset> path, double p) {
+    final lens = [
+      for (var i = 1; i < path.length; i++) (path[i] - path[i - 1]).distance,
+    ];
+    var rem = lens.fold<double>(0, (a, b) => a + b) * p;
+    final out = [path.first];
+    for (var i = 1; i < path.length; i++) {
+      if (rem >= lens[i - 1]) {
+        out.add(path[i]);
+        rem -= lens[i - 1];
+      } else {
+        out.add(Offset.lerp(path[i - 1], path[i], rem / lens[i - 1])!);
+        break;
+      }
+    }
+    return out;
+  }
+
+  /// The engine's `wipedPatch`: a finger wipes the patch clear in three
+  /// zig-zag strokes; behind the glass the photo slides in 90 px → 0 and
+  /// zooms 1.04 → 1.12. [big] is the note page's blob (no pane overlay).
+  void _wipedPatch(
+    FsCtx ctx,
+    FsPhoto p, {
+    required double cx,
+    required double cy,
+    required double rx,
+    required double ry,
+    required double deg,
+    required double wp,
+    required double lt,
+    required String seed,
+    required bool big,
+  }) {
+    final dx = (1 - FsEase.out(FsEase.clamp(wp * 1.2))) * 90;
+    final zoom = 1.04 + 0.08 * FsEase.clamp(lt / 6);
+    final pane = kit.images.plate(FsPlate.p09);
+    final patch = big ? FsKit.blob(cx, cy, rx, ry, 'note', 0.06) : null;
+    void content() {
+      ctx.scoped(() {
+        ctx.canvas.clipPath(patch ?? _ellipse(cx, cy, rx + 6, ry + 6, deg));
+        kit.cover(
+          ctx,
+          _photo(p),
+          cx - rx - 20 + dx,
+          cy - ry - 20,
+          rx * 2 + 40,
+          ry * 2 + 40,
+          zoom: zoom,
+        );
+      });
+      if (patch != null) {
+        if (ctx.alpha > 0) {
+          ctx.canvas.drawPath(
+            patch,
+            Paint()
+              ..color = ctx.tint(const Color.fromRGBO(30, 42, 60, 0.55))
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = 26
+              ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4.5),
+          );
+        }
+      } else if (pane != null) {
+        ctx.scoped(() {
+          ctx.canvas.clipPath(_ellipse(cx, cy, rx * 1.45, ry * 1.5 + 130, 0));
+          ctx.drawImageRect(
+            pane,
+            Rect.fromLTWH(0, 0, pane.width.toDouble(), pane.height.toDouble()),
+            FsFrame.rect,
+          );
+        });
+      }
+    }
+
+    if (wp >= 1) {
+      content();
+    } else if (wp > 0) {
+      final pts = _partial(_wipePath(cx, cy, rx, ry), wp);
+      ctx.layer(FsFrame.rect, () {
+        content();
+        ctx.canvas.saveLayer(
+          FsFrame.rect,
+          Paint()..blendMode = BlendMode.dstIn,
+        );
+        final path = Path()..moveTo(pts.first.dx, pts.first.dy);
+        for (final q in pts.skip(1)) {
+          path.lineTo(q.dx, q.dy);
+        }
+        ctx.canvas.drawPath(
+          path,
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = ry * 0.95
+            ..strokeCap = StrokeCap.round
+            ..strokeJoin = StrokeJoin.round
+            ..color = const Color(0xFF000000),
+        );
+        ctx.canvas.restore();
+      });
+      // The fingertip's glow at the head of the stroke.
+      final head = pts.last;
+      if (ctx.alpha > 0) {
+        ctx.canvas.drawCircle(
+          head,
+          ry * 0.55,
+          Paint()
+            ..shader = ui.Gradient.radial(
+              head,
+              ry * 0.55,
+              [
+                ctx.tint(const Color.fromRGBO(255, 255, 255, 0.28)),
+                ctx.tint(const Color.fromRGBO(40, 60, 90, 0.18)),
+                ctx.tint(const Color.fromRGBO(40, 60, 90, 0)),
+              ],
+              const [0, 0.6, 1],
+            ),
+        );
+      }
+    }
+    if (big || wp <= 0.6) return;
+    // Three drips per patch run down on a 2.4–4.4 s loop.
+    for (var d = 0; d < 3; d++) {
+      final per = 2.4 + fsRnd([seed, d]) * 2;
+      final ph = ((lt + fsRnd([seed, d, 'p']) * per) % per) / per;
+      final dx2 = cx + (d - 1) * rx * 0.55 + fsRnd([seed, d, 'x']) * 20;
+      final y0 = cy + ry * 0.9;
+      final y1 = y0 + 60 + ph * (180 + fsRnd([seed, d, 'l']) * 200);
+      ctx.strokePath(
+        Path()
+          ..moveTo(dx2, y0)
+          ..lineTo(dx2 + 2, y1),
+        const Color.fromRGBO(40, 60, 90, 0.28),
+        5,
+        cap: StrokeCap.round,
+      );
+      ctx.fillPath(
+        Path()..addOval(
+          Rect.fromCenter(center: Offset(dx2 + 2, y1), width: 12, height: 18),
+        ),
+        const Color.fromRGBO(230, 240, 250, 0.7),
+      );
+    }
+  }
+
+  // v2 frosted window: a finger wipes each patch in three strokes; the
+  // photo slides in behind the glass; captions are finger-written.
+  bool _windowV2(FsCtx ctx, _S s) {
+    final (:sc, :t, :b, :reduce, idx: _, film: _) = s;
+    if (reduce) return false;
+    final cam = _cam(s);
+    final n = math.min(6, sc.photos.length);
+    const step = 1.25;
+    final order = _winOrder[n] ?? const <int>[];
+    FsCamera.withCam(ctx, cam, 1, () {
+      kit.plate(ctx, FsPlate.p09Frost);
+      for (final (i, bi) in order.indexed) {
+        final e = FsSlots.window[bi];
+        final p = sc.photos[i];
+        final t0 = (0.5 + i * step) * b;
+        final wp = _seg(t, t0, t0 + 0.8 * b);
+        if (wp <= 0) continue;
+        _wipedPatch(
+          ctx,
+          p,
+          cx: e.x * w,
+          cy: e.y * h,
+          rx: e.rx * w,
+          ry: e.ry * w,
+          deg: e.deg.toDouble(),
+          wp: wp,
+          lt: t - t0,
+          seed: 'wd$bi',
+          big: false,
+        );
+        final cap = p.caption;
+        if (cap != null) {
+          final f = _text.fit(cap, FsFont.hand, e.rx * w * 2.2, 2, 64, 44);
+          _text.reveal(
+            ctx,
+            f,
+            FsFont.hand,
+            e.x * w,
+            e.y * h + e.ry * w + 105,
+            f.size * 1.02,
+            FsAlign.center,
+            _seg(t, t0 + 0.8 * b, t0 + 1.4 * b),
+            (l, x, y) => _text.fingerInk(
+              ctx,
+              l,
+              x,
+              y,
+              f.size,
+              const Color.fromRGBO(38, 58, 88, 0.72),
+            ),
+          );
+        }
+      }
+    });
+    ambient.draw(
+      ctx,
+      sc.type,
+      _time,
+      b,
+      cam,
+      density: 0.55,
+      breath: const Rect.fromLTWH(100, 300, 880, 1300),
+    );
+    final line = sc.line;
+    if (line != null) {
+      kit.lineBand(ctx, line, _seg(t, 1.6 * b, 2.6 * b), FsBand.blue, 1720);
+    }
+    return true;
+  }
+
+  // v2 note page: the large patch is wiped (b0.5–1.3), the line is written
+  // in 2 s from b1.4, then the photo keeps zooming under falling snow.
+  bool _noteV2(FsCtx ctx, _S s) {
+    final (:sc, :t, :b, :reduce, idx: _, film: _) = s;
+    if (reduce) return false;
+    final cam = _cam(s);
+    final line = sc.line ?? '';
+    final ff = _text.fit(line, FsFont.hand, 920, 3, 108, 64);
+    const cx = 540.0;
+    const cy = 660.0;
+    const rx = 400.0;
+    const ry = 330.0;
+    final t0 = 0.5 * b;
+    final wp = _seg(t, t0, t0 + 0.8 * b);
+    FsCamera.withCam(ctx, cam, 1, () {
+      kit.plate(ctx, FsPlate.p09Frost);
+      if (wp > 0 && sc.photos.isNotEmpty) {
+        _wipedPatch(
+          ctx,
+          sc.photos.first,
+          cx: cx,
+          cy: cy,
+          rx: rx,
+          ry: ry,
+          deg: 0,
+          wp: wp,
+          lt: t - t0,
+          seed: 'nd',
+          big: true,
+        );
+        // Drips run, but stop above the words.
+        final dripTop = cy + ry * 0.9;
+        final dripMax = math.max(0.0, 1240 - ff.size * 0.85 - 36 - dripTop);
+        for (var d = 0; d < 4; d++) {
+          final dl = math.min(
+            dripMax,
+            _seg(t, 1.2 * b, 3.5 * b) * (90 + fsRnd(['nd', d]) * 240),
+          );
+          if (dl <= 0 || wp < 1) continue;
+          final dx = cx - rx * 0.7 + d * rx * 0.45 + fsRnd(['ndx', d]) * 30;
+          ctx.strokePath(
+            Path()
+              ..moveTo(dx, dripTop)
+              ..lineTo(dx + 3, dripTop + dl),
+            const Color.fromRGBO(40, 60, 90, 0.35),
+            7,
+            cap: StrokeCap.round,
+          );
+        }
+      }
+    });
+    ambient.draw(
+      ctx,
+      sc.type,
+      _time,
+      b,
+      cam,
+      density: 0.9,
+      breath: const Rect.fromLTWH(100, 600, 880, 600),
+      glint: const Rect.fromLTWH(140, 330, 800, 660),
+    );
+    if (line.isEmpty) return true;
+    final start = 1.4 * b;
+    _text.reveal(
+      ctx,
+      ff,
+      FsFont.hand,
+      w / 2,
+      1240,
+      ff.size * 1.08,
+      FsAlign.center,
+      // Written in 2 s whatever its length, or its reading time if longer.
+      _seg(t, start, start + math.max(2.0, line.length * 0.045)),
+      (l, x, y) => _text.fingerInk(
+        ctx,
+        l,
+        x,
+        y,
+        ff.size,
+        const Color.fromRGBO(30, 48, 78, 0.8),
+      ),
+    );
+    return true;
+  }
+
+  // v2 warm evening: prints fall in like snowflakes, swaying and rolling
+  // like leaves; the lamp glow pulses on the beat and the mug steams.
+  bool _warmV2(FsCtx ctx, _S s) {
+    final (:sc, :t, :b, :reduce, idx: _, film: _) = s;
+    if (reduce) return false;
+    final cam = _cam(s);
+    FsCamera.withCam(ctx, cam, 1, () {
+      kit.plate(ctx, FsPlate.p10);
+      final lp = 0.25 + 0.35 * FsPulse.pulse(_time, b, 3);
+      if (ctx.alpha > 0) {
+        ctx.canvas.drawRect(
+          const Rect.fromLTWH(0, 1300, 520, 620),
+          Paint()
+            ..shader = ui.Gradient.radial(const Offset(84, 1736), 420, [
+              ctx.tint(Color.fromRGBO(255, 180, 95, lp)),
+              ctx.tint(const Color.fromRGBO(255, 160, 80, 0)),
+            ]),
+        );
+      }
+      kit.steam(ctx, 548, 1560, _time, 'mug10', 0.45);
+    });
+    FsCamera.withCam(ctx, cam, 1.3, () {
+      for (final (i, p) in sc.photos.indexed) {
+        final slot = FsSlots.warm[i % 4];
+        final lt = t - i * 1.1 * b;
+        if (lt < 0) continue;
+        final im = _photo(p);
+        final ar = FsEase.clamp(kit.aspectOf(im), 0.75, 1.45);
+        final fall = FsEase.out(FsEase.clamp(lt / (1.3 * b)));
+        final pw = slot.w * w;
+        // It keeps sinking at 26 px/s; sway and roll halve as it settles.
+        final y = slot.y * h - (1 - fall) * 900 + lt * 26;
+        final x = slot.x * w + math.sin(lt * 1.6 + i) * 38 * (1 - fall * 0.5);
+        final rot = slot.rot + math.cos(lt * 1.6 + i) * 0.14 * (1 - fall * 0.4);
+        kit.print(
+          ctx,
+          im,
+          x,
+          y,
+          pw,
+          rot,
+          thin: true,
+          ar: ar,
+          alpha: FsEase.clamp(lt / (0.4 * b)),
+          paper: const Color(0xFFD9CBB6),
+          rim: const Color.fromRGBO(255, 180, 100, 0.45),
+          shadow: 30,
+          shadowCol: const Color.fromRGBO(0, 0, 0, 0.55),
+          warm: const Color.fromRGBO(255, 160, 80, 0.10),
+        );
+        final cap = p.caption;
+        if (cap != null) {
+          ctx.scoped(() {
+            ctx.fade(fall);
+            final f = _text.fit(cap, FsFont.marker, 420, 2, 46, 30);
+            for (final (k, l) in f.lines.indexed) {
+              _text.line(
+                ctx,
+                l,
+                FsFont.marker,
+                f.size,
+                FsColors.cream,
+                x,
+                y + pw / ar / 2 + 66 + k * f.size * 1.05,
+                align: FsAlign.center,
+                glow: const FsGlow(Color.fromRGBO(0, 0, 0, 0.7), 10),
+              );
+            }
+          });
+        }
+      }
+    });
+    ambient.draw(
+      ctx,
+      sc.type,
+      _time,
+      b,
+      cam,
+      density: 0.8,
+      glint: const Rect.fromLTWH(60, 120, 960, 900),
+    );
+    final line = sc.line;
+    if (line != null) {
+      ctx.scoped(() {
+        ctx.fade(_seg(t, 1.5 * b, 2.5 * b));
+        final f = _text.fit(line, FsFont.serif, 900, 3, 66, 46);
+        for (final (i, l) in f.lines.indexed) {
+          _text.line(
+            ctx,
+            l,
+            FsFont.serif,
+            f.size,
+            FsColors.cream,
+            w / 2,
+            130 + i * f.size * 1.15,
+            align: FsAlign.center,
+            glow: const FsGlow(Color.fromRGBO(0, 0, 0, 0.7), 20),
+          );
+        }
+      });
+    }
+    return true;
+  }
+
+  // v2 finale: the flake spins in, two arms land per beat (inner prints
+  // first), each print spiralling in from 1500 px out.
+  bool _finaleV2(FsCtx ctx, _S s) {
+    final (:sc, :t, :b, :reduce, idx: _, film: _) = s;
+    if (reduce) return false;
+    final cam = _cam(s);
+    FsCamera.withCam(ctx, cam, 1, () => kit.plate(ctx, FsPlate.p06));
+    final all = sc.photos;
+    final layout = flakeLayout(all.length);
+    const cx = w / 2;
+    const cy = 960.0;
+    final spin = 1.6 * (1 - FsEase.out(_seg(t, 0, 3.6 * b))) + 0.07 * _time;
+    final perArm = math.max(1, layout.items.length ~/ 6);
+    FsCamera.withCam(ctx, cam, 1.15, () {
+      ctx.scoped(() {
+        ctx.translate(cx, cy);
+        ctx.rotate(spin);
+        final hp = FsEase.out(_seg(t, 3 * b, 3.8 * b));
+        final hr = layout.unit * 0.62 * (1 + 0.06 * FsPulse.bar(_time, b));
+        final glow = 0.7 + 0.3 * FsPulse.pulse(_time, b, 3);
+        ctx.scoped(() {
+          ctx.fade(hp);
+          if (ctx.alpha > 0) {
+            ctx.canvas.drawCircle(
+              Offset.zero,
+              hr * 2.4,
+              Paint()
+                ..shader = ui.Gradient.radial(Offset.zero, hr * 2.4, [
+                  ctx.tint(Color.fromRGBO(255, 240, 215, glow)),
+                  ctx.tint(const Color.fromRGBO(255, 240, 215, 0)),
+                ]),
+            );
+          }
+          final hex = Path();
+          for (var i = 0; i < 6; i++) {
+            final a = i * math.pi / 3 + math.pi / 6;
+            i == 0
+                ? hex.moveTo(math.cos(a) * hr, math.sin(a) * hr)
+                : hex.lineTo(math.cos(a) * hr, math.sin(a) * hr);
+          }
+          hex.close();
+          ctx.fillPath(hex, const Color.fromRGBO(210, 228, 245, 0.85));
+          ctx.strokePath(hex, const Color.fromRGBO(255, 255, 255, 0.95), 5);
+          ctx.rotate(-spin);
+          kit.balloon(
+            ctx,
+            0,
+            -hr * 0.08,
+            hr * 0.55,
+            FsBalloon.glass,
+            _time,
+            glow: 1.4 + 0.6 * FsPulse.pulse(_time, b, 3),
+          );
+        });
+        for (final (i, it) in layout.items.indexed) {
+          if (i >= all.length) break;
+          final arm = i ~/ perArm;
+          final j = i % perArm;
+          final land = (0.5 + (arm ~/ 2) + j * 0.06) * b;
+          final lt = (t - land + 1.1 * b) / (1.1 * b);
+          if (lt <= 0) continue;
+          final e = FsEase.out(FsEase.clamp(lt));
+          final r1 = math.sqrt(it.x * it.x + it.y * it.y);
+          final a1 = math.atan2(it.y, it.x);
+          final r = FsEase.lerp(1500, r1, e);
+          final a = a1 + 2.4 * (1 - e);
+          kit.print(
+            ctx,
+            _photo(all[i]),
+            math.cos(a) * r,
+            math.sin(a) * r,
+            it.size,
+            it.rot + 1.8 * (1 - e),
+            shadow: 12,
+            alpha: FsEase.clamp(lt * 3),
+          );
+        }
+      });
+    });
+    FsCamera.withCam(ctx, cam, 1.5, () {
+      for (final (j, st) in layout.strays.indexed) {
+        final k = layout.items.length + j;
+        if (k >= all.length) break;
+        final fp = FsEase.out(_seg(t, j * 0.3 * b, (j * 0.3 + 1.6) * b));
+        kit.print(
+          ctx,
+          _photo(all[k]),
+          st.x + (1 - fp) * (st.x < w / 2 ? -500 : 500),
+          st.y + t * 16,
+          st.size,
+          st.rot + math.sin(_time * 0.7 + j) * 0.08,
+          shadow: 30,
+          alpha: fp,
+        );
+      }
+    });
+    ambient.draw(
+      ctx,
+      sc.type,
+      _time,
+      b,
+      cam,
+      density: 0.6 + 0.8 * _seg(t, 5 * b, 8 * b),
+    );
+    return true;
+  }
+
+  // v2 ending: each line of the name is pressed in on a beat with a pop and
+  // a puff of powder; the dates, counts and signature follow.
+  bool _endingV2(FsCtx ctx, _S s) {
+    final (:film, :sc, :t, :b, :reduce, idx: _) = s;
+    if (reduce || kit.images.plate(FsPlate.p05Trail) == null) return false;
+    final cam = _cam(s);
+    const cx = 700.0;
+    FsCamera.withCam(ctx, cam, 1, () {
+      kit.plate(ctx, FsPlate.p05Trail);
+      kit.sparkle(ctx, _time, 'd5', n: 40);
+      final f = _text.fit(film.title, FsFont.hand, 600, 3, 132, 72);
+      for (final (i, l) in f.lines.indexed) {
+        final y = 1060 + i * f.size * 1.05;
+        final lt = (t - (0.5 + i) * b) / b;
+        _pop(ctx, lt, cx, y, () {
+          _text.pressed(ctx, l, cx, y, f.size, align: FsAlign.center);
+        });
+        ambient.puff(ctx, 'en$i', lt, cx, y, 260, true);
+      }
+      final yd = 1060 + (f.lines.length - 1) * f.size * 1.05 + 110;
+      final dates = film.dateLabel;
+      if (dates.isNotEmpty) {
+        final dl = (t - (0.5 + f.lines.length) * b) / b;
+        _pop(ctx, dl, cx, yd, () {
+          _text.pressedBlock(
+            ctx,
+            dates,
+            cx,
+            yd,
+            600,
+            60,
+            40,
+            2,
+            FsAlign.center,
+            ink: const Color.fromRGBO(30, 55, 100, 0.9),
+          );
+        });
+      }
+      final counts = film.countsLabel;
+      if (counts.isNotEmpty) {
+        ctx.scoped(() {
+          ctx.fade(
+            _seg(t, (1.5 + f.lines.length) * b, (2.2 + f.lines.length) * b),
+          );
+          final fc = _text.fit(counts, FsFont.mono, 640, 2, 34, 24);
+          for (final (i, l) in fc.lines.indexed) {
+            _text.line(
+              ctx,
+              l,
+              FsFont.mono,
+              fc.size,
+              const Color.fromRGBO(16, 32, 64, 0.95),
+              cx,
+              yd + 120 + i * fc.size * 1.4,
+              align: FsAlign.center,
+              glow: const FsGlow(Color.fromRGBO(255, 255, 255, 0.7), 8),
+            );
+          }
+        });
+      }
+    });
+    ambient.draw(
+      ctx,
+      sc.type,
+      _time,
+      b,
+      cam,
+      density: 0.7 * (1 - _seg(t, 5 * b, sc.beats * b) * 0.6),
+    );
+    ctx.scoped(() {
+      ctx.fade(_seg(t, 4 * b, 5 * b));
+      kit.gradV(ctx, 1600, 1920, const [
+        (0, Color.fromRGBO(14, 26, 52, 0)),
+        (0.35, Color.fromRGBO(14, 26, 52, 0.55)),
+        (1, Color.fromRGBO(14, 26, 52, 0.7)),
+      ], const Rect.fromLTWH(0, 1600, w, 320));
+      kit.balloon(
+        ctx,
+        w / 2 - 150,
+        1772,
+        28,
+        FsBalloon.mark,
+        _time,
+        col: FsColors.cream,
+        withFlame: true,
+      );
+      _text.line(
+        ctx,
+        'Storyni',
+        FsFont.serifUp,
+        56,
+        FsColors.cream,
+        w / 2 - 108,
+        1792,
+      );
+      final sig = film.signature;
+      if (sig.isNotEmpty) {
+        _text.line(
+          ctx,
+          sig,
+          FsFont.serif,
+          38,
+          FsColors.cream,
+          w / 2,
+          1856,
+          align: FsAlign.center,
+        );
+      }
+    });
+    return true;
+  }
+
   // 5.1 Opening — frame 04 with the memory's name written in the frost.
   void _opening(FsCtx ctx, _S s) {
     final (:film, :sc, :t, :b, :reduce, idx: _) = s;
@@ -1660,6 +2394,7 @@ class FsScenes {
   // 5.9 Film strip and montage — frame 01; sets of 5 swap every 3.5 b with
   // a frost flash; an empty frame stays frozen over.
   void _strip(FsCtx ctx, _S s) {
+    if (_stripV2(ctx, s)) return;
     final (:sc, :t, :b, :reduce, idx: _, film: _) = s;
     final n = sc.photos.length;
     final sets = math.max(1, (n / 5).ceil());
@@ -1795,6 +2530,7 @@ class FsScenes {
   // 5.10 Frosted window — one patch wiped clear per 1.25 b, showing a
   // photo behind the glass; captions finger-written under it.
   void _window(FsCtx ctx, _S s) {
+    if (_windowV2(ctx, s)) return;
     final (:sc, :t, :b, :reduce, idx: _, film: _) = s;
     kit.plate(ctx, FsPlate.p09Frost);
     final n = math.min(6, sc.photos.length);
@@ -1871,6 +2607,7 @@ class FsScenes {
   // 5.11 Note page — one large patch wiped clear, the strongest line
   // finger-written below it; its drips stop above the words.
   void _note(FsCtx ctx, _S s) {
+    if (_noteV2(ctx, s)) return;
     final (:sc, :t, :b, :reduce, idx: _, film: _) = s;
     kit.plate(ctx, FsPlate.p09Frost);
     final line = sc.line ?? '';
@@ -1960,6 +2697,7 @@ class FsScenes {
   // 5.12 Warm evening — prints drift down past the blue-hour window like
   // falling snow, the mug steaming.
   void _warm(FsCtx ctx, _S s) {
+    if (_warmV2(ctx, s)) return;
     final (:sc, :t, :b, :reduce, idx: _, film: _) = s;
     kit.plate(ctx, FsPlate.p10);
     kit.steam(ctx, 548, 1560, t, 'mug10', 0.28);
@@ -2099,6 +2837,7 @@ class FsScenes {
   // 5.14 Finale — every photo flies into a six-armed snowflake of prints
   // around a glowing hexagon; it turns slowly and snow thickens.
   void _finale(FsCtx ctx, _S s) {
+    if (_finaleV2(ctx, s)) return;
     final (:sc, :t, :b, :reduce, idx: _, film: _) = s;
     kit.plate(ctx, FsPlate.p06);
     final all = sc.photos;
@@ -2194,6 +2933,7 @@ class FsScenes {
   // 5.15 Ending — the name, dates and counts pressed into clean snow right
   // of the trail, then the signature band.
   void _ending(FsCtx ctx, _S s) {
+    if (_endingV2(ctx, s)) return;
     final (:film, :sc, :t, :b, idx: _, reduce: _) = s;
     _dayBase(ctx, s, FsPlate.p05Clean, still: true);
     const cx = 700.0;

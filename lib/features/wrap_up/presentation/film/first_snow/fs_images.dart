@@ -129,7 +129,7 @@ class FsImages implements FsImageSource {
         WrapUpFsSceneType.warm => [FsPlate.p10],
         WrapUpFsSceneType.finale => [FsPlate.p06],
         // The ending presses its words on the snow without the trail.
-        WrapUpFsSceneType.ending => [FsPlate.p05Clean],
+        WrapUpFsSceneType.ending => [FsPlate.p05Clean, FsPlate.p05Trail],
       },
   };
 

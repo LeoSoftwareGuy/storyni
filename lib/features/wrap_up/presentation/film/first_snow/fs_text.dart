@@ -275,6 +275,7 @@ class FsText {
     double y,
     double size, {
     Color ink = FsColors.pressedInk,
+    FsAlign align = FsAlign.left,
   }) {
     line(
       ctx,
@@ -284,6 +285,7 @@ class FsText {
       const Color.fromRGBO(255, 255, 255, 0.85),
       x + size * 0.035,
       y + size * 0.04,
+      align: align,
     );
     line(
       ctx,
@@ -293,8 +295,9 @@ class FsText {
       const Color.fromRGBO(20, 40, 80, 0.35),
       x - size * 0.02,
       y - size * 0.025,
+      align: align,
     );
-    line(ctx, l, FsFont.hand, size, ink, x, y);
+    line(ctx, l, FsFont.hand, size, ink, x, y, align: align);
   }
 
   /// The engine's `pressedBlock`: [text] fitted and pressed into snow,

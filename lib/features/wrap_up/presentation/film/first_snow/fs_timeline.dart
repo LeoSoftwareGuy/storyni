@@ -102,7 +102,9 @@ abstract final class FsFit {
     WrapUpFsSceneType.pair => 7,
     WrapUpFsSceneType.scattered => 3.0 + s.photos.length,
     WrapUpFsSceneType.icicle => 2.5 + 1.25 * s.photos.length,
-    WrapUpFsSceneType.strip => 1 + 3.5 * (s.photos.length / 5).ceil(),
+    // v2 (#544): 2 + (n + 5) · step, step 0.75 b (0.5 b from 9 photos).
+    WrapUpFsSceneType.strip =>
+      2 + (s.photos.length + 5) * (s.photos.length > 8 ? 0.5 : 0.75),
     WrapUpFsSceneType.window => 2.5 + 1.25 * s.photos.length,
     WrapUpFsSceneType.warm => 3 + 1.4 * s.photos.length,
     WrapUpFsSceneType.note => 7,

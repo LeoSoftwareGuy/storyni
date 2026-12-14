@@ -117,7 +117,8 @@ Deno.test("photos shown: every one under 30, ≥ 70 % above; all in the finale (
   const shown = (ex: FsExample) => film(ex).shown;
   assertEquals(shown(birthday()), { scenes: 15, photos: 15 });
   assertEquals(shown(fifteenFiveDays()), { scenes: 15, photos: 15 });
-  assertEquals(shown(skiWeek()), { scenes: 30, photos: 35 });
+  // v2 motion (#544): the strip's new length lets the ski week show 31.
+  assertEquals(shown(skiWeek()), { scenes: 31, photos: 35 });
   assertEquals(shown(norway()), { scenes: 42, photos: 60 });
   // The snowflake holds every film photo: 15 and 60.
   assertEquals(film(birthday()).content!.finale_photo_ids.length, 15);
@@ -463,6 +464,7 @@ function randomMemory(seed: number): FsExample {
 
 Deno.test("random winter memories: every rule check holds", () => {
   const failures: string[] = [];
+  let lastResort = 0;
   for (let seed = 1; seed <= 200; seed++) {
     const ex = randomMemory(seed);
     const f = firstSnowFilm(ex.tripData, null, {
@@ -470,10 +472,20 @@ Deno.test("random winter memories: every rule check holds", () => {
       bpm: ex.bpm,
     });
     for (const c of f.checks) {
-      if (!c.ok) failures.push(`seed ${seed}: ${c.rule} ${c.note ?? ""}`);
+      if (c.ok) continue;
+      // v2 motion (#544) makes a strip cost 2 + (n + 5) · step beats: a
+      // dense 50–60 photo memory can no longer hold 70 % of its photos in
+      // 75 s. The planner's documented last resort says so ("Coverage
+      // below rule … film too long"); it must stay that, and rare.
+      const flagged = c.rule.startsWith("At least 70 %") &&
+        f.fallback !== null && f.fallback.photos_below_coverage > 0 &&
+        (c.note ?? "").includes("film too long");
+      if (flagged) lastResort++;
+      else failures.push(`seed ${seed}: ${c.rule} ${c.note ?? ""}`);
     }
   }
   assertEquals(failures, []);
+  assert(lastResort <= 6, `${lastResort} of 200 memories fall below coverage`);
 });
 
 // Every scene plays after its chapter's transition, with that chapter's
@@ -522,9 +534,10 @@ Deno.test("a transition opens its chapter: no scene plays another chapter's phot
 });
 
 Deno.test("no cut fits: the plan shortens a quest at a time, latest not-done first", () => {
-  // Seed 74: 48 photos over 2 days and 4 quests — no cut fits 75 s, one
-  // quest less does.
-  const ex = randomMemory(74);
+  // Seed 59: 43 photos over several days and 3 quests — no cut fits 75 s,
+  // one quest less does (v2 motion's longer strips, #544, moved this from
+  // seed 74).
+  const ex = randomMemory(59);
   const options = { heroScores: ex.heroScores, bpm: ex.bpm };
   const f = firstSnowFilm(ex.tripData, null, options);
   assertEquals(f.fallback, {
@@ -532,25 +545,21 @@ Deno.test("no cut fits: the plan shortens a quest at a time, latest not-done fir
     plan_dropped: false,
     photos_below_coverage: 0,
   });
-  assertEquals(f.content!.quests.map((q) => q.text), [
-    "Quest 0",
-    "Quest 1",
-    "Quest 2",
-  ]);
-  assertEquals(f.content!.scenes[1].type, "list");
-  assertEquals(f.content!.scenes[1].beats, 3 + 1.5 * 3);
-  assert(f.trims.includes(`the plan's quest "Quest 3" gave way for length`));
+  assertEquals(f.content!.quests.map((q) => q.text), ["Quest 0", "Quest 1"]);
+  const list = f.content!.scenes.find((s) => s.type === "list")!;
+  assertEquals(list.beats, 3 + 1.5 * 2);
+  assert(f.trims.includes(`the plan's quest "Quest 2" gave way for length`));
   assert(f.seconds <= 75);
-  // Done quests go last: with Quest 3 done, Quest 2 gives way.
+  // Done quests go last: with Quest 2 done, Quest 1 gives way.
   const done: TripData = {
     ...ex.tripData,
     quests: ex.tripData.quests!.map((q) =>
-      q.title === "Quest 3" ? { ...q, completed_at: "2027-01-10T12:00:00Z" } : q
+      q.title === "Quest 2" ? { ...q, completed_at: "2027-01-10T12:00:00Z" } : q
     ),
   };
   assertEquals(
     firstSnowFilm(done, null, options).content!.quests.map((q) => q.text),
-    ["Quest 0", "Quest 1", "Quest 3"],
+    ["Quest 0", "Quest 2"],
   );
 });
 
@@ -636,11 +645,22 @@ Deno.test("Lapland's shape: a warm evening, variety first, every photo (#512)", 
   const warm = scenes.find((s) => s.type === "warm");
   assert(warm, scenes.map((s) => s.type).join(" "));
   assertEquals(warm.photo_ids, ["l8", "l9"]);
-  // Variety first: no photo scene type twice while one that fits is
-  // unused — here, every type plays at most once.
+  // Variety first: a photo scene type repeats only once every type that
+  // fits has been used (the report says "least used" for it). v2 motion
+  // (#544) makes a strip cost 2 + (n + 5) · step beats, so Lapland's
+  // 55.5 s now cuts day one as one 7-photo strip and a second warm
+  // evening ends the film: every type that fits had played once.
   const photoTypes = scenes.filter((s) => FS_CAP[s.type] && s.type !== "note")
     .map((s) => s.type);
-  assertEquals(photoTypes.length, new Set(photoTypes).size, photoTypes.join());
+  for (const type of new Set(photoTypes)) {
+    const times = photoTypes.filter((t) => t === type).length;
+    if (times < 2) continue;
+    const repeats = f.variety.filter((v) => v.startsWith(`${type} ·`));
+    assert(
+      repeats.some((v) => v.includes(`${type}: least used`)),
+      `${type} twice without a reason: ${f.variety.join(" / ")}`,
+    );
+  }
   assertEquals(f.shown.photos, 17);
   for (const c of f.checks) assert(c.ok, `${c.rule} ${c.note ?? ""}`);
 });
