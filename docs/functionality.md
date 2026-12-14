@@ -925,7 +925,10 @@ set. Mockup copy showing other numbers is adjusted at implementation.
   stay; lines of one word are skipped. Oman (Arabic retreat): 7 note lines
   before, 14 after with code's picks (4 chapter titles from the notes, 5
   opener lines, 4 scene lines, 1 note page). The Plan inspector's
-  storyboard shows each opener and who picked the words.
+  storyboard shows each opener and marks every word `[director]` or
+  `[code]` (with both counts in its header). A page's only line may run
+  to 56 characters and starts writing earlier (0.6 s), so a short day page
+  still reads it; with two lines each stays within 44.
 - **Golden Vows: code cuts, the director picks (#458, as Neon's #454):**
   code makes the album — one chapter per day (a long day in parts at its
   2 h breaks), at most 4, never dropped (a day too small for 3 prints

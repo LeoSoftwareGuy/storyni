@@ -126,6 +126,48 @@ void main() {
     }
   }
 
+  // A page's only line may run to 56 characters (#559), wrapped to 2 rows
+  // inside the same band, still clear of the prints.
+  for (final (type, n) in [
+    (SkSceneType.day, 3),
+    (SkSceneType.route, 4),
+  ]) {
+    testWidgets('${type.name}, $n photos: a sole 56-character line stays '
+        'clear of the prints', (tester) async {
+      await tester.runAsync(() async {
+        final ps = photos(n, SkOrientation.portrait);
+        final images = SkTestImages();
+        await images.load(ps);
+        const sole = 'It is just surreal like really beautiful, all of it.!!';
+        final s = SkSceneSpec(
+          type: type,
+          start: 0,
+          dur: type.typicalBeats * SkFrame.beat,
+          photos: ps,
+          label: 'Day 3',
+          title: title,
+          lines: const [sole],
+        );
+        for (final f in [0.5, 1.0]) {
+          final u = s.dur * f;
+          SkText.debugDrawn = [];
+          skFrame(images, s, u, width: SkFrame.width).dispose();
+          final rows = SkText.debugDrawn!
+              .where((e) => sole.contains(e.$1))
+              .toList();
+          expect(rows.length, inInclusiveRange(1, 2));
+          for (final (text, r) in rows) {
+            for (var k = 0; k < n; k++) {
+              expect(r.overlaps(printBox(s, u, k)), isFalse, reason: text);
+            }
+          }
+        }
+        SkText.debugDrawn = null;
+        images.dispose();
+      });
+    });
+  }
+
   test('content before #559: the day page keeps "Day N · place"', () {
     const s = SkSceneSpec(type: SkSceneType.day, start: 0, dur: 4);
     expect(s.opens, isFalse);

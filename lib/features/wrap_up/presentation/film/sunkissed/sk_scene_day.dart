@@ -19,6 +19,11 @@ const _h = SkFrame.height;
 /// each text's reading time from here).
 const skOpenerAt = [0.35, 0.9, 1.45];
 
+/// A page's only line starts here (#559, `soleLineAt`): nothing follows
+/// it, so it may run to 56 characters; its title is written from 0.2 s,
+/// quicker, so the two pens barely overlap.
+const skSoleLineAt = 0.6;
+
 /// A day page's chapter opener (#559): its day label, a title of its
 /// notes and up to 2 lines, written on one after another under the
 /// scene's camera. [x] is where the block sits ([align]); the label's,
@@ -51,15 +56,19 @@ void skOpener(
     maxWidth: maxWidth,
   );
   final title = spec.title;
+  final sole = spec.lines.length == 1;
   if (title != null) {
-    final write = skClamp(title.length / 14, 0.6, 1.4);
+    final at = sole ? 0.2 : skOpenerAt[0];
+    final write = sole
+        ? skClamp(title.length / 30, 0.3, 0.5)
+        : skClamp(title.length / 14, 0.6, 1.4);
     SkText.hand(
       c.canvas,
       title,
       x,
       _h * titleY,
       titleSize,
-      SkEase.sine(skSeg(u, skOpenerAt[0], skOpenerAt[0] + write)),
+      SkEase.sine(skSeg(u, at, at + write)),
       align: align,
       shadow: shadow,
       maxWidth: maxWidth,
@@ -68,7 +77,7 @@ void skOpener(
   var y = _h * linesY;
   for (var k = 0; k < spec.lines.length && k < 2; k++) {
     final text = spec.lines[k];
-    final at = skOpenerAt[k + 1];
+    final at = sole ? skSoleLineAt : skOpenerAt[k + 1];
     final write = skClamp(text.length / 30, 0.8, 1.8);
     // A small gap between the lines: two notes never read as one.
     y +=

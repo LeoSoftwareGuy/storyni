@@ -88,6 +88,7 @@ class WrapUpSkScene extends Equatable {
     this.titleFromNote = false,
     this.lines = const [],
     this.captions = const {},
+    this.wordsBy = const {},
   });
 
   /// The server's scene type (`opening`, `quest`, `day`, `route`, `hero`,
@@ -130,6 +131,10 @@ class WrapUpSkScene extends Equatable {
   /// about that photo, else its caption or place.
   final Map<String, String> captions;
 
+  /// Who picked each word (#559: `director` or `code`), for the Plan
+  /// inspector: `title`, `line0`, `line1`, `note`, `line`, `cap:<photo id>`.
+  final Map<String, String> wordsBy;
+
   @override
   List<Object?> get props => [
     type,
@@ -147,6 +152,7 @@ class WrapUpSkScene extends Equatable {
     titleFromNote,
     lines,
     captions,
+    wordsBy,
   ];
 }
 

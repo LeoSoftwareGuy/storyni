@@ -116,6 +116,7 @@ class SkSceneSpec extends Equatable {
     this.label,
     this.title,
     this.lines = const [],
+    this.wordsBy = const {},
     this.carryIn,
     this.balloon = false,
     this.balloonCarry = false,
@@ -147,6 +148,10 @@ class SkSceneSpec extends Equatable {
   final String? label;
   final String? title;
   final List<String> lines;
+
+  /// Who picked each word (#559), for the Plan inspector only:
+  /// [WrapUpSkScene.wordsBy].
+  final Map<String, String> wordsBy;
 
   /// Whether this day page opens a chapter with words of its notes.
   bool get opens => title != null || lines.isNotEmpty;
@@ -181,6 +186,7 @@ class SkSceneSpec extends Equatable {
     label: label,
     title: title,
     lines: lines,
+    wordsBy: wordsBy,
     carryIn: carryIn,
     balloon: balloon,
     balloonCarry: balloonCarry,
@@ -204,6 +210,7 @@ class SkSceneSpec extends Equatable {
     label,
     title,
     lines,
+    wordsBy,
     carryIn,
     balloon,
     balloonCarry,

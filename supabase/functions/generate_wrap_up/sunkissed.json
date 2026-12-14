@@ -19,5 +19,7 @@
   ],
   "transitionSeconds": 1.2,
   "dayLineChars": 44,
-  "captionChars": 44
+  "captionChars": 44,
+  "soleLineAt": 0.6,
+  "soleLineChars": 56
 }

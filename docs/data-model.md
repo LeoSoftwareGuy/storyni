@@ -762,7 +762,13 @@ Post-MVP: `video_path`, `video_status`.
   `director` or `code`. Day and route pages no longer take a scene `line`
   (their opener's lines replace it). `DIRECTOR_VERSION` 16. The app parses
   them (`WrapUpSkScene.days/title/lines/captions`, `WrapUpSunkissed.wordsBy`)
-  and draws the opener (`skOpener`).
+  and draws the opener (`skOpener`). Every picked word (title, lines,
+  captions, note pages, scene line) carries `by: "director" | "code"`,
+  which the app keeps per scene (`WrapUpSkScene.wordsBy`: `title`,
+  `line0`, `line1`, `note`, `line`, `cap:<photo id>`) for the inspector. A
+  `sN.line1` slot also lists lines of up to 56 characters
+  (`soleLineChars`) readable from `soleLineAt` (0.6 s), marked
+  `sole_line` for the director; picking one leaves `sN.line2` empty.
 
 ### `photo_analysis` (#328)
 `photo_id PK/FK photos cascade, trip_id FK cascade, storage_path (the file

@@ -151,16 +151,24 @@ void main() {
       scenes[day] = {
         ...scenes[day],
         'days': [4, 6],
-        'title': {'text': 'Waterfall inside', 'note_id': 'n1'},
+        'title': {
+          'text': 'Waterfall inside',
+          'note_id': 'n1',
+          'by': 'director',
+        },
         'lines': [
-          {'text': 'It\'s not crowded amazing.', 'note_id': 'n2'},
+          {'text': 'It\'s not crowded amazing.', 'note_id': 'n2', 'by': 'code'},
           {'text': ' ', 'note_id': 'n3'},
         ],
       };
       scenes[hero] = {
         ...scenes[hero],
         'captions': {
-          heroPhoto: {'text': 'Habibi in da house', 'note_id': 'n4'},
+          heroPhoto: {
+            'text': 'Habibi in da house',
+            'note_id': 'n4',
+            'by': 'director',
+          },
         },
       };
       final film = parseWrapUpSunkissed({
@@ -169,6 +177,9 @@ void main() {
       expect(film.scenes[day].title, 'Waterfall inside');
       expect(film.scenes[day].titleFromNote, isTrue);
       expect(film.scenes[day].lines, ['It\'s not crowded amazing.']);
+      // Who picked each word, for the Plan inspector.
+      expect(film.scenes[day].wordsBy, {'title': 'director', 'line0': 'code'});
+      expect(film.scenes[hero].wordsBy['cap:$heroPhoto'], 'director');
       final plan = skPlanFromWrapUp(
         film,
         available: {...film.photos.keys},

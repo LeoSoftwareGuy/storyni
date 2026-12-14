@@ -69,6 +69,12 @@ WrapUpSkScene? _scene(dynamic json) {
   if (type is! String || !_types.contains(type)) return null;
   if (beats is! num || beats <= 0) return null;
   final day = json['day'];
+  String? by(dynamic w) => switch (_map(w)['by']) {
+    'director' => 'director',
+    'code' => 'code',
+    _ => null,
+  };
+  final lines = _list(json['lines']);
   return WrapUpSkScene(
     type: type,
     beats: beats.toDouble(),
@@ -93,6 +99,14 @@ WrapUpSkScene? _scene(dynamic json) {
       for (final MapEntry(:key, :value) in _map(json['captions']).entries)
         if (key is String && _string(_map(value)['text']) != null)
           key: _string(_map(value)['text'])!,
+    },
+    wordsBy: {
+      'title': ?by(json['title']),
+      'note': ?by(json['note']),
+      'line': ?by(json['line']),
+      for (final (k, l) in lines.take(2).indexed) 'line$k': ?by(l),
+      for (final MapEntry(:key, :value) in _map(json['captions']).entries)
+        if (key is String) 'cap:$key': ?by(value),
     },
   );
 }

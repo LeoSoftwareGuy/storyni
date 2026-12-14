@@ -48,6 +48,10 @@ export const SK_OPENER_AT: readonly number[] = config.openerAt;
 const TAIL_SECONDS = config.transitionSeconds / 2;
 // An opener's line and a print's caption: at most this many characters.
 export const SK_DAY_LINE_CHARS: number = config.dayLineChars;
+// A page's only line (#559) may run to this many characters, wrapped to
+// 2 rows, and starts writing earlier: nothing follows it.
+export const SK_SOLE_LINE_CHARS: number = config.soleLineChars;
+export const SK_SOLE_LINE_AT: number = config.soleLineAt;
 export const SK_CAPTION_CHARS: number = config.captionChars;
 // A print caption shows from about this far into its scene.
 const CAPTION_AT = 1.5;
@@ -63,6 +67,10 @@ export interface SkSlot {
   scene: number;
   // A caption's photo.
   photo_id: string | null;
+  // An opener's first line (#559): which of its candidates can only be
+  // the page's sole line (over 44 characters, or readable only from the
+  // earlier start); a page that takes one shows no second line.
+  sole?: ReadonlySet<string>;
   max_picks: 1;
   candidates: SlotCandidate[];
 }
@@ -175,16 +183,34 @@ export function buildSkSlots(
         candidates: readable(titles, end - SK_OPENER_AT[0]),
       });
       const lines = noteLineCandidates(tripData, own, SK_DAY_LINE_CHARS, 2);
-      for (let k = 1; k < SK_OPENER_AT.length; k++) {
-        const fit = readable(lines, end - SK_OPENER_AT[k]);
-        if (fit.length === 0) continue;
+      // The first line may also be the page's only one (#559): up to 56
+      // characters, read from its earlier start. Those rank after every
+      // line that leaves room for a second.
+      const short = readable(lines, end - SK_OPENER_AT[1]);
+      const solo = readable(
+        noteLineCandidates(tripData, own, SK_SOLE_LINE_CHARS, 2),
+        end - SK_SOLE_LINE_AT,
+      ).filter((c) => !short.some((s) => s.id === c.id));
+      if (short.length + solo.length > 0) {
         slots.push({
-          slot: `s${i}.line${k}`,
+          slot: `s${i}.line1`,
           kind: "line",
           scene: i,
           photo_id: null,
           max_picks: 1,
-          candidates: fit,
+          candidates: [...short, ...solo],
+          sole: new Set(solo.map((c) => c.id)),
+        });
+      }
+      const second = readable(lines, end - SK_OPENER_AT[2]);
+      if (second.length > 0) {
+        slots.push({
+          slot: `s${i}.line2`,
+          kind: "line",
+          scene: i,
+          photo_id: null,
+          max_picks: 1,
+          candidates: second,
         });
       }
       return;
@@ -287,8 +313,22 @@ export function resolveSkSlots(
   );
   const within = (a: string, b: string) =>
     norm(a).includes(norm(b)) || norm(b).includes(norm(a));
+  // Pages whose first line can only be their sole one (#559).
+  const soleOn = new Set<number>();
   for (const slot of ordered) {
     const isTitle = slot.kind === "title";
+    if (slot.slot.endsWith(".line2") && soleOn.has(slot.scene)) {
+      results.set(slot.slot, {
+        slot: slot.slot,
+        kind: slot.kind,
+        scene: slot.scene,
+        photo_id: null,
+        chosen: [],
+        source: "none",
+        reason: "the first line is the page's only one (56 characters)",
+      });
+      continue;
+    }
     const free = (text: string) =>
       isTitle
         ? !titles.some((t) => sameLine(t, text)) &&
@@ -306,6 +346,7 @@ export function resolveSkSlots(
           : null,
     });
     for (const c of chosen) {
+      if (slot.sole?.has(c.id)) soleOn.add(slot.scene);
       (isTitle ? titles : lines).push(c.text);
       if (slot.kind === "note" && c.note_id) notesOnPages.add(c.note_id);
     }
@@ -389,7 +430,9 @@ export function buildSkPickSystemPrompt(language: "ru" | "en"): string {
     "name from the notes beats the bare place.\n",
     "- sN.line1 and sN.line2 sit under it: what that day felt like, then ",
     "the specific details (places, food, names, firsts). They say ",
-    "different things, and not what the title says.\n",
+    "different things, and not what the title says. A line1 candidate ",
+    "marked sole_line is longer: picking it leaves no line2 on that page, ",
+    "so pick one only when it says more than two shorter lines would.\n",
     "- sN.capK captions a print: the note line about that photo when it ",
     "has one, else its caption, else its place.\n",
     "- note and note2 are the note pages: the line that best holds the ",
@@ -458,6 +501,7 @@ export function buildSkPickInput(
       candidates: s.candidates.map((c) => ({
         id: scopedId(s.slot, c.id),
         text: c.text,
+        ...(s.sole?.has(c.id) ? { sole_line: true } : {}),
       })),
     })),
   };

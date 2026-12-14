@@ -64,6 +64,7 @@ SkPlan skPlanFromWrapUp(
         label: label(s.days),
         title: s.title,
         lines: s.lines,
+        wordsBy: s.wordsBy,
         carryIn: s.carryIn != null && ids.contains(s.carryIn)
             ? s.carryIn
             : null,

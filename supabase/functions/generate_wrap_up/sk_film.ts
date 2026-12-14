@@ -62,15 +62,21 @@ export const SK_LINE_SCENES: ReadonlySet<SkType> = new Set([
   "rack",
 ]);
 
+// Who picked a word (#559): the director by id, or code (its top
+// candidate when the director didn't pick, or a word no slot picks).
+export type SkWordsBy = "director" | "code";
+
 export interface SkWords {
   note_id: string;
   text: string;
+  by?: SkWordsBy;
 }
 
 // A title or caption: a note's words, else a caption or place (no note).
 export interface SkWord {
   note_id: string | null;
   text: string;
+  by?: SkWordsBy;
 }
 
 const noteLineIdOf = (w: SkWords) => noteLineId(w.note_id, w.text);
@@ -341,36 +347,47 @@ export function sunkissedFilm(
   const picks = options.picks ?? null;
   const resolved = resolveSkSlots(slots, picks, [tripData.trip.name]);
   const chosenOf = (slot: string) => resolved.get(slot)?.chosen[0] ?? null;
+  const byOf = (slot: string): SkWordsBy =>
+    resolved.get(slot)?.source === "director" ? "director" : "code";
   const notePages = pages.map((p, k) => {
-    const c = chosenOf(k === 0 ? "note" : `note${k + 1}`);
-    return c?.note_id ? { note_id: c.note_id, text: c.text } : p;
+    const name = k === 0 ? "note" : `note${k + 1}`;
+    const c = chosenOf(name);
+    return c?.note_id
+      ? { note_id: c.note_id, text: c.text, by: byOf(name) }
+      : { ...p, by: "code" as const };
   });
   const used: SkWord[] = [...resolved.values()].flatMap((r) =>
     r.chosen.map((c) => ({ note_id: c.note_id, text: c.text }))
   );
   const lines = skSceneLines(tripData, cut, [...notePages, ...used]);
   let page = 0;
-  const words = (c: { note_id: string | null; text: string } | null) =>
-    c ? { note_id: c.note_id, text: c.text } : null;
+  const words = (slot: string): SkWord | null => {
+    const c = chosenOf(slot);
+    return c ? { note_id: c.note_id, text: c.text, by: byOf(slot) } : null;
+  };
   const scenes = cut.scenes.map((s, i) => {
     const opener = s.type === "day" || s.type === "route";
     const captions: Record<string, SkWord> = {};
     for (const r of resolved.values()) {
       if (r.kind === "caption" && r.scene === i && r.photo_id && r.chosen[0]) {
-        captions[r.photo_id] = words(r.chosen[0])!;
+        captions[r.photo_id] = words(r.slot)!;
       }
     }
     return {
       ...s,
       seconds: beatsToSeconds(s.beats),
       note: s.type === "note" ? notePages[page++] ?? null : null,
-      line: lines.get(i) ?? null,
+      // A scene line is code's (no slot picks it).
+      line: lines.has(i) ? { ...lines.get(i)!, by: "code" as const } : null,
       days: opener ? skPageDays(cut, i).numbers : [],
-      title: opener ? words(chosenOf(`s${i}.title`)) : null,
+      title: opener ? words(`s${i}.title`) : null,
       lines: opener
         ? [1, 2].flatMap((k) => {
-          const c = chosenOf(`s${i}.line${k}`);
-          return c?.note_id ? [{ note_id: c.note_id, text: c.text }] : [];
+          const slot = `s${i}.line${k}`;
+          const c = chosenOf(slot);
+          return c?.note_id
+            ? [{ note_id: c.note_id, text: c.text, by: byOf(slot) }]
+            : [];
         })
         : [],
       captions,

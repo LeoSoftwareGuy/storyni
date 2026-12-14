@@ -84,7 +84,8 @@
      "lines": [
       {
        "note_id": "n1",
-       "text": "We swam all afternoon and it was perfect."
+       "text": "We swam all afternoon and it was perfect.",
+       "by": "code"
       }
      ],
      "captions": {}
@@ -317,7 +318,8 @@
    ],
    "note": {
     "note_id": "n1",
-    "text": "We swam all afternoon and it was perfect."
+    "text": "We swam all afternoon and it was perfect.",
+    "by": "code"
    },
    "scenes": [
     {
@@ -507,7 +509,8 @@
      "seconds": 5.5813953488372094,
      "note": {
       "note_id": "n1",
-      "text": "We swam all afternoon and it was perfect."
+      "text": "We swam all afternoon and it was perfect.",
+      "by": "code"
      },
      "line": null,
      "days": [],
@@ -763,7 +766,8 @@
    ],
    "note": {
     "note_id": "n1",
-    "text": "We swam all afternoon and it was perfect."
+    "text": "We swam all afternoon and it was perfect.",
+    "by": "code"
    },
    "scenes": [
     {
@@ -883,7 +887,8 @@
      "seconds": 5.5813953488372094,
      "note": {
       "note_id": "n1",
-      "text": "We swam all afternoon and it was perfect."
+      "text": "We swam all afternoon and it was perfect.",
+      "by": "code"
      },
      "line": null,
      "days": [],
@@ -1299,7 +1304,8 @@
    ],
    "note": {
     "note_id": "n1",
-    "text": "We swam all afternoon and it was perfect."
+    "text": "We swam all afternoon and it was perfect.",
+    "by": "code"
    },
    "scenes": [
     {
@@ -1368,7 +1374,8 @@
      ],
      "title": {
       "note_id": null,
-      "text": "Town 0"
+      "text": "Town 0",
+      "by": "code"
      },
      "lines": [],
      "captions": {}
@@ -1396,7 +1403,8 @@
      "captions": {
       "p05": {
        "note_id": null,
-       "text": "Town 2"
+       "text": "Town 2",
+       "by": "code"
       }
      }
     },
@@ -1487,7 +1495,8 @@
      "captions": {
       "p19": {
        "note_id": null,
-       "text": "Town 1"
+       "text": "Town 1",
+       "by": "code"
       }
      }
     },
@@ -1508,7 +1517,8 @@
      "seconds": 5.5813953488372094,
      "note": {
       "note_id": "n1",
-      "text": "We swam all afternoon and it was perfect."
+      "text": "We swam all afternoon and it was perfect.",
+      "by": "code"
      },
      "line": null,
      "days": [],

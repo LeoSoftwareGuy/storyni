@@ -372,3 +372,62 @@ Deno.test("Sunkissed picks: re-applied by id; another slot's id falls back (#557
   const texts = picked.report.filter((x) => x.text).map((x) => x.text!);
   assertEquals(new Set(texts).size, texts.length);
 });
+
+// #559: a page's only line may run to 56 characters, read from its earlier
+// start; a page that takes one shows no second line. Oman's second Day 3
+// page (4.2 s) gets a line this way.
+Deno.test("an opener's only line: up to 56 characters, no second line (#559)", () => {
+  const film = sunkissedFilm(arabicFilmMemory(), {
+    heroScores: arabicHeroScores(),
+    summaries: arabicSummaries(),
+  });
+  const pages = film.content!.scenes.filter((s) =>
+    s.type === "day" || s.type === "route"
+  );
+  for (const s of pages) {
+    assert(s.lines.length >= 1, `days ${s.days}: no line`);
+    for (const l of s.lines) {
+      assert([...l.text].length <= (s.lines.length === 1 ? 56 : 44), l.text);
+    }
+  }
+  for (const r of film.report) {
+    if (!r.slot.endsWith(".line2") || r.text) continue;
+    const first = film.report.find((x) =>
+      x.slot === r.slot.replace("line2", "line1")
+    );
+    assert(first, r.slot);
+  }
+});
+
+Deno.test("every picked word says who picked it (#559)", () => {
+  const options = {
+    heroScores: arabicHeroScores(),
+    summaries: arabicSummaries(),
+  };
+  const code = sunkissedFilm(arabicFilmMemory(), options);
+  const slot = code.slots.find((s) => s.kind === "title")!;
+  const film = sunkissedFilm(arabicFilmMemory(), {
+    ...options,
+    picks: {
+      [slot.slot]: {
+        ids: [`${slot.slot}/${slot.candidates[0].id}`],
+        free_title: null,
+      },
+    },
+  });
+  for (const s of film.content!.scenes) {
+    const words = [
+      s.title,
+      s.note,
+      s.line,
+      ...s.lines,
+      ...Object.values(s.captions),
+    ].filter((w) => w);
+    for (const w of words) assert(w!.by === "director" || w!.by === "code");
+  }
+  assertEquals(film.content!.scenes[slot.scene].title?.by, "director");
+  const other = film.content!.scenes.find((s, i) =>
+    i !== slot.scene && s.title
+  );
+  assertEquals(other?.title?.by, "code");
+});
