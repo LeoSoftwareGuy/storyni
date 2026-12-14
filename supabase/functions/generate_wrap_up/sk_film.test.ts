@@ -188,6 +188,17 @@ for (const n of [5, 12, 18, 25, 30, 40, 60]) {
 
 // Two notes on different days: a long memory's film may play two note
 // pages; every photo scene line is from a note of one of its photos' days.
+// A Journal day's number in [m] (day 1 = its start date).
+function noteDayNumber(
+  m: { trip: { start_date: string | null } },
+  day: string,
+) {
+  return Math.round(
+    (Date.parse(`${day}T00:00:00Z`) -
+      Date.parse(`${m.trip.start_date!}T00:00:00Z`)) / 86_400_000,
+  ) + 1;
+}
+
 function twoNoteMemory(n: number) {
   const m = memory(n, { quests: 0 });
   m.notes = [
@@ -240,7 +251,30 @@ for (const n of [12, 18, 30]) {
     const seen = new Set<string>();
     let lines = 0;
     for (const s of c.scenes) {
-      for (const w of [s.line, s.note]) {
+      // A day page's opener lines are its days' notes' (#557, part 2).
+      for (const l of s.lines) {
+        assert(["day", "route"].includes(s.type));
+        assert(
+          s.days.some((d) => noteDayNumber(m, noteDay.get(l.note_id)!) === d),
+          `${s.type}: "${l.text}" is from another day`,
+        );
+        lines++;
+      }
+      // A print's caption from a note is that photo's day's (#557).
+      for (const [id, w] of Object.entries(s.captions)) {
+        if (!w.note_id) continue;
+        assert(["hero", "pair"].includes(s.type));
+        assertEquals(noteDay.get(w.note_id), dayOf.get(id));
+        lines++;
+      }
+      for (
+        const w of [
+          s.line,
+          s.note,
+          ...s.lines,
+          ...Object.values(s.captions).filter((w) => w.note_id),
+        ]
+      ) {
         if (!w) continue;
         assert(!seen.has(w.text), `"${w.text}" twice`);
         seen.add(w.text);
@@ -248,9 +282,7 @@ for (const n of [12, 18, 30]) {
       if (!s.line) continue;
       lines++;
       assert(
-        ["day", "route", "hero", "pair", "water", "night", "rack"].includes(
-          s.type,
-        ),
+        ["hero", "pair", "water", "night", "rack"].includes(s.type),
         `${s.type} wrote a line`,
       );
       const days = new Set(s.photo_ids.map((id) => dayOf.get(id)));
@@ -273,8 +305,14 @@ Deno.test("Oman (Arabic retreat): ≤ 75 s, 70 % shown, many note lines, no repe
   assert(film.seconds <= SK_MAX_SECONDS + 1e-9);
   assert(film.shown.photos >= Math.ceil(c.counts.photos * 0.7));
   assertNoRepeats(c.scenes.map((s) => s.type), "oman");
-  const lines = c.scenes.filter((s) => s.line || s.note).length;
-  assert(lines >= 6, `${lines} note lines`);
+  // Every day page opens its chapter with a title from the notes, and
+  // the film shows at least as many note lines as Sky Story did (#557,
+  // part 2: 7 before, Sky Story about 11).
+  for (const s of c.scenes) {
+    if (s.type !== "day" && s.type !== "route") continue;
+    assert(s.title?.note_id, `${s.type} days ${s.days}: no title from notes`);
+  }
+  assert(film.note_words >= 11, `${film.note_words} note lines`);
   for (const s of c.scenes) {
     if (s.type === "water") assert(s.photo_ids.length <= 4);
     if (s.type === "night") assert(s.photo_ids.length <= 3);
@@ -300,4 +338,37 @@ Deno.test("random warm memories: every rule holds at 86 bpm (#557)", () => {
   }
   console.log("Sunkissed tempo spread (200 random memories): 86 bpm 200");
   assertEquals(failures, []);
+});
+
+// #557, part 2: the director picks by id from each slot's own list; a pick
+// that names another slot's id, or repeats words, takes code's top.
+Deno.test("Sunkissed picks: re-applied by id; another slot's id falls back (#557)", () => {
+  const options = {
+    heroScores: arabicHeroScores(),
+    summaries: arabicSummaries(),
+  };
+  const code = sunkissedFilm(arabicFilmMemory(), options);
+  assertEquals(code.content!.source, "code");
+  const slot = code.slots.find((s) =>
+    s.kind === "title" && s.candidates.length > 1
+  )!;
+  const other = code.slots.find((s) => s.slot !== slot.slot)!;
+  const second = slot.candidates[1];
+  const picked = sunkissedFilm(arabicFilmMemory(), {
+    ...options,
+    picks: {
+      [slot.slot]: { ids: [`${slot.slot}/${second.id}`], free_title: null },
+      [other.slot]: {
+        ids: [`${slot.slot}/${slot.candidates[0].id}`],
+        free_title: null,
+      },
+    },
+  });
+  assertEquals(picked.content!.source, "director");
+  assertEquals(picked.content!.scenes[slot.scene].title?.text, second.text);
+  const r = picked.report.find((x) => x.slot === other.slot)!;
+  assertEquals(r.source, "code");
+  // No words twice anywhere in the film.
+  const texts = picked.report.filter((x) => x.text).map((x) => x.text!);
+  assertEquals(new Set(texts).size, texts.length);
 });

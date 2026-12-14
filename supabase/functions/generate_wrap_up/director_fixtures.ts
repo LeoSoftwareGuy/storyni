@@ -1,5 +1,6 @@
 // Test fixtures for the director (#328).
 
+import { sunkissedFilm } from "./sk_film.ts";
 import type { TripData } from "./gather.ts";
 import { goldenVowsFilm } from "./gv_film.ts";
 import type { SlotPicks } from "./film_slots.ts";
@@ -233,6 +234,24 @@ export function fsPicksAnswer(data: TripData): {
         ? r.candidates.slice(0, 1).map((c) => c.id)
         : r.chosen.map((c) => c.id),
       free_title: null,
+    })),
+  };
+}
+
+// A pick_sunkissed_lines answer for [data] (#557): each slot's second
+// candidate when it has one (to tell the director's pick from code's),
+// scoped to its slot.
+export function skPicksAnswer(data: TripData): {
+  picks: { slot: string; ids: string[] }[];
+} {
+  const heroScores = Object.fromEntries(data.photos.map((p) => [p.id, 4]));
+  const { slots } = sunkissedFilm(data, { heroScores });
+  return {
+    picks: slots.map((s) => ({
+      slot: s.slot,
+      ids: (s.candidates[1] ?? s.candidates[0])
+        ? [`${s.slot}/${(s.candidates[1] ?? s.candidates[0]).id}`]
+        : [],
     })),
   };
 }

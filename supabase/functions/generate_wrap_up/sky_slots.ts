@@ -170,50 +170,13 @@ export function buildSkySlots(
   appLanguage: WrapUpLanguage,
 ): SkySlot[] {
   const language = skyLanguage(tripData, appLanguage);
-  const names = namesOf(tripData);
   const theme = lineThemeFor(themeTemplate(tripData.trip.vibes));
   const days = tripLogicalDays(tripData);
   const noteDay = (n: Note) => skyNoteDay(tripData, days, n);
   const notes = tripData.notes.filter((n) => n.id && n.content.trim());
   const homes = skyNoteHomes(tripData, skeleton);
-  const memoryName = tripData.trip.name?.trim() ?? "";
-  const title = (text: string, scored: boolean, needsSpace = false) => {
-    const t = titleText(
-      text,
-      MAX_SKY_HEADLINE_CHARS,
-      language,
-      names,
-      needsSpace,
-      scored,
-      theme,
-    );
-    // Never the memory's name: the opening shows it.
-    return t && !sameLine(t, memoryName) && !notAName(t) ? t : null;
-  };
-  const lineCandidates = (own: readonly Note[]) => {
-    const lines = own.flatMap((n) => linesOf(n, theme))
-      .filter((l) => [...l.text].length <= MAX_SKY_NOTE_LINE_CHARS)
-      // A line opens a sentence or with a capital, never mid-sentence
-      // (#505: "found one of the more stunning night skies…").
-      .filter((l) => isCleanClause(l.text, l.opens));
-    const specific = lines.some((l) => l.tier !== "generic");
-    const candidates = lines.filter((l) => !specific || l.tier !== "generic")
-      .map((l) => ({
-        id: noteLineId(l.note.id!, l.text),
-        text: l.text,
-        note_id: l.note.id!,
-        photo_id: l.note.photo_id ?? null,
-        score: l.score + TIER_BONUS[l.tier],
-      }));
-    // One line of every note stays on the list (#469: a long note's many
-    // pieces never push a short note off it).
-    const best = new Map<string, SlotCandidate>();
-    for (const c of candidates) {
-      const b = best.get(c.note_id!);
-      if (!b || c.score > b.score) best.set(c.note_id!, c);
-    }
-    return topDistinct(candidates, [...best.values()]);
-  };
+  const lineCandidates = (own: readonly Note[]) =>
+    noteLineCandidates(tripData, own, MAX_SKY_NOTE_LINE_CHARS);
   const slots: SkySlot[] = [];
   skeleton.pages.forEach((page, k) => {
     const slot = `p${k + 1}`;
@@ -324,98 +287,19 @@ export function buildSkySlots(
     const named = heroDay
       ? page.photos.filter((p) => p.day_date === heroDay)
       : page.photos;
-    const seen = photoWords(named);
-    const headlines: SlotCandidate[] = [];
-    if (place(named)) {
-      const t = title(place(named)!, false);
-      if (
-        t && !(language === "ru" && !/\p{Script=Cyrillic}/u.test(t))
-      ) {
-        headlines.push({
-          id: `p:${hash(t)}`,
-          text: t,
-          note_id: null,
-          photo_id: null,
-          score: 30,
-        });
-      }
-    }
-    for (const p of named) {
-      const t = p.caption && title(p.caption, true);
-      if (t) {
-        headlines.push({
-          id: `c:${p.id}`,
-          text: t,
-          note_id: null,
-          photo_id: p.id,
-          score: 20 + excerptScore(t, theme),
-        });
-      }
-    }
-    // Its own days' notes only (#468: a photoless day's note plays here,
-    // it doesn't name the page).
-    for (const n of mine) {
-      if (heroDay && noteDay(n) !== heroDay) continue;
-      if (isNameOnly(n.content)) {
-        const t = title(n.content.trim().replace(/[.!…]+$/u, ""), false);
-        if (t) {
-          headlines.push({
-            id: noteLineId(n.id!, t),
-            text: t,
-            note_id: n.id!,
-            photo_id: null,
-            score: 35,
-          });
-        }
-        continue;
-      }
-      const noteTitle = (t: string | null) =>
-        t && matchesPhotos(t, seen) ? t : null;
-      // A name from a list or a measurement ("Iran Carpet Company ICC",
-      // from "• Creation: Produced by…"), or one that reads like a firm,
-      // never beats the page's caption or place (#469).
-      const lists = sentencesOf(n.content).filter(isMeasurement);
-      const listLike = (t: string) =>
-        lists.some((s) => s.includes(t)) ||
-        /\b(company|inc|ltd|llc|corp(oration)?|group|компания)\b/iu.test(t) ||
-        /\b\p{Lu}{2,}\b/u.test(t);
-      for (const phrase of namePhrases(n.content)) {
-        // Several words: a lone capitalised word opens a sentence more
-        // often than it names one.
-        const t = noteTitle(title(phrase, false, true));
-        if (t) {
-          headlines.push({
-            id: noteLineId(n.id!, t),
-            text: t,
-            note_id: n.id!,
-            photo_id: null,
-            score: listLike(t) ? 5 : 15,
-          });
-        }
-      }
-      for (const phrase of notePhrases(n.content)) {
-        const t = noteTitle(title(
-          phrase.charAt(0).toUpperCase() + phrase.slice(1),
-          false,
-        ));
-        if (t) {
-          headlines.push({
-            id: noteLineId(n.id!, t),
-            text: t,
-            note_id: n.id!,
-            photo_id: null,
-            score: listLike(t) ? 4 : 12,
-          });
-        }
-      }
-    }
+    const { candidates: headlines, seen } = headlineCandidates(
+      tripData,
+      language,
+      named,
+      mine.filter((n) => !heroDay || noteDay(n) === heroDay),
+    );
     slots.push({
       slot: `${slot}.headline`,
       kind: "headline",
       page: k,
       max_picks: 1,
       free: true,
-      candidates: topDistinct(headlines),
+      candidates: headlines,
       seen,
     });
   });
@@ -423,6 +307,161 @@ export function buildSkySlots(
 }
 
 const place = placeOf;
+
+// A page's lines (#463), shared with Sunkissed (#557): the clean
+// sentences and clauses of [own] up to [maxChars], specific ones only
+// while there are any, one line of every note kept on the list.
+export function noteLineCandidates(
+  tripData: TripData,
+  own: readonly Note[],
+  maxChars: number,
+  minWords = 1,
+): SlotCandidate[] {
+  const theme = lineThemeFor(themeTemplate(tripData.trip.vibes));
+  const lines = own.flatMap((n) => linesOf(n, theme))
+    .filter((l) => [...l.text].length <= maxChars)
+    .filter((l) => l.text.trim().split(/\s+/u).length >= minWords)
+    // A line opens a sentence or with a capital, never mid-sentence
+    // (#505: "found one of the more stunning night skies…").
+    .filter((l) => isCleanClause(l.text, l.opens));
+  const specific = lines.some((l) => l.tier !== "generic");
+  const candidates = lines.filter((l) => !specific || l.tier !== "generic")
+    .map((l) => ({
+      id: noteLineId(l.note.id!, l.text),
+      text: l.text,
+      note_id: l.note.id!,
+      photo_id: l.note.photo_id ?? null,
+      score: l.score + TIER_BONUS[l.tier],
+    }));
+  // One line of every note stays on the list (#469: a long note's many
+  // pieces never push a short note off it).
+  const best = new Map<string, SlotCandidate>();
+  for (const c of candidates) {
+    const b = best.get(c.note_id!);
+    if (!b || c.score > b.score) best.set(c.note_id!, c);
+  }
+  return topDistinct(candidates, [...best.values()]);
+}
+
+// A page's titles (#463, #469), shared with Sunkissed (#557): its place,
+// its photos' captions, and names and phrases of [notes] — words from a
+// note only when [named]'s photos show what they name; a note that is a
+// name alone names its page. Never the memory's name, never half a
+// sentence.
+export function headlineCandidates(
+  tripData: TripData,
+  language: "ru" | "en",
+  named: readonly Photo[],
+  notes: readonly Note[],
+  // Sunkissed's day openers (#557): a phrase of the day's own notes may
+  // name its chapter though no photo shows it, ranked below every phrase
+  // a photo shows (`unmatched` on the candidate's score: −20). Sky: never.
+  options: { unmatched?: boolean } = {},
+): { candidates: SlotCandidate[]; seen: PhotoWords } {
+  const names = namesOf(tripData);
+  const theme = lineThemeFor(themeTemplate(tripData.trip.vibes));
+  const memoryName = tripData.trip.name?.trim() ?? "";
+  const title = (text: string, scored: boolean, needsSpace = false) => {
+    const t = titleText(
+      text,
+      MAX_SKY_HEADLINE_CHARS,
+      language,
+      names,
+      needsSpace,
+      scored,
+      theme,
+    );
+    // Never the memory's name: the opening shows it.
+    return t && !sameLine(t, memoryName) && !notAName(t) ? t : null;
+  };
+  const seen = photoWords(named);
+  const headlines: SlotCandidate[] = [];
+  if (place(named)) {
+    const t = title(place(named)!, false);
+    if (
+      t && !(language === "ru" && !/\p{Script=Cyrillic}/u.test(t))
+    ) {
+      headlines.push({
+        id: `p:${hash(t)}`,
+        text: t,
+        note_id: null,
+        photo_id: null,
+        score: 30,
+      });
+    }
+  }
+  for (const p of named) {
+    const t = p.caption && title(p.caption, true);
+    if (t) {
+      headlines.push({
+        id: `c:${p.id}`,
+        text: t,
+        note_id: null,
+        photo_id: p.id,
+        score: 20 + excerptScore(t, theme),
+      });
+    }
+  }
+  // Its own days' notes only (#468: a photoless day's note plays here,
+  // it doesn't name the page).
+  for (const n of notes) {
+    if (isNameOnly(n.content)) {
+      const t = title(n.content.trim().replace(/[.!…]+$/u, ""), false);
+      if (t) {
+        headlines.push({
+          id: noteLineId(n.id!, t),
+          text: t,
+          note_id: n.id!,
+          photo_id: null,
+          score: 35,
+        });
+      }
+      continue;
+    }
+    const noteTitle = (t: string | null) =>
+      t && (options.unmatched || matchesPhotos(t, seen)) ? t : null;
+    // A phrase no photo shows ranks below every one a photo does.
+    const shown = (t: string) => matchesPhotos(t, seen) ? 0 : -20;
+    // A name from a list or a measurement ("Iran Carpet Company ICC",
+    // from "• Creation: Produced by…"), or one that reads like a firm,
+    // never beats the page's caption or place (#469).
+    const lists = sentencesOf(n.content).filter(isMeasurement);
+    const listLike = (t: string) =>
+      lists.some((s) => s.includes(t)) ||
+      /\b(company|inc|ltd|llc|corp(oration)?|group|компания)\b/iu.test(t) ||
+      /\b\p{Lu}{2,}\b/u.test(t);
+    for (const phrase of namePhrases(n.content)) {
+      // Several words: a lone capitalised word opens a sentence more
+      // often than it names one.
+      const t = noteTitle(title(phrase, false, true));
+      if (t) {
+        headlines.push({
+          id: noteLineId(n.id!, t),
+          text: t,
+          note_id: n.id!,
+          photo_id: null,
+          score: (listLike(t) ? 5 : 15) + shown(t),
+        });
+      }
+    }
+    for (const phrase of notePhrases(n.content)) {
+      const t = noteTitle(title(
+        phrase.charAt(0).toUpperCase() + phrase.slice(1),
+        false,
+      ));
+      if (t) {
+        headlines.push({
+          id: noteLineId(n.id!, t),
+          text: t,
+          note_id: n.id!,
+          photo_id: null,
+          score: (listLike(t) ? 4 : 12) + shown(t),
+        });
+      }
+    }
+  }
+  return { candidates: topDistinct(headlines), seen };
+}
 
 export interface SkySlotResult {
   slot: string;
