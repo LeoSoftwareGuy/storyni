@@ -717,6 +717,21 @@ Post-MVP: `video_path`, `video_status`.
   (`parseWrapUpSunkissed`) and plays it (PR 5, `warm.enabled` on). Tests:
   `sk_film.test.ts`; `sk_examples.json` holds the server's cut of the four
   reference films for the app's tests (`write_sk_examples.ts`).
+- **Sunkissed after the Oman phone test** (#557, no schema change;
+  `sk_version` stays 1): `sunkissed.json` bpm 86 (+ `maxNotePages` 2,
+  `notePageGap` 3, `lineChars` 56). Each scene in `content.sunkissed.scenes`
+  gains `note {note_id, text}?` (a note page's own line; up to two pages)
+  and `line {note_id, text}?` (a photo scene's line, `skSceneLines` in
+  `sk_film.ts`: a note's clean line of its photos' Journal days); the
+  top-level `note` stays the first page's for older builds.
+  `content.sunkissed.checks` and `features` carry the cut's rule checks
+  for the Plan inspector, so it never reads a stale director record.
+  `sk_skeleton.ts`: repeats only add day / route pages
+  (`SK_REPEATABLE`), a second note page goes 3+ scenes from the first,
+  water and night take at most their range's 4 and 3 photos (they took
+  every water / evening photo), and from 30 photos a repeated day page
+  takes no carried photo. `tools/sk_report.ts` prints each reference
+  film's and Oman's length, coverage and note lines.
 
 ### `photo_analysis` (#328)
 `photo_id PK/FK photos cascade, trip_id FK cascade, storage_path (the file
