@@ -686,6 +686,10 @@
   "@film_styleFirstSnow": {
     "description": "The winter film's name, for memories with snow or in winter (#508)."
   },
+  "film_styleSunkissed": "Sunkissed",
+  "@film_styleSunkissed": {
+    "description": "The warm-weather film's name, for summer and tropical memories (#551)."
+  },
   "journal_wrapUpReqPhotos": "{count} photos in this memory",
   "@journal_wrapUpReqPhotos": {
     "placeholders": {

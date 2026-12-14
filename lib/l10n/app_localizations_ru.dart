@@ -899,6 +899,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get film_styleFirstSnow => 'First Snow';
 
   @override
+  String get film_styleSunkissed => 'Sunkissed';
+
+  @override
   String journal_wrapUpReqPhotos(int count) {
     return '$count фото в этом событии';
   }

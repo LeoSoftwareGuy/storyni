@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
+import 'package:traviato/features/wrap_up/domain/film_template.dart';
 import 'package:traviato/features/trip/presentation/widgets/create/range_calendar.dart';
 import 'package:traviato/core/places/place_index_provider.dart';
 import 'package:traviato/features/journal/domain/entities/journal_note_entity.dart';
@@ -194,7 +195,7 @@ void main() {
         tripRepo: tripRepo,
         // Routed by facts to a film the vibe Chill alone wouldn't give.
         filmRoute: const StoredFilmRoute(
-          version: 2,
+          version: FilmTemplate.routingVersion,
           template: 'golden_vows',
           vibes: ['Chill'],
         ),

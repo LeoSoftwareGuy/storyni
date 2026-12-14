@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+import 'package:traviato/features/wrap_up/domain/film_template.dart';
 import 'package:traviato/features/wrap_up/domain/entities/stored_film_route.dart';
 import 'package:traviato/features/wrap_up/presentation/providers/wrap_up_providers.dart';
 import 'package:traviato/core/config/router/route_constants.dart';
@@ -846,7 +847,7 @@ void main() {
         photoRepo: photoRepo,
         noteRepo: FakeJournalNoteRepository(),
         filmRoute: const StoredFilmRoute(
-          version: 2,
+          version: FilmTemplate.routingVersion,
           template: 'field_notes',
           vibes: ['Foodie'],
         ),

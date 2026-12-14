@@ -8,7 +8,11 @@
 //      the photos show snow or ice, or most photos fall in their
 //      hemisphere's winter months at |latitude| ≥ 40° with ≥ 10 % snow
 //      photos (snow is read only when half the photos are described);
-//   5. everything else → Sky Story.
+//   5. warm weather → Sunkissed (#551), once it ships (until then skipped):
+//      most of the memory's days in the summer months of their hemisphere
+//      at |latitude| < 60°, or a tropical place (|latitude| ≤ 23.5°) in any
+//      month — never a winter memory (rule 4 comes first);
+//   6. everything else → Sky Story.
 // The rules live in film_templates.json, shared with the app (lib/features/
 // wrap_up/domain/film_template.dart mirrors the vibe rules; a Dart test
 // checks they agree). The handler stores the route in
@@ -24,6 +28,7 @@ export const FILM_TEMPLATES = [
   "neon_night",
   "field_notes",
   "first_snow",
+  "sunkissed",
   "sky_story",
 ] as const;
 export type FilmTemplate = typeof FILM_TEMPLATES[number];
@@ -34,6 +39,10 @@ export type RoutedTemplate = FilmTemplate;
 
 // What a chosen template plays as.
 export type PlayedTemplate = FilmTemplate;
+
+// Whether warm weather routes to Sunkissed (#551: off until its player
+// ships).
+export const SUNKISSED_ENABLED: boolean = config.warm.enabled;
 
 // Bumped when the rules change: a draft routed by an older version is
 // routed again on its next open (once — the new route is stored).
@@ -105,9 +114,12 @@ export interface FilmRoute {
 export function playedOf(
   route: FilmRoute,
   firstSnow: boolean = FIRST_SNOW_ENABLED,
+  sunkissed: boolean = SUNKISSED_ENABLED,
 ): FilmTemplate {
   return route.template === "first_snow"
     ? (firstSnow ? "first_snow" : "sky_story")
+    : route.template === "sunkissed"
+    ? (sunkissed ? "sunkissed" : "sky_story")
     : (FILM_TEMPLATES as readonly string[]).includes(route.template)
     ? route.template
     : "sky_story";
@@ -135,8 +147,40 @@ export function showsSnow(summary: string | null | undefined): boolean {
   return snowWords(summary).length > 0;
 }
 
+// Words in a photo summary that mean water: sea, beach, pool, lake, coast
+// (#551: the water scene needs at least two such photos). Written by the
+// photo analysis in English, like the snow words.
+const WATER =
+  /\b(sea|seas|seaside|beach|beaches|pool|pools|lake|lakes|lakeside|coast|coastal|coastline|ocean|oceans|shore|shores|shoreline|swimming|swimmer|swimmers|swim|swam|lagoon)\b/gi;
+// A pool table or a car pool isn't water.
+const NOT_WATER = /\b(pool tables?|car ?pool\w*)\b/gi;
+
+// The water words in a photo summary (lowercased), none when it shows no
+// water.
+export function waterWords(summary: string | null | undefined): string[] {
+  if (!summary) return [];
+  return [...summary.replace(NOT_WATER, "").matchAll(WATER)].map((m) =>
+    m[0].toLowerCase()
+  );
+}
+
+// Whether a photo summary shows water.
+export function showsWater(summary: string | null | undefined): boolean {
+  return waterWords(summary).length > 0;
+}
+
+// The ids of the film photos that show water: Sunkissed's water scene is a
+// candidate only with at least `minWaterPhotos` of them.
+export function waterPhotoIds(tripData: TripData): string[] {
+  return tripData.photos
+    .filter((p) => p.use_in_wrap_up !== false && showsWater(p.summary))
+    .map((p) => p.id);
+}
+
 const NORTH_WINTER = new Set([12, 1, 2]);
 const SOUTH_WINTER = new Set([6, 7, 8]);
+const NORTH_SUMMER = SOUTH_WINTER;
+const SOUTH_SUMMER = NORTH_WINTER;
 
 // The winter facts of a memory's film photos (#507).
 export interface WinterFacts {
@@ -238,11 +282,92 @@ export function winterOf(
   };
 }
 
+// The warm-weather facts of a memory (#551): its days (by the photos'
+// Journal day) with a position — the day's photos' GPS, else the picked
+// place — and which of them fall in their hemisphere's summer.
+export interface WarmFacts {
+  days: number;
+  // Days with a position, and those in summer.
+  located: number;
+  summer: number;
+  // The median |latitude| of the located days, for the reason.
+  latitude: number | null;
+  // Film photos that show water (the water scene's words).
+  waterPhotos: number;
+}
+
+export function warmFacts(tripData: TripData): WarmFacts {
+  const placeLat = tripData.trip.place_lat ?? null;
+  const byDay = new Map<string, { lats: number[]; any: boolean }>();
+  for (const p of tripData.photos) {
+    if (p.use_in_wrap_up === false) continue;
+    const day = (p.day_date ?? p.taken_at ?? "").slice(0, 10);
+    if (!day) continue;
+    const d = byDay.get(day) ?? { lats: [], any: false };
+    d.any = true;
+    if (typeof p.lat === "number") d.lats.push(p.lat);
+    byDay.set(day, d);
+  }
+  const lats: number[] = [];
+  let summer = 0;
+  for (const [day, d] of byDay) {
+    d.lats.sort((a, b) => a - b);
+    const lat = d.lats.length
+      ? d.lats[Math.floor(d.lats.length / 2)]
+      : placeLat;
+    const month = monthOf(day);
+    if (lat === null || month === null) continue;
+    lats.push(Math.abs(lat));
+    if ((lat >= 0 ? NORTH_SUMMER : SOUTH_SUMMER).has(month)) summer++;
+  }
+  lats.sort((a, b) => a - b);
+  return {
+    days: byDay.size,
+    located: lats.length,
+    summer,
+    latitude: lats.length ? lats[Math.floor(lats.length / 2)] : null,
+    waterPhotos: waterPhotoIds(tripData).length,
+  };
+}
+
+// Whether [facts] make a warm-weather memory, and why (or why not): most
+// of its days in summer at |latitude| < 60°, or a tropical place in any
+// month, or — winter sun — a place up to 30° from the equator in any month
+// when at least `minWaterPhotos` photos show water (Muscat, Dubai,
+// Tenerife in winter). An unknown position is never warm.
+export function warmOf(facts: WarmFacts): { warm: boolean; why: string } {
+  const w = config.warm;
+  if (facts.located === 0 || facts.latitude === null) {
+    return { warm: false, why: "no photo positions or picked place" };
+  }
+  const lat = `lat ${Math.round(facts.latitude)}`;
+  if (facts.latitude <= w.tropicalLatitude) {
+    return { warm: true, why: `tropical (${lat})` };
+  }
+  if (
+    facts.latitude <= w.winterSunLatitude &&
+    facts.waterPhotos >= w.minWaterPhotos
+  ) {
+    return {
+      warm: true,
+      why: `winter sun (${lat}, ${facts.waterPhotos} water photos)`,
+    };
+  }
+  const season = `${facts.summer} of ${facts.located} days in summer, ${lat}`;
+  if (
+    facts.summer / facts.located > w.summerShare &&
+    facts.latitude < w.maxLatitude
+  ) {
+    return { warm: true, why: season };
+  }
+  return { warm: false, why: season };
+}
+
 // Routes a memory to its film (#507). [firstSnow] overrides whether winter
 // routes to First Snow (tests; off until the template ships).
 export function routeFilm(
   tripData: TripData,
-  options: { firstSnow?: boolean } = {},
+  options: { firstSnow?: boolean; sunkissed?: boolean } = {},
 ): FilmRoute {
   const vibes = [...tripData.trip.vibes];
   const route = (template: RoutedTemplate, reason: string): FilmRoute => ({
@@ -262,9 +387,23 @@ export function routeFilm(
     );
   }
   const fallback = config.default as FilmTemplate;
-  return winter.winter
-    ? route(fallback, `Winter (First Snow not shipped yet): ${winter.why}`)
-    : route(fallback, `Default: no vibe rule, not winter (${winter.why})`);
+  if (winter.winter) {
+    return route(
+      fallback,
+      `Winter (First Snow not shipped yet): ${winter.why}`,
+    );
+  }
+  const warm = warmOf(warmFacts(tripData));
+  const sunkissed = options.sunkissed ?? SUNKISSED_ENABLED;
+  if (warm.warm && sunkissed) {
+    return route(config.warm.template as RoutedTemplate, `Warm: ${warm.why}`);
+  }
+  return warm.warm
+    ? route(fallback, `Warm (Sunkissed not shipped yet): ${warm.why}`)
+    : route(
+      fallback,
+      `Default: no vibe rule, not winter (${winter.why}), not warm (${warm.why})`,
+    );
 }
 
 // Same vibes, ignoring order, case and spacing.
@@ -294,7 +433,7 @@ export function storedRoute(content: unknown): FilmRoute | null {
 export function filmRouteFor(
   existingContent: unknown,
   tripData: TripData,
-  options: { firstSnow?: boolean } = {},
+  options: { firstSnow?: boolean; sunkissed?: boolean } = {},
 ): { route: FilmRoute; fresh: boolean } {
   const stored = storedRoute(existingContent);
   if (

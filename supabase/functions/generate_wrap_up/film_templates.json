@@ -1,5 +1,5 @@
 {
-  "routingVersion": 2,
+  "routingVersion": 3,
   "priority": [
     { "template": "golden_vows", "vibes": ["Romantic"] },
     { "template": "neon_night", "vibes": ["Nightlife"] },
@@ -14,6 +14,17 @@
     "winterMonthsShare": 0.5,
     "minLatitude": 40
   },
+  "warm": {
+    "template": "sunkissed",
+    "enabled": false,
+    "summerShare": 0.5,
+    "maxLatitude": 60,
+    "tropicalLatitude": 23.5,
+    "winterSunLatitude": 30,
+    "minWaterPhotos": 2
+  },
   "default": "sky_story",
-  "playsAs": {}
+  "playsAs": {
+    "sunkissed": "sky_story"
+  }
 }

@@ -73,6 +73,7 @@ import {
   pickFieldNotesLinesTool,
 } from "./fn_slots.ts";
 import { firstSnowFilm, type FsSlotReport } from "./fs_film.ts";
+import { sunkissedFilm } from "./sk_film.ts";
 import {
   buildFsPickInput,
   buildFsPickSystemPrompt,
@@ -113,7 +114,7 @@ export const MAX_DIRECTOR_RUNS = 4;
 // is the film's day; #469: readable clauses of run-on notes, headlines
 // that match their page; #508: First Snow picks from code's lists). A
 // record made under older rules runs again once, within MAX_DIRECTOR_RUNS.
-export const DIRECTOR_VERSION = 14;
+export const DIRECTOR_VERSION = 15;
 
 export type DirectorCall = TokenUsage & {
   call: "analysis" | "plan" | "section";
@@ -198,6 +199,14 @@ export interface DirectorRecord {
   // or snowfall and why, the rule checks, its reveals and the cuts the
   // planner tried (Plan inspector).
   first_snow?: { picks_version: 2; picks: SlotPicks } | null;
+  // Sunkissed (#551): code cuts and words it; the rule checks, why a
+  // feature scene is in or out, its photos in scenes and length.
+  sunkissed_source?: "code";
+  sunkissed_repairs?: string[];
+  sk_checks?: { rule: string; ok: boolean; note?: string }[];
+  sk_features?: Record<string, string>;
+  sk_shown?: { scenes: number; photos: number };
+  sk_seconds?: number;
   first_snow_source?: "director" | "code";
   first_snow_repairs?: string[];
   fs_slots?: FsSlotReport[];
@@ -270,6 +279,7 @@ export interface DirectorDeps {
   // Whether a route to First Snow plays it (#508): its flag, unless set —
   // tests and the recorder run it while the flag is off.
   firstSnow?: boolean;
+  sunkissed?: boolean;
 }
 
 type Photo = TripData["photos"][number];
@@ -364,7 +374,7 @@ export async function runDirector(
   const log = deps.log ?? console.error;
   const calls: DirectorCall[] = [];
   // Routed in code, before anything runs (#433, #507); never changed below.
-  const template = playedOf(route, deps.firstSnow);
+  const template = playedOf(route, deps.firstSnow, deps.sunkissed);
   const record: DirectorRecord = {
     director_version: DIRECTOR_VERSION,
     template,
@@ -487,6 +497,12 @@ export async function runDirector(
           ...record.problems,
           "the film plays code's words",
         ];
+      } else if (template === "sunkissed") {
+        record.sunkissed_source = "code";
+        record.sunkissed_repairs = [
+          ...record.problems,
+          "the film plays code's words",
+        ];
       } else if (template === "first_snow") {
         record.first_snow_source = "code";
         record.first_snow_repairs = [
@@ -494,6 +510,25 @@ export async function runDirector(
           "the film plays code's words",
         ];
       }
+      return record;
+    }
+
+    if (template === "sunkissed") {
+      // Code cuts the film and writes its few words (#551): the user's own,
+      // so no call picks anything.
+      const played = sunkissedFilm(seen, {
+        heroScores: record.hero_scores,
+        summaries: new Map([...analyses].map(([id, a]) => [id, a.summary])),
+        language,
+      });
+      record.sunkissed_source = "code";
+      record.sunkissed_repairs = ["code wrote every word"];
+      record.sk_checks = played.checks;
+      record.sk_features = played.features;
+      record.sk_shown = played.shown;
+      record.sk_seconds = played.seconds;
+      // Sky Story's words are code's (no call): the app's safety net.
+      record.sky_problems = [`${template} memory: code-picked words`];
       return record;
     }
 

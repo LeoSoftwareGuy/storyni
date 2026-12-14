@@ -12,6 +12,7 @@ enum FilmTemplate {
   neonNight('neon_night'),
   fieldNotes('field_notes'),
   firstSnow('first_snow'),
+  sunkissed('sunkissed'),
   skyStory('sky_story');
 
   const FilmTemplate(this.code);
@@ -31,9 +32,11 @@ enum FilmTemplate {
   /// No rule matched.
   static const fallback = FilmTemplate.skyStory;
 
-  /// What a template plays as until its player ships: none since First
-  /// Snow's (#508).
-  static const playsAs = <FilmTemplate, FilmTemplate>{};
+  /// What a template plays as until its player ships: Sunkissed (#551)
+  /// plays Sky Story until its player is wired (PR 5).
+  static const playsAs = <FilmTemplate, FilmTemplate>{
+    FilmTemplate.sunkissed: FilmTemplate.skyStory,
+  };
 
   /// The template [vibes] choose. Vibes match ignoring case and spacing.
   static FilmTemplate chosenFor(Iterable<String> vibes) {
@@ -46,7 +49,7 @@ enum FilmTemplate {
 
   /// The routing rules' version (#507, `routingVersion` in the JSON): a
   /// stored route made with another version is routed again.
-  static const routingVersion = 2;
+  static const routingVersion = 3;
 
   /// The template with [code]; null for one the app doesn't know.
   static FilmTemplate? byCode(String code) {

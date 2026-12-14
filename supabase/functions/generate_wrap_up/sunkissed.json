@@ -1,0 +1,12 @@
+{
+  "bpm": 100,
+  "maxSeconds": 75,
+  "floorSeconds": 42,
+  "allShownBelow": 30,
+  "minShownShare": 0.7,
+  "freshShare": 0.8333,
+  "maxReveals": 3,
+  "maxQuests": 6,
+  "eveningHour": 19,
+  "minBalloonScenes": 5
+}

@@ -392,7 +392,9 @@ set. Mockup copy showing other numbers is adjusted at implementation.
   analysis (an AI description in English, ≤ 12 words — no new labelling),
   and only when at least half the photos have one; everything else → Sky Story, the summer / default film.
   Adventure, Road trip and Wildlife stay as vibes but pick no film (an
-  Oman trip in December plays Sky Story); their Sky Story still ranks
+  Oman trip in December plays Sunkissed since #551 when it is in the
+  tropics (up to 23.5° N), or in winter sun (to 30° with 2+ water
+  photos: Muscat in December with beach photos yes, without Sky Story)); their Sky Story still ranks
   outdoor lines first. The route is decided when the draft's film is
   first built and kept (`content.film_route`); it's decided again only
   when the vibes change, or once for drafts routed before #507. Kept
@@ -833,6 +835,27 @@ set. Mockup copy showing other numbers is adjusted at implementation.
   like ghosts"), in every film. **Sky Story** puts each chosen line of a
   page on its own row, so two notes never read as one sentence
   ("…first kilometre I cried a little.").
+- **Sunkissed content (#551, PR 4 of 5; the player's scenes are built, wiring
+  it in is PR 5):** a warm-weather film (`docs/design/sunkissed/`).
+  **Routing** (after winter, routing version 3): most photo days in their
+  hemisphere's summer at under 60 degrees of latitude, or the tropics (up to
+  23.5 degrees) in any month, or winter sun (up to 30 degrees, any month, with
+  2+ photos that show water); photo GPS first, else the picked place; no
+  position, not warm. Behind `warm.enabled`, off until the player is wired —
+  until then Sunkissed memories play Sky Story. **The cut** (`sk_skeleton.ts`):
+  opening, the quest list (with quests), a day page, then the middle scenes of
+  the design's reference plans by size (hero, water, rack, pair, note,
+  montage, route, night), the finale, the ending; the water scene needs 2+
+  photos that show water, the night scene 2+ photos from 19:00, the route
+  page 2+ places, the note page a line that reads within 12 beats. A photo
+  crosses at most one cut (the last fresh photo of a scene opens the next
+  one that takes it), the balloon crosses finale to ending, never the same
+  type or transition twice in a row, 3 reveals at most, never adjacent. 100
+  bpm, 42 to 75 s; under 30 photos every photo is shown, else the film aims at
+  5/6 fresh and the finale's ring takes photos no scene showed first. **Words:**
+  all the user's, by code: name, dates (month names from the language's
+  locale), quests, one whole note line, captions or places. The Plan
+  inspector's checks list every rule.
 - **Golden Vows: code cuts, the director picks (#458, as Neon's #454):**
   code makes the album — one chapter per day (a long day in parts at its
   2 h breaks), at most 4, never dropped (a day too small for 3 prints
