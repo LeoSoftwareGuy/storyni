@@ -13,7 +13,8 @@ part of 'profile_stats_controller.dart';
 /// save, photo add, or bonus-task completion (issue #77) — so the badge
 /// updates live instead of only on the next cold load. Also on
 /// [TripDeletedDispatched]: a deleted memory takes its stars and its
-/// counts with it (#247).
+/// counts with it (#247). And when a memory is created or edited: its
+/// picked place can add a country (#487).
 
 @ProviderFor(ProfileStatsController)
 final profileStatsControllerProvider = ProfileStatsControllerProvider._();
@@ -23,7 +24,8 @@ final profileStatsControllerProvider = ProfileStatsControllerProvider._();
 /// save, photo add, or bonus-task completion (issue #77) — so the badge
 /// updates live instead of only on the next cold load. Also on
 /// [TripDeletedDispatched]: a deleted memory takes its stars and its
-/// counts with it (#247).
+/// counts with it (#247). And when a memory is created or edited: its
+/// picked place can add a country (#487).
 final class ProfileStatsControllerProvider
     extends $AsyncNotifierProvider<ProfileStatsController, ProfileStatsEntity> {
   /// Home's stats-bar totals and stars badge. Refetches whenever a
@@ -31,7 +33,8 @@ final class ProfileStatsControllerProvider
   /// save, photo add, or bonus-task completion (issue #77) — so the badge
   /// updates live instead of only on the next cold load. Also on
   /// [TripDeletedDispatched]: a deleted memory takes its stars and its
-  /// counts with it (#247).
+  /// counts with it (#247). And when a memory is created or edited: its
+  /// picked place can add a country (#487).
   ProfileStatsControllerProvider._()
     : super(
         from: null,
@@ -52,14 +55,15 @@ final class ProfileStatsControllerProvider
 }
 
 String _$profileStatsControllerHash() =>
-    r'c12bf8d653276d4ad171f18e62fb8519e82107fa';
+    r'9f8ae3ea4ad3db0453e6c48b81eb718578889828';
 
 /// Home's stats-bar totals and stars badge. Refetches whenever a
 /// [StarsAwardedDispatched] event arrives — quest check-off, day-note
 /// save, photo add, or bonus-task completion (issue #77) — so the badge
 /// updates live instead of only on the next cold load. Also on
 /// [TripDeletedDispatched]: a deleted memory takes its stars and its
-/// counts with it (#247).
+/// counts with it (#247). And when a memory is created or edited: its
+/// picked place can add a country (#487).
 
 abstract class _$ProfileStatsController
     extends $AsyncNotifier<ProfileStatsEntity> {
