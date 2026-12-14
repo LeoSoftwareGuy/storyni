@@ -11,5 +11,15 @@
   "minBalloonScenes": 5,
   "maxNotePages": 2,
   "notePageGap": 3,
-  "lineChars": 56
+  "lineChars": 56,
+  "openerAt": [
+    0.35,
+    0.9,
+    1.45
+  ],
+  "transitionSeconds": 1.2,
+  "dayLineChars": 44,
+  "captionChars": 44,
+  "soleLineAt": 0.6,
+  "soleLineChars": 56
 }

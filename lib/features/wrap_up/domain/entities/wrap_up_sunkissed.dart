@@ -16,6 +16,7 @@ class WrapUpSunkissed extends Equatable {
     this.photos = const {},
     this.seconds,
     this.checks = const [],
+    this.wordsBy = 'code',
     this.features = const {},
   });
 
@@ -47,10 +48,15 @@ class WrapUpSunkissed extends Equatable {
   final List<String> checks;
 
   /// Why each feature scene (water, night, note, route) is in or out.
+  /// Who picked the words (#559): `director` (by id from code's
+  /// candidates) or `code`.
+  final String wordsBy;
+
   final Map<String, String> features;
 
   @override
   List<Object?> get props => [
+    wordsBy,
     bpm,
     title,
     dates,
@@ -77,6 +83,12 @@ class WrapUpSkScene extends Equatable {
     this.day = 1,
     this.note,
     this.line,
+    this.days = const [],
+    this.title,
+    this.titleFromNote = false,
+    this.lines = const [],
+    this.captions = const {},
+    this.wordsBy = const {},
   });
 
   /// The server's scene type (`opening`, `quest`, `day`, `route`, `hero`,
@@ -104,6 +116,25 @@ class WrapUpSkScene extends Equatable {
   /// (#557), else null.
   final String? line;
 
+  /// A day page's chapter opener (#559): its Journal days' numbers (the
+  /// label "Day N" / "Days N–M"), its title (null: the label alone) and
+  /// up to 2 lines of those days' notes. Empty on other scenes and in
+  /// content before #559.
+  final List<int> days;
+  final String? title;
+
+  /// Whether [title] is words of a note (else a caption or place).
+  final bool titleFromNote;
+  final List<String> lines;
+
+  /// A hero's or pair's print captions by photo id (#559): a note line
+  /// about that photo, else its caption or place.
+  final Map<String, String> captions;
+
+  /// Who picked each word (#559: `director` or `code`), for the Plan
+  /// inspector: `title`, `line0`, `line1`, `note`, `line`, `cap:<photo id>`.
+  final Map<String, String> wordsBy;
+
   @override
   List<Object?> get props => [
     type,
@@ -116,6 +147,12 @@ class WrapUpSkScene extends Equatable {
     day,
     note,
     line,
+    days,
+    title,
+    titleFromNote,
+    lines,
+    captions,
+    wordsBy,
   ];
 }
 

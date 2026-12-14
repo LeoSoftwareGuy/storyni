@@ -15,7 +15,14 @@ SkPlan skPlanFromWrapUp(
   required Set<String> available,
 }) {
   final beat = 60 / film.bpm;
-  SkPhoto photo(String id) {
+  final ru = film.language == 'ru';
+  // "Day 3" / "Days 4–6" (#559), in the film's language.
+  String? label(List<int> days) => days.isEmpty
+      ? null
+      : days.length == 1 || days.first == days.last
+      ? '${ru ? 'День' : 'Day'} ${days.first}'
+      : '${ru ? 'Дни' : 'Days'} ${days.first}–${days.last}';
+  SkPhoto photo(String id, [String? caption]) {
     final p = film.photos[id];
     return SkPhoto(
       id: id,
@@ -24,7 +31,7 @@ SkPlan skPlanFromWrapUp(
         'square' => SkOrientation.square,
         _ => SkOrientation.landscape,
       },
-      caption: p?.caption ?? p?.place,
+      caption: caption ?? p?.caption ?? p?.place,
       place: p?.place,
       hour: p?.hour,
     );
@@ -46,13 +53,18 @@ SkPlan skPlanFromWrapUp(
         type: type,
         start: start,
         dur: dur,
-        photos: [for (final id in ids) photo(id)],
+        // A caption the scene's slot chose (#559) over the photo's own.
+        photos: [for (final id in ids) photo(id, s.captions[id])],
         day: s.day,
         questItems: type == SkSceneType.quest ? film.quests : const [],
         // A note page's own line (#557: up to two pages), else the film's
         // one note line (content before #557).
         note: type == SkSceneType.note ? s.note ?? film.note ?? '' : '',
         line: s.line,
+        label: label(s.days),
+        title: s.title,
+        lines: s.lines,
+        wordsBy: s.wordsBy,
         carryIn: s.carryIn != null && ids.contains(s.carryIn)
             ? s.carryIn
             : null,
@@ -72,6 +84,7 @@ SkPlan skPlanFromWrapUp(
   return SkPlan(
     scenes: out,
     trip: SkTrip(title: film.title, dates: film.dates),
+    wordsBy: film.wordsBy,
   );
 }
 

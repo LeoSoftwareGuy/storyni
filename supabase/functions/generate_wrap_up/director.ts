@@ -73,7 +73,12 @@ import {
   pickFieldNotesLinesTool,
 } from "./fn_slots.ts";
 import { firstSnowFilm, type FsSlotReport } from "./fs_film.ts";
-import { sunkissedFilm } from "./sk_film.ts";
+import { type SkSlotReport, sunkissedFilm } from "./sk_film.ts";
+import {
+  buildSkPickInput,
+  buildSkPickSystemPrompt,
+  pickSunkissedLinesTool,
+} from "./sk_slots.ts";
 import {
   buildFsPickInput,
   buildFsPickSystemPrompt,
@@ -114,7 +119,7 @@ export const MAX_DIRECTOR_RUNS = 4;
 // is the film's day; #469: readable clauses of run-on notes, headlines
 // that match their page; #508: First Snow picks from code's lists). A
 // record made under older rules runs again once, within MAX_DIRECTOR_RUNS.
-export const DIRECTOR_VERSION = 15;
+export const DIRECTOR_VERSION = 16;
 
 export type DirectorCall = TokenUsage & {
   call: "analysis" | "plan" | "section";
@@ -199,10 +204,15 @@ export interface DirectorRecord {
   // or snowfall and why, the rule checks, its reveals and the cuts the
   // planner tried (Plan inspector).
   first_snow?: { picks_version: 2; picks: SlotPicks } | null;
-  // Sunkissed (#551): code cuts and words it; the rule checks, why a
-  // feature scene is in or out, its photos in scenes and length.
-  sunkissed_source?: "code";
+  // Sunkissed (#551): code cuts it; since #557 the director picks its
+  // openers', captions' and note pages' words by id (null: code picks
+  // every slot); every slot, the rule checks, why a feature scene is in
+  // or out, its photos in scenes, length and how many note words show.
+  sunkissed?: { picks_version: 2; picks: SlotPicks } | null;
+  sunkissed_source?: "director" | "code";
   sunkissed_repairs?: string[];
+  sk_slots?: SkSlotReport[];
+  sk_note_words?: number;
   sk_checks?: { rule: string; ok: boolean; note?: string }[];
   sk_features?: Record<string, string>;
   sk_shown?: { scenes: number; photos: number };
@@ -311,7 +321,8 @@ async function pickLines(
     | "golden_vows"
     | "sky_story"
     | "field_notes"
-    | "first_snow",
+    | "first_snow"
+    | "sunkissed",
   call: { system: string; input: unknown; tool: ToolDefinition },
 ): Promise<{ picks: SlotPicks | null; problems: string[]; attempts: number }> {
   const log = deps.log ?? console.error;
@@ -357,6 +368,7 @@ function pickRepairs(
     | SkySlotReport
     | FnSlotReport
     | FsSlotReport
+    | SkSlotReport
   )[],
 ): string[] {
   return report.filter((r) => r.pick && r.source === "code").map((r) =>
@@ -516,15 +528,37 @@ export async function runDirector(
     }
 
     if (template === "sunkissed") {
-      // Code cuts the film and writes its few words (#551): the user's own,
-      // so no call picks anything.
-      const played = sunkissedFilm(seen, {
+      // Code cuts the film; one call picks its words by id (#557).
+      const options = {
         heroScores: record.hero_scores,
         summaries: new Map([...analyses].map(([id, a]) => [id, a.summary])),
         language,
-      });
-      record.sunkissed_source = "code";
-      record.sunkissed_repairs = ["code wrote every word"];
+      };
+      const cut = sunkissedFilm(seen, options);
+      const outcome = cut.cut && cut.slots.length > 0
+        ? await pickLines(deps, calls, tripId, "sunkissed", {
+          system: buildSkPickSystemPrompt(fsLanguage(seen, language)),
+          input: buildSkPickInput(
+            seen,
+            cut.cut,
+            cut.slots,
+            analyses,
+            (iso, item) => localClock(iso, seen, item),
+          ),
+          tool: pickSunkissedLinesTool,
+        })
+        : { picks: null, problems: ["no slots to pick"], attempts: 0 };
+      record.section_attempts = outcome.attempts;
+      const played = sunkissedFilm(seen, { ...options, picks: outcome.picks });
+      record.sunkissed = outcome.picks
+        ? { picks_version: 2, picks: outcome.picks }
+        : null;
+      record.sk_slots = played.report;
+      record.sk_note_words = played.note_words;
+      record.sunkissed_source = outcome.picks ? "director" : "code";
+      record.sunkissed_repairs = outcome.picks
+        ? pickRepairs(played.report)
+        : [...outcome.problems, "code picked every slot"];
       record.sk_checks = played.checks;
       record.sk_features = played.features;
       record.sk_shown = played.shown;
@@ -838,6 +872,19 @@ export function currentFieldNotes(
   record: unknown,
 ): { picks: SlotPicks | null; source: "director" | "code" } {
   const stored = isDirectorRecord(record) ? record.field_notes ?? null : null;
+  return isPicksRecord(stored)
+    ? { picks: stored.picks, source: "director" }
+    : { picks: null, source: "code" };
+}
+
+// The Sunkissed words a Sunkissed memory plays now (#557): the
+// director's stored picks, re-applied by id to the film code cuts from the
+// memory as it is now (a gone or reworded line takes code's top
+// candidate), else none (code picks every slot).
+export function currentSunkissed(
+  record: unknown,
+): { picks: SlotPicks | null; source: "director" | "code" } {
+  const stored = isDirectorRecord(record) ? record.sunkissed ?? null : null;
   return isPicksRecord(stored)
     ? { picks: stored.picks, source: "director" }
     : { picks: null, source: "code" };

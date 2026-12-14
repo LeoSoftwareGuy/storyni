@@ -14,6 +14,88 @@ import 'sk_tokens.dart';
 const _w = SkFrame.width;
 const _h = SkFrame.height;
 
+/// When an opener's title and its lines start writing, seconds into the
+/// scene (#559; the server's `sunkissed.json` `openerAt`, which counts
+/// each text's reading time from here).
+const skOpenerAt = [0.35, 0.9, 1.45];
+
+/// A page's only line starts here (#559, `soleLineAt`): nothing follows
+/// it, so it may run to 56 characters; its title is written from 0.2 s,
+/// quicker, so the two pens barely overlap.
+const skSoleLineAt = 0.6;
+
+/// A day page's chapter opener (#559): its day label, a title of its
+/// notes and up to 2 lines, written on one after another under the
+/// scene's camera. [x] is where the block sits ([align]); the label's,
+/// title's and first line's baselines are [labelY], [titleY] and [linesY]
+/// (fractions of the frame); each line wraps to at most 2 rows.
+void skOpener(
+  SkSceneContext c, {
+  required double x,
+  required ui.TextAlign align,
+  required double labelY,
+  required double titleY,
+  required double linesY,
+  required double maxWidth,
+  required double titleSize,
+  required double lineSize,
+  ui.Color? shadow,
+}) {
+  final spec = c.spec;
+  final u = c.u;
+  SkText.hand(
+    c.canvas,
+    spec.label ?? 'Day ${spec.day}',
+    x,
+    _h * labelY,
+    titleSize * 0.55,
+    SkEase.sine(skSeg(u, 0.15, 0.75)),
+    align: align,
+    color: SkColors.ink.withValues(alpha: 0.8),
+    shadow: shadow,
+    maxWidth: maxWidth,
+  );
+  final title = spec.title;
+  final sole = spec.lines.length == 1;
+  if (title != null) {
+    final at = sole ? 0.2 : skOpenerAt[0];
+    final write = sole
+        ? skClamp(title.length / 30, 0.3, 0.5)
+        : skClamp(title.length / 14, 0.6, 1.4);
+    SkText.hand(
+      c.canvas,
+      title,
+      x,
+      _h * titleY,
+      titleSize,
+      SkEase.sine(skSeg(u, at, at + write)),
+      align: align,
+      shadow: shadow,
+      maxWidth: maxWidth,
+    );
+  }
+  var y = _h * linesY;
+  for (var k = 0; k < spec.lines.length && k < 2; k++) {
+    final text = spec.lines[k];
+    final at = sole ? skSoleLineAt : skOpenerAt[k + 1];
+    final write = skClamp(text.length / 30, 0.8, 1.8);
+    // A small gap between the lines: two notes never read as one.
+    y +=
+        SkText.lines(
+          c.canvas,
+          text,
+          x,
+          y,
+          lineSize,
+          skSeg(u, at, at + write),
+          maxWidth: maxWidth,
+          align: align,
+          shadow: shadow,
+        ) +
+        lineSize * 0.3;
+  }
+}
+
 /// The sky of a day page (spec §2, scene 3), from the mean hour of its
 /// photos: under 9 sunrise, under 16 noon, under 19.5 golden, else dusk.
 enum SkGrade {
@@ -116,15 +198,24 @@ class SkDayScene extends SkSceneDef {
     [(0.34, 0.48), (0.66, 0.62)],
     [(0.27, 0.43), (0.54, 0.55), (0.77, 0.67)],
   ];
+  // A chapter opener's page (#559): the prints sit lower, under the
+  // words (y 0.12–0.37), and three are a little smaller.
+  static const _openPos = [
+    [(0.5, 0.6)],
+    [(0.34, 0.55), (0.66, 0.7)],
+    [(0.27, 0.53), (0.53, 0.63), (0.76, 0.73)],
+  ];
   static const _rot = [-0.1, 0.07, -0.05];
 
-  /// Print k's centre (fractions of the frame) among [n] prints.
-  static (double, double) pos(int n, int k) {
-    final row = _pos[(n.clamp(1, 3)) - 1];
+  /// Print k's centre (fractions of the frame) among [n] prints; lower
+  /// on a page that [opens] a chapter.
+  static (double, double) pos(int n, int k, {bool opens = false}) {
+    final row = (opens ? _openPos : _pos)[(n.clamp(1, 3)) - 1];
     return k < row.length ? row[k] : (0.5, 0.5);
   }
 
-  static double printWidth(int n) => _w * (n == 1 ? 0.44 : 0.34);
+  static double printWidth(int n, {bool opens = false}) =>
+      _w * (n == 1 ? 0.44 : (opens && n >= 3 ? 0.3 : 0.34));
 
   /// The grade of [spec] (its photos' mean hour).
   static SkGrade gradeOf(SkSceneSpec spec) =>
@@ -141,9 +232,14 @@ class SkDayScene extends SkSceneDef {
   SkSlot? slot(SkSceneSpec spec, double u, int k) {
     final c = cam(spec, u);
     final n = spec.photos.length;
-    final q = pos(n, k);
+    final q = pos(n, k, opens: spec.opens);
     final sp = c.toScreen(q.$1 * _w, q.$2 * _h);
-    return SkSlot(sp.dx, sp.dy, printWidth(n) * c.s, _rot[k.clamp(0, 2)]);
+    return SkSlot(
+      sp.dx,
+      sp.dy,
+      printWidth(n, opens: spec.opens) * c.s,
+      _rot[k.clamp(0, 2)],
+    );
   }
 
   @override
@@ -243,23 +339,41 @@ class SkDayScene extends SkSceneDef {
     }
     c.balloon(SkBalloonScene.day);
 
-    // Its place: the first photo that wasn't carried in (#557, a short
-    // label, never the caption the scene before just showed).
-    final fresh = c.spec.photos.where((x) => x.id != c.spec.carryIn);
-    final place = fresh.isNotEmpty
-        ? skPlaceLabel(fresh.first)
-        : c.spec.photos.isEmpty
-        ? null
-        : skPlaceLabel(c.spec.photos.first, carried: true);
-    SkText.hand(
-      canvas,
-      place == null ? 'Day ${c.spec.day}' : 'Day ${c.spec.day} · $place',
-      _w * 0.5,
-      _h * 0.2,
-      54,
-      SkEase.sine(skSeg(u, 0.2, 1.7)),
-      shadow: const ui.Color.fromRGBO(255, 240, 220, 0.9),
-    );
+    final opens = c.spec.opens;
+    if (opens) {
+      // A chapter opener (#559): the day, a title of its notes, lines.
+      skOpener(
+        c,
+        x: _w * 0.5,
+        align: ui.TextAlign.center,
+        labelY: 0.125,
+        titleY: 0.2,
+        linesY: 0.27,
+        maxWidth: _w * 0.74,
+        titleSize: 54,
+        lineSize: 27,
+        shadow: const ui.Color.fromRGBO(255, 240, 220, 0.9),
+      );
+    } else {
+      // Its place: the first photo that wasn't carried in (#557, a short
+      // label, never the caption the scene before just showed).
+      final fresh = c.spec.photos.where((x) => x.id != c.spec.carryIn);
+      final place = fresh.isNotEmpty
+          ? skPlaceLabel(fresh.first)
+          : c.spec.photos.isEmpty
+          ? null
+          : skPlaceLabel(c.spec.photos.first, carried: true);
+      final day = c.spec.label ?? 'Day ${c.spec.day}';
+      SkText.hand(
+        canvas,
+        place == null ? day : '$day · $place',
+        _w * 0.5,
+        _h * 0.2,
+        54,
+        SkEase.sine(skSeg(u, 0.2, 1.7)),
+        shadow: const ui.Color.fromRGBO(255, 240, 220, 0.9),
+      );
+    }
 
     // Prints rise on warm air. A print carried in (#557) arrives settled:
     // no rise, drawn from the moment its flight lands (the end of the
@@ -271,7 +385,7 @@ class SkDayScene extends SkSceneDef {
       final photo = c.spec.photos[k];
       if (c.hide == photo.id) continue;
       final carried = photo.id == c.spec.carryIn;
-      final q = pos(n, k);
+      final q = pos(n, k, opens: opens);
       final t0 = d * 0.18 + k * 0.45;
       final a = carried ? 1.0 : SkEase.out(skSeg(u, t0, t0 + 1.9));
       if (a <= 0) continue;
@@ -285,7 +399,7 @@ class SkDayScene extends SkSceneDef {
         c.print(photo),
         x,
         y,
-        printWidth(n),
+        printWidth(n, opens: opens),
         _rot[k.clamp(0, 2)] +
             (1 - a) * 0.4 * (k.isOdd ? 1 : -1) +
             math.sin(u * 0.9 + k) * 0.015 * drift,
@@ -313,9 +427,18 @@ class SkRouteScene extends SkSceneDef {
     4: [(0.26, 0.36), (0.72, 0.44), (0.30, 0.60), (0.72, 0.74)],
   };
 
-  /// Stop k's centre (fractions of the frame) among [n] stops.
-  static (double, double) pos(int n, int k) {
-    final row = _stops[n.clamp(2, 4)]!;
+  // A chapter opener's envelope (#559): the stops sit lower, so the
+  // words (y 0.10–0.31) end above the first print.
+  static const _openStops = <int, List<(double, double)>>{
+    2: [(0.30, 0.52), (0.68, 0.74)],
+    3: [(0.28, 0.51), (0.70, 0.63), (0.34, 0.77)],
+    4: [(0.26, 0.49), (0.72, 0.58), (0.30, 0.715), (0.72, 0.81)],
+  };
+
+  /// Stop k's centre (fractions of the frame) among [n] stops; lower on
+  /// an envelope that [opens] a chapter.
+  static (double, double) pos(int n, int k, {bool opens = false}) {
+    final row = (opens ? _openStops : _stops)[n.clamp(2, 4)]!;
     return k < row.length ? row[k] : (0.5, 0.5);
   }
 
@@ -330,17 +453,22 @@ class SkRouteScene extends SkSceneDef {
   SkCamera cam(SkSceneSpec spec, double time) {
     final u = spec.still ? 0.0 : time;
     final p = skSat(u / spec.dur);
+    // An opener's words stay in view (#559): a wider frame and a shorter
+    // pan down, so the words at the top and the last stop both stay in.
+    final opens = spec.opens;
     return SkCamera(
-      s: 1.08 + p * 0.05,
+      s: opens ? 1.04 + p * 0.04 : 1.08 + p * 0.05,
       cx: 0.5 + math.sin(u * 0.4) * 0.02,
-      cy: skLerp(0.44, 0.58, (SkEase.sine(p) + p) / 2),
+      cy: opens
+          ? skLerp(0.44, 0.48, (SkEase.sine(p) + p) / 2)
+          : skLerp(0.44, 0.58, (SkEase.sine(p) + p) / 2),
     ).clamped;
   }
 
   @override
   SkSlot? slot(SkSceneSpec spec, double u, int k) {
     final c = cam(spec, u);
-    final q = pos(spec.photos.length, k);
+    final q = pos(spec.photos.length, k, opens: spec.opens);
     final sp = c.toScreen(q.$1 * _w, (q.$2 - 0.09) * _h);
     return SkSlot(sp.dx, sp.dy, _w * 0.25 * c.s, 0.08 * (k.isOdd ? -1 : 1));
   }
@@ -392,20 +520,40 @@ class SkRouteScene extends SkSceneDef {
     }
     canvas.restore();
 
-    SkText.hand(
-      canvas,
-      'Day ${c.spec.day}',
-      _w * 0.14,
-      _h * 0.23,
-      52,
-      SkEase.sine(skSeg(u, 0.1, 1.0)),
-      align: ui.TextAlign.left,
-    );
+    final opens = c.spec.opens;
+    if (opens) {
+      // A chapter opener (#559), under the day label at x 0.14, ending
+      // above the first stop.
+      skOpener(
+        c,
+        x: _w * 0.14,
+        align: ui.TextAlign.left,
+        labelY: 0.105,
+        titleY: 0.165,
+        linesY: 0.215,
+        maxWidth: _w * 0.72,
+        titleSize: 46,
+        lineSize: 26,
+      );
+    } else {
+      SkText.hand(
+        canvas,
+        c.spec.label ?? 'Day ${c.spec.day}',
+        _w * 0.14,
+        _h * 0.23,
+        52,
+        SkEase.sine(skSeg(u, 0.1, 1.0)),
+        align: ui.TextAlign.left,
+      );
+    }
 
     // The route: dotted quadratic segments, drawn on behind the plane.
     final pts = [
       for (var k = 0; k < n; k++)
-        ui.Offset(pos(n, k).$1 * _w, pos(n, k).$2 * _h),
+        ui.Offset(
+          pos(n, k, opens: opens).$1 * _w,
+          pos(n, k, opens: opens).$2 * _h,
+        ),
     ];
     final segs = <List<ui.Offset>>[];
     for (var k = 1; k < pts.length; k++) {

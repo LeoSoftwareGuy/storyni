@@ -743,6 +743,33 @@ Post-MVP: `video_path`, `video_status`.
   takes no carried photo. `tools/sk_report.ts` prints each reference
   film's and Oman's length, coverage and note lines.
 
+- **Sunkissed: chapter openers, the director picks** (#559, no schema
+  change; `sk_version` stays 1): `sk_slots.ts` lists candidates per slot —
+  `sN.title`, `sN.line1`, `sN.line2` on each day / route page (from the
+  notes of its fresh photos' Journal days; titles from
+  `headlineCandidates`, lines from `noteLineCandidates`, both now shared
+  with `sky_slots.ts`), `sN.capK` per hero / pair photo, `note` / `note2`
+  — each only with texts that read within their time on screen
+  (`sunkissed.json`: `openerAt`, `transitionSeconds`, `dayLineChars` 44,
+  `captionChars` 44). `resolveSkSlots` (note pages, titles, lines, then
+  captions; no words twice). One `pick_sunkissed_lines` call, ids only:
+  `director.sunkissed = {picks_version: 2, picks}`, re-applied by id on
+  every open (`currentSunkissed`), plus `sk_slots` and `sk_note_words`;
+  `sunkissed_source` is `director` or `code`. Each scene of
+  `content.sunkissed.scenes` gains `days` (its Journal day numbers),
+  `title {text, note_id|null}?`, `lines [{note_id, text}]` and `captions
+  {photo_id: {text, note_id|null}}`; `content.sunkissed.source` is
+  `director` or `code`. Day and route pages no longer take a scene `line`
+  (their opener's lines replace it). `DIRECTOR_VERSION` 16. The app parses
+  them (`WrapUpSkScene.days/title/lines/captions`, `WrapUpSunkissed.wordsBy`)
+  and draws the opener (`skOpener`). Every picked word (title, lines,
+  captions, note pages, scene line) carries `by: "director" | "code"`,
+  which the app keeps per scene (`WrapUpSkScene.wordsBy`: `title`,
+  `line0`, `line1`, `note`, `line`, `cap:<photo id>`) for the inspector. A
+  `sN.line1` slot also lists lines of up to 56 characters
+  (`soleLineChars`) readable from `soleLineAt` (0.6 s), marked
+  `sole_line` for the director; picking one leaves `sN.line2` empty.
+
 ### `photo_analysis` (#328)
 `photo_id PK/FK photos cascade, trip_id FK cascade, storage_path (the file
 analysed — a new path means re-analyse), summary (≤12 words, visible only),

@@ -21,6 +21,7 @@ WrapUpSunkissed? parseWrapUpSunkissed(Map<String, dynamic> content) {
     title: title,
     dates: _string(sk['dates']) ?? '',
     language: sk['language'] == 'ru' ? 'ru' : 'en',
+    wordsBy: sk['source'] == 'director' ? 'director' : 'code',
     scenes: scenes,
     quests: _list(sk['quests']).map(_string).nonNulls.toList(),
     note: _string(note['text']),
@@ -68,6 +69,12 @@ WrapUpSkScene? _scene(dynamic json) {
   if (type is! String || !_types.contains(type)) return null;
   if (beats is! num || beats <= 0) return null;
   final day = json['day'];
+  String? by(dynamic w) => switch (_map(w)['by']) {
+    'director' => 'director',
+    'code' => 'code',
+    _ => null,
+  };
+  final lines = _list(json['lines']);
   return WrapUpSkScene(
     type: type,
     beats: beats.toDouble(),
@@ -79,6 +86,28 @@ WrapUpSkScene? _scene(dynamic json) {
     day: day is num && day >= 1 ? day.toInt() : 1,
     note: _string(_map(json['note'])['text']),
     line: _string(_map(json['line'])['text']),
+    days: [
+      for (final d in _list(json['days']))
+        if (d is num && d >= 1) d.toInt(),
+    ],
+    title: _string(_map(json['title'])['text']),
+    titleFromNote: _string(_map(json['title'])['note_id']) != null,
+    lines: [
+      for (final l in _list(json['lines'])) ?_string(_map(l)['text']),
+    ].take(2).toList(),
+    captions: {
+      for (final MapEntry(:key, :value) in _map(json['captions']).entries)
+        if (key is String && _string(_map(value)['text']) != null)
+          key: _string(_map(value)['text'])!,
+    },
+    wordsBy: {
+      'title': ?by(json['title']),
+      'note': ?by(json['note']),
+      'line': ?by(json['line']),
+      for (final (k, l) in lines.take(2).indexed) 'line$k': ?by(l),
+      for (final MapEntry(:key, :value) in _map(json['captions']).entries)
+        if (key is String) 'cap:$key': ?by(value),
+    },
   );
 }
 

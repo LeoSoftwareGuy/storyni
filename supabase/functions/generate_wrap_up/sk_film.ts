@@ -1,9 +1,11 @@
 // Sunkissed's film (#551): code's cut (sk_skeleton.ts) with its words, as
 // content.sunkissed — what the player plays. Every word is the user's: the
-// memory's name, the dates (written in the film's language), the quests, one
-// whole line of a note (the note page's), a photo's caption, else its place.
-// No director call picks anything (the film has few words); the record says
-// `sunkissed_source: "code"`.
+// memory's name, the dates (written in the film's language), the quests,
+// note lines, a photo's caption, else its place. Since #557 (part 2) the
+// day pages open chapters (a title and up to 2 lines of their days'
+// notes), the hero's and pair's prints may carry a note line, and the
+// director picks those words and the note pages' by id from code's
+// candidates (sk_slots.ts); without picks code takes its top candidates.
 
 import type { TripData } from "./gather.ts";
 import type { WrapUpLanguage } from "./language.ts";
@@ -13,10 +15,18 @@ import {
   norm,
   noteAboutDay,
   noteLineId,
+  type SlotPicks,
   TIER_BONUS,
 } from "./film_slots.ts";
 import { isCleanClause, isDrugReference, isSensitive } from "./excerpts.ts";
 import { skyWordGuard } from "./sky_slots.ts";
+import {
+  buildSkSlots,
+  resolveSkSlots,
+  skPageDays,
+  type SkSlot,
+  type SkSlotKind,
+} from "./sk_slots.ts";
 import { resolveFnSlots } from "./fn_slots.ts";
 import { buildFsNoteSlot, fsLanguage } from "./fs_slots.ts";
 import { fsReadSeconds } from "./fs_film.ts";
@@ -42,10 +52,9 @@ type Note = TripData["notes"][number];
 // (two wrapped lines of the scene's Caveat).
 export const SK_LINE_CHARS: number = config.lineChars;
 
-// The photo scenes that may write a line of a note.
+// The photo scenes that may write a line of a note under their photos
+// (#557; the day pages' words are their opener's since part 2).
 export const SK_LINE_SCENES: ReadonlySet<SkType> = new Set([
-  "day",
-  "route",
   "hero",
   "pair",
   "water",
@@ -53,9 +62,21 @@ export const SK_LINE_SCENES: ReadonlySet<SkType> = new Set([
   "rack",
 ]);
 
+// Who picked a word (#559): the director by id, or code (its top
+// candidate when the director didn't pick, or a word no slot picks).
+export type SkWordsBy = "director" | "code";
+
 export interface SkWords {
   note_id: string;
   text: string;
+  by?: SkWordsBy;
+}
+
+// A title or caption: a note's words, else a caption or place (no note).
+export interface SkWord {
+  note_id: string | null;
+  text: string;
+  by?: SkWordsBy;
 }
 
 const noteLineIdOf = (w: SkWords) => noteLineId(w.note_id, w.text);
@@ -63,6 +84,8 @@ const noteLineIdOf = (w: SkWords) => noteLineId(w.note_id, w.text);
 export const SK_VERSION = 1;
 
 export interface SkFilmOptions {
+  // The director's picks (#557), re-applied by id; none: code's words.
+  picks?: SlotPicks | null;
   heroScores?: Readonly<Record<string, number>>;
   summaries?: ReadonlyMap<string, string>;
   orientations?: Readonly<Record<string, string>>;
@@ -78,7 +101,8 @@ export interface SkPhotoContent {
 
 export interface SunkissedContent {
   sk_version: number;
-  source: "code";
+  // Who picked the words (#557): the director by id, else code.
+  source: "director" | "code";
   bpm: number;
   title: string;
   language: "ru" | "en";
@@ -96,6 +120,15 @@ export interface SunkissedContent {
     seconds: number;
     note: SkWords | null;
     line: SkWords | null;
+    // A day page's chapter opener (#557): its days' numbers (the label
+    // "Day N" / "Days N–M"), a title (null: the app shows the day) and
+    // up to 2 lines of those days' notes.
+    days: number[];
+    title: SkWord | null;
+    lines: SkWords[];
+    // A hero's or pair's print captions by photo id (#557), when a
+    // slot chose them; else the print shows its caption or place.
+    captions: Record<string, SkWord>;
   })[];
   photos: Record<string, SkPhotoContent>;
   counts: { photos: number; days: number; places: number };
@@ -114,7 +147,26 @@ export interface SunkissedFilm {
   shown: { scenes: number; photos: number };
   seconds: number;
   limit_seconds: number;
-  report: { slot: string; text: string; source: "code" }[];
+  report: SkSlotReport[];
+  // The places the director picks for (#557), with their candidates.
+  slots: SkSlot[];
+  // How many words of the user's notes the film shows (#557): note pages,
+  // titles from notes, opener lines, captions from notes, scene lines.
+  note_words: number;
+}
+
+// One place's words for the Plan inspector (#557).
+export interface SkSlotReport {
+  slot: string;
+  kind: SkSlotKind | "scene_line";
+  scene: number;
+  candidates: { id: string; text: string }[];
+  // The director's picked ids, or null.
+  pick: string[] | null;
+  text: string | null;
+  note_id: string | null;
+  source: "director" | "code" | "none";
+  reason: string;
 }
 
 // "12 – 24 JUL 2026": the month names come from the language's locale
@@ -180,6 +232,8 @@ export function sunkissedFilm(
     seconds: 0,
     limit_seconds: 0,
     report: [],
+    slots: [],
+    note_words: 0,
   };
   // The note pages' lines, first: each needs a page of 12 beats at most,
   // the second from another note (#557).
@@ -265,9 +319,7 @@ export function sunkissedFilm(
       break;
     }
   }
-  const notePages = cut.scenes.filter((s) => s.type === "note").length;
-  pages.splice(notePages);
-  const line = pages[0] ?? null;
+  pages.splice(cut.scenes.filter((s) => s.type === "note").length);
   // The page's photo is the carried one; the line's own photo, when it has
   // one the film shows, is only checked, never forced.
   void fsNotePhoto;
@@ -289,17 +341,68 @@ export function sunkissedFilm(
       orientation: o === "portrait" || o === "square" ? o : "landscape",
     };
   }
-  const lines = skSceneLines(tripData, cut, pages);
+  // The words the director picks from (#557): openers, captions and the
+  // note pages; code's top candidates without picks.
+  const slots = buildSkSlots(tripData, cut, language, pages);
+  const picks = options.picks ?? null;
+  const resolved = resolveSkSlots(slots, picks, [tripData.trip.name]);
+  const chosenOf = (slot: string) => resolved.get(slot)?.chosen[0] ?? null;
+  const byOf = (slot: string): SkWordsBy =>
+    resolved.get(slot)?.source === "director" ? "director" : "code";
+  const notePages = pages.map((p, k) => {
+    const name = k === 0 ? "note" : `note${k + 1}`;
+    const c = chosenOf(name);
+    return c?.note_id
+      ? { note_id: c.note_id, text: c.text, by: byOf(name) }
+      : { ...p, by: "code" as const };
+  });
+  const used: SkWord[] = [...resolved.values()].flatMap((r) =>
+    r.chosen.map((c) => ({ note_id: c.note_id, text: c.text }))
+  );
+  const lines = skSceneLines(tripData, cut, [...notePages, ...used]);
   let page = 0;
-  const scenes = cut.scenes.map((s, i) => ({
-    ...s,
-    seconds: beatsToSeconds(s.beats),
-    note: s.type === "note" ? pages[page++] ?? null : null,
-    line: lines.get(i) ?? null,
-  }));
+  const words = (slot: string): SkWord | null => {
+    const c = chosenOf(slot);
+    return c ? { note_id: c.note_id, text: c.text, by: byOf(slot) } : null;
+  };
+  const scenes = cut.scenes.map((s, i) => {
+    const opener = s.type === "day" || s.type === "route";
+    const captions: Record<string, SkWord> = {};
+    for (const r of resolved.values()) {
+      if (r.kind === "caption" && r.scene === i && r.photo_id && r.chosen[0]) {
+        captions[r.photo_id] = words(r.slot)!;
+      }
+    }
+    return {
+      ...s,
+      seconds: beatsToSeconds(s.beats),
+      note: s.type === "note" ? notePages[page++] ?? null : null,
+      // A scene line is code's (no slot picks it).
+      line: lines.has(i) ? { ...lines.get(i)!, by: "code" as const } : null,
+      days: opener ? skPageDays(cut, i).numbers : [],
+      title: opener ? words(`s${i}.title`) : null,
+      lines: opener
+        ? [1, 2].flatMap((k) => {
+          const slot = `s${i}.line${k}`;
+          const c = chosenOf(slot);
+          return c?.note_id
+            ? [{ note_id: c.note_id, text: c.text, by: byOf(slot) }]
+            : [];
+        })
+        : [],
+      captions,
+    };
+  });
+  const noteWords = scenes.reduce(
+    (n, s) =>
+      n + (s.note ? 1 : 0) + (s.line ? 1 : 0) + (s.title?.note_id ? 1 : 0) +
+      s.lines.length +
+      Object.values(s.captions).filter((c) => c.note_id).length,
+    0,
+  );
   const content: SunkissedContent = {
     sk_version: SK_VERSION,
-    source: "code",
+    source: picks ? "director" : "code",
     bpm: SK_BPM,
     title: tripData.trip.name,
     language,
@@ -311,7 +414,7 @@ export function sunkissedFilm(
     start_date: tripData.trip.start_date,
     end_date: tripData.trip.end_date,
     quests: plan.map((q) => q.title),
-    note: line,
+    note: notePages[0] ?? null,
     scenes,
     photos,
     counts: {
@@ -332,17 +435,34 @@ export function sunkissedFilm(
     seconds: cut.seconds,
     limit_seconds: cut.limit_seconds,
     report: [
-      ...pages.map((p, k) => ({
-        slot: k === 0 ? "note" : `note${k + 1}`,
-        text: p.text,
-        source: "code" as const,
-      })),
-      ...[...lines].map(([i, l]) => ({
+      ...slots.map((sl): SkSlotReport => {
+        const r = resolved.get(sl.slot)!;
+        return {
+          slot: sl.slot,
+          kind: sl.kind,
+          scene: sl.scene,
+          candidates: sl.candidates.map((c) => ({ id: c.id, text: c.text })),
+          pick: picks?.[sl.slot]?.ids ?? null,
+          text: r.chosen[0]?.text ?? null,
+          note_id: r.chosen[0]?.note_id ?? null,
+          source: r.source,
+          reason: r.reason,
+        };
+      }),
+      ...[...lines].map(([i, l]): SkSlotReport => ({
         slot: `s${i}.line`,
+        kind: "scene_line",
+        scene: i,
+        candidates: [],
+        pick: null,
         text: l.text,
-        source: "code" as const,
+        note_id: l.note_id,
+        source: "code",
+        reason: "code: a line of a note on its photos' days",
       })),
     ],
+    slots,
+    note_words: noteWords,
   };
 }
 
@@ -358,15 +478,16 @@ export function sunkissedFilm(
 export function skSceneLines(
   tripData: TripData,
   cut: SkCut,
-  pages: readonly SkWords[],
+  used: readonly SkWord[],
 ): Map<number, SkWords> {
   const out = new Map<number, SkWords>();
   const byId = cut.base.byId;
   const notes = tripData.notes.filter((n) => n.id && n.content.trim());
-  const onPage = (n: Note, text: string) =>
-    pages.some((p) =>
-      p.note_id === n.id &&
-      (norm(p.text).includes(norm(text)) || norm(text).includes(norm(p.text)))
+  // Never words the film already shows (a note page, an opener, a
+  // caption), nor a piece of them.
+  const onPage = (_: Note, text: string) =>
+    used.some((p) =>
+      norm(p.text).includes(norm(text)) || norm(text).includes(norm(p.text))
     );
   interface Cand {
     note: Note;
@@ -381,7 +502,9 @@ export function skSceneLines(
     for (const l of linesOf(n, null)) {
       if (!isCleanClause(l.text, l.opens) || l.tier === "generic") continue;
       if ([...l.text].length > SK_LINE_CHARS) continue;
-      if (l.text.split(/\s+/u).length < 4) continue;
+      // Short dictated lines are the user's voice (#557): only a single
+      // word is too little.
+      if (l.text.trim().split(/\s+/u).length < 2) continue;
       if (isSensitive(l.text) || isDrugReference(l.text)) continue;
       if (onPage(n, l.text)) continue;
       cands.push({

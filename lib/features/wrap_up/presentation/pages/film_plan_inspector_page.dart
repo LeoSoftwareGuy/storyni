@@ -211,7 +211,11 @@ String sunkissedStoryboard(SkPlan plan) {
     ..writeln('# Sunkissed · ${plan.trip.title}')
     ..writeln()
     ..writeln(
-      '${plan.scenes.length} scenes · ${plan.total.toStringAsFixed(1)} s',
+      '${plan.scenes.length} scenes · ${plan.total.toStringAsFixed(1)} s · '
+      '${_sunkissedBy(plan, 'director')} words by the director, '
+      '${_sunkissedBy(plan, 'code')} by code · '
+      '${sunkissedNoteWords(plan)} note lines · '
+      '${plan.scenes.where((s) => s.title != null).length} chapter titles',
     )
     ..writeln()
     ..writeln('| # | at | s | scene | in | band | photos | words |')
@@ -229,15 +233,51 @@ String sunkissedStoryboard(SkPlan plan) {
   return b.toString();
 }
 
-/// What scene [s] writes: its note page's text or its note line, the
-/// quest list, else its photos' captions / places.
-List<String> _sunkissedWords(SkSceneSpec s) => [
-  if (s.type == SkSceneType.note && s.note.isNotEmpty) '“${s.note}”',
-  if (s.line case final line?) '✎ $line',
-  if (s.questItems.isNotEmpty) '${s.questItems.length} quests',
-  for (final p in s.photos)
-    if (p.caption != null) p.caption!,
-];
+/// How many words of plan [plan] [who] picked (#559: `director`, or
+/// `code` — its fallback, or a word no slot picks).
+int _sunkissedBy(SkPlan plan, String who) => plan.scenes.fold(
+  0,
+  (n, s) => n + s.wordsBy.values.where((w) => w == who).length,
+);
+
+/// How many of the user's note lines plan [plan] shows (#559): note
+/// pages, chapter-opener lines and scene lines. (Titles and captions from
+/// notes are counted on the server, `note_words`.)
+int sunkissedNoteWords(SkPlan plan) => plan.scenes.fold(
+  0,
+  (n, s) =>
+      n +
+      (s.type == SkSceneType.note && s.note.isNotEmpty ? 1 : 0) +
+      (s.line == null ? 0 : 1) +
+      s.lines.length,
+);
+
+/// What scene [s] writes: its chapter opener (#559: day label, title,
+/// lines), its note page's text or its note line, the quest list, else
+/// its photos' captions / places.
+///
+/// Each word the server tagged says who picked it (#559): `[director]`,
+/// or `[code]` when code's candidate plays (the director didn't pick, its
+/// pick didn't hold, or no slot picks that word).
+List<String> _sunkissedWords(SkSceneSpec s) {
+  String by(String key) => switch (s.wordsBy[key]) {
+    final w? => ' [$w]',
+    null => '',
+  };
+  return [
+    if (s.opens) ...[
+      ?s.label,
+      if (s.title case final title?) '# $title${by('title')}',
+      for (final (k, line) in s.lines.indexed) '✎ $line${by('line$k')}',
+    ],
+    if (s.type == SkSceneType.note && s.note.isNotEmpty)
+      '“${s.note}”${by('note')}',
+    if (s.line case final line?) '✎ $line${by('line')}',
+    if (s.questItems.isNotEmpty) '${s.questItems.length} quests',
+    for (final p in s.photos)
+      if (p.caption != null) '${p.caption!}${by('cap:${p.id}')}',
+  ];
+}
 
 /// Sunkissed as the server cut it (#557), read from the film's own
 /// content — never the director record, which a Sunkissed film doesn't

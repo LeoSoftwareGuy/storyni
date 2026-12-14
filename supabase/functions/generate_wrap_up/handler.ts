@@ -73,6 +73,7 @@ import {
   currentGoldenVows,
   currentNeonNight,
   currentSkyStory,
+  currentSunkissed,
   directorIsStale,
   type DirectorRecord,
   isDirectorRecord,
@@ -596,9 +597,12 @@ function sectionContentFor(
   } | null;
 } {
   if (played === "sunkissed") {
-    // Code cuts and words the film (#551): nothing is picked.
+    // Code cuts the film; the director's stored picks choose its words
+    // (#557).
+    const current = currentSunkissed(director);
     const record = isDirectorRecord(director) ? director : null;
     const sk = sunkissedFilm(film, {
+      picks: current.picks,
       heroScores: record?.hero_scores ?? {},
       orientations: record?.orientations ?? {},
       language,
@@ -606,8 +610,9 @@ function sectionContentFor(
     return {
       content: sk.content ? { sunkissed: sk.content } : {},
       report: {
-        source: "code",
-        repairs: [],
+        source: current.source,
+        repairs: sk.report.filter((r) => r.pick && r.source === "code")
+          .map((r) => `${r.slot}: ${r.reason}`),
         shown: sk.shown,
         checks: sk.checks,
         seconds: sk.seconds,

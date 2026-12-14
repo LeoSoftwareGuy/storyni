@@ -9,6 +9,7 @@ import {
   currentGoldenVows,
   currentNeonNight,
   currentSkyStory,
+  currentSunkissed,
   DIRECTOR_VERSION,
   directorIsStale,
   type DirectorRecord,
@@ -28,6 +29,7 @@ import {
   gvPicksAnswer,
   neonPicks,
   neonPicksAnswer,
+  skPicksAnswer,
   skyPicks,
   skyPicksAnswer,
   toolResponse,
@@ -644,8 +646,8 @@ Deno.test("currentGoldenVows: the stored picks, else none; older sections aren't
   assertEquals(currentGoldenVows(null).source, "code");
 });
 
-Deno.test("an older record runs again once (#551: DIRECTOR_VERSION 15)", () => {
-  assertEquals(DIRECTOR_VERSION, 15);
+Deno.test("an older record runs again once (#557: DIRECTOR_VERSION 16)", () => {
+  assertEquals(DIRECTOR_VERSION, 16);
   const record = {
     status: "fallback",
     plan: null,
@@ -901,6 +903,65 @@ Deno.test("currentFieldNotes: the stored picks, else none", () => {
   } as unknown as DirectorRecord;
   assertEquals(currentFieldNotes(stored), { picks, source: "director" });
   assertEquals(currentFieldNotes(null), { picks: null, source: "code" });
+});
+
+// --- Sunkissed: code cuts, the director picks (#557) ---
+
+const warmRoute = {
+  version: 3,
+  template: "sunkissed" as const,
+  reason: "Warm: summer at 41 degrees",
+  vibes: [],
+};
+
+function sunkissed(...answers: unknown[]) {
+  return fakeAnthropic([], { pick_sunkissed_lines: answers });
+}
+
+Deno.test("a warm memory: one pick_sunkissed_lines call, its picks kept (#557)", async () => {
+  const data = directorTripData();
+  const answer = skPicksAnswer(data);
+  const anthropic = sunkissed(answer);
+  const record = await runDirector(
+    { ...deps(anthropic.fetchImpl).deps, sunkissed: true },
+    TRIP_ID,
+    data,
+    "en",
+    warmRoute,
+  );
+  assertEquals(record.template, "sunkissed");
+  assertEquals(calledTools(anthropic), ["pick_sunkissed_lines"]);
+  assertEquals(record.sunkissed?.picks_version, 2);
+  assertEquals(record.sunkissed_source, "director");
+  assert(record.sk_slots!.length > 0);
+  assert(record.sk_slots!.some((r) => r.source === "director"));
+  // Ids only: no free text in the tool, every candidate id scoped.
+  const pick = anthropic.sent.find((s) => s.tool === "pick_sunkissed_lines")!;
+  const text = (pick.body.messages as { content: string }[])[0].content;
+  const input = JSON.parse(text.slice(text.indexOf("{")));
+  assert(input.slots.length > 0);
+  for (const slot of input.slots) {
+    for (const c of slot.candidates) {
+      assert(c.id.startsWith(`${slot.slot}/`), c.id);
+    }
+  }
+  assertEquals(currentSunkissed(record).source, "director");
+});
+
+Deno.test("Sunkissed: a failed pick call → code picks every slot (#557)", async () => {
+  const data = directorTripData();
+  const anthropic = sunkissed(new Error("bad"), new Error("bad"));
+  const record = await runDirector(
+    { ...deps(anthropic.fetchImpl).deps, sunkissed: true },
+    TRIP_ID,
+    data,
+    "en",
+    warmRoute,
+  );
+  assertEquals(record.sunkissed, null);
+  assertEquals(record.sunkissed_source, "code");
+  assert(record.sunkissed_repairs!.includes("code picked every slot"));
+  assertEquals(currentSunkissed(record), { picks: null, source: "code" });
 });
 
 // --- First Snow: code cuts, the director picks (#508) ---
