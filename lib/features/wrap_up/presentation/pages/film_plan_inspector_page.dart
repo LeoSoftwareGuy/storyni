@@ -19,7 +19,7 @@ import '../../domain/entities/film_plan_inspection.dart';
 import '../controllers/wrap_up_controller.dart';
 import '../controllers/wrap_up_state.dart';
 import '../film/field_notes/fn_track.dart';
-import '../film/first_snow/fs_track.dart';
+import '../film/first_snow/fs_timeline.dart';
 import '../film/film_storyboard.dart';
 import '../film/golden_vows/golden_vows_timeline.dart';
 import '../../domain/entities/wrap_up_neon_night.dart';
@@ -175,7 +175,8 @@ String? filmStoryboardFor(WrapUpState state) {
         final fs? => FilmStoryboard.firstSnow(
           fs,
           memory: fs.title,
-          beat: FsTrack.beat,
+          // The film's own tempo (#557).
+          beat: FsBeat(fs.bpm),
         ),
         null => switch (state.sunkissed) {
           final sk? => sunkissedStoryboard(sk),

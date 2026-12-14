@@ -14,6 +14,10 @@ abstract interface class FilmMusicPlayer {
   Future<void> pause();
   Future<void> seek(Duration position);
   Future<void> setVolume(double volume);
+
+  /// Plays the track [speed] times as fast, its pitch kept (#557: a film
+  /// slower than its track).
+  Future<void> setSpeed(double speed);
   Duration get position;
   Future<void> dispose();
 }
@@ -59,6 +63,11 @@ class JustAudioFilmMusicPlayer implements FilmMusicPlayer {
   @override
   Future<void> setVolume(double volume) => _player.setVolume(volume);
 
+  // just_audio keeps the pitch when it changes the speed (iOS and
+  // Android).
+  @override
+  Future<void> setSpeed(double speed) => _player.setSpeed(speed);
+
   @override
   Duration get position => _player.position;
 
@@ -86,7 +95,7 @@ Future<void> _configureAmbientSession() async {
 /// pulls the audio back when it drifts. Any failure (no track, a decode
 /// error) is logged once and the film goes on silent.
 class FilmMusic {
-  FilmMusic(this._player, {required this.filmLength}) {
+  FilmMusic(this._player, {required this.filmLength, this.speed = 1}) {
     _ready = _load();
   }
 
@@ -94,6 +103,11 @@ class FilmMusic {
 
   /// The film's length, s: the fade-out ends here.
   final double filmLength;
+
+  /// The track's speed: film bpm / track bpm (#557), so a film slower than
+  /// its track still lands on its beats. Film time t is track time
+  /// t · speed.
+  final double speed;
 
   static const fadeIn = 0.4;
   static const fadeOut = 2.5;
@@ -136,6 +150,7 @@ class FilmMusic {
   Future<void> _load() async {
     try {
       await _player.load();
+      if (speed != 1) await _player.setSpeed(speed);
       _loaded = true;
     } catch (e) {
       _fail('load', e);
@@ -173,7 +188,7 @@ class FilmMusic {
       }
       return;
     }
-    final drift = (_player.position.inMicroseconds / 1e6 - t).abs();
+    final drift = (_player.position.inMicroseconds / 1e6 / speed - t).abs();
     final cooled =
         _lastSeekAt == null || (t - _lastSeekAt!).abs() >= seekCooldown;
     if (drift > maxDrift && cooled) {
@@ -200,7 +215,7 @@ class FilmMusic {
     _lastSeekAt = t;
     _guard(
       'seek',
-      _player.seek(Duration(microseconds: (t * 1e6).round())),
+      _player.seek(Duration(microseconds: (t * speed * 1e6).round())),
     );
   }
 

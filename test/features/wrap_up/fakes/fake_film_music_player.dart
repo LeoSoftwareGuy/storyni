@@ -9,6 +9,7 @@ class FakeFilmMusicPlayer implements FilmMusicPlayer {
   final calls = <String>[];
   final seeks = <double>[];
   final volumes = <double>[];
+  final speeds = <double>[];
   bool playing = false;
   bool disposed = false;
   double positionS = 0;
@@ -39,6 +40,9 @@ class FakeFilmMusicPlayer implements FilmMusicPlayer {
 
   @override
   Future<void> setVolume(double volume) async => volumes.add(volume);
+
+  @override
+  Future<void> setSpeed(double speed) async => speeds.add(speed);
 
   @override
   Duration get position => Duration(microseconds: (positionS * 1e6).round());
