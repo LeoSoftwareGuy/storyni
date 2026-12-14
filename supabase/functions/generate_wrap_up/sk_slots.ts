@@ -161,7 +161,9 @@ export function buildSkSlots(
         unmatched: true,
       }).candidates.map((c) => ({
         ...c,
-        score: c.note_id ? c.score + 40 : c.photo_id ? c.score + 10 : c.score,
+        score:
+          (c.note_id ? c.score + 40 : c.photo_id ? c.score + 10 : c.score) -
+          titleFragment(c.text),
       })).sort((a, b) => b.score - a.score);
       const end = seconds + TAIL_SECONDS;
       slots.push({
@@ -242,6 +244,26 @@ export function buildSkSlots(
     }
   });
   return slots;
+}
+
+// A title that opens on a preposition ("From Muscat", "In Nishapur
+// Iran") reads as a piece of a sentence: it ranks below a name.
+const OPENS_ON_PREPOSITION =
+  /^(in|from|after|before|to|at|on|with|by|for|of|into|near|в|во|из|после|до|на|с|со|к|по|для|у)\s/iu;
+
+// Common verbs in their base form: a phrase with one ("Jump over over",
+// "Course enjoy", "Pick ourselves") reads as a piece of a sentence.
+const BASE_VERB =
+  /^(?:jump|pick|enjoy|go|get|see|buy|try|walk|eat|take|make|do|have|visit|find|swim|drive|sit|stay|come|look|feel|know|want|need|like|love|say|tell|think|ourselves|myself|themselves)$/iu;
+
+// How much code's ranking lowers title [text] (#559: its fallback when
+// the director doesn't pick): a phrase that opens on a preposition, holds
+// a base-form verb or a pronoun, or repeats a word reads as a fragment.
+function titleFragment(text: string): number {
+  const words = text.toLowerCase().match(/\p{L}+/gu) ?? [];
+  return (OPENS_ON_PREPOSITION.test(text) ? 8 : 0) +
+    (words.some((w) => BASE_VERB.test(w)) ? 8 : 0) +
+    (new Set(words).size < words.length ? 8 : 0);
 }
 
 // The note pages first (the strongest words), then the openers' titles
