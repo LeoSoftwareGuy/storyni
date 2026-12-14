@@ -392,7 +392,9 @@ set. Mockup copy showing other numbers is adjusted at implementation.
   analysis (an AI description in English, ≤ 12 words — no new labelling),
   and only when at least half the photos have one; everything else → Sky Story, the summer / default film.
   Adventure, Road trip and Wildlife stay as vibes but pick no film (an
-  Oman trip in December plays Sky Story); their Sky Story still ranks
+  Oman trip in December plays Sunkissed since #551 when it is in the
+  tropics, up to 23.5° N: Nizwa and Salalah yes, Muscat at 23.6° just
+  not, as December is winter there: Sky Story); their Sky Story still ranks
   outdoor lines first. The route is decided when the draft's film is
   first built and kept (`content.film_route`); it's decided again only
   when the vibes change, or once for drafts routed before #507. Kept

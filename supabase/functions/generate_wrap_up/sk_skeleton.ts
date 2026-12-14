@@ -399,97 +399,138 @@ export function cutSunkissed(input: SkInputs): SkCut {
   // Photos: the opening's the earliest; the hero the best; water from the
   // water photos, night from the evening ones; the rest in time order.
   const byId = base.byId;
-  const used = new Set<string>();
   const reserved = new Set<string>();
   if (types.includes("water")) water.forEach((id) => reserved.add(id));
   if (types.includes("night")) evening.forEach((id) => reserved.add(id));
-  const takeFrom = (
-    pool: readonly FsPhoto[],
-    count: number,
-    order: (a: FsPhoto, b: FsPhoto) => number,
-  ): string[] => {
-    const out = pool.filter((p) => !used.has(p.id)).sort(order).slice(
-      0,
-      count,
-    );
-    out.forEach((p) => used.add(p.id));
-    return out.map((p) => p.id);
-  };
-  const byTime = (a: FsPhoto, b: FsPhoto) =>
-    a.dayKey.localeCompare(b.dayKey) || a.t - b.t;
-  const byQuality = (a: FsPhoto, b: FsPhoto) => b.q - a.q || byTime(a, b);
-  const generic = photos.filter((p) => !reserved.has(p.id));
-  const scenes: SkScene[] = [];
-  let prevFresh: string | null = null;
-  const lastFreshOf = (ids: readonly string[], carry: string | null) =>
-    [...ids].reverse().find((id) => id !== carry) ?? null;
-  types.forEach((type, i) => {
-    const count = layout.counts[i];
-    const carry = layout.carried[i] && prevFresh ? prevFresh : null;
-    const need = Math.max(0, count - (carry ? 1 : 0));
-    let fresh: string[] = [];
-    if (type === "finale") fresh = [];
-    else if (type === "opening") fresh = takeFrom(photos, need, byTime);
-    else if (type === "hero") {
-      fresh = takeFrom(generic, need, byQuality);
-      if (fresh.length < need) {
-        fresh.push(...takeFrom(photos, need - fresh.length, byQuality));
-      }
-    } else if (type === "water") {
-      fresh = takeFrom(photos.filter((p) => waterSet.has(p.id)), need, byTime);
-    } else if (type === "night") {
-      fresh = takeFrom(
-        photos.filter((p) => hourOf(p.t) >= SK_EVENING_HOUR),
-        need,
-        byTime,
-      );
-    } else {
-      fresh = takeFrom(generic, need, byTime);
-      // The generic pool ran out: take what is left.
-      if (fresh.length < need) {
-        fresh.push(...takeFrom(photos, need - fresh.length, byTime));
-      }
+  // Photos the film leaves out when 75 s can't hold them all: near-
+  // duplicates first (within 3 minutes of a photo at least as good), then
+  // the weakest; each day keeps its best photo, and the photos the water
+  // and night scenes need stay.
+  const protectedIds = new Set<string>(reserved);
+  for (const day of base.dayKeys) {
+    const best = photos.filter((p) =>
+      p.dayKey === day
+    ).sort((x, y) => y.q - x.q || x.t - y.t)[0];
+    if (best) {
+      protectedIds.add(best.id);
     }
-    const ids = carry ? [carry, ...fresh] : fresh;
-    const first = byId.get(fresh[0] ?? ids[0] ?? "");
-    scenes.push({
-      type,
-      photo_ids: ids,
-      carry_in: carry,
-      beats: beats[i],
-      balloon: BALLOON_SCENES.has(type),
-      balloon_carry: type === "ending",
-      transition_in: null,
-      day: first?.day ?? 1,
-      hours: ids.map((id) => hourOf(byId.get(id)?.t ?? 13 * 60)),
-    });
-    prevFresh = type === "finale" ? null : lastFreshOf(fresh, null);
-    if (type === "ending") prevFresh = null;
-  });
-
-  // The finale's ring: the carried photo first, then photos no scene
-  // showed (best first), then the best shown ones.
-  const fin = scenes.find((s) => s.type === "finale");
-  if (fin) {
-    const count = layout.counts[types.indexOf("finale")];
-    const ring: string[] = fin.carry_in ? [fin.carry_in] : [];
-    const unshown = photos.filter((p) => !used.has(p.id)).sort(byQuality);
-    for (const p of unshown) {
-      if (ring.length < count) ring.push(p.id);
-    }
-    const shownBest = photos.filter((p) =>
-      used.has(p.id) && !ring.includes(p.id)
-    )
-      .sort(byQuality);
-    for (const p of shownBest) {
-      if (ring.length < count) ring.push(p.id);
-    }
-    for (let k = 0; ring.length < count && photos.length; k++) {
-      ring.push(photos[k % photos.length].id);
-    }
-    fin.photo_ids = ring;
-    fin.hours = ring.map((id) => hourOf(byId.get(id)?.t ?? 13 * 60));
   }
+  const isDup = (p: FsPhoto) =>
+    photos.some((o) =>
+      o.id !== p.id && o.dayKey === p.dayKey &&
+      Math.abs(o.t - p.t) <= 3 && (o.q > p.q || (o.q === p.q && o.t < p.t))
+    );
+  const droppable = photos.filter((p) => !protectedIds.has(p.id)).map((p) => ({
+    p,
+    dup: isDup(p),
+  })).sort((x, y) =>
+    Number(y.dup) - Number(x.dup) || x.p.q - y.p.q || y.p.t - x.p.t
+  ).map((o) => o.p.id);
+  const assign = (dropped: ReadonlySet<string>) => {
+    const used = new Set<string>();
+    const takeFrom = (
+      pool: readonly FsPhoto[],
+      count: number,
+      order: (a: FsPhoto, b: FsPhoto) => number,
+    ): string[] => {
+      const out = pool.filter((p) => !used.has(p.id) && !dropped.has(p.id))
+        .sort(order).slice(
+          0,
+          count,
+        );
+      out.forEach((p) => used.add(p.id));
+      return out.map((p) => p.id);
+    };
+    const byTime = (a: FsPhoto, b: FsPhoto) =>
+      a.dayKey.localeCompare(b.dayKey) || a.t - b.t;
+    const byQuality = (a: FsPhoto, b: FsPhoto) => b.q - a.q || byTime(a, b);
+    const generic = photos.filter((p) => !reserved.has(p.id));
+    const scenes: SkScene[] = [];
+    let prevFresh: string | null = null;
+    const lastFreshOf = (ids: readonly string[], carry: string | null) =>
+      [...ids].reverse().find((id) => id !== carry) ?? null;
+    types.forEach((type, i) => {
+      const count = layout.counts[i];
+      const carry = layout.carried[i] && prevFresh ? prevFresh : null;
+      const need = Math.max(0, count - (carry ? 1 : 0));
+      let fresh: string[] = [];
+      if (type === "finale") fresh = [];
+      else if (type === "opening") fresh = takeFrom(photos, need, byTime);
+      else if (type === "hero") {
+        fresh = takeFrom(generic, need, byQuality);
+        if (fresh.length < need) {
+          fresh.push(...takeFrom(photos, need - fresh.length, byQuality));
+        }
+      } else if (type === "water") {
+        fresh = takeFrom(
+          photos.filter((p) => waterSet.has(p.id)),
+          need,
+          byTime,
+        );
+      } else if (type === "night") {
+        fresh = takeFrom(
+          photos.filter((p) => hourOf(p.t) >= SK_EVENING_HOUR),
+          need,
+          byTime,
+        );
+      } else {
+        fresh = takeFrom(generic, need, byTime);
+        // The generic pool ran out: take what is left.
+        if (fresh.length < need) {
+          fresh.push(...takeFrom(photos, need - fresh.length, byTime));
+        }
+      }
+      const ids = carry ? [carry, ...fresh] : fresh;
+      const first = byId.get(fresh[0] ?? ids[0] ?? "");
+      scenes.push({
+        type,
+        photo_ids: ids,
+        carry_in: carry,
+        beats: beats[i],
+        balloon: BALLOON_SCENES.has(type),
+        balloon_carry: type === "ending",
+        transition_in: null,
+        day: first?.day ?? 1,
+        hours: ids.map((id) => hourOf(byId.get(id)?.t ?? 13 * 60)),
+      });
+      prevFresh = type === "finale" ? null : lastFreshOf(fresh, null);
+      if (type === "ending") prevFresh = null;
+    });
+
+    // The finale's ring: the carried photo first, then photos no scene
+    // showed (best first), then the best shown ones.
+    const fin = scenes.find((s) => s.type === "finale");
+    if (fin) {
+      const count = layout.counts[types.indexOf("finale")];
+      const ring: string[] = fin.carry_in ? [fin.carry_in] : [];
+      const unshown = photos.filter((p) =>
+        !used.has(p.id) && !dropped.has(p.id)
+      )
+        .sort(byQuality);
+      for (const p of unshown) {
+        if (ring.length < count) ring.push(p.id);
+      }
+      const shownBest = photos.filter((p) =>
+        used.has(p.id) && !ring.includes(p.id)
+      )
+        .sort(byQuality);
+      for (const p of shownBest) {
+        if (ring.length < count) ring.push(p.id);
+      }
+      for (let k = 0; ring.length < count && photos.length; k++) {
+        ring.push(photos[k % photos.length].id);
+      }
+      fin.photo_ids = ring;
+      fin.hours = ring.map((id) => hourOf(byId.get(id)?.t ?? 13 * 60));
+    }
+    return { scenes, used };
+  };
+  let result = assign(new Set());
+  const shownFirst = new Set(result.scenes.flatMap((x) => x.photo_ids));
+  if (shownFirst.size < n) {
+    result = assign(new Set(droppable.slice(0, n - shownFirst.size)));
+  }
+  const scenes = result.scenes;
 
   // Transitions at each cut (engine: a montage is entered by a flash, water
   // by the splash ripple, else leak and flare alternate; never the same one

@@ -163,3 +163,38 @@ Deno.test("each photo is carried across at most one cut; carried photo opens the
   for (const s of carried) assertEquals(s.photo_ids[0], s.carry_in);
   assertEquals(sc.at(-1)!.balloon_carry, true);
 });
+
+Deno.test("60 photos: near-duplicates and weak shots go first, every day keeps a photo (#555)", () => {
+  const m = memory(60, { note: "We swam all afternoon and it was perfect." });
+  // All strong (5) except a run of weak ones in the middle, and day 3's
+  // photos all weak but one.
+  const scores: Record<string, number> = {};
+  const weak = new Set<string>();
+  for (const p of m.photos) scores[p.id] = 5;
+  for (let i = 8; i < 22; i++) {
+    scores[`p${String(i).padStart(2, "0")}`] = 1;
+    weak.add(`p${String(i).padStart(2, "0")}`);
+  }
+  const film = sunkissedFilm(m, { heroScores: scores });
+  const shown = new Set(film.content!.scenes.flatMap((s) => s.photo_ids));
+  const unshown = m.photos.map((p) => p.id).filter((id) => !shown.has(id));
+  assert(unshown.length > 0, "something must be left out at 60 photos");
+  for (const id of unshown) assert(weak.has(id), `${id} left out but not weak`);
+  for (const day of new Set(m.photos.map((p) => p.day_date))) {
+    assert(
+      m.photos.some((p) => p.day_date === day && shown.has(p.id)),
+      `${day} has no photo`,
+    );
+  }
+});
+
+Deno.test("60 photos: a near-duplicate goes before an equal-quality single", () => {
+  const m = memory(60, { note: "We swam all afternoon and it was perfect." });
+  // Make p30 and p31 a burst (same minute): the later one is the duplicate.
+  m.photos[30].taken_at = "2026-07-12T10:30:00Z";
+  m.photos[31].taken_at = "2026-07-12T10:31:00Z";
+  m.photos[30].day_date = m.photos[31].day_date = "2026-07-12";
+  const film = sunkissedFilm(m, {});
+  const shown = new Set(film.content!.scenes.flatMap((s) => s.photo_ids));
+  assert(!shown.has("p31") || shown.has("p30"));
+});

@@ -99,6 +99,18 @@ Deno.test("an Oman-like memory (desert, Adventure, December, lat 23) plays Sky S
   assertEquals(on.template, "sunkissed");
 });
 
+Deno.test("Oman in December by latitude: Nizwa and Salalah are tropical, Muscat (23.6) is just outside (#551)", () => {
+  const at = (lat: number) =>
+    routeFilm(
+      memory(["Adventure"], { date: "2026-12-12", lat }),
+      { firstSnow: true, sunkissed: true },
+    ).template;
+  assertEquals(at(22.9), "sunkissed"); // Nizwa
+  assertEquals(at(17), "sunkissed"); // Salalah
+  assertEquals(at(23.5), "sunkissed");
+  assertEquals(at(23.6), "sky_story"); // Muscat: December is winter there
+});
+
 Deno.test("Romantic beats snow: Golden Vows", () => {
   const route = routeFilm(
     memory(["Romantic"], { snowy: 20, date: "2026-01-10" }),
