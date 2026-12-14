@@ -51,6 +51,6 @@
   material: a synthesized plucked-string loop, pad, shaker, soft low pulse
   on every beat and a bell on each downbeat
   (`docs/design/sunkissed/tools/music.py`, run as `python music.py out.wav
-  100 32`). 100 bpm (0.6 s a beat), 4/4, 32 bars (76.8 s, longer than the
-  75 s longest film), beat 0 the first downbeat, 3 s fade out, encoded to
-  AAC 128 kbps, 44.1 kHz.
+  86 28`). 86 bpm (~0.7 s a beat, #557; was 100), 4/4, 28 bars (78.1 s,
+  longer than the 75 s longest film), beat 0 the first downbeat, 3 s fade
+  out, encoded to AAC 128 kbps, 44.1 kHz (macOS `afconvert`).

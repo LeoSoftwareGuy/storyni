@@ -1,6 +1,6 @@
-# Sunkissed placeholder bed (#551): a sunny plucked-ukulele loop at 100 bpm
-# (the film's clock, 0.6 s a beat), 32 bars = 76.8 s, longer than the 75 s
-# longest film. C - G - Am - F, plucks in 8ths, a soft pad, a shaker on the
+# Sunkissed placeholder bed (#551): a sunny plucked-ukulele loop, made at
+# 86 bpm since #557 (the film's clock, ~0.7 s a beat; `music.py out.wav 86
+# 28` = 78.1 s, longer than the 75 s longest film; it was 100 bpm, 32 bars). C - G - Am - F, plucks in 8ths, a soft pad, a shaker on the
 # off-beats and a soft low pulse on every beat (stronger on 1 and 3) so the
 # film's accents land on audible beats; a small bell on each downbeat.
 # Phase: beat 0 = time 0, every beat on the film's grid. 3 s fade at the end.
