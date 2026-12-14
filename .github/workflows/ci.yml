@@ -27,6 +27,11 @@ jobs:
       - name: Create .env (bundled as an asset; git-ignored so absent in CI)
         run: cp .env.example .env
 
+      - name: Verify generated files are up to date
+        run: |
+          dart run build_runner build --delete-conflicting-outputs
+          git diff --exit-code -- '*.g.dart'
+
       - name: Verify formatting
         run: dart format --set-exit-if-changed .
 
