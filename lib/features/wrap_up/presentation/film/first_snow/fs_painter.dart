@@ -7,6 +7,7 @@ import 'dart:ui';
 import 'first_snow_story.dart';
 import 'fs_draw.dart';
 import 'fs_images.dart';
+import 'fs_motion.dart';
 import 'fs_random.dart';
 import 'fs_scenes.dart';
 import 'fs_text.dart';
@@ -25,7 +26,27 @@ class FsFilmPainter {
     required FsImageSource images,
     required FsText text,
     this.grain = const [],
-  }) : scenes = FsScenes(FsKit(images, text));
+    this.quality = FsQuality.full,
+  }) : scenes = _scenesFor(images, text, timeline, quality);
+
+  static FsScenes _scenesFor(
+    FsImageSource images,
+    FsText text,
+    FsTimeline timeline,
+    FsQuality quality,
+  ) {
+    final kit = FsKit(images, text);
+    final gusts = FsGusts.forFilm(
+      total: timeline.total,
+      beat: timeline.beat.beat,
+    );
+    return FsScenes(kit, FsAmbient(kit, gusts, quality: quality));
+  }
+
+  /// How many particles it draws — chosen once from the device when the
+  /// film starts, never per frame (a frame is a pure function of film
+  /// time). An MP4 export uses [FsQuality.full].
+  final FsQuality quality;
 
   final FirstSnowStory story;
   final FsTimeline timeline;
@@ -79,6 +100,7 @@ class FsFilmPainter {
         i,
         t,
         timeline.beat.beat,
+        time: s.start + t,
         reduce: reduce,
       ),
     );

@@ -5,6 +5,14 @@ If an issue, spec or design disagrees with a line here, **this file wins**: ask 
 
 ## 2026-12
 
+- 2026-12-14 · films · First Snow, films of up to 20 photos: the limit stays 55.5 s, but may run to 57.6 s (+2.1 s) when that is the only way every photo scene type plays once (Lapland: the v2 3-photo strip is 8 b). Used only when it removes every repeated type; the 75 s rule is untouched (#544).
+- 2026-12-14 · process · Locally run only `dart format` and `flutter analyze` (plus the specific test files of the code you changed); never the full suite or golden tests. CI runs the full `flutter test` and Deno tests; check the PR's CI after pushing and fix red before reporting done (#544).
+- 2026-12-14 · films · First Snow film strip step is 0.5 b per photo from 5 photos, 0.75 b for 3–4 (the design said 0.75 b up to 8); length 2 + (n + 5) · step. The coverage rule and the random-memory tests are not relaxed (#544).
+- 2026-12-14 · films · The dark band under the opening's dates stays (the design review's contrast fix), though the v2 design draws them without it (#544).
+- 2026-12-14 · films · The particle tier is picked in PR B after measuring frame times (#544).
+- 2026-12-14 · films · First Snow v2 motion (#544) ships in two PRs: A = ambient layer, camera, per-scene motion, the two plate/label bug fixes and the server's strip length; B = balloon flights (behind a single switch), themed transitions, Reduce Motion fallbacks and the performance check (60 fps on a mid-range phone during gusts and transitions).
+- 2026-12-14 · films · The particle tier of a film (full or light) is chosen once when it starts, from the device; never adapted per frame, so a frame stays a pure function of film time. MP4 export always uses full quality (#544).
+- 2026-12-14 · films · The film strip's length is 2 + (n + 5) · step beats (step 0.5 b from 5 photos, 0.75 b for 3–4); the server's cut and the app's fit use the same formula (#544).
 - 2026-12-11 · monetization · Free plan keeps 40 photos per memory; Pro unlimited; revisit with real user data (#543).
 - 2026-12-11 · process · The repo is the single source of truth for chat, Claude Design and Claude Code; every behaviour-changing PR updates `docs/` and this file.
 - 2026-12-11 · expenses · Add expense v2: only price, name (optional), category and day, plus a small memory switcher in the header. No suggestions, no running total in the header (the total shows in the save toast), no coin flight. Fits a 375×667 screen without scrolling (#516).

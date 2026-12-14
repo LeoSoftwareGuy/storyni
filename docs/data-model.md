@@ -660,7 +660,7 @@ Post-MVP: `video_path`, `video_status`.
   reveals, coverage, trims; places from `placesOf` — 2+ = footprints),
   `fs_slots.ts` lists candidates (`note`, `sK.line`, `chN.title`),
   `fs_film.ts` tries each grouping, long and short, scores them and
-  stretches a short film; `first_snow.json` holds bpm 92, 75 s, 55.5 s
+  stretches a short film; `first_snow.json` holds bpm 92, 75 s, 55.5 s (+ `varietyRescueSeconds` 2.1)
   up to 20 photos, ×1.35. `content.first_snow` = `{fs_version: 1,
   source, bpm, title, first_name, language, start_date, end_date,
   variant: footprints|snowfall, multi_day, counts, chapters [{first_day,

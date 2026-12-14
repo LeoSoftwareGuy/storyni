@@ -70,7 +70,8 @@ class FsTimeline {
 }
 
 /// Holds a First Snow film to its limit on the player's clock (#508, spec
-/// §6.8): 55.5 s for up to 20 film photos, else 75 s
+/// §6.8): 55.5 s for up to 20 film photos (57.6 s when the server used its
+/// variety rescue, #544, so the ceiling here), else 75 s
 /// (`supabase/functions/generate_wrap_up/first_snow.json`). The server
 /// fits the film at its tempo; this re-fits it only when the clock is
 /// slower than the one it was cut for. Over the limit, in turn: a line
@@ -80,7 +81,7 @@ class FsTimeline {
 /// time (not-done ones first, the latest first).
 abstract final class FsFit {
   static const double maxSeconds = 75;
-  static const double shortFilmSeconds = 55.5;
+  static const double shortFilmSeconds = 57.6;
   static const int shortFilmPhotos = 20;
 
   /// The longest the film may run for [photos] film photos.
@@ -102,7 +103,9 @@ abstract final class FsFit {
     WrapUpFsSceneType.pair => 7,
     WrapUpFsSceneType.scattered => 3.0 + s.photos.length,
     WrapUpFsSceneType.icicle => 2.5 + 1.25 * s.photos.length,
-    WrapUpFsSceneType.strip => 1 + 3.5 * (s.photos.length / 5).ceil(),
+    // v2 (#544): 2 + (n + 5) · step, step 0.5 b from 5 photos, else 0.75 b.
+    WrapUpFsSceneType.strip =>
+      2 + (s.photos.length + 5) * (s.photos.length >= 5 ? 0.5 : 0.75),
     WrapUpFsSceneType.window => 2.5 + 1.25 * s.photos.length,
     WrapUpFsSceneType.warm => 3 + 1.4 * s.photos.length,
     WrapUpFsSceneType.note => 7,

@@ -730,7 +730,7 @@ set. Mockup copy showing other numbers is adjusted at implementation.
   70 % (montage strips take the rest, each in its own chapter: a day
   transition always opens its chapter, and no scene shows another
   chapter's photos). **Timing:** 92 bpm, at most
-  55.5 s up to 20 photos, else 75 s; past it lines give way, then photos
+  55.5 s up to 20 photos (up to 57.6 s when that is what lets every photo scene type play once, #544), else 75 s; past it lines give way, then photos
   down to the coverage rule; when no cut fits even so, the last resort
   shortens the plan a quest at a time (not-done ones first, the latest
   first, then done ones) and drops it only when one quest still doesn't
@@ -763,6 +763,33 @@ set. Mockup copy showing other numbers is adjusted at implementation.
   fails. The Plan inspector previews the spec's examples and shows a
   First Snow card (footprints or snowfall and why, reveals, photos in
   scenes, trims, the cuts tried, the last resort, rule checks).
+- **First Snow v2 motion — layers, camera, per-scene motion (#544, part
+  A; the balloon flights, themed transitions and the performance pass are
+  part B; design `docs/design/first-snow/v2/`, the v1 folder is marked
+  SUPERSEDED):** motion only — scenes, words, rules and the 75 s limit are
+  unchanged. Every scene has a camera (`FsCamera`: start → end over the
+  scene, a 0.8 % bump on every bar, held inside the plate's edge) and
+  every plate, free photo and snow layer moves with its own factor. An
+  always-on **ambient layer** (`FsAmbient`): snow in three depths with
+  parallax (slate-blue shadow + white core on bright plates, white on dark
+  ones), gusts on about 30 % of bars (closed-form wind, so every frame is
+  still a pure function of film time), a light sweep every 8 beats, beat
+  glints and breath blooms on glass. Per scene: the glass balloon rises
+  into the opening, footsteps stamp in on the half beats with a powder
+  puff, words pop in, the hero's reveal is shorter (cracks b1, shatter
+  b1.5–2.1), prints slide in across the snow and land with a puff and a
+  groove (pair, frozen, scattered), icicle prints drop onto their pegs
+  and swing, the film strip advances one frame per step, a finger wipes
+  each window patch, the note page's line is written in 2 s, warm prints
+  fall like snowflakes, the finale's arms spiral in two per beat and the
+  ending is pressed word by word. **The film strip is longer:**
+  2 + (n + 5) · step beats (step 0.5 b from 5 photos, 0.75 b for 3–4);
+  the edge function's cut uses the same length (`fs_skeleton.ts`).
+  The label strip under a frozen print is never empty (no label, no
+  strip; text 30 → 20 px). **Reduce Motion** keeps every scene's v1
+  version. **Particle tier:** chosen once when a film starts, from the
+  device (`FsQuality`), never per frame; an MP4 export always uses full
+  quality.
 - **First Snow after Lapland (#512, the first real memory: 17 photos,
   4 days):** the note page writes the strongest line **in full** — a
   whole sentence of a note, or the whole note, up to 3 lines (about 96

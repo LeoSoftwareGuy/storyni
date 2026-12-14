@@ -65,6 +65,10 @@ export const FS_MAX_STRETCH: number = config.maxStretch;
 // The fit stops this far under the limit (engine.js: maxSec − 0.6).
 const FIT_MARGIN = 0.6;
 
+// A short film may run this much past its limit when that lets every photo
+// scene type play once (#544).
+export const FS_VARIETY_RESCUE_SECONDS: number = config.varietyRescueSeconds;
+
 // The film's limit for [photos] film photos (spec §6.8).
 export function fsLimitSeconds(photos: number): number {
   return photos <= FS_SHORT_FILM_PHOTOS
@@ -264,7 +268,7 @@ export function firstSnowFilm(
   const beat = 60 / bpm;
   const base = buildFsBase(tripData, { heroScores: options.heroScores });
   const N = base.photos.length;
-  const maxSec = fsLimitSeconds(N);
+  let maxSec = fsLimitSeconds(N);
   const appLanguage = options.language ?? "en";
   const language = fsLanguage(tripData, appLanguage);
   const resolveOptions = (cut: FsCut | null) => ({
@@ -408,6 +412,31 @@ export function firstSnowFilm(
       plan_dropped: false,
       photos_below_coverage: 0,
     };
+    // First the cheapest cut: two strips of one chapter become one (no photo
+    // is lost; the second strip's lead-in and tail beats go). A strip that
+    // carries a line is kept as the first; neighbours never end up as the
+    // same type twice in a row.
+    while (hard && total() > maxSec - FIT_MARGIN) {
+      const strips = scenes.filter((s) => s.type === "strip");
+      let pair: [WorkScene, WorkScene] | null = null;
+      for (let i = 0; i < strips.length && !pair; i++) {
+        for (let j = i + 1; j < strips.length; j++) {
+          const a = strips[i], b = strips[j];
+          if (a.chapter !== b.chapter) continue;
+          if (a.photos.length + b.photos.length > FS_CAP.strip[1]) continue;
+          if (a.line && b.line) continue;
+          pair = [a, b];
+          break;
+        }
+      }
+      if (!pair) break;
+      const [a, b] = pair;
+      a.photos = [...a.photos, ...b.photos].sort((x, y) => x.t - y.t);
+      a.line = a.line ?? b.line;
+      a.slot = a.line === b.line && b.line ? b.slot : a.slot;
+      scenes.splice(scenes.indexOf(b), 1);
+      trims.push("two film strips of one chapter became one for length");
+    }
     const list = scenes.find((s) => s.type === "list");
     if (hard && list) {
       const order = [
@@ -464,15 +493,57 @@ export function firstSnowFilm(
       kept,
     };
   };
-  const runs: Run[] = [];
-  for (const group of fsGroupings(base.dayKeys.length)) {
-    for (const short of [false, true]) runs.push(runFor(group, short));
+  let runs: Run[] = [];
+  const tryAll = () => {
+    runs = [];
+    for (const group of fsGroupings(base.dayKeys.length)) {
+      for (const short of [false, true]) runs.push(runFor(group, short));
+    }
+    // The best; the first tried on a tie (engine.js sorts stably).
+    return runs.reduce((a, b) => (b.score > a.score ? b : a));
+  };
+  let best = tryAll();
+  // Variety rescue (#544): a short film that fits but repeats a photo scene
+  // type may run up to FS_VARIETY_RESCUE_SECONDS longer when that is what
+  // lets every type play once (the v2 strip is longer). The longer limit is
+  // used only when it removes every repeat.
+  const repeats = (r: Run) => {
+    const types = r.scenes.filter((s) => FS_CAP[s.type] && s.type !== "note")
+      .map((s) => s.type);
+    return types.length - new Set(types).size;
+  };
+  if (
+    N <= FS_SHORT_FILM_PHOTOS && best.dur <= maxSec && repeats(best) > 0
+  ) {
+    const baseLimit = maxSec;
+    const keep = { best, runs };
+    maxSec = baseLimit + FS_VARIETY_RESCUE_SECONDS;
+    const wider = tryAll();
+    if (wider.dur <= maxSec && repeats(wider) === 0) {
+      best = wider;
+      best.trims.push(
+        `the limit is ${maxSec} s so that every scene type plays once`,
+      );
+    } else {
+      maxSec = baseLimit;
+      best = keep.best;
+      runs = keep.runs;
+    }
   }
-  // The best; the first tried on a tie (engine.js sorts stably).
-  let best = runs.reduce((a, b) => (b.score > a.score ? b : a));
   // No cut fits: 75 s is a hard limit, so the best one gives up the plan,
   // then photos below coverage.
-  if (best.dur > maxSec) best = runFor(best.group, best.short, true);
+  if (best.dur > maxSec) {
+    // Every cut gives up the least it can; the one that loses the fewest
+    // photos below coverage, then the least plan, wins (the score breaks ties).
+    const loss = (r: Run) =>
+      (r.fallback?.photos_below_coverage ?? 0) * 1000 +
+      (r.fallback?.plan_dropped ? 100 : 0) +
+      (r.fallback?.quests_removed ?? 0);
+    const hards = runs.map((r) => runFor(r.group, r.short, true));
+    best = hards.reduce((a, b) =>
+      loss(b) < loss(a) || (loss(b) === loss(a) && b.score > a.score) ? b : a
+    );
+  }
 
   // 4. Short films stretch toward their floor.
   const floor = fsFloorSeconds(N);

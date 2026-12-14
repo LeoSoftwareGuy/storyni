@@ -106,13 +106,13 @@ class FsImages implements FsImageSource {
   static Set<FsPlate> platesFor(FirstSnowStory story) => {
     for (final s in story.scenes)
       ...switch (s.type) {
-        WrapUpFsSceneType.opening => [FsPlate.p04],
+        WrapUpFsSceneType.opening => [FsPlate.p04, FsPlate.p04Clean],
         WrapUpFsSceneType.list => [FsPlate.p09Frost],
-        WrapUpFsSceneType.snowday => [FsPlate.p05Trail],
+        WrapUpFsSceneType.snowday => [FsPlate.p05Trail, FsPlate.p05Clean],
         WrapUpFsSceneType.footprints => [FsPlate.p05Trail, FsPlate.p05Clean],
         WrapUpFsSceneType.hero => [FsPlate.p02],
         WrapUpFsSceneType.frozen => [FsPlate.p03Single],
-        WrapUpFsSceneType.pair => [FsPlate.p03Pair],
+        WrapUpFsSceneType.pair => [FsPlate.p03Pair, FsPlate.p03Single],
         // Scattered prints lie on drawn snow (`snowSurface`).
         WrapUpFsSceneType.scattered => const <FsPlate>[],
         WrapUpFsSceneType.icicle => [
@@ -121,6 +121,7 @@ class FsImages implements FsImageSource {
             4 => FsPlate.p08x4,
             _ => FsPlate.p08x3,
           },
+          FsPlate.p08Bare,
         ],
         WrapUpFsSceneType.strip => [FsPlate.p01],
         WrapUpFsSceneType.window => [FsPlate.p09, FsPlate.p09Frost],
@@ -128,7 +129,7 @@ class FsImages implements FsImageSource {
         WrapUpFsSceneType.warm => [FsPlate.p10],
         WrapUpFsSceneType.finale => [FsPlate.p06],
         // The ending presses its words on the snow without the trail.
-        WrapUpFsSceneType.ending => [FsPlate.p05Clean],
+        WrapUpFsSceneType.ending => [FsPlate.p05Clean, FsPlate.p05Trail],
       },
   };
 

@@ -8,6 +8,7 @@ import '../film_music.dart';
 import '../sky_story/guarded_painter.dart';
 import 'first_snow_story.dart';
 import 'fs_images.dart';
+import 'fs_motion.dart';
 import 'fs_painter.dart';
 import 'fs_text.dart';
 import 'fs_timeline.dart';
@@ -26,6 +27,7 @@ class FirstSnowCanvas extends StatefulWidget {
     required this.story,
     required this.photo,
     this.reduced = false,
+    this.quality = FsQuality.full,
     this.beat,
     this.music,
     this.muted = false,
@@ -42,6 +44,10 @@ class FirstSnowCanvas extends StatefulWidget {
   /// Spec §9: no push-ins, pans, turning or drift; ice only fades; snow at
   /// half speed. Follows the phone's reduce motion.
   final bool reduced;
+
+  /// How many particles it draws, decided once by the caller when the film
+  /// starts (never per frame; an MP4 export uses [FsQuality.full]).
+  final FsQuality quality;
 
   /// The film's clock: the story's tempo (92 bpm) unless given.
   final FsBeat? beat;
@@ -129,6 +135,7 @@ class _FirstSnowCanvasState extends State<FirstSnowCanvas>
             images: images,
             text: _text,
             grain: _grain,
+            quality: widget.quality,
           );
         });
         _play();

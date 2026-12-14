@@ -43,14 +43,15 @@ Leo works with three Claude tools: **Claude (chat)** for product decisions, issu
    - the phone test steps.
 7. **Line endings:** this repo is edited on both Windows and macOS. Commit LF (see `.gitattributes`); never commit CRLF-only changes.
 
-## Before opening a PR, run and pass:
- 
+## Before opening a PR, run locally:
+
 ```bash
 dart format --set-exit-if-changed .
 flutter analyze
-flutter test
 ```
- 
+
+**Never run the full test suite locally, and never golden tests.** While iterating you may run the specific test file(s) for the code you changed. CI (`ci.yml`) runs the full `flutter test` and the Deno tests on every PR: after pushing, check the PR's CI and fix anything red before reporting done.
+
 ## Detailed guides (read the relevant one before starting a task)
 - Product decisions (read before planning; wins over issues, specs and designs): @docs/decisions.md
 - Backlog with milestones and issues: @docs/issue-backlog.md

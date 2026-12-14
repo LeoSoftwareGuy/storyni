@@ -91,12 +91,14 @@ enum FsPlate {
   p03Pair('p03_pair'),
   p03Single('p03_single'),
   p04,
+  p04Clean('p04_clean'),
   p05Clean('p05_clean'),
   p05Trail('p05_trail'),
   p06,
   p08x3('p08_3'),
   p08x4('p08_4'),
   p08x5('p08_5'),
+  p08Bare('p08_bare'),
   p09,
   p09Frost('p09_frost'),
   p10;
@@ -113,7 +115,13 @@ enum FsTexture {
   dot('dot_sprite'),
   flake('flake_sprite'),
   frostBorder('frost_border'),
-  frostFull('frost_full');
+  frostFull('frost_full'),
+  // v2 motion (#544): tone-aware snow, gust streaks, breath.
+  flakeDot('v2_flake_dot'),
+  flakeShade('v2_flake_shade'),
+  gustStreak('v2_gust_streak'),
+  gustStreakShade('v2_gust_streak_shade'),
+  breathFog('v2_breath_fog');
 
   const FsTexture(this._file);
 
