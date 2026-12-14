@@ -157,7 +157,8 @@ class SkWaterScene extends SkSceneDef {
           scale: skLerp(1.2, 1, a),
           alpha: skSat(a * 2),
           shadow: 18,
-          caption: photo.caption,
+          // Carried in (#557): the place its flight wrote.
+          caption: photo.id == c.spec.carryIn ? photo.place : photo.caption,
           capP: skSeg(u, t0 + 0.6, t0 + 1.4),
         ),
       );
@@ -166,6 +167,8 @@ class SkWaterScene extends SkSceneDef {
     canvas.clipRect(const ui.Rect.fromLTWH(0, _h * 0.2, _w, _h));
     _caustics(c, t + 3, 0.14, 0);
     canvas.restore();
+    // Above the prints, on open water the camera rises to.
+    c.noteLine(_w * 0.5, _h * 0.2, from: d * 0.25);
     canvas.restore();
   }
 }

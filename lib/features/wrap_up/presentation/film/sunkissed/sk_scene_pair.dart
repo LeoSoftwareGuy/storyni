@@ -122,7 +122,7 @@ class SkPairScene extends SkSceneDef {
             _w * 0.36,
             0.2 + (1 - a) * 0.3,
             style: SkPrintStyle(
-              caption: photo.caption,
+              caption: carried ? photo.place : photo.caption,
               capP: carried ? 1 : skSeg(u, t0 + 0.8, t0 + 1.6),
               scale: 1 + 0.012 * math.sin(u * 1.4),
             ),
@@ -172,6 +172,8 @@ class SkPairScene extends SkSceneDef {
       ui.Paint()..color = const ui.Color.fromRGBO(255, 255, 255, 0.85 * 0.6),
     );
     canvas.restore();
+    // Under the windows and the third print, on the table.
+    c.noteLine(_w * 0.5, _h * 0.83, from: d * 0.3);
     canvas.restore();
   }
 }

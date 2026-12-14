@@ -32,6 +32,16 @@ WrapUpSunkissed? parseWrapUpSunkissed(Map<String, dynamic> content) {
       final num s when s > 0 => s.toDouble(),
       _ => null,
     },
+    checks: [
+      for (final c in _list(sk['checks']))
+        if (c is Map && _string(c['rule']) != null)
+          '${c['ok'] == true ? '✓' : '✗'} ${_string(c['rule'])}'
+              '${_string(c['note']) == null ? '' : ' · ${_string(c['note'])}'}',
+    ],
+    features: {
+      for (final MapEntry(:key, :value) in _map(sk['features']).entries)
+        if (key is String && value is String) key: value,
+    },
   );
 }
 
@@ -67,6 +77,8 @@ WrapUpSkScene? _scene(dynamic json) {
     balloonCarry: json['balloon_carry'] == true,
     transition: _string(json['transition_in']),
     day: day is num && day >= 1 ? day.toInt() : 1,
+    note: _string(_map(json['note'])['text']),
+    line: _string(_map(json['line'])['text']),
   );
 }
 

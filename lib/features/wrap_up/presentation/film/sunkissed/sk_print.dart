@@ -287,6 +287,9 @@ abstract final class SkPrint {
           math.max(11, d.w * 0.12),
           style.capP,
           color: SkColors.inkSoft,
+          // It travels with its print, inside the print's width.
+          safe: false,
+          maxWidth: d.w * 0.94,
         );
       } else if (style.kind == SkPrintKind.postcard) {
         final size = math.max(11.0, d.w * 0.1);
@@ -311,6 +314,8 @@ abstract final class SkPrint {
           size,
           style.capP,
           align: ui.TextAlign.left,
+          safe: false,
+          maxWidth: d.w - d.wx - 20,
         );
       }
     }

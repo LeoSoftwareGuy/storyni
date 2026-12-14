@@ -154,11 +154,14 @@ class SkRackScene extends SkSceneDef {
     const ch = 0.088 * _h;
     for (var r = 0; r < 8; r++) {
       final y = rowY(r) * _h;
+      final k = rows.indexOf(r);
+      // A card carried in (#557) is settled in its slot from the cut on:
+      // shown before the spin reaches it, and never squashed by it.
+      final carried = k >= 0 && k < n && c.spec.photos[k].id == c.spec.carryIn;
       canvas.save();
       canvas.translate(colX[0] * _w + cw / 2, y + ch / 2);
-      canvas.scale(math.max(0.04, squash), 1);
-      final k = rows.indexOf(r);
-      if (k >= 0 && k < n && k < showN) {
+      if (!carried) canvas.scale(math.max(0.04, squash), 1);
+      if (k >= 0 && k < n && (k < showN || carried)) {
         final photo = c.spec.photos[k];
         final pulled = skSeg(
           u,
@@ -237,5 +240,6 @@ class SkRackScene extends SkSceneDef {
         ),
       );
     }
+    c.noteLine(_w * 0.5, _h * 0.9, from: pullStart);
   }
 }

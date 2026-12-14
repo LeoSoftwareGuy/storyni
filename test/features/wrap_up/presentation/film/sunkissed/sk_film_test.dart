@@ -131,17 +131,20 @@ double _mean(Uint8List px) {
 
 void main() {
   group('montage', () {
-    test('shots: first at 0.06 D, a gap of min(1.4 beats, 0.82 D / n)', () {
-      final spec = _scene(SkSceneType.montage, 0, 12, skTestPhotos(8));
-      final ts = SkMontageScene.shots(spec);
-      expect(ts.first, closeTo(spec.dur * 0.06, 1e-9));
-      expect(ts[1] - ts[0], closeTo(spec.dur * 0.82 / 8, 1e-9));
-      final few = _scene(SkSceneType.montage, 0, 12, skTestPhotos(5));
-      expect(
-        SkMontageScene.shots(few)[1] - SkMontageScene.shots(few)[0],
-        closeTo(SkFrame.beat * 1.4, 1e-9),
-      );
-    });
+    test(
+      'shots: first at 0.3 s (#557), a gap of min(1.4 beats, 0.82 D / n)',
+      () {
+        final spec = _scene(SkSceneType.montage, 0, 12, skTestPhotos(8));
+        final ts = SkMontageScene.shots(spec);
+        expect(ts.first, closeTo(0.3, 1e-9));
+        expect(ts[1] - ts[0], closeTo(spec.dur * 0.82 / 8, 1e-9));
+        final few = _scene(SkSceneType.montage, 0, 12, skTestPhotos(5));
+        expect(
+          SkMontageScene.shots(few)[1] - SkMontageScene.shots(few)[0],
+          closeTo(SkFrame.beat * 1.4, 1e-9),
+        );
+      },
+    );
 
     test('the camera shakes after a shot and is still before the first', () {
       final spec = _scene(SkSceneType.montage, 0, 12, skTestPhotos(6));

@@ -145,6 +145,7 @@ class SkHeroScene extends SkSceneDef {
         SkEase.sine(skSeg(u, d * 0.45, d * 0.45 + 1.2)),
       );
     }
+    c.noteLine(_w * 0.5, _h * 0.755, from: d * 0.3);
     canvas.restore();
   }
 }

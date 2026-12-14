@@ -1,6 +1,7 @@
 import 'dart:io';
-import 'dart:typed_data';
 import 'dart:ui' as ui;
+
+import 'package:flutter/services.dart';
 
 import 'package:traviato/features/wrap_up/presentation/film/sunkissed/sk_images.dart';
 import 'package:traviato/features/wrap_up/presentation/film/sunkissed/sk_layers.dart';
@@ -151,4 +152,18 @@ ui.Image skFrame(
   final image = pic.toImageSync(width.round(), (SkFrame.height * k).round());
   pic.dispose();
   return image;
+}
+
+/// Loads Sunkissed's bundled Caveat (FNHand / FNHandBold), so text in tests
+/// measures as on a phone. Call in `setUpAll`.
+Future<void> loadSkFonts() async {
+  for (final (family, asset) in [
+    ('FNHand', 'assets/fonts/FieldHand-Caveat-500.ttf'),
+    ('FNHandBold', 'assets/fonts/FieldHand-Caveat-700.ttf'),
+  ]) {
+    final bytes = File(asset).readAsBytesSync();
+    await (FontLoader(
+      family,
+    )..addFont(Future.value(ByteData.sublistView(bytes)))).load();
+  }
 }

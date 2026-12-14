@@ -26,18 +26,38 @@ abstract final class SkQualityProbe {
   static const _warmUp = 4;
 
   static bool? _decidedLight;
+  static double? _decidedMs;
 
   /// For tests: forget the decision.
   @visibleForTesting
-  static void reset() => _decidedLight = null;
+  static void reset() {
+    _decidedLight = null;
+    _decidedMs = null;
+  }
+
+  /// The tier this device plays, for the Plan inspector (#557): "light"
+  /// or "full" with the median it was picked from, else why there's none.
+  static String get tierLabel {
+    final light = _decidedLight;
+    if (light == null) {
+      return 'not measured yet (picked when a Sunkissed film starts)';
+    }
+    final ms = _decidedMs;
+    final tier = light ? 'light' : 'full';
+    return ms == null
+        ? '$tier (debug build: always full)'
+        : '$tier (median frame ${ms.toStringAsFixed(2)} ms, light above '
+              '${lightAboveMs.toStringAsFixed(0)} ms)';
+  }
 
   /// Whether the device plays the light tier. Debug builds (JIT) can't be
   /// measured and always play the full tier.
   static bool pickLight(SkPlan plan, SkImageSource images) {
     final hit = _decidedLight;
     if (hit != null) return hit;
-    if (!kReleaseMode && !kProfileMode) return false;
+    if (!kReleaseMode && !kProfileMode) return _decidedLight = false;
     final ms = medianRecordMs(plan, images);
+    _decidedMs = ms;
     final light = ms > lightAboveMs;
     developer.log(
       'median frame record ${ms.toStringAsFixed(2)} ms → '
