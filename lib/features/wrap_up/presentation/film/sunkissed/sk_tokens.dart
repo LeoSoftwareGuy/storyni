@@ -11,11 +11,12 @@ abstract final class SkFrame {
   static const double height = 960;
   static const Rect rect = Rect.fromLTWH(0, 0, width, height);
 
-  /// One beat, in seconds (100 bpm).
-  static const double beat = 0.6;
+  /// One beat, in seconds (86 bpm, ~0.7 s: #557 slowed the film ~15 %
+  /// from 100 bpm after the Oman phone test).
+  static const double beat = 60 / 86;
 
-  /// A transition's window, centred on the cut.
-  static const double transition = 1.0;
+  /// A transition's window, centred on the cut (#557: 1.2 s, was 1.0).
+  static const double transition = 1.2;
 }
 
 /// The engine's palette `C`.

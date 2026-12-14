@@ -40,6 +40,35 @@ void main() {
     }
   });
 
+  group('a film slower than its track (#557)', () {
+    test(
+      'plays the track at film bpm / track bpm, on the film clock',
+      () async {
+        final player = FakeFilmMusicPlayer();
+        final music = FilmMusic(player, filmLength: 60, speed: 86 / 92);
+        await music.ready;
+        expect(player.speeds, [86 / 92]);
+        // Film time t is track time t · speed.
+        music.sync(10, running: true);
+        expect(player.seeks.single, closeTo(10 * 86 / 92, 1e-6));
+        // In step: the track at 20 · speed is the film at 20 s.
+        player.positionS = 20 * 86 / 92;
+        music.sync(20, running: true);
+        expect(player.seeks, hasLength(1));
+        // 0.3 s of film behind: pulled back to the film's place.
+        player.positionS = 29.7 * 86 / 92;
+        music.sync(30, running: true);
+        expect(player.seeks.last, closeTo(30 * 86 / 92, 1e-6));
+      },
+    );
+
+    test('at the track tempo it never sets a speed', () async {
+      final player = FakeFilmMusicPlayer();
+      await FilmMusic(player, filmLength: 60).ready;
+      expect(player.speeds, isEmpty);
+    });
+  });
+
   group('on the film clock', () {
     late FakeFilmMusicPlayer player;
     late FilmMusic music;

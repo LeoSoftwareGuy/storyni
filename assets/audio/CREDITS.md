@@ -44,13 +44,15 @@
   box, pad and bells (`docs/design/first-snow/tools/music.py`, run as
   `python music.py out.wav 92 30`). 92 bpm, 4/4, 30 bars (78.26 s,
   longer than the 75 s longest film), beat 0 the first downbeat, 3 s fade
-  out, encoded to AAC 128 kbps, 44.1 kHz.
+  out, encoded to AAC 128 kbps, 44.1 kHz. Since #557 a film plays at
+  86–92 bpm and the track at film bpm / 92 with its pitch kept (down to
+  ~7 % slower, 83.7 s at 86 bpm); its replacement must tolerate that.
 - `sunkissed_plucked_bed.m4a` — the Sunkissed film's music (#551), a
   PLACEHOLDER until a licensed warm-weather track replaces it before
   release (a launch blocker). Made for this project, no third-party
   material: a synthesized plucked-string loop, pad, shaker, soft low pulse
   on every beat and a bell on each downbeat
   (`docs/design/sunkissed/tools/music.py`, run as `python music.py out.wav
-  100 32`). 100 bpm (0.6 s a beat), 4/4, 32 bars (76.8 s, longer than the
-  75 s longest film), beat 0 the first downbeat, 3 s fade out, encoded to
-  AAC 128 kbps, 44.1 kHz.
+  86 28`). 86 bpm (~0.7 s a beat, #557; was 100), 4/4, 28 bars (78.1 s,
+  longer than the 75 s longest film), beat 0 the first downbeat, 3 s fade
+  out, encoded to AAC 128 kbps, 44.1 kHz (macOS `afconvert`).

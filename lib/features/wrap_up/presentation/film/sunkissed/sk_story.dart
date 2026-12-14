@@ -41,7 +41,8 @@ enum SkSceneType {
   bool get isReveal => this == hero || this == pair || this == montage;
 }
 
-/// The four scene-to-scene transitions (spec §3, 1.0 s centred on the cut).
+/// The four scene-to-scene transitions (spec §3, 1.2 s centred on the cut
+/// since #557).
 enum SkTransitionKind {
   /// Light-leak burn: B fades in under three screen-blended radial burns.
   leak,
@@ -111,6 +112,7 @@ class SkSceneSpec extends Equatable {
     this.day = 1,
     this.questItems = const [],
     this.note = '',
+    this.line,
     this.carryIn,
     this.balloon = false,
     this.balloonCarry = false,
@@ -132,6 +134,9 @@ class SkSceneSpec extends Equatable {
 
   /// The note page's text.
   final String note;
+
+  /// A photo scene's handwritten line of a note (#557), else null.
+  final String? line;
 
   /// A photo carried in from the scene before (it is already settled).
   final String? carryIn;
@@ -159,6 +164,7 @@ class SkSceneSpec extends Equatable {
     day: day,
     questItems: questItems,
     note: note,
+    line: line,
     carryIn: carryIn,
     balloon: balloon,
     balloonCarry: balloonCarry,
@@ -178,6 +184,7 @@ class SkSceneSpec extends Equatable {
     day,
     questItems,
     note,
+    line,
     carryIn,
     balloon,
     balloonCarry,

@@ -15,6 +15,8 @@ class WrapUpSunkissed extends Equatable {
     this.note,
     this.photos = const {},
     this.seconds,
+    this.checks = const [],
+    this.features = const {},
   });
 
   /// The tempo the beats were counted at (100).
@@ -40,6 +42,13 @@ class WrapUpSunkissed extends Equatable {
   final Map<String, WrapUpSkPhoto> photos;
   final double? seconds;
 
+  /// The cut's rule checks, `✓ rule · note` / `✗ rule · note` (#557, for
+  /// the Plan inspector; empty in content before #557).
+  final List<String> checks;
+
+  /// Why each feature scene (water, night, note, route) is in or out.
+  final Map<String, String> features;
+
   @override
   List<Object?> get props => [
     bpm,
@@ -51,6 +60,8 @@ class WrapUpSunkissed extends Equatable {
     note,
     photos,
     seconds,
+    checks,
+    features,
   ];
 }
 
@@ -64,6 +75,8 @@ class WrapUpSkScene extends Equatable {
     this.balloonCarry = false,
     this.transition,
     this.day = 1,
+    this.note,
+    this.line,
   });
 
   /// The server's scene type (`opening`, `quest`, `day`, `route`, `hero`,
@@ -84,6 +97,13 @@ class WrapUpSkScene extends Equatable {
   final String? transition;
   final int day;
 
+  /// A note page's own line (#557), else null (the film's [note] plays).
+  final String? note;
+
+  /// A photo scene's handwritten line of a note of its photos' days
+  /// (#557), else null.
+  final String? line;
+
   @override
   List<Object?> get props => [
     type,
@@ -94,6 +114,8 @@ class WrapUpSkScene extends Equatable {
     balloonCarry,
     transition,
     day,
+    note,
+    line,
   ];
 }
 

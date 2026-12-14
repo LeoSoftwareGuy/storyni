@@ -243,7 +243,14 @@ class SkDayScene extends SkSceneDef {
     }
     c.balloon(SkBalloonScene.day);
 
-    final place = c.spec.photos.isEmpty ? null : c.spec.photos.first.caption;
+    // Its place: the first photo that wasn't carried in (#557, a short
+    // label, never the caption the scene before just showed).
+    final fresh = c.spec.photos.where((x) => x.id != c.spec.carryIn);
+    final place = fresh.isNotEmpty
+        ? skPlaceLabel(fresh.first)
+        : c.spec.photos.isEmpty
+        ? null
+        : skPlaceLabel(c.spec.photos.first, carried: true);
     SkText.hand(
       canvas,
       place == null ? 'Day ${c.spec.day}' : 'Day ${c.spec.day} · $place',
@@ -254,17 +261,25 @@ class SkDayScene extends SkSceneDef {
       shadow: const ui.Color.fromRGBO(255, 240, 220, 0.9),
     );
 
-    // Prints rise on warm air.
+    // Prints rise on warm air. A print carried in (#557) arrives settled:
+    // no rise, drawn from the moment its flight lands (the end of the
+    // transition window) at the pose it landed on, its drift easing in
+    // over a second so nothing jumps; its caption is the place the flight
+    // wrote, never the scene before's caption again.
     final n = c.spec.photos.length;
     for (var k = 0; k < n; k++) {
       final photo = c.spec.photos[k];
       if (c.hide == photo.id) continue;
+      final carried = photo.id == c.spec.carryIn;
       final q = pos(n, k);
       final t0 = d * 0.18 + k * 0.45;
-      final a = SkEase.out(skSeg(u, t0, t0 + 1.9));
+      final a = carried ? 1.0 : SkEase.out(skSeg(u, t0, t0 + 1.9));
       if (a <= 0) continue;
-      final x = q.$1 * _w + math.sin(u * 0.8 + k) * 4;
-      final y = skLerp(_h * 1.08, q.$2 * _h, a) + math.sin(u * 1.1 + k * 2) * 4;
+      final drift = carried ? skCarryDrift(u) : 1.0;
+      final x = q.$1 * _w + math.sin(u * 0.8 + k) * 4 * drift;
+      final y =
+          skLerp(_h * 1.08, q.$2 * _h, a) +
+          math.sin(u * 1.1 + k * 2) * 4 * drift;
       SkPrint.draw(
         canvas,
         c.print(photo),
@@ -273,14 +288,15 @@ class SkDayScene extends SkSceneDef {
         printWidth(n),
         _rot[k.clamp(0, 2)] +
             (1 - a) * 0.4 * (k.isOdd ? 1 : -1) +
-            math.sin(u * 0.9 + k) * 0.015,
+            math.sin(u * 0.9 + k) * 0.015 * drift,
         style: SkPrintStyle(
-          caption: photo.caption,
-          capP: skSeg(u, t0 + 1.4, t0 + 2.2),
-          scale: 1 + 0.015 * math.sin(u * 1.3 + k),
+          caption: carried ? photo.place : photo.caption,
+          capP: carried ? 1 : skSeg(u, t0 + 1.4, t0 + 2.2),
+          scale: 1 + 0.015 * math.sin(u * 1.3 + k) * drift,
         ),
       );
     }
+    c.noteLine(_w * 0.5, _h * 0.855, from: d * 0.22 + 0.6);
     canvas.restore();
   }
 }
@@ -479,19 +495,28 @@ class SkRouteScene extends SkSceneDef {
           ..color = const ui.Color.fromRGBO(90, 60, 40, 0.55)
           ..strokeWidth = 2,
       );
-      final place = photo.caption;
+      // A place name (#557: never the long caption), on the side of the
+      // stop away from the nearer edge; SkText keeps it in the safe area.
+      final place = skPlaceLabel(
+        photo,
+        carried: photo.id == c.spec.carryIn,
+      );
       if (place != null) {
+        final leftHalf = q.dx < _w * 0.5;
         SkText.hand(
           canvas,
           place,
-          q.dx,
+          leftHalf ? q.dx - 24 : q.dx + 24,
           q.dy + 40,
           26,
           skSeg(u, ta + 0.4, ta + 1.3),
+          align: leftHalf ? ui.TextAlign.left : ui.TextAlign.right,
+          maxWidth: _w * 0.42,
         );
       }
     }
 
+    c.noteLine(_w * 0.5, _h * 0.87, from: arrival(c.spec, 0) + 1.2);
     if (plane != null) {
       canvas.save();
       canvas.translate(plane.$1.dx, plane.$1.dy);

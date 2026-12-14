@@ -6,6 +6,7 @@ import 'package:flutter/painting.dart';
 import 'sk_camera.dart';
 import 'sk_draw.dart';
 import 'sk_math.dart';
+import 'sk_print.dart';
 import 'sk_scene.dart';
 import 'sk_story.dart';
 import 'sk_text.dart';
@@ -105,15 +106,56 @@ class SkNoteScene extends SkSceneDef {
     return out;
   }
 
-  /// Drips keep forming under every written line for as long as the page
-  /// is on screen.
+  static const _zoneTop = _h * 0.24;
+  static const _zoneBot = _h * 0.74;
+
+  /// Line [l]'s baseline at local time [u]: the written lines scroll up
+  /// once they pass the bottom of the writing zone.
+  static double baselineOf(List<SkNoteLine> lines, SkNoteLine l, double u) {
+    final writtenH = lines.where((x) => u > x.t0).length * lineHeight;
+    final scroll = math.max(0.0, _zoneTop + writtenH - _zoneBot);
+    return _zoneTop +
+        l.i * lineHeight +
+        40 -
+        scroll * SkEase.sine(skSat((u - l.t0) / 1.2));
+  }
+
+  /// How far a drip may run under a line with its baseline at [y].
+  static double dripRoom(double y) => math.max(0, _h * 0.92 - y - 16);
+
+  /// The vertical spans (top, bottom) of the drips running at local time
+  /// [u], with the index of the line each hangs from — for tests.
+  static List<(int, double, double)> dripSpans(SkSceneSpec spec, double u) {
+    final lines = layout(spec);
+    final out = <(int, double, double)>[];
+    for (final l in lines) {
+      if (skSeg(u, l.t0, l.t1) <= 0 || !drips(l, lines)) continue;
+      final y = baselineOf(lines, l, u);
+      for (final d in _drips(l, 0, 100, y, u, room: dripRoom(y))) {
+        out.add((l.i, d.y, d.y + d.len + 8));
+      }
+    }
+    return out;
+  }
+
+  /// Drips form under the note's last line only, for as long as the page
+  /// is on screen (#557: drips under line 1 ran down through lines 2–3).
+  /// Below the last line there is only fog, so a drip never crosses a
+  /// written line.
+  static bool drips(SkNoteLine l, List<SkNoteLine> lines) =>
+      l.i == lines.length - 1;
+
+  /// The drips under line [l] at local time [u]: their tops at [y] + 8,
+  /// and each at most [room] long (the gap below the line, to the bottom
+  /// of the writing zone).
   static List<_Drip> _drips(
     SkNoteLine l,
     double x,
     double w,
     double y,
-    double u,
-  ) {
+    double u, {
+    double room = double.infinity,
+  }) {
     final out = <_Drip>[];
     for (var d = 0; d < 6; d++) {
       final ds =
@@ -128,7 +170,10 @@ class SkNoteScene extends SkSceneDef {
         _Drip(
           x + w * (0.12 + (d % 3) * 0.33 + skH2(l.i, d) * 0.14),
           y + 8,
-          SkEase.out(dp) * _h * (0.07 + skH2(l.i, d + 5) * 0.09),
+          math.min(
+            room,
+            SkEase.out(dp) * _h * (0.07 + skH2(l.i, d + 5) * 0.09),
+          ),
           math.sin(dp * 5 + d) * 2.5,
           1 - skSeg(dp, 0.85, 1) * 0.4,
         ),
@@ -210,10 +255,6 @@ class SkNoteScene extends SkSceneDef {
 
     // Fog with finger-written letters and drips (its own layer).
     final lines = layout(c.spec);
-    const zoneTop = _h * 0.24;
-    const zoneBot = _h * 0.74;
-    final writtenH = lines.where((l) => u > l.t0).length * lineHeight;
-    final scroll = math.max(0.0, zoneTop + writtenH - zoneBot);
     final fog = c.images.sprite(SkSprite.fog);
     canvas.saveLayer(SkFrame.rect, ui.Paint());
     if (fog != null) {
@@ -235,11 +276,7 @@ class SkNoteScene extends SkSceneDef {
     for (final l in lines) {
       final p = skSeg(u, l.t0, l.t1);
       if (p <= 0) continue;
-      final y =
-          zoneTop +
-          l.i * lineHeight +
-          40 -
-          scroll * SkEase.sine(skSat((u - l.t0) / 1.2));
+      final y = baselineOf(lines, l, u);
       final refog = skSat((u - l.t1) / (d * 2)) * 0.3;
       final alpha = 1 - refog;
       final tw = _eraser(l.text, alpha, stroke: false).width;
@@ -254,7 +291,8 @@ class SkNoteScene extends SkSceneDef {
         tp.paint(canvas, ui.Offset(x, y - base));
       }
       canvas.restore();
-      for (final dr in _drips(l, x, tw * p, y, u)) {
+      if (!drips(l, lines)) continue;
+      for (final dr in _drips(l, x, tw * p, y, u, room: dripRoom(y))) {
         allDrips.add(dr);
         wipe
           ..strokeWidth = 5
@@ -377,6 +415,32 @@ class SkNoteScene extends SkSceneDef {
     if (img == null || c.hide == photo.id) return;
     final canvas = c.canvas;
     final t = c.t;
+    // A print carried in (#557) lands as a print on its slot, then sinks
+    // into the drink over 0.8 s: the print fades as the liquid image
+    // comes up, so nothing pops.
+    final carried = photo.id == c.spec.carryIn;
+    final sink = carried
+        ? skSeg(c.u, SkFrame.transition / 2, SkFrame.transition / 2 + 0.8)
+        : 1.0;
+    if (carried && sink < 1) {
+      final s = slot(c.spec, c.u, 0)!;
+      canvas.saveLayer(
+        SkFrame.rect,
+        ui.Paint()..color = ui.Color.fromRGBO(0, 0, 0, 1 - sink),
+      );
+      // The slot is on screen (where the flight set it down); this is
+      // drawn under the camera, so back to world units.
+      SkPrint.draw(
+        canvas,
+        c.print(photo),
+        (s.x - _w / 2 - cam.dx) / cam.s + cam.cx * _w,
+        (s.y - _h / 2 - cam.dy) / cam.s + cam.cy * _h,
+        s.w / cam.s,
+        s.rot,
+        style: SkPrintStyle(caption: photo.place, capP: 1),
+      );
+      canvas.restore();
+    }
     final w = _w * 0.5;
     final h = w * img.height / img.width;
     final cx0 = _w * 0.5 + math.sin(t * 0.37) * 10;
@@ -395,7 +459,7 @@ class SkNoteScene extends SkSceneDef {
       );
     }
 
-    final alpha = 0.55 * skSeg(c.u, 0, 0.5);
+    final alpha = 0.55 * (carried ? sink : skSeg(c.u, 0, 0.5));
     if (alpha <= 0) return;
     canvas.saveLayer(
       SkFrame.rect,

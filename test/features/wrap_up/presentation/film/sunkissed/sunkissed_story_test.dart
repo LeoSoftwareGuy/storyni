@@ -11,7 +11,7 @@ void main() {
   group('parseWrapUpSunkissed', () {
     test('reads the server cut', () {
       final film = SkExample.named('n12').film;
-      expect(film.bpm, 100);
+      expect(film.bpm, 86);
       expect(film.scenes.first.type, 'opening');
       expect(film.scenes.last.type, 'ending');
       expect(film.scenes.last.balloonCarry, isTrue);

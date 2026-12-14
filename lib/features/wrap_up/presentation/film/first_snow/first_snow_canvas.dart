@@ -14,6 +14,7 @@ import 'fs_quality_probe.dart';
 import 'fs_text.dart';
 import 'fs_timeline.dart';
 import 'fs_tokens.dart';
+import 'fs_track.dart';
 
 /// The First Snow film (#508): a quiet winter film, one 1080 × 1920
 /// composition on one looping clock, every frame a pure function of film
@@ -174,8 +175,12 @@ class _FirstSnowCanvasState extends State<FirstSnowCanvas>
     final player = widget.music?.call();
     _music = player == null
         ? null
-        : (FilmMusic(player, filmLength: _timeline.total)
-            ..muted = widget.muted);
+        : (FilmMusic(
+            player,
+            filmLength: _timeline.total,
+            // The track plays at the film's tempo (#557).
+            speed: _timeline.beat.bpm / FsTrack.bpm,
+          )..muted = widget.muted);
     _clock.total = _timeline.total;
     _text.dispose();
     _load();

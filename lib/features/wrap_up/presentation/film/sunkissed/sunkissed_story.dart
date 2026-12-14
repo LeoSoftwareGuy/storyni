@@ -49,7 +49,10 @@ SkPlan skPlanFromWrapUp(
         photos: [for (final id in ids) photo(id)],
         day: s.day,
         questItems: type == SkSceneType.quest ? film.quests : const [],
-        note: type == SkSceneType.note ? film.note ?? '' : '',
+        // A note page's own line (#557: up to two pages), else the film's
+        // one note line (content before #557).
+        note: type == SkSceneType.note ? s.note ?? film.note ?? '' : '',
+        line: s.line,
         carryIn: s.carryIn != null && ids.contains(s.carryIn)
             ? s.carryIn
             : null,
@@ -72,5 +75,5 @@ SkPlan skPlanFromWrapUp(
   );
 }
 
-/// The film's tempo (100 bpm, [SkFrame.beat]): the clock its track runs on.
-const skBpm = 100.0;
+/// The film's tempo (86 bpm, [SkFrame.beat]): the clock its track runs on.
+const skBpm = 86.0;

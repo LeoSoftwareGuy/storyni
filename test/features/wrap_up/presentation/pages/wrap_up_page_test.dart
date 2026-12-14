@@ -988,7 +988,7 @@ void main() {
       firstSnow: firstSnow,
     );
 
-    testWidgets("it plays before Sky Story, on its track's beat", (
+    testWidgets("it plays before Sky Story, on the film's own tempo", (
       tester,
     ) async {
       await _pump(
@@ -1003,7 +1003,9 @@ void main() {
       final canvas = tester.widget<FirstSnowCanvas>(
         find.byType(FirstSnowCanvas),
       );
-      expect(canvas.beat?.bpm, 92);
+      // On the film's own tempo (#557: the server picks 86–92 bpm); the
+      // track follows at film bpm / 92.
+      expect(canvas.beat, isNull);
       expect(canvas.music, isNotNull);
       expect(find.text('Keep forever'), findsOneWidget);
       // The speaker mutes its music.

@@ -13,6 +13,9 @@
 // - Counts start at each scene's minimum and grow one photo at a time in the
 //   engine's order (montage, rack, day, route, water, night) until the fresh
 //   photos shown equal the memory's photos (under 30) or 5/6 of them.
+// - Each scene type plays once (#557), except the day pages (day, route),
+//   which repeat to hold more photos, and the note page: up to 2, with at
+//   least 3 scenes between them, when a second line fits and 75 s holds.
 // - A photo is carried across at most ONE cut: the last photo fresh to scene
 //   A flies into scene B when B takes one (docs: day, route, rack, montage,
 //   note, water, night, finale, a pair's 3rd print) — never into the
@@ -75,6 +78,13 @@ export const SK_MAX_REVEALS: number = config.maxReveals;
 export const SK_MAX_QUESTS: number = config.maxQuests;
 export const SK_EVENING_HOUR: number = config.eveningHour;
 export const SK_MIN_BALLOON_SCENES: number = config.minBalloonScenes;
+export const SK_MAX_NOTE_PAGES: number = config.maxNotePages;
+// Scenes between two note pages, at least.
+export const SK_NOTE_PAGE_GAP: number = config.notePageGap;
+
+// Scene types that may play more than once (#557): the day pages, and the
+// note page up to SK_MAX_NOTE_PAGES.
+export const SK_REPEATABLE: ReadonlySet<SkType> = new Set(["day", "route"]);
 
 export const SK_REVEALS: ReadonlySet<SkType> = new Set([
   "hero",
@@ -143,8 +153,9 @@ export interface SkScene {
 
 export interface SkInputs {
   tripData: TripData;
-  // A note line is available that fits the note page (null = no note scene).
-  noteReadBeats: number | null;
+  // The beats of each note page's line, in order (empty = no note page; a
+  // second one plays when it fits, #557).
+  noteReadBeats: readonly number[];
   // The note page's photo (carried in), when the line has one.
   heroScores?: Readonly<Record<string, number>>;
 }
@@ -183,6 +194,7 @@ export function finaleCount(n: number): number {
 }
 
 function sceneBeats(type: SkType, count: number, noteBeats: number): number {
+  // (noteBeats: this note page's line.)
   const [, , lo, typ, hi] = SK_RANGE[type];
   if (type === "montage") {
     return Math.max(lo, Math.min(hi, Math.round(4 + 1.25 * count)));
@@ -199,9 +211,19 @@ interface Layout {
 
 // Which cuts carry a photo, for [types] with [counts]: A's last fresh photo
 // into B (never one that was itself carried in, so a photo crosses once).
-function carries(types: readonly SkType[], counts: readonly number[]) {
+// With [freshRepeats] (a film of 30+ photos, #557), a day page after the
+// first of its kind starts with fresh photos: one more photo shown each.
+function carries(
+  types: readonly SkType[],
+  counts: readonly number[],
+  freshRepeats = false,
+) {
   const carried = types.map(() => false);
   for (let i = 1; i < types.length; i++) {
+    if (
+      freshRepeats && SK_REPEATABLE.has(types[i]) &&
+      types.slice(0, i).includes(types[i])
+    ) continue;
     const a = i - 1;
     const freshInA = counts[a] - (carried[a] ? 1 : 0);
     if (
@@ -230,10 +252,11 @@ function layoutFor(
   const counts = types.map((t) => SK_RANGE[t][0]);
   const fin = types.indexOf("finale");
   if (fin >= 0) counts[fin] = finaleCount(n);
-  let carried = carries(types, counts);
+  const fresh = n >= SK_ALL_SHOWN_BELOW;
+  let carried = carries(types, counts, fresh);
   const settle = () => {
     for (let k = 0; k < 4; k++) {
-      carried = carries(types, counts);
+      carried = carries(types, counts, fresh);
       types.forEach((t, i) => {
         if (t === "note") counts[i] = hasNote && carried[i] ? 1 : 0;
         if (t === "pair") counts[i] = Math.max(counts[i], carried[i] ? 3 : 2);
@@ -242,11 +265,14 @@ function layoutFor(
   };
   settle();
   const target = n < SK_ALL_SHOWN_BELOW ? n : Math.round(n * config.freshShare);
+  // A scene's room: its range's maximum (#557: water and night were dealt
+  // every water / evening photo, past their 4 and 3), and no more photos
+  // than the memory has for them.
   const room = (t: SkType) =>
     t === "water"
-      ? limits.water
+      ? Math.min(SK_RANGE.water[1], limits.water)
       : t === "night"
-      ? limits.night
+      ? Math.min(SK_RANGE.night[1], limits.night)
       : SK_RANGE[t][1];
   for (;;) {
     if (freshDemand({ types, counts, carried }) >= target) break;
@@ -278,10 +304,15 @@ function legal(types: readonly SkType[]): boolean {
 
 function rescale(
   layout: Layout,
-  noteBeats: number,
+  noteBeats: readonly number[],
 ): { beats: number[]; total: number } {
+  let page = 0;
   const beats = layout.types.map((t, i) =>
-    sceneBeats(t, layout.counts[i], noteBeats)
+    sceneBeats(
+      t,
+      layout.counts[i],
+      t === "note" ? noteBeats[page++] ?? SK_RANGE.note[3] : 0,
+    )
   );
   return { beats, total: beats.reduce((a, b) => a + b, 0) };
 }
@@ -297,7 +328,7 @@ export function cutSunkissed(input: SkInputs): SkCut {
   const water = photos.filter((p) => waterSet.has(p.id)).map((p) => p.id);
   const evening = photos.filter((p) => hourOf(p.t) >= SK_EVENING_HOUR)
     .map((p) => p.id);
-  const hasNote = input.noteReadBeats !== null;
+  const hasNote = input.noteReadBeats.length > 0;
 
   const mid = template(n).filter((t) => {
     if (t === "water") {
@@ -344,26 +375,64 @@ export function cutSunkissed(input: SkInputs): SkCut {
   // Repair a template the filters broke (two of a kind in a row).
   types = types.filter((t, i) => !(i > 0 && types[i - 1] === t));
   const limits = { water: water.length, night: evening.length };
-  const noteBeats = input.noteReadBeats ?? SK_RANGE.note[3];
+  const noteBeats = input.noteReadBeats;
+  const limitBeats = Math.floor(SK_MAX_SECONDS / SK_BEAT);
+  const lows = (ts: readonly SkType[]) =>
+    ts.reduce((a, t) => a + SK_RANGE[t][2], 0) +
+    // A note page is never shorter than its line's reading time.
+    ts.filter((t) => t === "note").reduce(
+      (a, _t, k) => a + Math.max(0, (noteBeats[k] ?? 0) - SK_RANGE.note[2]),
+      0,
+    );
+  // A second note page (#557), with at least SK_NOTE_PAGE_GAP scenes
+  // between the two: the latest place after the first, else the latest
+  // before it; never next to the opening, the quest list, the finale or
+  // the ending (it takes a carried photo from the scene before).
+  if (noteBeats.length >= 2 && SK_MAX_NOTE_PAGES >= 2) {
+    const first = types.indexOf("note");
+    const fits = (at: number) => {
+      const before = types[at - 1];
+      if (
+        !before || ["opening", "quest", "finale", "ending"].includes(before)
+      ) {
+        return false;
+      }
+      if (types[at] === "ending") return false;
+      const next = [...types];
+      next.splice(at, 0, "note");
+      const a = next.indexOf("note");
+      const b = next.lastIndexOf("note");
+      return b - a - 1 >= SK_NOTE_PAGE_GAP && legal(next) &&
+        lows(next) <= limitBeats;
+    };
+    const places = types.map((_, i) => i).reverse();
+    const at = first < 0 ? -1 : places.find((i) => i > first && fits(i)) ??
+      places.find((i) => i <= first && fits(i)) ?? -1;
+    if (at >= 0) {
+      types.splice(at, 0, "note");
+      features.note = "two note lines fit: two note pages";
+    } else {
+      features.note = "a second note line fits, but no place 3 scenes away " +
+        "or no time for it: one note page";
+    }
+  }
   let layout = layoutFor(types, n, limits, hasNote);
   const target = n < SK_ALL_SHOWN_BELOW ? n : Math.round(n * config.freshShare);
-  // Past the maximum photos of every scene: repeat scenes that hold photos
-  // (never a reveal) while the film has time.
+  // Past the maximum photos of every scene: more day pages (#557: never a
+  // second rack, hero, water… — each of those plays once), a route page
+  // when the memory has 2+ places, while the film has time.
   let repeats = 0;
-  const limitBeats = Math.floor(SK_MAX_SECONDS / SK_BEAT);
-  for (const t of ["rack", "day", "water", "night", "rack"] as SkType[]) {
+  const extra: SkType[] = base.places >= 2
+    ? ["day", "route", "day", "route", "day"]
+    : ["day", "day", "day"];
+  for (const t of extra) {
     if (freshDemand(layout) >= target) break;
-    if (t === "water" && water.length < 2) continue;
-    if (t === "night" && evening.length < 2) continue;
-    // A repeat of water or night would reuse photos the first one took.
-    if (t === "water" || t === "night") continue;
     for (let at = 2; at < layout.types.length - 2; at++) {
       const next = [...layout.types];
       next.splice(at, 0, t);
       if (next[at - 1] === t || next[at + 1] === t || !legal(next)) continue;
       const l = layoutFor(next, n, limits, hasNote);
-      const lows = l.types.reduce((a, t) => a + SK_RANGE[t][2], 0);
-      if (lows > limitBeats) continue;
+      if (lows(l.types) > limitBeats) continue;
       layout = l;
       repeats++;
       break;
@@ -385,10 +454,17 @@ export function cutSunkissed(input: SkInputs): SkCut {
     }
     if (!grew) break;
   }
+  // A note page never goes below its line's reading time.
+  let page = 0;
+  const floors = types.map((t) =>
+    t === "note"
+      ? Math.max(SK_RANGE.note[2], noteBeats[page++] ?? 0)
+      : SK_RANGE[t][2]
+  );
   for (let guard = 0; sum() > limitBeats && guard < 400; guard++) {
     let shrank = false;
     for (let i = beats.length - 1; i >= 0 && sum() > limitBeats; i--) {
-      if (beats[i] > SK_RANGE[types[i]][2]) {
+      if (beats[i] > floors[i]) {
         beats[i] -= 1;
         shrank = true;
       }
@@ -588,6 +664,23 @@ export function skChecks(
   add(
     "no scene type twice in a row",
     types.every((t, i) => i === 0 || t !== types[i - 1]),
+  );
+  const twice = [...new Set(types)].filter((t) =>
+    !SK_REPEATABLE.has(t) &&
+    types.filter((x) => x === t).length > (t === "note" ? SK_MAX_NOTE_PAGES : 1)
+  );
+  add(
+    "each scene type once (day pages aside, up to 2 note pages)",
+    twice.length === 0,
+    twice.length ? twice.join(", ") : undefined,
+  );
+  const notes = types.flatMap((t, i) => t === "note" ? [i] : []);
+  add(
+    "note pages at least 3 scenes apart",
+    notes.every((at, k) =>
+      k === 0 || at - notes[k - 1] - 1 >= SK_NOTE_PAGE_GAP
+    ),
+    `${notes.length} note page(s)`,
   );
   const reveals = types.filter((t) => SK_REVEALS.has(t)).length;
   add(

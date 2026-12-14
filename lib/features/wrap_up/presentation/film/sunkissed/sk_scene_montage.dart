@@ -22,11 +22,16 @@ class SkMontageScene extends SkSceneDef {
   static const _wheel = (0.393, 0.903);
   static const _flash = (0.375, 0.845);
 
-  /// The moment each shot fires: one per `min(1.4 beats, 0.82·D / n)`.
+  /// The first shot's flash, seconds into the scene (#557: 0.3 s — at
+  /// 0.06 D the montage opened on ~1 s of camera alone).
+  static const double firstShot = 0.3;
+
+  /// The moment each shot fires: the first at [firstShot], then one per
+  /// `min(1.4 beats, 0.82·D / n)`.
   static List<double> shots(SkSceneSpec spec) {
     final n = spec.photos.length;
     final gap = math.min(SkFrame.beat * 1.4, spec.dur * 0.82 / n);
-    return [for (var k = 0; k < n; k++) spec.dur * 0.06 + k * gap];
+    return [for (var k = 0; k < n; k++) firstShot + k * gap];
   }
 
   static ({double x, double y, double rot}) pos(int k) => (
@@ -120,8 +125,9 @@ class SkMontageScene extends SkSceneDef {
         p.rot + (1 - a) * 0.5 + math.sin(u * 0.9 + k) * 0.025,
         style: SkPrintStyle(
           scale: skLerp(1.15, 1, a) * br,
-          caption: photo.caption,
-          capP: skSeg(u, ts[k] + 0.3, ts[k] + 0.9),
+          // Carried in (#557): the place its flight wrote, already there.
+          caption: carried ? photo.place : photo.caption,
+          capP: carried ? 1 : skSeg(u, ts[k] + 0.3, ts[k] + 0.9),
           sweep: ((u - ts[k]) * 0.45) % 1.6,
         ),
       );

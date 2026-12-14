@@ -15,6 +15,7 @@ import 'package:traviato/features/wrap_up/domain/entities/film_plan_inspection.d
 import 'package:traviato/features/wrap_up/domain/entities/wrap_up_golden_vows.dart';
 import 'package:traviato/features/wrap_up/domain/entities/wrap_up_neon_night.dart';
 import 'package:traviato/features/wrap_up/domain/entities/wrap_up_sky.dart';
+import 'package:traviato/features/wrap_up/domain/entities/wrap_up_sunkissed.dart';
 import 'package:traviato/features/trip/presentation/providers/trip_providers.dart';
 import 'package:traviato/features/wrap_up/presentation/pages/film_plan_inspector_page.dart';
 import 'package:traviato/features/wrap_up/presentation/providers/film_director_providers.dart';
@@ -51,6 +52,7 @@ Future<void> _pump(
   WrapUpSky? sky,
   WrapUpNeonNight? neonNight,
   WrapUpGoldenVows? goldenVows,
+  WrapUpSunkissed? sunkissed,
 }) {
   return tester.pumpWidget(
     ProviderScope(
@@ -64,6 +66,7 @@ Future<void> _pump(
                 sky: sky,
                 neonNight: neonNight,
                 goldenVows: goldenVows,
+                sunkissed: sunkissed,
               ),
             ),
         ),
@@ -134,6 +137,66 @@ void main() {
       findsOneWidget,
     );
     expect(find.textContaining('0.0184', findRichText: true), findsOneWidget);
+  });
+
+  testWidgets('Sunkissed: the card reads the film, flags a stale record '
+      '(#557)', (tester) async {
+    final repo = FakeFilmDirectorRepository()
+      ..inspectionResult = const Right(
+        FilmPlanInspection(report: _planned, analyses: {'p1': _analysis}),
+      );
+    await _pump(
+      tester,
+      repo,
+      sunkissed: const WrapUpSunkissed(
+        bpm: 86,
+        title: 'Arabic retreat',
+        dates: '11 – 18 APR 2026',
+        language: 'en',
+        note: 'It was surreal.',
+        scenes: [
+          WrapUpSkScene(type: 'opening', beats: 7, photoIds: ['p1']),
+          WrapUpSkScene(
+            type: 'day',
+            beats: 6,
+            photoIds: ['p1', 'p2'],
+            carryIn: 'p1',
+            transition: 'leak',
+            line: 'Never seen a place like that.',
+          ),
+          WrapUpSkScene(
+            type: 'note',
+            beats: 8,
+            photoIds: ['p2'],
+            carryIn: 'p2',
+            transition: 'flare',
+            note: 'It was surreal.',
+          ),
+        ],
+        photos: {
+          'p1': WrapUpSkPhoto(place: 'Muscat'),
+          'p2': WrapUpSkPhoto(caption: 'Grand Mosque'),
+        },
+        checks: ['✓ no scene type twice in a row', '✗ at least 70 % shown'],
+        features: {'note': 'a note line fits the page'},
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('SUNKISSED'), findsOneWidget);
+    expect(find.byKey(const Key('film-plan-sk-stale')), findsOneWidget);
+    expect(
+      find.textContaining(
+        '1 note page(s) · 1 note line(s)',
+        findRichText: true,
+      ),
+      findsOneWidget,
+    );
+    expect(find.byKey(const Key('film-plan-sk-tier')), findsOneWidget);
+    expect(find.text('✗ at least 70 % shown'), findsOneWidget);
+    expect(find.byKey(const Key('film-plan-sk-scene-1')), findsOneWidget);
+    expect(find.text('✎ Never seen a place like that.'), findsOneWidget);
+    expect(find.textContaining('in by leak · small'), findsOneWidget);
   });
 
   testWidgets('a fallback shows its problems', (tester) async {

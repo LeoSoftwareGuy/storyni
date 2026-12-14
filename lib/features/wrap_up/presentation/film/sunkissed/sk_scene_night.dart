@@ -134,8 +134,9 @@ class SkNightScene extends SkSceneDef {
         0,
         style: SkPrintStyle(
           peg: true,
-          caption: photo.caption,
-          capP: skSeg(u, t0 + 0.8, t0 + 1.6),
+          // Carried in (#557): the place its flight wrote, already there.
+          caption: carried ? photo.place : photo.caption,
+          capP: carried ? 1 : skSeg(u, t0 + 0.8, t0 + 1.6),
           light: 0.05 + 0.04 * math.sin(t * 3 + k),
         ),
       );
@@ -189,6 +190,14 @@ class SkNightScene extends SkSceneDef {
       blend: ui.BlendMode.plus,
     );
     canvas.restore();
+    c.noteLine(
+      _w * 0.5,
+      // In the dark sky under the string, above the candle.
+      _h * 0.7,
+      from: d * 0.3,
+      color: SkColors.cream,
+      shadow: const ui.Color.fromRGBO(40, 20, 30, 0.9),
+    );
     canvas.restore();
   }
 }

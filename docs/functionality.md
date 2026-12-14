@@ -867,6 +867,47 @@ set. Mockup copy showing other numbers is adjusted at implementation.
   is always full). **Reduce Motion** (the phone's): cameras held, ambient
   layers and grain still, the balloon parked, every cut a half-beat
   crossfade, no photo flying across it.
+- **First Snow, slower (#557):** the planner picks the film's tempo
+  once: 86 bpm (~0.7 s a beat, Sunkissed's), else 88, 90, then 92 (the
+  tempo before), the slowest where every rule holds — every photo under
+  30, 70 % above, 75 s, variety and the rest — so no rule is relaxed. Of
+  200 random winter memories, 153 play at 86, 14 at 88, 11 at 90 and 22 at
+  92. The app plays the film at its own tempo and the placeholder track
+  (92 bpm) at film bpm / 92, its pitch kept; transitions are counted in
+  beats, so they slow with it. Sunkissed stays at 86 bpm: all 200 random
+  warm memories keep every rule at it.
+- **Sunkissed after the Oman phone test (#557):** **slower**: 86 bpm
+  (~0.7 s a beat, was 100 / 0.6 s), 1.2 s transitions (were 1.0 s), the
+  placeholder music regenerated at 86 bpm; still at most 75 s. **Each scene
+  type plays once**, except the day pages (day and route repeat to hold
+  more photos) and the note page — up to 2, from different notes, at least
+  3 scenes apart, when the second still fits 75 s and the coverage rule.
+  From 30 photos, a repeated day page starts with fresh photos (no carried
+  one) to keep 70 % shown; the coverage rule comes before a long note
+  line (a shorter one plays, else no page). **More of the notes:** the day
+  pages, hero, pair, water, night and rack may each write one line of a
+  note in Caveat (at most 2 wrapped lines, written on, moving with the
+  scene's camera): a clean sentence or clause of up to 56 characters, of a
+  note written on one of the scene's photos or on one of their Journal
+  days — never another day's — and readable within the scene; each line
+  once, spread over the notes, never a piece of a note page's text. Oman
+  (Arabic retreat): 1 note line before, 7 after. **A carried photo arrives
+  settled:** the scene it lands in draws it from the end of the transition
+  window where the flight set it down — no rise, drop, develop or pop
+  again (the day page replayed its rise), its caption the place the
+  flight wrote; on the note page the print sinks into the drink over
+  0.8 s. **Words in the safe area:** free-standing words (titles, stop
+  labels, note lines, the quest list, the ending) stay within x 0.12–0.88
+  of the screen, smaller or moved in; a print's caption shrinks to its
+  print. A route stop is labelled with its place, else a caption of at
+  most 22 characters with "…", on the side of the stop away from the
+  edge; a photo carried in never repeats the caption the scene before
+  showed. **Note page drips** run only under the note's last line. **The
+  montage** fires its first flash at 0.3 s. **Plan inspector:** a
+  Sunkissed card from the film's own content (scenes with photos, words,
+  carried photo, transition and band; checks; why feature scenes are in;
+  the device's particle tier), flagging a director record from another
+  film as stale.
 - **Golden Vows: code cuts, the director picks (#458, as Neon's #454):**
   code makes the album — one chapter per day (a long day in parts at its
   2 h breaks), at most 4, never dropped (a day too small for 3 prints

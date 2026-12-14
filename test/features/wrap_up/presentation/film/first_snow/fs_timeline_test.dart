@@ -7,6 +7,7 @@ import 'package:traviato/features/wrap_up/presentation/film/first_snow/first_sno
 import 'package:traviato/features/wrap_up/presentation/film/first_snow/fs_examples.dart';
 import 'package:traviato/features/wrap_up/presentation/film/first_snow/fs_examples_data.dart';
 import 'package:traviato/features/wrap_up/presentation/film/first_snow/fs_timeline.dart';
+import 'package:traviato/features/wrap_up/presentation/film/first_snow/fs_track.dart';
 
 void main() {
   const server = 'supabase/functions/generate_wrap_up';
@@ -30,7 +31,11 @@ void main() {
       ),
     );
     expect(FsFit.shortFilmPhotos, c['shortFilmPhotos']);
-    expect(FsBeat.referenceBpm, c['bpm']);
+    // The track's tempo (and older content's): a film plays at 86–92 bpm
+    // (`tempos`, #557) and the track at film bpm / track bpm.
+    expect(FsTrack.bpm, c['trackBpm']);
+    expect(FsBeat.referenceBpm, c['trackBpm']);
+    expect((c['tempos'] as List).last, c['trackBpm']);
   });
 
   for (final name in FsExamples.names) {

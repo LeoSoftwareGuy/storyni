@@ -55,8 +55,13 @@ import {
 } from "./fs_slots.ts";
 
 export const FS_VERSION = 1;
-// The track's tempo (spec §4: 80–100 bpm).
+// The film's tempo (spec §4: 80–100 bpm): 86 since #557, a film that
+// can't keep every rule at it plays the next of FS_TEMPOS that can.
 export const FS_BPM: number = config.bpm;
+// The tempos a film tries, slowest first; the last is the tempo of the
+// track (FS_TRACK_BPM), which the app plays at film bpm / track bpm.
+export const FS_TEMPOS: readonly number[] = config.tempos;
+export const FS_TRACK_BPM: number = config.trackBpm;
 export const FS_MAX_SECONDS: number = config.maxSeconds;
 // Films of up to this many photos aim at FS_SHORT_FILM_SECONDS.
 export const FS_SHORT_FILM_PHOTOS: number = config.shortFilmPhotos;
@@ -200,6 +205,9 @@ export interface FirstSnowFilm {
   fallback: FsFallback | null;
   seconds: number;
   limit_seconds: number;
+  // The tempos tried, slowest first, and why each failed (#557); empty
+  // when the caller gave the tempo.
+  tempos: FsTempoTry[];
 }
 
 // The last resort when no cut fits the limit (Plan inspector): the
@@ -259,7 +267,45 @@ function sceneBeats(
   return b;
 }
 
+// One tempo tried for a film (#557): whether every rule held at it.
+export interface FsTempoTry {
+  bpm: number;
+  ok: boolean;
+  // The rules it broke (failed checks, or the last resort).
+  why: string[];
+}
+
+// The film at the slowest of FS_TEMPOS where every rule holds — its rule
+// checks pass and no last resort was needed (#557: 86 bpm by default,
+// else 88, 90, then 92, the tempo before). The tempo is the content's
+// `bpm`, so the phone and an MP4 export play the same film. Given
+// `options.bpm` (the spec's examples), that tempo alone.
 export function firstSnowFilm(
+  tripData: TripData,
+  picks: SlotPicks | null,
+  options: FsFilmOptions = {},
+): FirstSnowFilm {
+  if (options.bpm !== undefined) {
+    return firstSnowFilmAt(tripData, picks, options);
+  }
+  const tried: FsTempoTry[] = [];
+  let film: FirstSnowFilm | null = null;
+  for (const bpm of FS_TEMPOS) {
+    film = firstSnowFilmAt(tripData, picks, { ...options, bpm });
+    if (!film.content) return { ...film, tempos: tried };
+    const why = [
+      ...film.checks.filter((c) => !c.ok).map((c) =>
+        c.note ? `${c.rule}: ${c.note}` : c.rule
+      ),
+      ...(film.fallback ? ["last resort"] : []),
+    ];
+    tried.push({ bpm, ok: why.length === 0, why });
+    if (why.length === 0) break;
+  }
+  return { ...film!, tempos: tried };
+}
+
+function firstSnowFilmAt(
   tripData: TripData,
   picks: SlotPicks | null,
   options: FsFilmOptions = {},
@@ -302,6 +348,7 @@ export function firstSnowFilm(
     fallback: null,
     seconds: 0,
     limit_seconds: maxSec,
+    tempos: [],
   };
   if (N === 0) return empty;
 
@@ -680,6 +727,7 @@ export function firstSnowFilm(
     fallback: best.fallback,
     seconds,
     limit_seconds: maxSec,
+    tempos: [],
   };
 }
 

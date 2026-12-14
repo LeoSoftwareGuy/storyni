@@ -365,8 +365,8 @@ class _FirstSnowFilmState extends State<_FirstSnowFilm> {
       story: widget.story,
       photo: _photo,
       reduced: MediaQuery.disableAnimationsOf(context),
-      // On its track's clock (92 bpm): the music's beats are the film's.
-      beat: FsTrack.beat,
+      // On the film's own tempo (#557: 86–92 bpm, picked by the server);
+      // the track plays at film bpm / track bpm.
       music: widget.music,
       muted: widget.muted,
       onFailure: (_, _) => widget.onFailure(),
