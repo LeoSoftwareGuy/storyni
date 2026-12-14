@@ -8,7 +8,6 @@ import {
 import type { TripData } from "./gather.ts";
 import {
   firstSnowFilm,
-  FS_BPM,
   FS_TEMPOS,
   fsChecks,
   fsLimitSeconds,

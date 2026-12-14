@@ -2,7 +2,7 @@
 // example memory cut at FS_BPM (first_snow.json) and at a tempo given on
 // the command line, for comparing a tempo change.
 //   deno run --allow-read tools/fs_report.ts [otherBpm]
-import { firstSnowFilm, FS_BPM } from "../fs_film.ts";
+import { firstSnowFilm } from "../fs_film.ts";
 import {
   birthday,
   fifteenFiveDays,
