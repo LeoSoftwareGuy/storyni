@@ -72,6 +72,7 @@ WrapUpEntity pruneMissingPhotos(
     neonNight: wrapUp.neonNight,
     fieldNotes: wrapUp.fieldNotes,
     firstSnow: wrapUp.firstSnow,
+    sunkissed: wrapUp.sunkissed,
     clock: wrapUp.clock,
   );
 }

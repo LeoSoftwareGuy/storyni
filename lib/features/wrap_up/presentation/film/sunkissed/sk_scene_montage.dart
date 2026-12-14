@@ -36,7 +36,8 @@ class SkMontageScene extends SkSceneDef {
   );
 
   @override
-  SkCamera cam(SkSceneSpec spec, double u) {
+  SkCamera cam(SkSceneSpec spec, double time) {
+    final u = spec.still ? 0.0 : time;
     var sh = 0.0;
     for (final t in shots(spec)) {
       final d = u - t;

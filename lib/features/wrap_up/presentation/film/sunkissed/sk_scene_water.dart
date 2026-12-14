@@ -23,7 +23,8 @@ class SkWaterScene extends SkSceneDef {
   static const _rot = [0.12, -0.15, 0.08, -0.1];
 
   @override
-  SkCamera cam(SkSceneSpec spec, double u) {
+  SkCamera cam(SkSceneSpec spec, double time) {
+    final u = spec.still ? 0.0 : time;
     final q = skSat(u / spec.dur);
     final p = (SkEase.sine(q) + q) / 2;
     return SkCamera(

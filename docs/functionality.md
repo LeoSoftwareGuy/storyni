@@ -835,14 +835,14 @@ set. Mockup copy showing other numbers is adjusted at implementation.
   like ghosts"), in every film. **Sky Story** puts each chosen line of a
   page on its own row, so two notes never read as one sentence
   ("…first kilometre I cried a little.").
-- **Sunkissed content (#551, PR 4 of 5; the player's scenes are built, wiring
-  it in is PR 5):** a warm-weather film (`docs/design/sunkissed/`).
+- **Sunkissed (#551):** a warm-weather film (`docs/design/sunkissed/`),
+  content from the server (PR 4) and played by the app (PR 5).
   **Routing** (after winter, routing version 3): most photo days in their
   hemisphere's summer at under 60 degrees of latitude, or the tropics (up to
   23.5 degrees) in any month, or winter sun (up to 30 degrees, any month, with
   2+ photos that show water); photo GPS first, else the picked place; no
-  position, not warm. Behind `warm.enabled`, off until the player is wired —
-  until then Sunkissed memories play Sky Story. **The cut** (`sk_skeleton.ts`):
+  position, not warm. On since the player shipped
+  (`warm.enabled`; off, a warm memory plays Sky Story). **The cut** (`sk_skeleton.ts`):
   opening, the quest list (with quests), a day page, then the middle scenes of
   the design's reference plans by size (hero, water, rack, pair, note,
   montage, route, night), the finale, the ending; the water scene needs 2+
@@ -856,6 +856,17 @@ set. Mockup copy showing other numbers is adjusted at implementation.
   all the user's, by code: name, dates (month names from the language's
   locale), quests, one whole note line, captions or places. The Plan
   inspector's checks list every rule.
+  **Plays** (`SunkissedCanvas`, the design's `engine.js` ported): the
+  server's cut as sent on one 540 x 960 clock at 100 bpm; every frame a
+  pure function of film time; no frame before the plates, cut-outs, sprites
+  and photos are decoded (at most a few seconds); it plays before Sky
+  Story, which takes over if it fails. Music: a placeholder plucked bed
+  with a pulse on every beat (a licensed track replaces it before
+  release), speaker button in the controls. **Particle tier:** full or
+  light, picked once when the film starts from the device (an MP4 export
+  is always full). **Reduce Motion** (the phone's): cameras held, ambient
+  layers and grain still, the balloon parked, every cut a half-beat
+  crossfade, no photo flying across it.
 - **Golden Vows: code cuts, the director picks (#458, as Neon's #454):**
   code makes the album — one chapter per day (a long day in parts at its
   2 h breaks), at most 4, never dropped (a day too small for 3 prints

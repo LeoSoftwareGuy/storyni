@@ -26,7 +26,8 @@ class SkPairScene extends SkSceneDef {
   ];
 
   @override
-  SkCamera cam(SkSceneSpec spec, double u) {
+  SkCamera cam(SkSceneSpec spec, double time) {
+    final u = spec.still ? 0.0 : time;
     final p = skSat(u / spec.dur);
     return SkCamera(
       s: 1.16 + p * 0.03,

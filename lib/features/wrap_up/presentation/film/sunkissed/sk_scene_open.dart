@@ -23,7 +23,8 @@ class SkOpeningScene extends SkSceneDef {
   static const _lenses = [(0.05, 0.25, 0.1), (0.255, 0.165, 0.1)];
 
   @override
-  SkCamera cam(SkSceneSpec spec, double u) {
+  SkCamera cam(SkSceneSpec spec, double time) {
+    final u = spec.still ? 0.0 : time;
     final d = spec.dur;
     final k = SkEase.io(skSeg(u, 0, d * 0.5));
     final q = skSat(u / d);

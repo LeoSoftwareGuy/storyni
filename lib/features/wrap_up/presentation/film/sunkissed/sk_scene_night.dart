@@ -56,7 +56,8 @@ class SkNightScene extends SkSceneDef {
       (n == 2 ? [0.3, 0.7] : [0.2, 0.5, 0.78])[k];
 
   @override
-  SkCamera cam(SkSceneSpec spec, double u) {
+  SkCamera cam(SkSceneSpec spec, double time) {
+    final u = spec.still ? 0.0 : time;
     final q = skSat(u / spec.dur);
     final p = (SkEase.io(q) + q) / 2;
     return SkCamera(

@@ -713,7 +713,10 @@ Post-MVP: `video_path`, `video_status`.
   balloon, balloon_carry, transition_in, day, hours, seconds}], photos {id:
   {caption, place, hour, orientation}}, counts, seconds}`. `director` gains
   `sunkissed_source`, `sunkissed_repairs`, `sk_checks`, `sk_features`,
-  `sk_shown`, `sk_seconds`. `DIRECTOR_VERSION` 15. Tests: `sk_film.test.ts`.
+  `sk_shown`, `sk_seconds`. `DIRECTOR_VERSION` 15. The app parses it
+  (`parseWrapUpSunkissed`) and plays it (PR 5, `warm.enabled` on). Tests:
+  `sk_film.test.ts`; `sk_examples.json` holds the server's cut of the four
+  reference films for the app's tests (`write_sk_examples.ts`).
 
 ### `photo_analysis` (#328)
 `photo_id PK/FK photos cascade, trip_id FK cascade, storage_path (the file

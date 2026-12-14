@@ -50,7 +50,8 @@ class SkFinaleScene extends SkSceneDef {
   }
 
   @override
-  SkCamera cam(SkSceneSpec spec, double u) {
+  SkCamera cam(SkSceneSpec spec, double time) {
+    final u = spec.still ? 0.0 : time;
     final p = skSat(u / spec.dur);
     return SkCamera(s: 1.02 + p * 0.07, cx: 0.5, cy: 0.56 + p * 0.03).clamped;
   }
@@ -196,7 +197,8 @@ class SkEndingScene extends SkSceneDef {
   const SkEndingScene();
 
   @override
-  SkCamera cam(SkSceneSpec spec, double u) {
+  SkCamera cam(SkSceneSpec spec, double time) {
+    final u = spec.still ? 0.0 : time;
     final p = skSat(u / spec.dur);
     return SkCamera(
       s: 1.04 + p * 0.08,

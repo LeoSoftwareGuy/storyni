@@ -16,7 +16,7 @@
   },
   "warm": {
     "template": "sunkissed",
-    "enabled": false,
+    "enabled": true,
     "summerShare": 0.5,
     "maxLatitude": 60,
     "tropicalLatitude": 23.5,
@@ -24,7 +24,5 @@
     "minWaterPhotos": 2
   },
   "default": "sky_story",
-  "playsAs": {
-    "sunkissed": "sky_story"
-  }
+  "playsAs": {}
 }

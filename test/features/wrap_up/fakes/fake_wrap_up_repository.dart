@@ -5,6 +5,7 @@ import 'package:traviato/features/wrap_up/domain/entities/wrap_up_cover_photo.da
 import 'package:traviato/features/wrap_up/domain/entities/wrap_up_dates.dart';
 import 'package:traviato/features/wrap_up/domain/entities/wrap_up_field_notes.dart';
 import 'package:traviato/features/wrap_up/domain/entities/wrap_up_first_snow.dart';
+import 'package:traviato/features/wrap_up/domain/entities/wrap_up_sunkissed.dart';
 import 'package:traviato/features/wrap_up/domain/entities/wrap_up_entity.dart';
 import 'package:traviato/features/wrap_up/domain/entities/wrap_up_film_cut.dart';
 import 'package:traviato/features/wrap_up/domain/entities/wrap_up_flurry_leftovers.dart';
@@ -84,6 +85,7 @@ WrapUpEntity buildWrapUpEntity({
   WrapUpNeonNight? neonNight,
   WrapUpFieldNotes? fieldNotes,
   WrapUpFirstSnow? firstSnow,
+  WrapUpSunkissed? sunkissed,
 }) {
   return WrapUpEntity(
     cut: cut,
@@ -114,5 +116,6 @@ WrapUpEntity buildWrapUpEntity({
     neonNight: neonNight,
     fieldNotes: fieldNotes,
     firstSnow: firstSnow,
+    sunkissed: sunkissed,
   );
 }

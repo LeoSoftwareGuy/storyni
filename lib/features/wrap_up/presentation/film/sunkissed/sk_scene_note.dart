@@ -50,7 +50,8 @@ class SkNoteScene extends SkSceneDef {
   static const glintEvery = 2.0;
 
   @override
-  SkCamera cam(SkSceneSpec spec, double u) {
+  SkCamera cam(SkSceneSpec spec, double time) {
+    final u = spec.still ? 0.0 : time;
     final p = skSat(u / spec.dur);
     return SkCamera(
       s: 1.03 + SkEase.sine(p) * 0.1,
