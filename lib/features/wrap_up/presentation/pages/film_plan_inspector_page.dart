@@ -28,6 +28,8 @@ import '../film/neon_night/neon_track.dart';
 import '../film/sky_story/sky_story.dart';
 import '../film/sky_story/sky_story_copy.dart';
 import '../film/sky_story/sky_story_timeline.dart';
+import '../film/sunkissed/sk_quality_probe.dart';
+import '../film/sunkissed/sk_story.dart';
 import '../mutations/film_director_mutations.dart';
 import '../providers/film_director_providers.dart';
 
@@ -175,7 +177,10 @@ String? filmStoryboardFor(WrapUpState state) {
           memory: fs.title,
           beat: FsTrack.beat,
         ),
-        null => null,
+        null => switch (state.sunkissed) {
+          final sk? => sunkissedStoryboard(sk),
+          null => null,
+        },
       },
     },
   };
@@ -186,6 +191,218 @@ String? filmStoryboardFor(WrapUpState state) {
   return skyTable == null
       ? played
       : '$played\n## Safety net (plays if the film fails)\n\n$skyTable';
+}
+
+/// Sunkissed's band of a scene with [photos] photos (#551: none, solo,
+/// small up to 3, crowd).
+String sunkissedBand(int photos) => photos <= 0
+    ? 'none'
+    : photos == 1
+    ? 'solo'
+    : photos <= 3
+    ? 'small'
+    : 'crowd';
+
+/// Sunkissed's storyboard (#557): a row per scene — start, length, type,
+/// the transition in, its band, photos (a carried one marked), its words.
+String sunkissedStoryboard(SkPlan plan) {
+  final b = StringBuffer()
+    ..writeln('# Sunkissed · ${plan.trip.title}')
+    ..writeln()
+    ..writeln(
+      '${plan.scenes.length} scenes · ${plan.total.toStringAsFixed(1)} s',
+    )
+    ..writeln()
+    ..writeln('| # | at | s | scene | in | band | photos | words |')
+    ..writeln('|---|---|---|---|---|---|---|---|');
+  for (final (i, s) in plan.scenes.indexed) {
+    b.writeln(
+      '| ${i + 1} | ${s.start.toStringAsFixed(1)} | '
+      '${s.dur.toStringAsFixed(1)} | ${s.type.name} | '
+      '${i == 0 ? '—' : s.transitionIn.name} | '
+      '${sunkissedBand(s.photos.length)} | '
+      '${[for (final p in s.photos) p.id == s.carryIn ? '←${p.id}' : p.id].join(' ')} | '
+      '${_sunkissedWords(s).join(' / ')} |',
+    );
+  }
+  return b.toString();
+}
+
+/// What scene [s] writes: its note page's text or its note line, the
+/// quest list, else its photos' captions / places.
+List<String> _sunkissedWords(SkSceneSpec s) => [
+  if (s.type == SkSceneType.note && s.note.isNotEmpty) '“${s.note}”',
+  if (s.line case final line?) '✎ $line',
+  if (s.questItems.isNotEmpty) '${s.questItems.length} quests',
+  for (final p in s.photos)
+    if (p.caption != null) p.caption!,
+];
+
+/// Sunkissed as the server cut it (#557), read from the film's own
+/// content — never the director record, which a Sunkissed film doesn't
+/// need (a record from an earlier film is flagged as stale): every scene
+/// with its photos, words, carried photo, transition and band; the cut's
+/// rule checks and why feature scenes are in or out; the device's
+/// particle tier.
+class _SunkissedCard extends ConsumerWidget {
+  const _SunkissedCard({required this.tripId, required this.report});
+
+  final String tripId;
+  final FilmDirectorReport? report;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final data = ref.watch(wrapUpControllerProvider(tripId)).value;
+    final plan = data?.sunkissed;
+    final film = data?.wrapUp.sunkissed;
+    if (data == null || plan == null) return const SizedBox.shrink();
+    final template = report?.template;
+    final lines = plan.scenes.where((s) => s.line != null).length;
+    final pages = plan.scenes.where((s) => s.type == SkSceneType.note);
+    final carries = plan.scenes.where((s) => s.carryIn != null).length;
+    return _Card(
+      title: 'Sunkissed',
+      children: [
+        Text(
+          "code's cut and the user's words",
+          key: const Key('film-plan-sk-source'),
+          style: AppTypography.headlineSerif.copyWith(
+            color: AppColors.success,
+          ),
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        if (template != null && template != 'sunkissed')
+          _ProblemLine(
+            'The director record is from an earlier $template run (stale); '
+            "this card reads the film's own cut.",
+            key: const Key('film-plan-sk-stale'),
+          ),
+        _Line(
+          'Film',
+          '${plan.scenes.length} scenes · '
+              '${plan.total.toStringAsFixed(1)} s · '
+              '${film?.bpm.toStringAsFixed(0) ?? '?'} bpm',
+          key: const Key('film-plan-sk-film'),
+        ),
+        _Line(
+          'Words',
+          '${pages.length} note page(s) · $lines note line(s) in scenes',
+          key: const Key('film-plan-sk-words'),
+        ),
+        _Line(
+          'Carries',
+          '$carries of ${plan.scenes.length - 1} cuts carry a photo',
+        ),
+        _Line(
+          'Quality tier',
+          SkQualityProbe.tierLabel,
+          key: const Key('film-plan-sk-tier'),
+        ),
+        for (final MapEntry(:key, :value)
+            in (film?.features ?? const <String, String>{}).entries)
+          _Line(key, value),
+        for (final check in film?.checks ?? const <String>[])
+          Text(
+            check,
+            style: AppTypography.caption.copyWith(
+              color: check.startsWith('✗')
+                  ? AppColors.accentCoral
+                  : AppColors.textSecondary,
+            ),
+          ),
+        for (final (i, scene) in plan.scenes.indexed)
+          _SkSceneRow(
+            key: Key('film-plan-sk-scene-$i'),
+            index: i,
+            scene: scene,
+            urls: data.photoUrlById,
+          ),
+      ],
+    );
+  }
+}
+
+class _SkSceneRow extends StatelessWidget {
+  const _SkSceneRow({
+    required this.index,
+    required this.scene,
+    required this.urls,
+    super.key,
+  });
+
+  final int index;
+  final SkSceneSpec scene;
+  final Map<String, String> urls;
+
+  @override
+  Widget build(BuildContext context) {
+    final words = _sunkissedWords(scene);
+    return Padding(
+      padding: const EdgeInsets.only(top: AppSpacing.md),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            '${index + 1} · ${scene.type.name} · '
+            '${scene.start.toStringAsFixed(1)}–'
+            '${scene.end.toStringAsFixed(1)} s · '
+            '${index == 0 ? 'opens' : 'in by ${scene.transitionIn.name}'} · '
+            '${sunkissedBand(scene.photos.length)}',
+            style: AppTypography.mono.copyWith(color: AppColors.primary),
+          ),
+          for (final w in words) Text(w, style: AppTypography.caption),
+          if (scene.photos.isNotEmpty)
+            SizedBox(
+              height: 56,
+              child: ListView(
+                scrollDirection: Axis.horizontal,
+                children: [
+                  for (final photo in scene.photos)
+                    Padding(
+                      padding: const EdgeInsets.only(right: AppSpacing.xs),
+                      child: Container(
+                        decoration: BoxDecoration(
+                          border: Border.all(
+                            color: photo.id == scene.carryIn
+                                ? AppColors.primary
+                                : AppColors.surfaceBorder,
+                            width: 2,
+                          ),
+                          borderRadius: BorderRadius.circular(AppSpacing.xs),
+                        ),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(AppSpacing.xs),
+                          child: SizedBox(
+                            width: 52,
+                            height: 48,
+                            child: switch (urls[photo.id]) {
+                              final url? => CachedNetworkImage(
+                                imageUrl: url,
+                                fit: BoxFit.cover,
+                                memCacheWidth: 156,
+                              ),
+                              null => const ColoredBox(
+                                color: AppColors.surfaceDisabled,
+                              ),
+                            },
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          if (scene.carryIn != null)
+            Text(
+              'carried in: ${scene.carryIn}',
+              style: AppTypography.caption.copyWith(
+                color: AppColors.textTertiary,
+              ),
+            ),
+        ],
+      ),
+    );
+  }
 }
 
 class _InspectionBody extends ConsumerWidget {
@@ -209,6 +426,7 @@ class _InspectionBody extends ConsumerWidget {
               textAlign: TextAlign.center,
             ),
           ),
+          _SunkissedCard(tripId: tripId, report: null),
           _GoldenVowsCard(tripId: tripId, report: null),
           _NeonNightCard(tripId: tripId, report: null),
           _SkyStoryCard(tripId: tripId, report: null),
@@ -220,6 +438,7 @@ class _InspectionBody extends ConsumerWidget {
       padding: const EdgeInsets.all(AppSpacing.base),
       children: [
         _SummaryCard(report: report),
+        _SunkissedCard(tripId: tripId, report: report),
         _GoldenVowsCard(tripId: tripId, report: report),
         _NeonNightCard(tripId: tripId, report: report),
         if (report.template == 'field_notes') _FieldNotesCard(report: report),
@@ -738,7 +957,7 @@ class _SlotRow extends StatelessWidget {
 }
 
 class _ProblemLine extends StatelessWidget {
-  const _ProblemLine(this.problem);
+  const _ProblemLine(this.problem, {super.key});
 
   final String problem;
 
