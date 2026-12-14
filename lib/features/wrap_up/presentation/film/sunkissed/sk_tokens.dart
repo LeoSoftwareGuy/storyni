@@ -47,7 +47,7 @@ enum SkPlate {
   p12,
   p13;
 
-  String get asset => 'assets/film/sunkissed/plates/$name.jpg';
+  String get asset => 'assets/film/sunkissed/plates/$name.webp';
 }
 
 /// A foreground prop (Rule 4): its plate rect (fractions of the frame)
@@ -69,7 +69,7 @@ enum SkCutout {
   /// The parallax depth `f`: 1 = the plate's own.
   final double depth;
 
-  String get asset => 'assets/film/sunkissed/cutouts/$name.png';
+  String get asset => 'assets/film/sunkissed/cutouts/$name.webp';
 }
 
 /// The procedural textures the engine builds at start-up, exported 1:1 by

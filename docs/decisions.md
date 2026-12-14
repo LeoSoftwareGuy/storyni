@@ -5,8 +5,9 @@ If an issue, spec or design disagrees with a line here, **this file wins**: ask 
 
 ## 2026-12
 
+- 2026-12-14 · films · Sunkissed's stamp date and ink stamp use the bundled Open Sans (the design's DM Sans isn't bundled) (#551).
 - 2026-12-14 · films · Sunkissed (#551) ships in five PRs (foundation; scenes 1–7; scenes 8–13 + transitions + carry-over; server planner and routing; reduce motion, particle tier, perf, docs). The prototype's engine wins over `SUNKISSED.md` where they disagree; no scenes before the prototype was in `docs/design/sunkissed/`.
-- 2026-12-14 · films · Sunkissed's plates ship as the export's inpainted 720 × 1290 JPEGs (about 1 MB for 13; 2.7 MB with cut-outs and sprites), not as WebP of the 1536 × 2752 PNGs: the PNGs still hold the props that are drawn as parallax cut-outs. The PNG originals are never committed. If plates 01 / 11 look soft at the 1.6× / 1.3× zoom on a phone, they are rebuilt at 1440 px from the originals (#551).
+- 2026-12-14 · films · Sunkissed's plates ship at 1440 × 2580 WebP (q82, no banding on plates 03 / 12 / 13 with grain on), cut-outs at 2× the export's, built from the 1536 × 2752 originals (`tools/rebuild_plates_hires.py`): each prop's footprint (its alpha + 8 px) is re-inpainted on the original and given matching grain. The mask is not grown by the camera's parallax shift: a moving prop only uncovers its own footprint, and a shift-sized mask leaves a smooth ring visible at rest. Plates 1.9 MB, 2.9 MB with cut-outs and sprites. The PNG originals are never committed (#551).
 - 2026-12-14 · films · Sunkissed reuses Field Notes' bundled Caveat (Cyrillic included) instead of the export's Latin-only woff2 (#551).
 - 2026-12-14 Â· films Â· First Snow v2 part B: the balloon's flights are behind one switch (`FsMotionSwitches.flights`: all / daysAndEnds / off), default `all`; Leo limits them after testing on a phone. Reduce Motion: no flights, Â½-beat crossfades (#544).
 - 2026-12-14 Â· films Â· The frost-creep transition uses the app's existing `frost_full.png` over a haze instead of the design's 2.4 MB `frost_creep_layer.png` and its mask (app size); the radial grow/melt is the engine's (#544).

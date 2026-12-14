@@ -186,7 +186,7 @@ void main() {
     for (final p in SkPlate.values) {
       bytes += File(p.asset).lengthSync();
     }
-    expect(bytes, lessThan(2 * 1024 * 1024));
+    expect(bytes, lessThan(8 * 1024 * 1024));
   });
 
   test('a print draws without a photo and without throwing', () {

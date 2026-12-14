@@ -253,7 +253,7 @@ abstract final class SkPrint {
       );
     }
 
-    _photo(canvas, photo, window);
+    photoInto(canvas, photo, window);
     if (style.develop != null) SkDraw.develop(canvas, window, style.develop!);
     if (style.sweep != null) SkDraw.sweep(canvas, window, style.sweep!);
     if (style.light > 0) {
@@ -344,7 +344,9 @@ abstract final class SkPrint {
     return ui.Rect.fromLTWH(0, (ih - sh) * 0.4, iw, sh);
   }
 
-  static void _photo(ui.Canvas canvas, SkPrintPhoto photo, ui.Rect window) {
+  /// [photo] cover-cropped into [window] (warm paper while it loads): the
+  /// engine's `photoInto`.
+  static void photoInto(ui.Canvas canvas, SkPrintPhoto photo, ui.Rect window) {
     final img = photo.image;
     if (img == null) {
       canvas.drawRect(window, ui.Paint()..color = _paperFallback);

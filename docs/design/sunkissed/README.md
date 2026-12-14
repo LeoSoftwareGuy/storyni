@@ -14,10 +14,15 @@ prototype, how the engine is organised, the Flutter-port notes).
   `tools/prep_plates.py` rebuilds the 720 Ã— 1290 plates and cut-outs from them.
 - **Not here: the MP4** (`Sunkissed 18 photos v2.mp4`, 38 MB).
 - The assets the app uses are in `assets/film/sunkissed/`: the 13 plates
-  (720 Ã— 1290 JPEG â€” props removed and inpainted on 01, 06, 08, 11), the 5
-  cut-outs and the sprites (leaf, glow, cloud, caustic, fog, 4 grain tiles),
-  about 2.7 MB in all. `prototype/standalone.html` expects them under
-  `assets/`; copy that folder next to `src/` to run it.
+  (1440 × 2580 WebP, q82), the 5 cut-outs (WebP with alpha, 2× the export's)
+  and the sprites (leaf, glow, cloud, caustic, fog, 4 grain tiles), about
+  2.9 MB in all. They are built by `tools/rebuild_plates_hires.py` from the
+  originals and the export's cut-out alphas: each prop's footprint is
+  re-inpainted at full size, with matching grain. (`tools/prep_plates.py`
+  makes the export's 720 px plates, which the app does not use.)
+  `prototype/standalone.html` expects the export's own `assets/` next to `src/`.
+- `verify/`: the plates at the camera's worst parallax poses (opening start,
+  pair, montage, night start) composited with their cut-outs: no smear, no seam.
 - Fonts: the app reuses Field Notes' bundled Caveat (`FNHand`, `FNHandBold`),
   which carry Cyrillic; the export's Latin-only `woff2` subset is not bundled.
 
