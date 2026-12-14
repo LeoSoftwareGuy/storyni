@@ -5,6 +5,11 @@ import stored from "./sk_examples.json" with { type: "json" };
 import { skExamples } from "./write_sk_examples.ts";
 import { formatSkDates } from "./sk_film.ts";
 import { finaleCount, SK_MAX_SECONDS } from "./sk_skeleton.ts";
+import {
+  arabicFilmMemory,
+  arabicHeroScores,
+  arabicSummaries,
+} from "./arabic_retreat.ts";
 
 Deno.test("dates: month names come from the locale (en, ru)", () => {
   assertEquals(
@@ -116,7 +121,15 @@ Deno.test("60 photos: near-duplicates and weak shots go first, every day keeps a
   const shown = new Set(film.content!.scenes.flatMap((s) => s.photo_ids));
   const unshown = m.photos.map((p) => p.id).filter((id) => !shown.has(id));
   assert(unshown.length > 0, "something must be left out at 60 photos");
-  for (const id of unshown) assert(weak.has(id), `${id} left out but not weak`);
+  // Weak shots go first (#557: 0.7 s beats hold fewer photos than there
+  // are weak ones here, so every weak one goes, then the fewest strong).
+  if (unshown.length <= weak.size) {
+    for (const id of unshown) {
+      assert(weak.has(id), `${id} left out but not weak`);
+    }
+  } else {
+    for (const id of weak) assert(!shown.has(id), `weak ${id} shown`);
+  }
   for (const day of new Set(m.photos.map((p) => p.day_date))) {
     assert(
       m.photos.some((p) => p.day_date === day && shown.has(p.id)),
@@ -138,4 +151,132 @@ Deno.test("60 photos: a near-duplicate goes before an equal-quality single", () 
 
 Deno.test("sk_examples.json is the planner's current cut (regenerate with write_sk_examples.ts)", () => {
   assertEquals(stored, JSON.parse(JSON.stringify(skExamples())));
+});
+
+// #557: every scene type once, except the day pages (day, route) and up
+// to two note pages, at least 3 scenes apart — the reference films, 30 and
+// 60 photos, and the Oman memory.
+function assertNoRepeats(types: readonly string[], name: string) {
+  const counts = new Map<string, number>();
+  for (const t of types) counts.set(t, (counts.get(t) ?? 0) + 1);
+  for (const [t, k] of counts) {
+    if (t === "day" || t === "route") continue;
+    assert(k <= (t === "note" ? 2 : 1), `${name}: ${t} ×${k}`);
+  }
+  const notes = types.flatMap((t, i) => t === "note" ? [i] : []);
+  if (notes.length === 2) {
+    assert(notes[1] - notes[0] - 1 >= 3, `${name}: note pages too close`);
+  }
+}
+
+for (const n of [5, 12, 18, 25, 30, 40, 60]) {
+  Deno.test(`${n} photos: no scene type repeats but the day pages (#557)`, () => {
+    for (const places of [0, 3]) {
+      const film = sunkissedFilm(
+        memory(n, {
+          note: "We swam all afternoon and it was perfect.",
+          quests: 3,
+          places,
+        }),
+      );
+      const types = film.content!.scenes.map((s) => s.type);
+      assertNoRepeats(types, `${n}/${places}`);
+      assert(film.seconds <= SK_MAX_SECONDS + 1e-9, `${n}: ${film.seconds}`);
+    }
+  });
+}
+
+// Two notes on different days: a long memory's film may play two note
+// pages; every photo scene line is from a note of one of its photos' days.
+function twoNoteMemory(n: number) {
+  const m = memory(n, { quests: 0 });
+  m.notes = [
+    {
+      id: "n1",
+      day_date: "2026-07-11",
+      content:
+        "We swam all afternoon and it was perfect. The water was warmer than the pool at home.",
+      photo_id: null,
+      taken_at: "2026-07-11T12:00:00Z",
+    },
+    {
+      id: "n2",
+      day_date: "2026-07-12",
+      content:
+        "Lunch at the harbour lasted three hours. We found a tiny bakery behind the church.",
+      photo_id: null,
+      taken_at: "2026-07-12T12:00:00Z",
+    },
+    {
+      id: "n3",
+      day_date: "2026-07-13",
+      content:
+        "The last sunset from the terrace was the best one. Nobody wanted to pack.",
+      photo_id: null,
+      taken_at: "2026-07-13T12:00:00Z",
+    },
+  ];
+  return m;
+}
+
+Deno.test("note pages: up to two, 3+ scenes apart, from different notes (#557)", () => {
+  const film = sunkissedFilm(twoNoteMemory(18));
+  const sc = film.content!.scenes;
+  const pages = sc.filter((s) => s.type === "note");
+  assertEquals(pages.length, 2);
+  assert(pages[0].note && pages[1].note);
+  assert(pages[0].note.note_id !== pages[1].note.note_id);
+  assertEquals(film.content!.note, pages[0].note);
+  assertNoRepeats(sc.map((s) => s.type), "two notes");
+});
+
+for (const n of [12, 18, 30]) {
+  Deno.test(`${n} photos: scene lines belong to their photos' days, each once (#557)`, () => {
+    const m = twoNoteMemory(n);
+    const film = sunkissedFilm(m);
+    const c = film.content!;
+    const dayOf = new Map(m.photos.map((p) => [p.id, p.day_date]));
+    const noteDay = new Map(m.notes.map((x) => [x.id!, x.day_date]));
+    const seen = new Set<string>();
+    let lines = 0;
+    for (const s of c.scenes) {
+      for (const w of [s.line, s.note]) {
+        if (!w) continue;
+        assert(!seen.has(w.text), `"${w.text}" twice`);
+        seen.add(w.text);
+      }
+      if (!s.line) continue;
+      lines++;
+      assert(
+        ["day", "route", "hero", "pair", "water", "night", "rack"].includes(
+          s.type,
+        ),
+        `${s.type} wrote a line`,
+      );
+      const days = new Set(s.photo_ids.map((id) => dayOf.get(id)));
+      assert(
+        days.has(noteDay.get(s.line.note_id)),
+        `${s.type}: "${s.line.text}" is from another day`,
+      );
+      assert([...s.line.text].length <= 56);
+    }
+    assert(lines >= 2, `${n}: only ${lines} scene lines`);
+  });
+}
+
+Deno.test("Oman (Arabic retreat): ≤ 75 s, 70 % shown, many note lines, no repeats (#557)", () => {
+  const film = sunkissedFilm(arabicFilmMemory(), {
+    heroScores: arabicHeroScores(),
+    summaries: arabicSummaries(),
+  });
+  const c = film.content!;
+  assert(film.seconds <= SK_MAX_SECONDS + 1e-9);
+  assert(film.shown.photos >= Math.ceil(c.counts.photos * 0.7));
+  assertNoRepeats(c.scenes.map((s) => s.type), "oman");
+  const lines = c.scenes.filter((s) => s.line || s.note).length;
+  assert(lines >= 6, `${lines} note lines`);
+  for (const s of c.scenes) {
+    if (s.type === "water") assert(s.photo_ids.length <= 4);
+    if (s.type === "night") assert(s.photo_ids.length <= 3);
+  }
 });

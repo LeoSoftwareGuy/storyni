@@ -1,5 +1,5 @@
 {
-  "bpm": 100,
+  "bpm": 86,
   "maxSeconds": 75,
   "floorSeconds": 42,
   "allShownBelow": 30,
@@ -8,5 +8,8 @@
   "maxReveals": 3,
   "maxQuests": 6,
   "eveningHour": 19,
-  "minBalloonScenes": 5
+  "minBalloonScenes": 5,
+  "maxNotePages": 2,
+  "notePageGap": 3,
+  "lineChars": 56
 }
