@@ -5,6 +5,7 @@ If an issue, spec or design disagrees with a line here, **this file wins**: ask 
 
 ## 2026-12
 
+- 2026-12-14 · films · Sunkissed's stamp date and ink stamp use the bundled Open Sans (the design's DM Sans isn't bundled) (#551).
 - 2026-12-14 · films · Sunkissed (#551) ships in five PRs (foundation; scenes 1–7; scenes 8–13 + transitions + carry-over; server planner and routing; reduce motion, particle tier, perf, docs). The prototype's engine wins over `SUNKISSED.md` where they disagree; no scenes before the prototype was in `docs/design/sunkissed/`.
 - 2026-12-14 · films · Sunkissed's plates ship at 1440 × 2580 WebP (q82), cut-outs at 2× the export's: built from the 1536 × 2752 originals, with the export's inpainted 720 px plate blended in only where a prop was removed (under its cut-out). 13 plates 1.8 MB, cut-outs 0.2 MB. The PNG originals are never committed (#551).
 - 2026-12-14 · films · Sunkissed reuses Field Notes' bundled Caveat (Cyrillic included) instead of the export's Latin-only woff2 (#551).
