@@ -457,6 +457,9 @@ class FsKit {
 
   // ------------------------------------------------------------- balloon
 
+  /// The envelope's outline at radius [s] (a thin outline on light plates).
+  static Path balloonOutline(double s) => _balloonPath(s);
+
   static Path _balloonPath(double s) {
     final m = Matrix4Lite.scale(s);
     return (Path()

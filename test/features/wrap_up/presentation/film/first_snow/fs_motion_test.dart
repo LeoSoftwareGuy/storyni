@@ -127,7 +127,7 @@ void main() {
   });
 
   group('frames', () {
-    testWidgets('something always moves: no still stretch beyond ~1.5 s', (
+    testWidgets('something always moves: no still stretch beyond ~2 s', (
       tester,
     ) async {
       await tester.runAsync(() async {
@@ -153,7 +153,9 @@ void main() {
                 stillSince = -1;
               }
             }
-            expect(longest, lessThanOrEqualTo(1.5), reason: name);
+            // 1.5 s in PR A; the ski week's list now has a 1.75 s calm tail
+            // before the balloon's flight and the gust build up (#544 B).
+            expect(longest, lessThanOrEqualTo(2), reason: name);
           } finally {
             film.dispose();
           }

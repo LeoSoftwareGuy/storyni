@@ -33,6 +33,10 @@ class FsScenes {
   /// its start): the ambient layer and gusts run on it. Set by [draw].
   double _time = 0;
 
+  /// Scene-local seconds at which the opening's balloon hands over to its
+  /// first flight (null: no flight takes it, it stays). Set by the painter.
+  double? openingFlyAt;
+
   FsText get _text => kit.text;
 
   static const double w = FsFrame.width;
@@ -1491,22 +1495,25 @@ class FsScenes {
     final v2 = !reduce && kit.images.plate(FsPlate.p04Clean) != null;
     if (v2) {
       // v2 (#544): frame 04 without the baked balloon; the glass balloon
-      // rises in and bobs (the flights take it over from the next PR).
+      // rises in and bobs until its first flight takes it over.
       final cam = _cam(s);
       FsCamera.withCam(ctx, cam, 1, () => kit.plate(ctx, FsPlate.p04Clean));
       final bp = FsEase.out(_seg(t, 0, 2 * b));
-      ctx.scoped(() {
-        ctx.fade(bp);
-        kit.balloon(
-          ctx,
-          _balloonHome.dx,
-          _balloonHome.dy + (1 - bp) * 160 + math.sin(_time * 1.1) * 14,
-          210,
-          FsBalloon.glass,
-          _time,
-          glow: 1 + 0.7 * FsPulse.pulse(_time, b, 3),
-        );
-      });
+      final flyAt = openingFlyAt;
+      if (flyAt == null || t < flyAt) {
+        ctx.scoped(() {
+          ctx.fade(bp);
+          kit.balloon(
+            ctx,
+            _balloonHome.dx,
+            _balloonHome.dy + (1 - bp) * 160 + math.sin(_time * 1.1) * 14,
+            210,
+            FsBalloon.glass,
+            _time,
+            glow: 1 + 0.7 * FsPulse.pulse(_time, b, 3),
+          );
+        });
+      }
       ambient.draw(
         ctx,
         sc.type,
@@ -1760,8 +1767,39 @@ class FsScenes {
     }
   }
 
-  // 5.2 The list: quests finger-written in the frost; a done one is wiped
-  // (cut out of the frost layer) and ticked in amber.
+  /// A draught through the frosted window once the last quest is written
+  /// (#544): a gust of streaks crosses the glass for 1.5 beats, so the
+  /// list's tail never stands still. Scene-local — it doesn't blow the
+  /// film's snow — and gone before the next transition's own gust.
+  void _draught(FsCtx ctx, double t, double b, double beats, int quests) {
+    final start = (1 + 1.5 * (quests - 1) + 0.7 + 0.5) * b;
+    final end = start + 1.5 * b;
+    if (quests < 1 || end > (beats - 0.75) * b || t <= start || t >= end) {
+      return;
+    }
+    final u = (t - start) / (end - start);
+    final e = math.pow(math.sin(math.pi * u), 2).toDouble();
+    final dir = quests.isEven ? 1 : -1;
+    // Soft slate bands of wind-blown mist (on this bright glass the
+    // ambient white streaks don't read), 2400+ px/s.
+    final blur = const MaskFilter.blur(BlurStyle.normal, 14);
+    for (var i = 0; i < ambient.quality.count(10); i++) {
+      final len = 420 + fsRnd(['draught', i, 'l']) * 380;
+      final y = 120 + fsRnd(['draught', i, 'y']) * (h - 240);
+      final sp = 2400 + fsRnd(['draught', i, 's']) * 1200;
+      final span = w + len * 2;
+      final x0 = fsRnd(['draught', i, 'x']) * span;
+      final travel = (x0 + sp * (t - start)) % span;
+      final x = dir > 0 ? travel - len : w + len - travel;
+      ctx.canvas.drawOval(
+        Rect.fromCenter(center: Offset(x, y), width: len, height: 34),
+        Paint()
+          ..color = ctx.tint(Color.fromRGBO(60, 92, 134, 0.24 * e))
+          ..maskFilter = blur,
+      );
+    }
+  }
+
   void _list(FsCtx ctx, _S s) {
     final (:film, :sc, :t, :b, :reduce, idx: _) = s;
     final v2 = !reduce;
@@ -1943,6 +1981,7 @@ class FsScenes {
         });
       }
     }
+    if (v2) _draught(ctx, t, b, sc.beats, q.length);
   }
 
   // 5.4 Hero — frame 02's ice frame; the photo under an ice slab that

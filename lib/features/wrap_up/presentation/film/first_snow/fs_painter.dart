@@ -13,35 +13,61 @@ import 'fs_scenes.dart';
 import 'fs_text.dart';
 import 'fs_timeline.dart';
 import 'fs_tokens.dart';
+import 'fs_transitions.dart';
 
 /// First Snow's frame (#508): the engine's `renderFrame` — every frame a
 /// pure function of film time `T`, so an MP4 renders `T = frame / fps`
-/// and matches the phone. The scene at `T`; over the last half beat of a
-/// scene the next one crossfades in (a sine ease); the film fades up from
-/// navy over 0.6 beat and down to it over its last 0.8; grain on top.
+/// and matches the phone. The scene at `T`; at a scene change a themed
+/// transition (gust, frost, breath or shatter, #544) carries it across the
+/// cut and the frost-glass balloon flies over it; with Reduce Motion the
+/// next scene instead crossfades in over the last half beat (a sine
+/// ease). The film fades up from navy over 0.6 beat and down to it over
+/// its last 0.8; grain on top.
 class FsFilmPainter {
   FsFilmPainter({
-    required this.story,
-    required this.timeline,
+    required FirstSnowStory story,
+    required FsTimeline timeline,
     required FsImageSource images,
     required FsText text,
-    this.grain = const [],
-    this.quality = FsQuality.full,
-  }) : scenes = _scenesFor(images, text, timeline, quality);
+    List<ui.Image> grain = const [],
+    FsQuality quality = FsQuality.full,
+    FsFlightMode flights = FsMotionSwitches.flights,
+  }) : this._(
+         story,
+         timeline,
+         images,
+         text,
+         grain,
+         quality,
+         FsMotionPlan.forTimeline(timeline, flights: flights),
+       );
+
+  FsFilmPainter._(
+    this.story,
+    this.timeline,
+    FsImageSource images,
+    FsText text,
+    this.grain,
+    this.quality,
+    this.plan,
+  ) : scenes = _scenesFor(images, text, quality, plan) {
+    scenes.openingFlyAt = plan.openingFlyAt(timeline);
+    transitions = FsTransitions(scenes.kit, scenes.ambient);
+  }
 
   static FsScenes _scenesFor(
     FsImageSource images,
     FsText text,
-    FsTimeline timeline,
     FsQuality quality,
+    FsMotionPlan plan,
   ) {
     final kit = FsKit(images, text);
-    final gusts = FsGusts.forFilm(
-      total: timeline.total,
-      beat: timeline.beat.beat,
-    );
-    return FsScenes(kit, FsAmbient(kit, gusts, quality: quality));
+    return FsScenes(kit, FsAmbient(kit, plan.gusts, quality: quality));
   }
+
+  /// The transitions between scenes, the gusts and the balloon's flights.
+  final FsMotionPlan plan;
+  late final FsTransitions transitions;
 
   /// How many particles it draws — chosen once from the device when the
   /// film starts, never per frame (a frame is a pure function of film
@@ -67,9 +93,22 @@ class FsFilmPainter {
     final i = timeline.indexAt(t);
     final sc = timeline.scenes[i];
     final local = t - sc.start;
-    _scene(ctx, i, local, reduce);
+    final tr = reduce ? null : plan.at(t);
+    if (tr != null) {
+      transitions.composite(
+        ctx,
+        tr,
+        t,
+        b,
+        (c, tt) => _sceneAt(c, tr.k - 1, tt, reduce),
+        (c, tt) => _sceneAt(c, tr.k, tt, reduce),
+      );
+    } else {
+      _scene(ctx, i, local, reduce);
+    }
     final xf = timeline.crossfade;
-    if (i + 1 < timeline.scenes.length && sc.dur - local < xf) {
+    // Reduce Motion: every transition is a ½-beat crossfade (spec §10).
+    if (reduce && i + 1 < timeline.scenes.length && sc.dur - local < xf) {
       final a = FsEase.sine(1 - (sc.dur - local) / xf);
       ctx.scoped(() {
         ctx.fade(a);
@@ -78,6 +117,12 @@ class FsFilmPainter {
           _scene(ctx, i + 1, local - sc.dur, reduce);
         });
       });
+    }
+    if (!reduce) {
+      final light = FsTone.isLight(sc.scene.type);
+      for (final f in plan.flights) {
+        transitions.flight(ctx, f, t, b, light);
+      }
     }
     if (i == timeline.scenes.length - 1) {
       final f = FsEase.seg(local, sc.dur - 0.8 * b, sc.dur);
@@ -89,6 +134,10 @@ class FsFilmPainter {
     }
     _grain(canvas, t);
   }
+
+  /// Scene [i] at film time [t].
+  void _sceneAt(FsCtx ctx, int i, double t, bool reduce) =>
+      _scene(ctx, i, t - timeline.scenes[i].start, reduce);
 
   void _scene(FsCtx ctx, int i, double t, bool reduce) {
     final s = timeline.scenes[i];
