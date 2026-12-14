@@ -1,0 +1,131 @@
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&amp;family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#B4502F}a:hover{color:#8A3A20}
+.sk-range{width:100%;accent-color:#E46F55;margin:0;height:24px}
+.sk-btn:focus-visible,.sk-pill:focus-visible,.sk-row:focus-visible{outline:2px solid #E46F55;outline-offset:2px}
+</style>
+</helmet>
+<div style="width: 1280px; height: 920px; box-sizing: border-box; padding: 32px 40px; background: #F7EEDF; display: flex; gap: 40px; font-family: 'DM Sans', system-ui, sans-serif; color: #3B2A20">
+  <div style="width: 405px; display: flex; flex-direction: column; gap: 12px; flex-shrink: 0">
+    <div style="width: 405px; height: 720px; border-radius: 20px; overflow: hidden; background: #EAD7BA; box-shadow: 0 18px 40px rgba(90, 50, 20, 0.22); position: relative">
+      <canvas ref="{{ setCv }}" width="540" height="960" style="width: 405px; height: 720px; display: block" aria-label="Sunkissed film preview" role="img"></canvas>
+      <sc-if value="{{ loading }}" hint-placeholder-val="{{ false }}">
+        <div style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 14px; color: #6E5442">Loading plates…</div>
+      </sc-if>
+    </div>
+    <div style="display: flex; gap: 12px; align-items: center">
+      <button class="sk-btn" onClick="{{ toggle }}" aria-label="Play or pause" style="width: 44px; height: 44px; border-radius: 22px; border: none; background: #E46F55; color: #FFFFFF; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0">
+        <sc-if value="{{ playing }}" hint-placeholder-val="{{ true }}">
+          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="2" width="3.5" height="12" rx="1" fill="currentColor"></rect><rect x="9.5" y="2" width="3.5" height="12" rx="1" fill="currentColor"></rect></svg>
+        </sc-if>
+        <sc-if value="{{ paused }}" hint-placeholder-val="{{ false }}">
+          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5 L13.5 8 L4 13.5 Z" fill="currentColor"></path></svg>
+        </sc-if>
+      </button>
+      <div style="flex: 1; display: flex; flex-direction: column; gap: 4px; min-width: 0">
+        <canvas ref="{{ setStrip }}" width="349" height="6" style="width: 100%; height: 6px; display: block; border-radius: 3px" aria-hidden="true"></canvas>
+        <label style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)" for="sk-scrub">Film position</label>
+        <input id="sk-scrub" class="sk-range" type="range" min="0" max="1000" step="1" value="{{ scrub }}" onChange="{{ onScrub }}">
+        <div style="display: flex; justify-content: space-between; font-size: 12px; color: #6E5442; font-variant-numeric: tabular-nums">
+          <span>{{ tLabel }} / {{ totalLabel }}</span>
+          <span>{{ beatLabel }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 22px">
+    <div style="display: flex; align-items: flex-end; justify-content: space-between; gap: 24px">
+      <div style="display: flex; flex-direction: column; gap: 2px">
+        <div style="font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: #6E5442; font-weight: 500">Storyni · film template</div>
+        <h1 style="margin: 0; font-family: 'Caveat', cursive; font-weight: 700; font-size: 60px; line-height: 1; color: #C4553B">Sunkissed</h1>
+      </div>
+      <div style="font-size: 13px; line-height: 1.45; color: #6E5442; max-width: 340px; text-align: right">Vertical 9:16 film, 45–75 s. Every frame is drawn by renderFrame(T), so scrubbing and playback match exactly.</div>
+    </div>
+
+    <div style="display: flex; gap: 32px; flex: 1; min-height: 0">
+      <div style="width: 300px; display: flex; flex-direction: column; gap: 18px; flex-shrink: 0">
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <div style="font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase">Photos in trip</div>
+          <div style="display: flex; gap: 6px; flex-wrap: wrap">
+            <sc-for list="{{ counts }}" as="p" hint-placeholder-count="4">
+              <button class="sk-pill" onClick="{{ p.pick }}" style="min-width: 52px; height: 34px; padding: 0 12px; border-radius: 17px; border: 1px solid {{ p.bd }}; background: {{ p.bg }}; color: {{ p.fg }}; font: 500 13px 'DM Sans', sans-serif; cursor: pointer">{{ p.label }}</button>
+            </sc-for>
+          </div>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <div style="font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase">Day page time of day</div>
+          <div style="display: flex; gap: 6px; flex-wrap: wrap">
+            <sc-for list="{{ grades }}" as="p" hint-placeholder-count="5">
+              <button class="sk-pill" onClick="{{ p.pick }}" style="height: 34px; padding: 0 12px; border-radius: 17px; border: 1px solid {{ p.bd }}; background: {{ p.bg }}; color: {{ p.fg }}; font: 500 13px 'DM Sans', sans-serif; cursor: pointer">{{ p.label }}</button>
+            </sc-for>
+          </div>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <div style="font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase">Photos per scene</div>
+          <div style="display: flex; gap: 6px; flex-wrap: wrap">
+            <sc-for list="{{ ranges }}" as="p" hint-placeholder-count="3">
+              <button class="sk-pill" onClick="{{ p.pick }}" style="height: 34px; padding: 0 12px; border-radius: 17px; border: 1px solid {{ p.bd }}; background: {{ p.bg }}; color: {{ p.fg }}; font: 500 13px 'DM Sans', sans-serif; cursor: pointer">{{ p.label }}</button>
+            </sc-for>
+          </div>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <div style="font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase">Particle tier</div>
+          <div style="display: flex; gap: 6px">
+            <sc-for list="{{ tiers }}" as="p" hint-placeholder-count="2">
+              <button class="sk-pill" onClick="{{ p.pick }}" style="height: 34px; padding: 0 14px; border-radius: 17px; border: 1px solid {{ p.bd }}; background: {{ p.bg }}; color: {{ p.fg }}; font: 500 13px 'DM Sans', sans-serif; cursor: pointer">{{ p.label }}</button>
+            </sc-for>
+          </div>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 8px; padding: 14px; border-radius: 12px; background: #FFFFFF; border: 1px solid #E6D5BC">
+          <div style="display: flex; justify-content: space-between; align-items: baseline">
+            <div style="font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase">Stillness meter</div>
+            <div style="font-size: 11px; color: #6E5442">threshold {{ thresh }}</div>
+          </div>
+          <canvas ref="{{ setMeter }}" width="270" height="12" style="width: 270px; height: 12px; display: block" aria-hidden="true"></canvas>
+          <div style="display: flex; justify-content: space-between; font-size: 12px; font-variant-numeric: tabular-nums">
+            <span style="color: #3B2A20">{{ pctLabel }}</span>
+            <span style="color: {{ meterCol }}; font-weight: 500">{{ meterState }}</span>
+          </div>
+          <button class="sk-btn" onClick="{{ runAudit }}" style="height: 36px; margin-top: 4px; border-radius: 18px; border: 1px solid #3B2A20; background: #FFFFFF; color: #3B2A20; font: 500 13px 'DM Sans', sans-serif; cursor: pointer">{{ auditBtn }}</button>
+          <sc-if value="{{ hasAudit }}" hint-placeholder-val="{{ false }}">
+            <div style="display: flex; flex-direction: column; gap: 2px; font-size: 12px; line-height: 1.4">
+              <span style="color: {{ auditCol }}; font-weight: 700">{{ auditVerdict }}</span>
+              <span style="color: #6E5442">{{ auditLine }}</span>
+            </div>
+          </sc-if>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 5px">
+          <div style="font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase">Planner rules</div>
+          <sc-for list="{{ checks }}" as="c" hint-placeholder-count="7">
+            <div style="display: flex; gap: 8px; font-size: 12px; line-height: 1.35"><span style="color: {{ c.col }}; font-weight: 700; width: 12px">{{ c.mark }}</span><span>{{ c.text }}</span></div>
+          </sc-for>
+        </div>
+      </div>
+
+      <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px">
+        <div style="display: flex; justify-content: space-between; align-items: baseline">
+          <div style="font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase">Scenes</div>
+          <div style="font-size: 12px; color: #6E5442">{{ sceneLabel }}</div>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 2px">
+          <sc-for list="{{ scenes }}" as="s" hint-placeholder-count="11">
+            <button class="sk-row" onClick="{{ s.go }}" style="display: grid; grid-template-columns: 22px 1fr 92px; column-gap: 8px; align-items: center; text-align: left; padding: 6px 10px; min-height: 44px; border-radius: 10px; border: 1px solid {{ s.bd }}; background: {{ s.bg }}; color: #3B2A20; font: 400 12px 'DM Sans', sans-serif; cursor: pointer">
+              <span style="font-weight: 700; color: {{ s.dot }}; font-variant-numeric: tabular-nums">{{ s.num }}</span>
+              <span style="display: flex; flex-direction: column; gap: 1px; min-width: 0">
+                <span style="font-size: 13px; font-weight: 500">{{ s.name }}</span>
+                <span style="color: #6E5442">{{ s.photos }} · in: {{ s.tin }} <span style="color: #2E7A72">{{ s.carry }}</span></span>
+              </span>
+              <span style="text-align: right; color: #6E5442; font-variant-numeric: tabular-nums">{{ s.beats }} · {{ s.secs }}</span>
+            </button>
+          </sc-for>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</x-dc>
