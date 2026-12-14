@@ -1,5 +1,12 @@
 {
-  "bpm": 92,
+  "bpm": 86,
+  "tempos": [
+    86,
+    88,
+    90,
+    92
+  ],
+  "trackBpm": 92,
   "maxSeconds": 75,
   "shortFilmPhotos": 20,
   "shortFilmSeconds": 55.5,

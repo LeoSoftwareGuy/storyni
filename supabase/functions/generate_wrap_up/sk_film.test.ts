@@ -1,10 +1,10 @@
 import { assert, assertEquals } from "jsr:@std/assert@1";
 import { sunkissedFilm } from "./sk_film.ts";
-import { memory } from "./sk_fixtures.ts";
+import { memory, randomWarmMemory } from "./sk_fixtures.ts";
 import stored from "./sk_examples.json" with { type: "json" };
 import { skExamples } from "./write_sk_examples.ts";
 import { formatSkDates } from "./sk_film.ts";
-import { finaleCount, SK_MAX_SECONDS } from "./sk_skeleton.ts";
+import { finaleCount, SK_BPM, SK_MAX_SECONDS } from "./sk_skeleton.ts";
 import {
   arabicFilmMemory,
   arabicHeroScores,
@@ -279,4 +279,25 @@ Deno.test("Oman (Arabic retreat): ≤ 75 s, 70 % shown, many note lines, no repe
     if (s.type === "water") assert(s.photo_ids.length <= 4);
     if (s.type === "night") assert(s.photo_ids.length <= 3);
   }
+});
+
+// #557: 200 random warm memories at 86 bpm keep every rule — coverage, the
+// 42–75 s length, no repeats, carries, reveals — so Sunkissed needs no
+// adaptive tempo (First Snow does). "Photo bands alternate" is a soft
+// preference, broken as often at 100 bpm, and left out as above.
+Deno.test("random warm memories: every rule holds at 86 bpm (#557)", () => {
+  assertEquals(SK_BPM, 86);
+  const failures: string[] = [];
+  for (let seed = 1; seed <= 200; seed++) {
+    const film = sunkissedFilm(randomWarmMemory(seed));
+    assert(film.content, `seed ${seed}`);
+    assertEquals(film.content.bpm, SK_BPM);
+    for (const c of film.checks) {
+      if (c.rule.startsWith("photo bands")) continue;
+      if (!c.ok) failures.push(`seed ${seed}: ${c.rule} ${c.note ?? ""}`);
+    }
+    assertNoRepeats(film.content.scenes.map((s) => s.type), `seed ${seed}`);
+  }
+  console.log("Sunkissed tempo spread (200 random memories): 86 bpm 200");
+  assertEquals(failures, []);
 });

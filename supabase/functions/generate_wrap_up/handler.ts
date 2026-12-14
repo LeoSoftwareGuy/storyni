@@ -590,6 +590,7 @@ function sectionContentFor(
     reveals?: number;
     runs?: FirstSnowFilm["runs"];
     fallback?: FirstSnowFilm["fallback"];
+    tempos?: FirstSnowFilm["tempos"];
     seconds?: number;
     limit_seconds?: number;
   } | null;
@@ -640,6 +641,7 @@ function sectionContentFor(
         fallback: fs.fallback,
         seconds: fs.seconds,
         limit_seconds: fs.limit_seconds,
+        tempos: fs.tempos,
       },
     };
   }

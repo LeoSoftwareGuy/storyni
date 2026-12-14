@@ -6,7 +6,13 @@ import {
   assertStringIncludes,
 } from "https://deno.land/std@0.224.0/assert/mod.ts";
 import type { TripData } from "./gather.ts";
-import { firstSnowFilm, fsChecks, fsLimitSeconds } from "./fs_film.ts";
+import {
+  firstSnowFilm,
+  FS_BPM,
+  FS_TEMPOS,
+  fsChecks,
+  fsLimitSeconds,
+} from "./fs_film.ts";
 import {
   buildFsBase,
   dayParts,
@@ -463,16 +469,24 @@ function randomMemory(seed: number): FsExample {
 
 Deno.test("random winter memories: every rule check holds", () => {
   const failures: string[] = [];
+  // #557: each film plays at the slowest tempo where every rule holds.
+  const spread = new Map<number, number>(FS_TEMPOS.map((b) => [b, 0]));
   for (let seed = 1; seed <= 200; seed++) {
     const ex = randomMemory(seed);
-    const f = firstSnowFilm(ex.tripData, null, {
-      heroScores: ex.heroScores,
-      bpm: ex.bpm,
-    });
+    const f = firstSnowFilm(ex.tripData, null, { heroScores: ex.heroScores });
+    const bpm = f.content!.bpm;
+    spread.set(bpm, spread.get(bpm)! + 1);
+    // The slowest tempo that holds: every slower one broke a rule.
+    assertEquals(f.tempos.at(-1)!.bpm, bpm);
+    assert(f.tempos.slice(0, -1).every((t) => !t.ok), `seed ${seed}`);
     for (const c of f.checks) {
       if (!c.ok) failures.push(`seed ${seed}: ${c.rule} ${c.note ?? ""}`);
     }
   }
+  console.log(
+    "First Snow tempo spread (200 random memories):",
+    [...spread].map(([b, n]) => `${b} bpm ${n}`).join(", "),
+  );
   // Documented last resort (#544): seed 31 (53 photos, 3 chapters) cannot
   // keep 38 photos in scenes within 75 s with the v2 strip length, so the
   // check reports it as such. No other seed fails any check.

@@ -223,6 +223,8 @@ export interface DirectorRecord {
     plan_dropped: boolean;
     photos_below_coverage: number;
   } | null;
+  // The tempos tried, slowest first, and the rules each broke (#557).
+  fs_tempos?: { bpm: number; ok: boolean; why: string[] }[];
   fs_runs?: {
     group: number;
     short: boolean;
@@ -565,6 +567,7 @@ export async function runDirector(
       record.fs_reveals = played.reveals;
       record.fs_runs = played.runs;
       record.fs_fallback = played.fallback;
+      record.fs_tempos = played.tempos;
       record.scene_variety = played.variety;
       record.first_snow_source = outcome.picks ? "director" : "code";
       record.first_snow_repairs = outcome.picks
