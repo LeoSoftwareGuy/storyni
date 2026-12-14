@@ -904,6 +904,10 @@
   "@film_styleFirstSnow": {
     "x-review": "pending"
   },
+  "film_styleSunkissed": "Sunkissed",
+  "@film_styleSunkissed": {
+    "x-review": "pending"
+  },
   "journal_wrapUpReqPhotos": "{count} фото в этом событии",
   "@journal_wrapUpReqPhotos": {
     "x-review": "pending"

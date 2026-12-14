@@ -83,6 +83,7 @@ import { type GoldenVowsFilm, goldenVowsFilm } from "./gv_film.ts";
 import { neonNightFilm } from "./neon_film.ts";
 import { type FieldNotesFilm, fieldNotesFilm } from "./fn_film.ts";
 import { type FirstSnowFilm, firstSnowFilm } from "./fs_film.ts";
+import { sunkissedFilm } from "./sk_film.ts";
 import { withMemoryName } from "./kept_name.ts";
 
 // deno-lint-ignore no-explicit-any
@@ -384,6 +385,7 @@ export function keptTemplateOf(content: unknown): FilmTemplate {
       "neon_night",
       "field_notes",
       "first_snow",
+      "sunkissed",
     ] as const
   ) {
     if (t in kept) return t;
@@ -502,6 +504,8 @@ async function rebuildKept(
     ? "field_notes"
     : "first_snow" in kept
     ? "first_snow"
+    : "sunkissed" in kept
+    ? "sunkissed"
     : null;
   const section = keptAs
     ? sectionContentFor(keptAs, existing.director, film, language)
@@ -590,6 +594,26 @@ function sectionContentFor(
     limit_seconds?: number;
   } | null;
 } {
+  if (played === "sunkissed") {
+    // Code cuts and words the film (#551): nothing is picked.
+    const record = isDirectorRecord(director) ? director : null;
+    const sk = sunkissedFilm(film, {
+      heroScores: record?.hero_scores ?? {},
+      orientations: record?.orientations ?? {},
+      language,
+    });
+    return {
+      content: sk.content ? { sunkissed: sk.content } : {},
+      report: {
+        source: "code",
+        repairs: [],
+        shown: sk.shown,
+        checks: sk.checks,
+        seconds: sk.seconds,
+        limit_seconds: sk.limit_seconds,
+      },
+    };
+  }
   if (played === "first_snow") {
     // Code cuts the film; the director's stored picks choose its words
     // (#508).

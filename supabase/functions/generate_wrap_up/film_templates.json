@@ -23,5 +23,7 @@
     "minWaterPhotos": 2
   },
   "default": "sky_story",
-  "playsAs": {}
+  "playsAs": {
+    "sunkissed": "sky_story"
+  }
 }

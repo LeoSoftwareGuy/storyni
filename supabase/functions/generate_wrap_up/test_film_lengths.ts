@@ -15,7 +15,10 @@ import { filmSecondsOf } from "./film_length.ts";
 import type { PlayedTemplate } from "./film_template.ts";
 
 // The films measured here (Field Notes has its own lengths: fn_examples).
-type LengthFilm = Exclude<PlayedTemplate, "field_notes" | "first_snow">;
+type LengthFilm = Exclude<
+  PlayedTemplate,
+  "field_notes" | "first_snow" | "sunkissed"
+>;
 import type { TripData } from "./gather.ts";
 import { adeFilmMemory, adePicks } from "./ade_amsterdam.ts";
 import {

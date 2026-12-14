@@ -1454,6 +1454,12 @@ abstract class AppLocalizations {
   /// **'First Snow'**
   String get film_styleFirstSnow;
 
+  /// The warm-weather film's name, for summer and tropical memories (#551).
+  ///
+  /// In en, this message translates to:
+  /// **'Sunkissed'**
+  String get film_styleSunkissed;
+
   /// No description provided for @journal_wrapUpReqPhotos.
   ///
   /// In en, this message translates to:

@@ -644,8 +644,8 @@ Deno.test("currentGoldenVows: the stored picks, else none; older sections aren't
   assertEquals(currentGoldenVows(null).source, "code");
 });
 
-Deno.test("an older record runs again once (#544: DIRECTOR_VERSION 14)", () => {
-  assertEquals(DIRECTOR_VERSION, 14);
+Deno.test("an older record runs again once (#551: DIRECTOR_VERSION 15)", () => {
+  assertEquals(DIRECTOR_VERSION, 15);
   const record = {
     status: "fallback",
     plan: null,

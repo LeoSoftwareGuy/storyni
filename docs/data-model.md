@@ -703,6 +703,18 @@ Post-MVP: `video_path`, `video_status`.
   words). `DIRECTOR_VERSION` unchanged: stored picks re-apply by id; a
   stored note pick that was a clause falls back to code's top candidate.
 
+- **Sunkissed content** (#551, no schema change): a memory routed to
+  `sunkissed` (`warm` in `film_templates.json`, `routingVersion` 3) gets
+  `content.sunkissed` and `film_style = "sunkissed"` while `warm.enabled` is
+  on (off: it plays Sky Story). `sk_skeleton.ts` cuts the film, `sk_film.ts`
+  words it, with no director call: `content.sunkissed` = `{sk_version: 1,
+  source: "code", bpm: 100, title, language, dates, start_date, end_date,
+  quests, note {note_id, text}?, scenes [{type, photo_ids, carry_in, beats,
+  balloon, balloon_carry, transition_in, day, hours, seconds}], photos {id:
+  {caption, place, hour, orientation}}, counts, seconds}`. `director` gains
+  `sunkissed_source`, `sunkissed_repairs`, `sk_checks`, `sk_features`,
+  `sk_shown`, `sk_seconds`. `DIRECTOR_VERSION` 15. Tests: `sk_film.test.ts`.
+
 ### `photo_analysis` (#328)
 `photo_id PK/FK photos cascade, trip_id FK cascade, storage_path (the file
 analysed — a new path means re-analyse), summary (≤12 words, visible only),
