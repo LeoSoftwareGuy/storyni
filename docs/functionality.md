@@ -730,7 +730,7 @@ set. Mockup copy showing other numbers is adjusted at implementation.
   70 % (montage strips take the rest, each in its own chapter: a day
   transition always opens its chapter, and no scene shows another
   chapter's photos). **Timing:** 92 bpm, at most
-  55.5 s up to 20 photos, else 75 s; past it lines give way, then photos
+  55.5 s up to 20 photos (up to 57.6 s when that is what lets every photo scene type play once, #544), else 75 s; past it lines give way, then photos
   down to the coverage rule; when no cut fits even so, the last resort
   shortens the plan a quest at a time (not-done ones first, the latest
   first, then done ones) and drops it only when one quest still doesn't

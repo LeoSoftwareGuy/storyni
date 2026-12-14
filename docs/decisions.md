@@ -5,6 +5,7 @@ If an issue, spec or design disagrees with a line here, **this file wins**: ask 
 
 ## 2026-12
 
+- 2026-12-14 · films · First Snow, films of up to 20 photos: the limit stays 55.5 s, but may run to 57.6 s (+2.1 s) when that is the only way every photo scene type plays once (Lapland: the v2 3-photo strip is 8 b). Used only when it removes every repeated type; the 75 s rule is untouched (#544).
 - 2026-12-14 · process · Locally run only `dart format` and `flutter analyze` (plus the specific test files of the code you changed); never the full suite or golden tests. CI runs the full `flutter test` and Deno tests; check the PR's CI after pushing and fix red before reporting done (#544).
 - 2026-12-14 · films · First Snow film strip step is 0.5 b per photo from 5 photos, 0.75 b for 3–4 (the design said 0.75 b up to 8); length 2 + (n + 5) · step. The coverage rule and the random-memory tests are not relaxed (#544).
 - 2026-12-14 · films · The dark band under the opening's dates stays (the design review's contrast fix), though the v2 design draws them without it (#544).

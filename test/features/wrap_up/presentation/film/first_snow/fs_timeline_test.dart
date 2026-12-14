@@ -20,7 +20,15 @@ void main() {
     final c =
         jsonDecode(File('$server/first_snow.json').readAsStringSync()) as Map;
     expect(FsFit.maxSeconds, c['maxSeconds']);
-    expect(FsFit.shortFilmSeconds, c['shortFilmSeconds']);
+    // The player's ceiling for a short film is the server's limit plus its
+    // variety rescue (#544).
+    expect(
+      FsFit.shortFilmSeconds,
+      closeTo(
+        (c['shortFilmSeconds'] as num) + (c['varietyRescueSeconds'] as num),
+        1e-9,
+      ),
+    );
     expect(FsFit.shortFilmPhotos, c['shortFilmPhotos']);
     expect(FsBeat.referenceBpm, c['bpm']);
   });
