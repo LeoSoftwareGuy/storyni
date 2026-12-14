@@ -1767,8 +1767,39 @@ class FsScenes {
     }
   }
 
-  // 5.2 The list: quests finger-written in the frost; a done one is wiped
-  // (cut out of the frost layer) and ticked in amber.
+  /// A draught through the frosted window once the last quest is written
+  /// (#544): a gust of streaks crosses the glass for 1.5 beats, so the
+  /// list's tail never stands still. Scene-local — it doesn't blow the
+  /// film's snow — and gone before the next transition's own gust.
+  void _draught(FsCtx ctx, double t, double b, double beats, int quests) {
+    final start = (1 + 1.5 * (quests - 1) + 0.7 + 0.5) * b;
+    final end = start + 1.5 * b;
+    if (quests < 1 || end > (beats - 0.75) * b || t <= start || t >= end) {
+      return;
+    }
+    final u = (t - start) / (end - start);
+    final e = math.pow(math.sin(math.pi * u), 2).toDouble();
+    final dir = quests.isEven ? 1 : -1;
+    // Soft slate bands of wind-blown mist (on this bright glass the
+    // ambient white streaks don't read), 2400+ px/s.
+    final blur = const MaskFilter.blur(BlurStyle.normal, 14);
+    for (var i = 0; i < ambient.quality.count(10); i++) {
+      final len = 420 + fsRnd(['draught', i, 'l']) * 380;
+      final y = 120 + fsRnd(['draught', i, 'y']) * (h - 240);
+      final sp = 2400 + fsRnd(['draught', i, 's']) * 1200;
+      final span = w + len * 2;
+      final x0 = fsRnd(['draught', i, 'x']) * span;
+      final travel = (x0 + sp * (t - start)) % span;
+      final x = dir > 0 ? travel - len : w + len - travel;
+      ctx.canvas.drawOval(
+        Rect.fromCenter(center: Offset(x, y), width: len, height: 34),
+        Paint()
+          ..color = ctx.tint(Color.fromRGBO(60, 92, 134, 0.24 * e))
+          ..maskFilter = blur,
+      );
+    }
+  }
+
   void _list(FsCtx ctx, _S s) {
     final (:film, :sc, :t, :b, :reduce, idx: _) = s;
     final v2 = !reduce;
@@ -1950,6 +1981,7 @@ class FsScenes {
         });
       }
     }
+    if (v2) _draught(ctx, t, b, sc.beats, q.length);
   }
 
   // 5.4 Hero — frame 02's ice frame; the photo under an ice slab that

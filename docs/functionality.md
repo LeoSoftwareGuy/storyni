@@ -812,7 +812,10 @@ set. Mockup copy showing other numbers is adjusted at implementation.
   debug builds always full; MP4 export always full), never per frame.
   **Music:** the placeholder bed now has a soft low pulse on every beat
   (stronger on 1 and 3), off-beat ticks and a small bell on each
-  downbeat, on the film's beat grid.
+  downbeat, on the film's beat grid. **The list's calm tail:** once the
+  last quest is written, a draught of slate mist bands crosses the glass
+  for 1.5 beats (not in Reduce Motion), so no stretch of the film stands
+  still for more than 1.5 s.
 - **First Snow after Lapland (#512, the first real memory: 17 photos,
   4 days):** the note page writes the strongest line **in full** — a
   whole sentence of a note, or the whole note, up to 3 lines (about 96
