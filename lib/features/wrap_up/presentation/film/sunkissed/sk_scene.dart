@@ -36,6 +36,7 @@ class SkSceneContext {
     required this.trip,
     this.hide,
     this.lowTier = false,
+    this.reduced = false,
   });
 
   final ui.Canvas canvas;
@@ -53,6 +54,10 @@ class SkSceneContext {
   /// The light particle tier (fewer glitter, fireflies; lighter caustics).
   final bool lowTier;
 
+  /// Reduce Motion: ambient time is frozen, the balloon is parked, the
+  /// camera is held (the spec's `still`).
+  final bool reduced;
+
   double get d => spec.dur;
 
   /// [photo] as a print draws it.
@@ -65,8 +70,9 @@ class SkSceneContext {
   /// The balloon of this scene, if it has one, under the current
   /// transform.
   void balloon(SkBalloonScene scene, {bool skip = false}) {
-    if (!spec.balloon || skip) return;
-    final b = SkBalloon.pose(scene, u, d);
+    if (!spec.balloon || (skip && !reduced)) return;
+    // Reduce Motion parks the balloon at the middle of its path.
+    final b = SkBalloon.pose(scene, reduced ? d * 0.5 : u, d);
     if (b == null) return;
     SkBalloon.draw(
       canvas,
@@ -77,6 +83,7 @@ class SkSceneContext {
       alpha: b.alpha,
       shadow: b.shadow,
       dark: b.dark,
+      reduceMotion: reduced,
     );
   }
 }

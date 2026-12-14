@@ -13,6 +13,7 @@ import {
   ROUTING_VERSION,
   showsSnow,
   showsWater,
+  SUNKISSED_ENABLED,
   themeTemplate,
   warmFacts,
   warmOf,
@@ -37,7 +38,7 @@ function memory(
   } = {},
 ): TripData {
   const count = options.count ?? 20;
-  const date = options.date ?? "2026-07-10";
+  const date = options.date ?? "2026-10-10";
   return {
     trip: {
       name: "Trip",
@@ -73,7 +74,7 @@ function memory(
   };
 }
 
-Deno.test("an Oman-like memory (desert, Adventure, December, lat 23) plays Sky Story (#507)", () => {
+Deno.test("an Oman-like memory (desert, Adventure, December, lat 23) plays Sunkissed since #551 (#507 said Sky Story)", () => {
   const route = routeFilm(
     memory(["Adventure"], {
       date: "2026-12-12",
@@ -82,21 +83,21 @@ Deno.test("an Oman-like memory (desert, Adventure, December, lat 23) plays Sky S
     }),
     { firstSnow: true },
   );
-  // Sunkissed's flag is off (#551): the tropical memory still plays Sky Story.
-  assertEquals(route.template, "sky_story");
-  assertStringIncludes(route.reason, "Warm (Sunkissed not shipped yet)");
+  // A tropical place in December is warm weather: the only routing example
+  // of #507 that changed with #551.
+  assertEquals(route.template, "sunkissed");
   assertStringIncludes(route.reason, "tropical (lat 23)");
-  // With it on, a tropical place in December is warm weather: the only
-  // routing example of #507 that changes with #551.
+  // With the flag off it would play Sky Story.
   const on = routeFilm(
     memory(["Adventure"], {
       date: "2026-12-12",
       lat: 23,
       summary: "Sand dunes at sunset with a camel",
     }),
-    { firstSnow: true, sunkissed: true },
+    { firstSnow: true, sunkissed: false },
   );
-  assertEquals(on.template, "sunkissed");
+  assertEquals(on.template, "sky_story");
+  assertStringIncludes(on.reason, "Warm (Sunkissed not shipped yet)");
 });
 
 Deno.test("Oman in December by latitude: Nizwa and Salalah are tropical, Muscat (23.6) is just outside (#551)", () => {
@@ -171,6 +172,7 @@ Deno.test("snow photos, no vibe: First Snow (on since #508; its flag still switc
   assertEquals(
     routeFilm(memory([], { snowy: 5, date: "2026-07-10" }), {
       firstSnow: true,
+      sunkissed: false,
     }).template,
     "sky_story",
   );
@@ -190,6 +192,7 @@ Deno.test("cold season at a cold place, with some snow: hemisphere-aware", () =>
   assertEquals(
     routeFilm(memory([], { date: "2026-07-15", lat: 45, snowy: 2 }), {
       firstSnow: true,
+      sunkissed: false,
     }).template,
     "sky_story",
   );
@@ -204,7 +207,8 @@ Deno.test("cold season at a cold place, with some snow: hemisphere-aware", () =>
     routeFilm(memory([], { date: "2026-01-15", lat: 23, snowy: 2 }), {
       firstSnow: true,
     }).template,
-    "sky_story",
+    // Not winter: the tropics are warm weather (#551).
+    "sunkissed",
   );
   // No photo GPS: the picked place's latitude stands in.
   assertEquals(
@@ -263,7 +267,10 @@ Deno.test("snow is read only when half the photos have a description", () => {
 Deno.test("left-out photos don't count", () => {
   const trip = memory([], { snowy: 10, count: 20, date: "2026-07-10" });
   for (const p of trip.photos.slice(0, 10)) p.use_in_wrap_up = false;
-  assertEquals(routeFilm(trip, { firstSnow: true }).template, "sky_story");
+  assertEquals(
+    routeFilm(trip, { firstSnow: true, sunkissed: false }).template,
+    "sky_story",
+  );
 });
 
 Deno.test("snow words, not ice cream", () => {
@@ -451,7 +458,12 @@ Deno.test("too far north is not warm: a June trip at 65° plays Sky Story", () =
 });
 
 Deno.test("with the flag off warm weather still plays Sky Story", () => {
-  const route = routeFilm(days(week("07"), 43.3), { firstSnow: true });
+  const route = routeFilm(days(week("07"), 43.3), {
+    firstSnow: true,
+    sunkissed: false,
+  });
+  // The player shipped (#551): the flag is on.
+  assertEquals(SUNKISSED_ENABLED, true);
   assertEquals(route.template, "sky_story");
   assertStringIncludes(route.reason, "Sunkissed not shipped yet");
   assertEquals(

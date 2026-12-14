@@ -5,6 +5,7 @@ import '../film/field_notes/field_notes_story.dart';
 import '../film/first_snow/first_snow_story.dart';
 import '../film/golden_vows/golden_vows_story.dart';
 import '../film/neon_night/neon_night_story.dart';
+import '../film/sunkissed/sk_story.dart';
 import '../film/sky_story/sky_story.dart';
 
 class WrapUpState extends Equatable {
@@ -18,6 +19,7 @@ class WrapUpState extends Equatable {
     this.neonNight,
     this.fieldNotes,
     this.firstSnow,
+    this.sunkissed,
   });
 
   final WrapUpEntity wrapUp;
@@ -54,6 +56,10 @@ class WrapUpState extends Equatable {
   /// memory's photos; it plays before [skyStory] when there is one.
   final FirstSnowStory? firstSnow;
 
+  /// The Sunkissed film (#551), from `content.sunkissed`; it plays before
+  /// [skyStory] when there is one.
+  final SkPlan? sunkissed;
+
   String? imageUrlForPhoto(String? photoId) =>
       photoId == null ? null : photoUrlById[photoId];
 
@@ -67,6 +73,7 @@ class WrapUpState extends Equatable {
     neonNight: neonNight,
     fieldNotes: fieldNotes,
     firstSnow: firstSnow,
+    sunkissed: sunkissed,
   );
 
   @override
@@ -80,5 +87,6 @@ class WrapUpState extends Equatable {
     neonNight,
     fieldNotes,
     firstSnow,
+    sunkissed,
   ];
 }

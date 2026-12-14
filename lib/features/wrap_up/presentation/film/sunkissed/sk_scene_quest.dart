@@ -21,7 +21,8 @@ class SkQuestScene extends SkSceneDef {
   const SkQuestScene();
 
   @override
-  SkCamera cam(SkSceneSpec spec, double u) {
+  SkCamera cam(SkSceneSpec spec, double time) {
+    final u = spec.still ? 0.0 : time;
     final p = skSat(u / spec.dur);
     return SkCamera(
       s: 1.1 + p * 0.06,

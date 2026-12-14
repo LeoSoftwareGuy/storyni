@@ -50,7 +50,7 @@ final class WrapUpControllerProvider
   }
 }
 
-String _$wrapUpControllerHash() => r'cc7b46e0af4f3bfb69ae534b88041cbe100a1c65';
+String _$wrapUpControllerHash() => r'3e522f0becb1e8d3c513ffdd9ada1c2ed860b19c';
 
 final class WrapUpControllerFamily extends $Family
     with

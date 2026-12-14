@@ -42,6 +42,7 @@ abstract final class SkFilm {
     SkImageSource images, {
     String? hide,
     bool lowTier = false,
+    bool reduced = false,
   }) {
     final rec = ui.PictureRecorder();
     final canvas = ui.Canvas(rec, SkFrame.rect);
@@ -56,6 +57,7 @@ abstract final class SkFilm {
         trip: plan.trip,
         hide: hide,
         lowTier: lowTier,
+        reduced: reduced,
       ),
     );
     return rec.endRecording();
@@ -77,13 +79,17 @@ abstract final class SkFilm {
     SkImageSource images, {
     bool lowTier = false,
     int grainShift = 0,
+    bool reduced = false,
   }) {
     final scenes = plan.scenes;
     if (scenes.isEmpty) return;
     final time = skClamp(t, 0, plan.total - 1e-4);
     final i = plan.sceneAt(time);
     final sc = scenes[i];
-    const tr = SkFrame.transition;
+    // Reduce Motion: ½-beat crossfades, no flights, ambient time frozen
+    // (the plan's cameras are held: SkPlan.asStill).
+    final tr = reduced ? SkFrame.beat / 2 : SkFrame.transition;
+    final amb = reduced ? 0.0 : time;
     SkSceneSpec? a;
     SkSceneSpec? b;
     if (i < scenes.length - 1 && time > sc.start + sc.dur - tr / 2) {
@@ -95,51 +101,59 @@ abstract final class SkFilm {
     }
     if (a != null && b != null) {
       final p = skSat((time - (b.start - tr / 2)) / tr);
-      final carry = b.carryIn;
+      // Reduced: nothing flies, so no photo is hidden from its scenes.
+      final carry = reduced ? null : b.carryIn;
       final pa = scene(
         plan,
         a,
         time - a.start,
-        time,
+        amb,
         images,
         hide: carry,
         lowTier: lowTier,
+        reduced: reduced,
       );
       final pb = scene(
         plan,
         b,
         time - b.start,
-        time,
+        amb,
         images,
         hide: carry,
         lowTier: lowTier,
+        reduced: reduced,
       );
-      SkTransitions.composite(
-        canvas,
-        pa,
-        pb,
-        p,
-        b.transitionIn,
-        lowTier: lowTier,
-      );
+      if (reduced) {
+        SkTransitions.crossfade(canvas, pa, pb, p);
+      } else {
+        SkTransitions.composite(
+          canvas,
+          pa,
+          pb,
+          p,
+          b.transitionIn,
+          lowTier: lowTier,
+        );
+      }
       pa.dispose();
       pb.dispose();
       if (carry != null) _flight(canvas, plan, a, b, carry, p, images);
-      if (b.balloonCarry) _balloonFlight(canvas, a, b, p, time);
+      if (!reduced && b.balloonCarry) _balloonFlight(canvas, a, b, p, time);
     } else {
       final pic = scene(
         plan,
         sc,
         time - sc.start,
-        time,
+        amb,
         images,
         lowTier: lowTier,
+        reduced: reduced,
       );
       canvas.drawPicture(pic);
       pic.dispose();
     }
     SkLayers.vignette(canvas);
-    SkLayers.grain(canvas, images, time, grainShift);
+    SkLayers.grain(canvas, images, amb, grainShift);
   }
 
   /// The carried photo, from [a]'s exit pose to [b]'s entry pose: eased,

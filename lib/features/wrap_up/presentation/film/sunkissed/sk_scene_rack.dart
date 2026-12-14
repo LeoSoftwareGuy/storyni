@@ -27,7 +27,8 @@ class SkRackScene extends SkSceneDef {
   static const rows = [3, 1, 5, 2, 6, 4];
 
   @override
-  SkCamera cam(SkSceneSpec spec, double u) {
+  SkCamera cam(SkSceneSpec spec, double time) {
+    final u = spec.still ? 0.0 : time;
     final d = spec.dur;
     final a = SkEase.io(skSeg(u, d * 0.5, d * 0.65));
     return SkCamera(

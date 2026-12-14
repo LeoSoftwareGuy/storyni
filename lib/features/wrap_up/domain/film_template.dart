@@ -32,11 +32,8 @@ enum FilmTemplate {
   /// No rule matched.
   static const fallback = FilmTemplate.skyStory;
 
-  /// What a template plays as until its player ships: Sunkissed (#551)
-  /// plays Sky Story until its player is wired (PR 5).
-  static const playsAs = <FilmTemplate, FilmTemplate>{
-    FilmTemplate.sunkissed: FilmTemplate.skyStory,
-  };
+  /// What a template plays as until its player ships: none since Sunkissed's (#551).
+  static const playsAs = <FilmTemplate, FilmTemplate>{};
 
   /// The template [vibes] choose. Vibes match ignoring case and spacing.
   static FilmTemplate chosenFor(Iterable<String> vibes) {

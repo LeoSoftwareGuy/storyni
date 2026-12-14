@@ -1,3 +1,5 @@
+import 'package:equatable/equatable.dart';
+
 import 'sk_print.dart';
 
 /// The 13 scene types of Sunkissed (#551, spec §2), with the engine's
@@ -59,7 +61,7 @@ enum SkTransitionKind {
 /// A photo as the film shows it: its id, its shape, the words on its
 /// caption (the place or "Day N" — never a timestamp) and the local hour
 /// it was taken (the day page's sky grade).
-class SkPhoto {
+class SkPhoto extends Equatable {
   const SkPhoto({
     required this.id,
     this.orientation = SkOrientation.landscape,
@@ -75,10 +77,13 @@ class SkPhoto {
 
   /// Its place, written on the print while it flies across a cut.
   final String? place;
+
+  @override
+  List<Object?> get props => [id, orientation, caption, hour, place];
 }
 
 /// The memory's words (spec §0: all words come from trip data).
-class SkTrip {
+class SkTrip extends Equatable {
   const SkTrip({
     required this.title,
     required this.dates,
@@ -90,11 +95,14 @@ class SkTrip {
   /// The dates as stamped, e.g. `12 – 24 JUL 2026`.
   final String dates;
   final String brand;
+
+  @override
+  List<Object?> get props => [title, dates, brand];
 }
 
 /// One scene of a Sunkissed film as the player draws it: where it starts
 /// and how long it runs (seconds), its photos, and what its words are.
-class SkSceneSpec {
+class SkSceneSpec extends Equatable {
   const SkSceneSpec({
     required this.type,
     required this.start,
@@ -108,6 +116,7 @@ class SkSceneSpec {
     this.balloonCarry = false,
     this.balloonCarryOut = false,
     this.transitionIn = SkTransitionKind.leak,
+    this.still = false,
   });
 
   final SkSceneType type;
@@ -138,18 +147,64 @@ class SkSceneSpec {
   /// The transition into this scene (the first scene has none).
   final SkTransitionKind transitionIn;
 
+  /// Reduce Motion: the camera holds at its first frame.
+  final bool still;
+
+  /// This scene with its camera held still.
+  SkSceneSpec asStill() => SkSceneSpec(
+    type: type,
+    start: start,
+    dur: dur,
+    photos: photos,
+    day: day,
+    questItems: questItems,
+    note: note,
+    carryIn: carryIn,
+    balloon: balloon,
+    balloonCarry: balloonCarry,
+    balloonCarryOut: balloonCarryOut,
+    transitionIn: transitionIn,
+    still: true,
+  );
+
   double get end => start + dur;
+
+  @override
+  List<Object?> get props => [
+    type,
+    start,
+    dur,
+    photos,
+    day,
+    questItems,
+    note,
+    carryIn,
+    balloon,
+    balloonCarry,
+    balloonCarryOut,
+    transitionIn,
+    still,
+  ];
 }
 
 /// A Sunkissed film as the player draws it: its scenes in order and its
 /// photos by id (the engine's `plan`).
-class SkPlan {
+class SkPlan extends Equatable {
   const SkPlan({required this.scenes, required this.trip});
 
   final List<SkSceneSpec> scenes;
   final SkTrip trip;
 
   double get total => scenes.isEmpty ? 0 : scenes.last.end;
+
+  /// The plan with every camera held still (Reduce Motion).
+  SkPlan asStill() => SkPlan(
+    scenes: [for (final s in scenes) s.asStill()],
+    trip: trip,
+  );
+
+  @override
+  List<Object?> get props => [scenes, trip];
 
   /// The index of the scene playing at film time [t] (the last one past
   /// the end).

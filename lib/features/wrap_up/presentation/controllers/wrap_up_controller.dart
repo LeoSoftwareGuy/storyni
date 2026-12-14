@@ -19,6 +19,7 @@ import '../film/golden_vows/golden_vows_from_wrap_up.dart';
 import '../film/neon_night/neon_night_from_wrap_up.dart';
 import '../film/sky_story/sky_story.dart';
 import '../film/sky_story/sky_story_from_wrap_up.dart';
+import '../film/sunkissed/sunkissed_story.dart';
 import '../providers/wrap_up_providers.dart';
 import 'wrap_up_state.dart';
 
@@ -168,6 +169,17 @@ class WrapUpController extends _$WrapUpController {
           seed: tripId,
           startDate: trip?.startDate,
           endDate: trip?.endDate,
+        ),
+        null => null,
+      },
+      sunkissed: switch (wrapUp.sunkissed) {
+        // Only photos the film can show; the words are the server's.
+        final sk? => skPlanFromWrapUp(
+          sk,
+          available: {
+            for (final photo in photos)
+              if (photo.imageUrl != null) photo.id,
+          },
         ),
         null => null,
       },

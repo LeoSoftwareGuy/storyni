@@ -31,6 +31,23 @@ abstract final class SkTransitions {
     }
   }
 
+  /// Reduce Motion: a plain crossfade, [a] under [b] fading in as [p] 0→1.
+  static void crossfade(
+    ui.Canvas canvas,
+    ui.Picture a,
+    ui.Picture b,
+    double p,
+  ) {
+    canvas.drawPicture(a);
+    if (p <= 0) return;
+    canvas.saveLayer(
+      SkFrame.rect,
+      ui.Paint()..color = ui.Color.fromRGBO(0, 0, 0, skSat(p)),
+    );
+    canvas.drawPicture(b);
+    canvas.restore();
+  }
+
   static void _leak(ui.Canvas canvas, ui.Picture a, ui.Picture b, double p) {
     canvas.drawPicture(a);
     final fade = SkEase.sine(skSeg(p, 0.3, 0.7));

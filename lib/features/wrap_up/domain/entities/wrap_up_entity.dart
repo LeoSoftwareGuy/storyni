@@ -12,6 +12,7 @@ import 'wrap_up_moment.dart';
 import 'wrap_up_photo_ref.dart';
 import 'wrap_up_field_notes.dart';
 import 'wrap_up_first_snow.dart';
+import 'wrap_up_sunkissed.dart';
 import 'wrap_up_golden_vows.dart';
 import 'wrap_up_neon_night.dart';
 import 'wrap_up_sky.dart';
@@ -41,6 +42,7 @@ class WrapUpEntity extends Equatable {
     this.neonNight,
     this.fieldNotes,
     this.firstSnow,
+    this.sunkissed,
     this.clock = FilmClock.phone,
   });
 
@@ -94,6 +96,11 @@ class WrapUpEntity extends Equatable {
   /// when there is one.
   final WrapUpFirstSnow? firstSnow;
 
+  /// The Sunkissed warm-weather film (#551), from `content.sunkissed`:
+  /// only for a memory the routing reads as warm. Plays instead of [sky]
+  /// when there is one.
+  final WrapUpSunkissed? sunkissed;
+
   bool get isPublished => publishedAt != null;
 
   /// Pre-#151 wrap-ups carry no resolved Flurry lists, so the player keeps
@@ -133,6 +140,7 @@ class WrapUpEntity extends Equatable {
     neonNight: neonNight,
     fieldNotes: fieldNotes,
     firstSnow: firstSnow,
+    sunkissed: sunkissed,
     clock: clock,
   );
 
@@ -156,6 +164,7 @@ class WrapUpEntity extends Equatable {
     neonNight,
     fieldNotes,
     firstSnow,
+    sunkissed,
     clock,
   ];
 }

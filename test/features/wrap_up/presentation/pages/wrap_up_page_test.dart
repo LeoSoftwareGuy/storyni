@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -23,7 +24,9 @@ import 'package:traviato/features/wrap_up/data/models/wrap_up_field_notes_model.
 import 'package:traviato/features/wrap_up/presentation/film/field_notes/field_notes_canvas.dart';
 import 'package:traviato/features/wrap_up/presentation/film/field_notes/fn_examples_data.dart';
 import 'package:traviato/features/wrap_up/data/models/wrap_up_first_snow_model.dart';
+import 'package:traviato/features/wrap_up/data/models/wrap_up_sunkissed_model.dart';
 import 'package:traviato/features/wrap_up/presentation/film/first_snow/first_snow_canvas.dart';
+import 'package:traviato/features/wrap_up/presentation/film/sunkissed/sunkissed_canvas.dart';
 import 'package:traviato/features/wrap_up/presentation/film/first_snow/fs_examples_data.dart';
 import 'package:traviato/features/wrap_up/presentation/film/film_loop.dart';
 import 'package:traviato/features/wrap_up/presentation/film/golden_vows/golden_vows_canvas.dart';
@@ -58,6 +61,7 @@ Future<void> _pump(
           neonNightMusic: FakeFilmMusicPlayer.new,
           fieldNotesMusic: FakeFilmMusicPlayer.new,
           firstSnowMusic: FakeFilmMusicPlayer.new,
+          sunkissedMusic: FakeFilmMusicPlayer.new,
           openedFromMemory:
               state.uri.queryParameters[RouteQuery.from] ==
               RouteQuery.fromMemory,
@@ -1026,6 +1030,97 @@ void main() {
       );
       await tester.pump();
       expect(find.byType(FirstSnowCanvas), findsNothing);
+      expect(find.byType(SkyStoryCanvas), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+    });
+  });
+
+  group('Sunkissed plays for warm memories (#551)', () {
+    // The server's own cut of the 12-photo reference film.
+    final ex =
+        (jsonDecode(
+                  File(
+                    'supabase/functions/generate_wrap_up/sk_examples.json',
+                  ).readAsStringSync(),
+                )
+                as List)
+            .cast<Map<String, dynamic>>()
+            .firstWhere((e) => e['name'] == 'n12');
+    final sunkissed = parseWrapUpSunkissed({'sunkissed': ex['content']})!;
+    final ids = [
+      for (final p in (ex['photos'] as List).cast<Map<String, dynamic>>())
+        p['id'] as String,
+    ];
+    final photos = FakePhotoRepository()
+      ..photosResult = Right([
+        for (final id in ids)
+          buildPhotoEntity(
+            id: id,
+            imageUrl: 'https://x/$id.jpg',
+            dayDate: DateTime(2026, 7, 11),
+            takenAt: DateTime(2026, 7, 11, 12),
+          ),
+      ]);
+    final sky = WrapUpSky(
+      isFromDirector: false,
+      title: 'Sunny trip',
+      pages: [
+        WrapUpSkyPage(
+          firstDay: 1,
+          date: DateTime(2026, 7, 11),
+          photoCount: 1,
+          heroPhotoId: ids.first,
+        ),
+      ],
+    );
+    WrapUpEntity entity() => buildWrapUpEntity(
+      coverPhoto: const WrapUpCoverPhoto(),
+      sky: sky,
+      sunkissed: sunkissed,
+    );
+
+    testWidgets('it plays before Sky Story, with the server\'s words', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        wrapUpRepo: FakeWrapUpRepository()
+          ..getOrGenerateResult = Right(entity()),
+        photoRepo: photos,
+      );
+      await _settle(tester);
+      expect(find.byType(SunkissedCanvas), findsOneWidget);
+      expect(find.byType(SkyStoryCanvas), findsNothing);
+      final canvas = tester.widget<SunkissedCanvas>(
+        find.byType(SunkissedCanvas),
+      );
+      expect(canvas.plan.trip.title, 'Sunny trip');
+      expect(canvas.music, isNotNull);
+      expect(find.text('Keep forever'), findsOneWidget);
+      // The speaker mutes its music.
+      await tester.tap(find.byKey(const Key('wrap-up-hud-mute')));
+      await tester.pump();
+      expect(
+        tester.widget<SunkissedCanvas>(find.byType(SunkissedCanvas)).muted,
+        isTrue,
+      );
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('if it fails, Sky Story plays instead', (tester) async {
+      await _pump(
+        tester,
+        wrapUpRepo: FakeWrapUpRepository()
+          ..getOrGenerateResult = Right(entity()),
+        photoRepo: photos,
+      );
+      await _settle(tester);
+      tester.widget<SunkissedCanvas>(find.byType(SunkissedCanvas)).onFailure!(
+        StateError('boom'),
+        StackTrace.empty,
+      );
+      await tester.pump();
+      expect(find.byType(SunkissedCanvas), findsNothing);
       expect(find.byType(SkyStoryCanvas), findsOneWidget);
       await tester.pumpWidget(const SizedBox());
     });
