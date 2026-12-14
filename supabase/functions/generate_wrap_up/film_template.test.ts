@@ -535,3 +535,24 @@ Deno.test("the water scene needs at least two water photos (waterPhotoIds)", () 
   data.photos[3].use_in_wrap_up = false;
   assertEquals(waterPhotoIds(data), ["p0"]);
 });
+
+// A memory at [lat] in [date] with [water] beach photos (#551 winter sun).
+const beachTrip = (date: string, lat: number, water: number) => {
+  const m = memory(["Chill"], { date, lat });
+  for (let i = 0; i < water; i++) {
+    m.photos[i].summary = "People on a sandy beach by the sea";
+  }
+  return routeFilm(m, { firstSnow: true, sunkissed: true });
+};
+
+Deno.test("winter sun: up to 30° with 2+ water photos is warm in any month (#551)", () => {
+  assertEquals(beachTrip("2026-12-12", 23.6, 3).template, "sunkissed"); // Muscat
+  assertEquals(beachTrip("2026-12-12", 23.6, 0).template, "sky_story");
+  assertEquals(beachTrip("2026-12-12", 23.6, 1).template, "sky_story");
+  assertEquals(beachTrip("2026-12-12", 25.2, 4).template, "sunkissed"); // Dubai
+  assertEquals(beachTrip("2027-01-10", 28.3, 4).template, "sunkissed"); // Tenerife
+  assertEquals(beachTrip("2027-01-10", 28.6, 0).template, "sky_story"); // Delhi
+  assertEquals(beachTrip("2027-01-10", 30.1, 4).template, "sky_story"); // boundary
+  assertEquals(beachTrip("2027-01-10", 30, 4).template, "sunkissed");
+  assertStringIncludes(beachTrip("2026-12-12", 23.6, 3).reason, "winter sun");
+});

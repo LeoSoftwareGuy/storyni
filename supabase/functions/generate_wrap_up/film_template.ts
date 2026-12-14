@@ -292,6 +292,8 @@ export interface WarmFacts {
   summer: number;
   // The median |latitude| of the located days, for the reason.
   latitude: number | null;
+  // Film photos that show water (the water scene's words).
+  waterPhotos: number;
 }
 
 export function warmFacts(tripData: TripData): WarmFacts {
@@ -324,12 +326,15 @@ export function warmFacts(tripData: TripData): WarmFacts {
     located: lats.length,
     summer,
     latitude: lats.length ? lats[Math.floor(lats.length / 2)] : null,
+    waterPhotos: waterPhotoIds(tripData).length,
   };
 }
 
 // Whether [facts] make a warm-weather memory, and why (or why not): most
 // of its days in summer at |latitude| < 60°, or a tropical place in any
-// month. An unknown position is never warm.
+// month, or — winter sun — a place up to 30° from the equator in any month
+// when at least `minWaterPhotos` photos show water (Muscat, Dubai,
+// Tenerife in winter). An unknown position is never warm.
 export function warmOf(facts: WarmFacts): { warm: boolean; why: string } {
   const w = config.warm;
   if (facts.located === 0 || facts.latitude === null) {
@@ -338,6 +343,15 @@ export function warmOf(facts: WarmFacts): { warm: boolean; why: string } {
   const lat = `lat ${Math.round(facts.latitude)}`;
   if (facts.latitude <= w.tropicalLatitude) {
     return { warm: true, why: `tropical (${lat})` };
+  }
+  if (
+    facts.latitude <= w.winterSunLatitude &&
+    facts.waterPhotos >= w.minWaterPhotos
+  ) {
+    return {
+      warm: true,
+      why: `winter sun (${lat}, ${facts.waterPhotos} water photos)`,
+    };
   }
   const season = `${facts.summer} of ${facts.located} days in summer, ${lat}`;
   if (

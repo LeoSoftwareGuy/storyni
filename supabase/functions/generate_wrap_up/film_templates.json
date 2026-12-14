@@ -20,6 +20,7 @@
     "summerShare": 0.5,
     "maxLatitude": 60,
     "tropicalLatitude": 23.5,
+    "winterSunLatitude": 30,
     "minWaterPhotos": 2
   },
   "default": "sky_story",

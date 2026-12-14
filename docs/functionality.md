@@ -393,8 +393,8 @@ set. Mockup copy showing other numbers is adjusted at implementation.
   and only when at least half the photos have one; everything else → Sky Story, the summer / default film.
   Adventure, Road trip and Wildlife stay as vibes but pick no film (an
   Oman trip in December plays Sunkissed since #551 when it is in the
-  tropics, up to 23.5° N: Nizwa and Salalah yes, Muscat at 23.6° just
-  not, as December is winter there: Sky Story); their Sky Story still ranks
+  tropics (up to 23.5° N), or in winter sun (to 30° with 2+ water
+  photos: Muscat in December with beach photos yes, without Sky Story)); their Sky Story still ranks
   outdoor lines first. The route is decided when the draft's film is
   first built and kept (`content.film_route`); it's decided again only
   when the vibes change, or once for drafts routed before #507. Kept
@@ -839,7 +839,8 @@ set. Mockup copy showing other numbers is adjusted at implementation.
   it in is PR 5):** a warm-weather film (`docs/design/sunkissed/`).
   **Routing** (after winter, routing version 3): most photo days in their
   hemisphere's summer at under 60 degrees of latitude, or the tropics (up to
-  23.5 degrees) in any month; photo GPS first, else the picked place; no
+  23.5 degrees) in any month, or winter sun (up to 30 degrees, any month, with
+  2+ photos that show water); photo GPS first, else the picked place; no
   position, not warm. Behind `warm.enabled`, off until the player is wired —
   until then Sunkissed memories play Sky Story. **The cut** (`sk_skeleton.ts`):
   opening, the quest list (with quests), a day page, then the middle scenes of
