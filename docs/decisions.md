@@ -5,6 +5,9 @@ If an issue, spec or design disagrees with a line here, **this file wins**: ask 
 
 ## 2026-12
 
+- 2026-12-14 · films · First Snow slows down with an adaptive tempo, no rule relaxed: the planner picks the beat once per film, 86 bpm by default, else 88, 90, then 92 (the tempo before), the slowest where every rule holds (coverage, 75 s, variety and the rest of the checks). The tempo is the content's `bpm`, so the phone and an MP4 export match. 200 random winter memories: 86 bpm 153, 88 bpm 14, 90 bpm 11, 92 bpm 22 (#557).
+- 2026-12-14 · films · First Snow's music stays a 92 bpm track played at film bpm / 92 with its pitch kept (just_audio `setSpeed`): down to ~7 % slower. The licensed track that replaces it must tolerate that change of speed (#557).
+- 2026-12-14 · films · Sunkissed keeps a fixed 86 bpm: 200 random warm memories keep every rule at it (coverage, 42–75 s, no repeats), so it needs no adaptive tempo (#557).
 - 2026-12-14 · films · Sunkissed is ~15 % slower after the Oman phone test: 86 bpm (~0.7 s a beat, was 100), 1.2 s transitions; the placeholder music is regenerated at 86 bpm (28 bars, 78.1 s). Scene animations timed in seconds keep their speed; scenes are longer (#557).
 - 2026-12-14 · films · Sunkissed plays each scene type once, except the day pages (day, route) and up to 2 note pages at least 3 scenes apart. The 70 % coverage rule (30+ photos) comes before a note page: a shorter note line plays, else no note page; from 30 photos a repeated day page starts with fresh photos instead of a carried one. Oman (62 photos): 44 shown (71 %), one note page (#557).
 - 2026-12-14 · films · Sunkissed's photo scenes (day, route, hero, pair, water, night, rack) may each write one note line (≤ 56 characters, a note of one of the scene's photos or their Journal days, never another day's); each line once per film (#557).

@@ -867,6 +867,15 @@ set. Mockup copy showing other numbers is adjusted at implementation.
   is always full). **Reduce Motion** (the phone's): cameras held, ambient
   layers and grain still, the balloon parked, every cut a half-beat
   crossfade, no photo flying across it.
+- **First Snow, slower (#557):** the planner picks the film's tempo
+  once: 86 bpm (~0.7 s a beat, Sunkissed's), else 88, 90, then 92 (the
+  tempo before), the slowest where every rule holds — every photo under
+  30, 70 % above, 75 s, variety and the rest — so no rule is relaxed. Of
+  200 random winter memories, 153 play at 86, 14 at 88, 11 at 90 and 22 at
+  92. The app plays the film at its own tempo and the placeholder track
+  (92 bpm) at film bpm / 92, its pitch kept; transitions are counted in
+  beats, so they slow with it. Sunkissed stays at 86 bpm: all 200 random
+  warm memories keep every rule at it.
 - **Sunkissed after the Oman phone test (#557):** **slower**: 86 bpm
   (~0.7 s a beat, was 100 / 0.6 s), 1.2 s transitions (were 1.0 s), the
   placeholder music regenerated at 86 bpm; still at most 75 s. **Each scene

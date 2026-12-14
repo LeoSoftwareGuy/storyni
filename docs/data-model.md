@@ -717,6 +717,16 @@ Post-MVP: `video_path`, `video_status`.
   (`parseWrapUpSunkissed`) and plays it (PR 5, `warm.enabled` on). Tests:
   `sk_film.test.ts`; `sk_examples.json` holds the server's cut of the four
   reference films for the app's tests (`write_sk_examples.ts`).
+- **First Snow's adaptive tempo** (#557, no schema change):
+  `first_snow.json` gains `tempos` [86, 88, 90, 92] (`bpm` 86, the
+  first) and `trackBpm` 92. `firstSnowFilm` cuts the film at each tempo in
+  turn and keeps the first whose rule checks all pass with no last resort
+  (else 92's, as before); `content.first_snow.bpm` is the tempo chosen,
+  which the app plays (`FsBeat(story.bpm)`) with the track at bpm / 92
+  (`FilmMusic.speed`). The result's `tempos` (`[{bpm, ok, why}]`) is
+  written to `director.fs_tempos` and the film report. Given
+  `options.bpm` (the spec's examples), that tempo alone.
+  `randomWarmMemory` (sk_fixtures.ts) is Sunkissed's 200-memory test.
 - **Sunkissed after the Oman phone test** (#557, no schema change;
   `sk_version` stays 1): `sunkissed.json` bpm 86 (+ `maxNotePages` 2,
   `notePageGap` 3, `lineChars` 56). Each scene in `content.sunkissed.scenes`
