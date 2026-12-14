@@ -186,6 +186,36 @@ abstract final class SkDraw {
     }
   }
 
+  /// The glow sprite centred on ([x], [y]), [r] px each way, at [alpha]
+  /// (screen by default; the engine's `lighter` is [ui.BlendMode.plus]).
+  static void glowAt(
+    ui.Canvas canvas,
+    SkImageSource images,
+    double x,
+    double y,
+    double r,
+    double alpha, {
+    ui.BlendMode blend = ui.BlendMode.screen,
+    double ry = 0,
+  }) {
+    final glow = images.sprite(SkSprite.glow);
+    if (glow == null || alpha <= 0) return;
+    canvas.drawImageRect(
+      glow,
+      ui.Rect.fromLTWH(0, 0, glow.width.toDouble(), glow.height.toDouble()),
+      ui.Rect.fromLTWH(
+        x - r,
+        y - (ry == 0 ? r : ry),
+        r * 2,
+        (ry == 0 ? r : ry) * 2,
+      ),
+      ui.Paint()
+        ..blendMode = blend
+        ..filterQuality = ui.FilterQuality.low
+        ..color = ui.Color.fromRGBO(0, 0, 0, skSat(alpha)),
+    );
+  }
+
   /// [n] motes of dust in the sunbeam (screen): the engine's `dust`.
   static void dust(ui.Canvas canvas, double t, int seed, int n, double alpha) {
     final paint = ui.Paint()

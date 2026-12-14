@@ -35,6 +35,7 @@ class SkSceneContext {
     required this.images,
     required this.trip,
     this.hide,
+    this.lowTier = false,
   });
 
   final ui.Canvas canvas;
@@ -49,6 +50,9 @@ class SkSceneContext {
   /// A photo the scene leaves out: it is flying across the cut.
   final String? hide;
 
+  /// The light particle tier (fewer glitter, fireflies; lighter caustics).
+  final bool lowTier;
+
   double get d => spec.dur;
 
   /// [photo] as a print draws it.
@@ -60,8 +64,8 @@ class SkSceneContext {
 
   /// The balloon of this scene, if it has one, under the current
   /// transform.
-  void balloon(SkBalloonScene scene) {
-    if (!spec.balloon) return;
+  void balloon(SkBalloonScene scene, {bool skip = false}) {
+    if (!spec.balloon || skip) return;
     final b = SkBalloon.pose(scene, u, d);
     if (b == null) return;
     SkBalloon.draw(

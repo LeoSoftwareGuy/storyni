@@ -21,6 +21,12 @@ const _scenes = [
   SkSceneType.hero,
   SkSceneType.pair,
   SkSceneType.rack,
+  SkSceneType.montage,
+  SkSceneType.note,
+  SkSceneType.water,
+  SkSceneType.night,
+  SkSceneType.finale,
+  SkSceneType.ending,
 ];
 
 SkSceneSpec _spec(SkSceneType type, int photos, {int beats = 0}) => SkSceneSpec(
@@ -37,6 +43,7 @@ SkSceneSpec _spec(SkSceneType type, int photos, {int beats = 0}) => SkSceneSpec(
     'Gelato in every town',
     'Train to Lucca',
   ],
+  note: 'Long lunches, cold drinks,\nnowhere to be.',
   balloon: true,
 );
 
@@ -44,9 +51,9 @@ Future<Uint8List> _rgba(ui.Image image) async =>
     (await image.toByteData())!.buffer.asUint8List();
 
 void main() {
-  test('scenes 1–7 are registered, the rest not yet', () {
+  test('every scene type is registered', () {
     for (final t in SkSceneType.values) {
-      expect(SkScenes.has(t), _scenes.contains(t), reason: '$t');
+      expect(SkScenes.has(t), isTrue, reason: '$t');
     }
   });
 
@@ -61,6 +68,12 @@ void main() {
         (7, 8, 10),
         (7, 8, 10),
         (10, 13, 14),
+        (9, 12, 14),
+        (6, 7, 12),
+        (8, 9, 11),
+        (8, 9, 11),
+        (11, 12, 14),
+        (6, 7, 8),
       ],
     );
     expect(
@@ -73,6 +86,12 @@ void main() {
         (1, 1),
         (2, 3),
         (4, 6),
+        (5, 8),
+        (0, 1),
+        (2, 4),
+        (2, 3),
+        (6, 12),
+        (0, 0),
       ],
     );
   });
@@ -158,7 +177,7 @@ void main() {
       for (final type in _scenes) {
         final def = SkScenes.of(type)!;
         final spec = _spec(type, type.maxPhotos.clamp(1, 6));
-        if (type == SkSceneType.quest) continue;
+        if (type == SkSceneType.quest || type == SkSceneType.ending) continue;
         final s = def.slot(spec, spec.dur - 0.5, 0);
         expect(s, isNotNull, reason: '$type');
         expect(s!.w, greaterThan(0));
@@ -224,6 +243,10 @@ void main() {
         try {
           await images.load(skTestPhotos(8));
           for (final type in _scenes) {
+            // The fogged note page is low-contrast by design, so this coarse
+            // red-channel meter under-reads it; the spec's own meter below
+            // covers it.
+            if (type == SkSceneType.note) continue;
             for (final n in {type.minPhotos, type.maxPhotos}) {
               final spec = _spec(type, n);
               var stillSince = -1.0;
@@ -245,6 +268,53 @@ void main() {
                 } else {
                   stillSince = -1;
                 }
+              }
+              expect(longest, lessThanOrEqualTo(1.5), reason: '$type × $n');
+            }
+          }
+        } finally {
+          images.dispose();
+        }
+      });
+    },
+  );
+
+  testWidgets(
+    'the spec meter: no still stretch beyond 1.5 s in any of the 13 scenes',
+    (tester) async {
+      // SUNKISSED.md §4: 68 × 120 frames at 30 fps; a pixel moved when its
+      // RGB sum changed by more than 10; a frame is still under 1 % moved.
+      await tester.runAsync(() async {
+        final images = SkTestImages();
+        try {
+          await images.load(skTestPhotos(8));
+          for (final type in _scenes) {
+            for (final n in {type.minPhotos, type.maxPhotos}) {
+              final spec = _spec(type, n);
+              Uint8List? prev;
+              var still = 0.0;
+              var longest = 0.0;
+              for (var u = 0.0; u < spec.dur; u += 1 / 30) {
+                final img = skFrame(images, spec, u, width: 68);
+                final a = Uint8List.fromList(await _rgba(img));
+                img.dispose();
+                if (prev != null) {
+                  var moved = 0;
+                  for (var i = 0; i < a.length; i += 4) {
+                    final d =
+                        (a[i] - prev[i]).abs() +
+                        (a[i + 1] - prev[i + 1]).abs() +
+                        (a[i + 2] - prev[i + 2]).abs();
+                    if (d > 10) moved++;
+                  }
+                  if (moved / (a.length / 4) < 0.01) {
+                    still += 1 / 30;
+                    longest = math.max(longest, still);
+                  } else {
+                    still = 0;
+                  }
+                }
+                prev = a;
               }
               expect(longest, lessThanOrEqualTo(1.5), reason: '$type × $n');
             }

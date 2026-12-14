@@ -39,6 +39,23 @@ enum SkSceneType {
   bool get isReveal => this == hero || this == pair || this == montage;
 }
 
+/// The four scene-to-scene transitions (spec §3, 1.0 s centred on the cut).
+enum SkTransitionKind {
+  /// Light-leak burn: B fades in under three screen-blended radial burns.
+  leak,
+
+  /// Sun-flare wipe: a diagonal wipe from the top-left with a bright streak.
+  flare,
+
+  /// Camera-flash cut: white out, then B emerges as the white decays.
+  /// The montage always enters this way.
+  flash,
+
+  /// Splash ripple: displaced 6 px slices and expanding rings. The water
+  /// scene always enters this way.
+  splash,
+}
+
 /// A photo as the film shows it: its id, its shape, the words on its
 /// caption (the place or "Day N" — never a timestamp) and the local hour
 /// it was taken (the day page's sky grade).
@@ -48,12 +65,16 @@ class SkPhoto {
     this.orientation = SkOrientation.landscape,
     this.caption,
     this.hour,
+    this.place,
   });
 
   final String id;
   final SkOrientation orientation;
   final String? caption;
   final double? hour;
+
+  /// Its place, written on the print while it flies across a cut.
+  final String? place;
 }
 
 /// The memory's words (spec §0: all words come from trip data).
@@ -85,6 +106,8 @@ class SkSceneSpec {
     this.carryIn,
     this.balloon = false,
     this.balloonCarry = false,
+    this.balloonCarryOut = false,
+    this.transitionIn = SkTransitionKind.leak,
   });
 
   final SkSceneType type;
@@ -109,5 +132,31 @@ class SkSceneSpec {
   final bool balloon;
   final bool balloonCarry;
 
+  /// The finale's balloon leaves carried across the cut into the ending.
+  final bool balloonCarryOut;
+
+  /// The transition into this scene (the first scene has none).
+  final SkTransitionKind transitionIn;
+
   double get end => start + dur;
+}
+
+/// A Sunkissed film as the player draws it: its scenes in order and its
+/// photos by id (the engine's `plan`).
+class SkPlan {
+  const SkPlan({required this.scenes, required this.trip});
+
+  final List<SkSceneSpec> scenes;
+  final SkTrip trip;
+
+  double get total => scenes.isEmpty ? 0 : scenes.last.end;
+
+  /// The index of the scene playing at film time [t] (the last one past
+  /// the end).
+  int sceneAt(double t) {
+    for (var i = 0; i < scenes.length; i++) {
+      if (t < scenes[i].start + scenes[i].dur) return i;
+    }
+    return scenes.length - 1;
+  }
 }
