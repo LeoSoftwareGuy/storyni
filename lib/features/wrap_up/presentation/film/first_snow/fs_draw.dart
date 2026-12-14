@@ -795,7 +795,9 @@ class FsKit {
   /// The engine's `labelStrip`: a paper strip with a mono caption (or the
   /// time), up to 2 lines. Returns its height.
   double labelStrip(FsCtx ctx, double x, double y, double sw, String label) {
-    final f = text.fit(label, FsFont.mono, sw - 44, 2, 30, 24);
+    // Never an empty strip: no label, no strip (#544).
+    if (label.isEmpty) return 0;
+    final f = text.fit(label, FsFont.mono, sw - 44, 2, 30, 20);
     final sh = 30 + f.lines.length * f.size * 1.25;
     ctx.fillRect(
       Rect.fromLTWH(x, y, sw, sh),

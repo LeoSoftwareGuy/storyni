@@ -6,6 +6,7 @@ import 'dart:ui';
 import '../../../domain/entities/wrap_up_first_snow.dart';
 import 'first_snow_story.dart';
 import 'fs_draw.dart';
+import 'fs_motion.dart';
 import 'fs_random.dart';
 import 'fs_text.dart';
 import 'fs_tokens.dart';
@@ -21,9 +22,16 @@ import 'fs_tokens.dart';
 /// dark band, the ending's words on the clean snow right of the trail, and
 /// the note page's drips stop short of its words.
 class FsScenes {
-  FsScenes(this.kit);
+  FsScenes(this.kit, this.ambient);
 
   final FsKit kit;
+
+  /// The v2 ambient layer (#544).
+  final FsAmbient ambient;
+
+  /// The film time of the scene being drawn (the scenes' local `t` plus
+  /// its start): the ambient layer and gusts run on it. Set by [draw].
+  double _time = 0;
 
   FsText get _text => kit.text;
 
@@ -39,8 +47,10 @@ class FsScenes {
     int idx,
     double t,
     double b, {
+    required double time,
     bool reduce = false,
   }) {
+    _time = time;
     final s = (
       film: film,
       sc: sc,
@@ -83,34 +93,719 @@ class FsScenes {
     }
   }
 
+  /// Where the glass balloon hangs in the opening (spec §5).
+  static const _balloonHome = Offset(540, 690);
+
+  FsCam _cam(_S s) => FsCamera.of(s.sc.type, s.t, s.sc.beats * s.b, _time, s.b);
+
   ui.Image? _photo(FsPhoto p) => kit.images.photo(p.id);
+
+  // ------------------------------------------------------- v2 motion (#544)
+
+  /// The engine's `popText`: [draw] pops in (scale 1.18 → 1, fading in)
+  /// at ([x], [y]); [lt] is beats since it started.
+  void _pop(FsCtx ctx, double lt, double x, double y, void Function() draw) {
+    if (lt <= 0) return;
+    final k = 1 + 0.18 * (1 - FsEase.out(FsEase.clamp(lt / 0.5)));
+    ctx.scoped(() {
+      ctx.fade(FsEase.clamp(lt * 3));
+      ctx.translate(x, y);
+      ctx.scale(k);
+      ctx.translate(-x, -y);
+      draw();
+    });
+  }
+
+  /// The footprint trail's reach at [t]: footsteps land in pairs on every
+  /// half beat (the engine's `trailProgress`).
+  static double _trailProgress(double t, double b, double beats) {
+    final hb = math.max(0.0, t / (b / 2) - 1);
+    final k = hb.floorToDouble();
+    final n = math.max(1.0, (beats - 1.5) * 2);
+    return FsEase.clamp((k + FsEase.out(FsEase.clamp((hb - k) / 0.35))) / n);
+  }
+
+  /// Frame 05 with the trail stamped in up to [p] (the engine's
+  /// `drawTrail`).
+  void _drawTrail(FsCtx ctx, double p) {
+    kit.plate(ctx, FsPlate.p05Clean);
+    final pts = FsKit.trailPts(p);
+    final trail = kit.images.plate(FsPlate.p05Trail);
+    if (p <= 0 || trail == null || pts.length < 2) return;
+    ctx.layer(FsFrame.rect, () {
+      final path = Path()..moveTo(pts[0].dx, pts[0].dy);
+      for (final q in pts.skip(1)) {
+        path.lineTo(q.dx, q.dy);
+      }
+      ctx.strokePath(
+        path,
+        const Color(0xFF000000),
+        120,
+        cap: StrokeCap.round,
+        join: StrokeJoin.round,
+      );
+      ctx.drawImageRect(
+        trail,
+        Rect.fromLTWH(0, 0, trail.width.toDouble(), trail.height.toDouble()),
+        FsFrame.rect,
+        blend: BlendMode.srcIn,
+      );
+    });
+  }
+
+  /// A day transition under v2 motion (spec §7): footsteps stamp in on
+  /// the half beats with a powder puff at the trail head, the day is
+  /// pressed in with a pop, places pop beside the trail; the camera tilts
+  /// up along it. False when v2 doesn't apply (Reduce Motion, plates).
+  bool _dayV2(FsCtx ctx, _S s, {required bool multi}) {
+    final (:sc, :t, :b, :reduce, :idx, film: _) = s;
+    if (reduce ||
+        kit.images.plate(FsPlate.p05Clean) == null ||
+        kit.images.plate(FsPlate.p05Trail) == null) {
+      return false;
+    }
+    final cam = _cam(s);
+    final p = _trailProgress(t, b, sc.beats);
+    FsCamera.withCam(ctx, cam, 1, () {
+      _drawTrail(ctx, p);
+      final head = FsKit.trailPts(math.max(0.001, p)).last;
+      final hb = t / (b / 2) - 1;
+      if (hb > 0) {
+        ambient.puff(
+          ctx,
+          'tp${hb.floor()}',
+          FsEase.clamp((hb - hb.floor()) / 0.8),
+          head.dx,
+          head.dy,
+          50,
+          true,
+        );
+      }
+      kit.sparkle(ctx, _time, 'd5', n: 50);
+      final lab = sc.big ?? '';
+      if (lab.isNotEmpty) {
+        final isDay = RegExp(r'\d').hasMatch(lab);
+        final lt = (t - 0.5 * b) / b;
+        _pop(ctx, lt, 260, 280, () {
+          _text.pressedBlock(
+            ctx,
+            lab,
+            120,
+            320,
+            isDay ? 600 : 860,
+            isDay ? 124 : 104,
+            64,
+            2,
+            FsAlign.left,
+          );
+        });
+        ambient.puff(ctx, 'dl$idx', lt, 280, 300, 160, true);
+      }
+      if (multi) {
+        final names = [for (final n in sc.places) ?n];
+        final first = sc.places.isEmpty ? null : sc.places.first;
+        if (first != null) {
+          _text.pressedBlock(
+            ctx,
+            first,
+            180,
+            1812,
+            600,
+            78,
+            48,
+            1,
+            FsAlign.left,
+          );
+        }
+        final mids = names.length < 2
+            ? <String>[]
+            : names.sublist(first != null ? 1 : 0, names.length - 1);
+        final last = names.isEmpty ? null : names.last;
+        for (final (i, nm) in mids.indexed) {
+          final f = (i + 1) / (mids.length + 1) * 0.9;
+          if (p < f) continue;
+          final q = FsKit.trailPts(f).last;
+          _pop(ctx, (p - f) * 6, q.dx + 70, q.dy, () {
+            _text.pressedBlock(
+              ctx,
+              nm,
+              q.dx + 70,
+              q.dy + 20,
+              520,
+              62,
+              40,
+              1,
+              FsAlign.left,
+            );
+          });
+        }
+        if (last != null && last != first && p > 0.85) {
+          _pop(ctx, (p - 0.85) * 5, 760, 790, () {
+            _text.pressedBlock(
+              ctx,
+              last,
+              760,
+              790,
+              300,
+              80,
+              44,
+              2,
+              FsAlign.left,
+            );
+          });
+        }
+        final small = sc.small;
+        if (small != null) {
+          _pop(ctx, (t - 1.3 * b) / b, 124, 410, () {
+            final f = _text.fit(small, FsFont.serif, 560, 2, 56, 40);
+            for (final (i, l) in f.lines.indexed) {
+              _text.line(
+                ctx,
+                l,
+                FsFont.serif,
+                f.size,
+                FsColors.ink,
+                124,
+                410 + i * f.size * 1.1,
+              );
+            }
+          });
+        }
+      } else {
+        final small = sc.small;
+        if (small != null) {
+          final lt = (t - 1.3 * b) / b;
+          _pop(ctx, lt, 600, 800, () {
+            _text.pressedBlock(
+              ctx,
+              small,
+              600,
+              800,
+              440,
+              68,
+              44,
+              2,
+              FsAlign.left,
+            );
+          });
+          ambient.puff(ctx, 'ds$idx', lt, 700, 790, 140, true);
+        }
+      }
+    });
+    ambient.draw(ctx, sc.type, _time, b, cam);
+    return true;
+  }
+
+  /// The engine's `slideIn`: a print travelling from [from] to [to]
+  /// (x, y, rotation) over [dur] s from [t0], easing out; `u` is 0 → 1.
+  static ({double x, double y, double r, double u}) _slideIn(
+    double t,
+    double t0,
+    double dur,
+    List<double> from,
+    List<double> to,
+  ) {
+    final u = FsEase.clamp((t - t0) / dur);
+    final e = FsEase.out(u);
+    return (
+      x: FsEase.lerp(from[0], to[0], e),
+      y: FsEase.lerp(from[1], to[1], e),
+      r: FsEase.lerp(from[2], to[2], e),
+      u: u,
+    );
+  }
+
+  /// The engine's `groove`: the soft track a sliding print leaves in the
+  /// snow, fading over 3 beats ([lt] is beats since it started).
+  void _groove(
+    FsCtx ctx,
+    List<double> from,
+    ({double x, double y, double r, double u}) pos,
+    double lt,
+    double width,
+  ) {
+    if (lt <= 0 || lt > 3 || ctx.alpha <= 0) return;
+    ctx.canvas.drawPath(
+      Path()
+        ..moveTo(
+          FsEase.lerp(from[0], pos.x, 0.35),
+          FsEase.lerp(from[1], pos.y, 0.35),
+        )
+        ..lineTo(pos.x, pos.y),
+      ctx.strokePaint(
+        Color.fromRGBO(70, 95, 140, 0.22 * (1 - lt / 3)),
+        width,
+        cap: StrokeCap.round,
+      )..maskFilter = const MaskFilter.blur(BlurStyle.normal, 14),
+    );
+  }
+
+  /// A paper print on the snow, centred on the origin (`paperPrint`).
+  void _paperPrint(FsCtx ctx, ui.Image? im, double pw, double ph, double bd) {
+    ctx.fillRect(
+      Rect.fromLTWH(-pw / 2, -ph / 2, pw, ph),
+      FsColors.printPaper,
+      shadow: const FsShadow(Color.fromRGBO(40, 60, 100, 0.3), 26, dy: 12),
+    );
+    kit.cover(ctx, im, -pw / 2 + bd, -ph / 2 + bd, pw - 2 * bd, ph - 2 * bd);
+  }
+
+  /// `strip2`: a label strip dropping in by 30 px as [a] goes 0 → 1.
+  void _dropStrip(FsCtx ctx, FsQuad st, String label, double a) {
+    if (a <= 0 || label.isEmpty) return;
+    ctx.scoped(() {
+      ctx.fade(a);
+      ctx.translate(0, (1 - FsEase.out(a)) * 30);
+      ctx.fillRect(
+        Rect.fromLTWH(st.cx - st.w / 2, st.cy - st.h / 2, st.w, st.h),
+        FsColors.labelPaper,
+        shadow: const FsShadow(Color.fromRGBO(30, 50, 90, 0.18), 10, dy: 3),
+      );
+      // One line on the strip, two smaller ones before anything is cut.
+      final f = _text.fit(label, FsFont.mono, st.w - 30, 2, 30, 20);
+      final lh = f.size * 1.05;
+      final y0 = st.cy + 1 - (f.lines.length - 1) * lh / 2;
+      for (final (k, l) in f.lines.indexed) {
+        _text.line(
+          ctx,
+          l,
+          FsFont.mono,
+          f.size,
+          FsColors.labelInk,
+          st.cx,
+          y0 + k * lh,
+          align: FsAlign.center,
+          baseline: FsBaseline.middle,
+        );
+      }
+    });
+  }
+
+  // v2 pair (spec §7): both prints slide in across the snow and land with
+  // a puff; the frozen one cracks from b2.5 and is clear by b3.5.
+  bool _pairV2(FsCtx ctx, _S s) {
+    final (:sc, :t, :b, :reduce, :idx, film: _) = s;
+    if (reduce || kit.images.plate(FsPlate.p03Single) == null) return false;
+    final cam = _cam(s);
+    final crack = 2.5 * b;
+    final sh = 2.9 * b;
+    FsCamera.withCam(ctx, cam, 1, () => kit.plate(ctx, FsPlate.p03Single));
+    FsCamera.withCam(ctx, cam, 1.12, () {
+      for (final (i, p) in sc.photos.take(2).indexed) {
+        final q = FsQuad.of(FsSlots.pair[i]);
+        final land = (0.75 + i * 0.75) * b;
+        final from = i == 1
+            ? [w + 420, q.cy + 180, 0.45]
+            : [-420.0, q.cy + 140, -0.5];
+        final pos = _slideIn(t, land - 0.7 * b, 0.7 * b, from, [
+          q.cx,
+          q.cy,
+          i == 1 ? 0.012 : -0.012,
+        ]);
+        if (pos.u <= 0) continue;
+        _groove(ctx, from, pos, (t - land + 0.7 * b) / b, q.w * 0.8);
+        final ice = i == sc.frozenIdx;
+        ctx.scoped(() {
+          ctx.translate(pos.x, pos.y);
+          ctx.rotate(pos.r);
+          _paperPrint(ctx, _photo(p), q.w, q.h, 14);
+          if (ice) {
+            kit.iceSlab(
+              ctx,
+              p.id,
+              -q.w / 2,
+              -q.h / 2,
+              q.w,
+              q.h,
+              seed: 'pr$idx',
+              crack: _seg(t, crack, sh),
+              shatter: _seg(t, sh, sh + 0.6 * b),
+              ix: 0.5,
+              iy: 0.5,
+            );
+          }
+        });
+        if (ice && t > sh) {
+          kit.shardsOnSnow(
+            ctx,
+            'ps$idx',
+            q.cx - q.w / 2,
+            q.cy + q.h / 2 + 70,
+            q.w,
+            (t - sh) / b,
+            _time,
+          );
+        }
+        ambient.puff(
+          ctx,
+          'pp$idx$i',
+          (t - land) / (1.1 * b),
+          q.cx + (i == 1 ? -1 : 1) * q.w * 0.3,
+          q.cy + q.h / 2,
+          170,
+          true,
+          dirx: i == 1 ? -1 : 1,
+        );
+        _dropStrip(
+          ctx,
+          FsQuad.of(FsSlots.pairStrips[i]),
+          p.captionOrTime,
+          ice ? _seg(t, sh, sh + 0.5 * b) : _seg(t, land, land + 0.5 * b),
+        );
+      }
+    });
+    ambient.draw(ctx, sc.type, _time, b, cam);
+    final line = sc.line;
+    if (line != null) {
+      kit.lineBand(
+        ctx,
+        line,
+        _seg(t, sh + 0.6 * b, sh + 1.6 * b),
+        FsBand.snow,
+        1560,
+      );
+    }
+    return true;
+  }
+
+  // v2 frozen photo: slides in (lands b1), frost b1–1.8, crack b1.8–2.2,
+  // clear by b2.8; its label strip lands with the reveal.
+  bool _frozenV2(FsCtx ctx, _S s) {
+    final (:sc, :t, :b, :reduce, :idx, film: _) = s;
+    if (reduce || kit.images.plate(FsPlate.p03Single) == null) return false;
+    final cam = _cam(s);
+    final p = sc.photos.first;
+    final im = _photo(p);
+    final ar = kit.aspectOf(im);
+    final pw0 = ar > 1 ? 840.0 : 640.0;
+    final ph0 = math.min(1000.0, pw0 / ar);
+    final pw = pw0 + 32;
+    final ph = ph0 + 32;
+    const cx = w / 2;
+    const cy = 830.0;
+    final land = b;
+    final crack = 1.8 * b;
+    final sh = 2.2 * b;
+    FsCamera.withCam(ctx, cam, 1, () => kit.plate(ctx, FsPlate.p03Single));
+    FsCamera.withCam(ctx, cam, 1.12, () {
+      final from = [w + 520, cy + 420, 0.55];
+      final pos = _slideIn(t, 0, land, from, [cx, cy, -0.015]);
+      _groove(ctx, from, pos, t / b, pw * 0.8);
+      final box = Rect.fromLTWH(-pw0 / 2, -ph0 / 2, pw0, ph0);
+      ctx.scoped(() {
+        ctx.translate(pos.x, pos.y);
+        ctx.rotate(pos.r);
+        _paperPrint(ctx, im, pw, ph, 16);
+        if (t < crack) _creep(ctx, box, _seg(t, land, crack));
+        kit.iceSlab(
+          ctx,
+          p.id,
+          box.left,
+          box.top,
+          pw0,
+          ph0,
+          seed: 'fz$idx',
+          crack: _seg(t, crack, sh),
+          shatter: _seg(t, sh, sh + 0.6 * b),
+          frost: _seg(t, land * 0.6, crack),
+        );
+      });
+      ambient.puff(
+        ctx,
+        'fzp$idx',
+        (t - land) / (1.1 * b),
+        cx + pw * 0.3,
+        cy + ph / 2,
+        220,
+        true,
+        dirx: -1,
+      );
+      if (t > sh) {
+        kit.shardsOnSnow(
+          ctx,
+          'fs$idx',
+          cx - pw0 / 2,
+          cy + ph / 2 + 10,
+          pw0,
+          (t - sh) / b,
+          _time,
+        );
+      }
+      // The label strip: the caption, else the time (never empty).
+      final la = _seg(t, sh + 0.2 * b, sh + 0.7 * b);
+      if (la > 0 && p.captionOrTime.isNotEmpty) {
+        ctx.scoped(() {
+          ctx.fade(la);
+          ctx.translate(0, (1 - FsEase.out(la)) * 40);
+          kit.labelStrip(
+            ctx,
+            cx - pw / 2,
+            cy + ph / 2 + 50,
+            pw,
+            p.captionOrTime,
+          );
+        });
+      }
+    });
+    ambient.draw(ctx, sc.type, _time, b, cam);
+    final line = sc.line;
+    if (line != null) {
+      kit.lineBand(
+        ctx,
+        line,
+        _seg(t, sh + 0.6 * b, sh + 1.6 * b),
+        FsBand.snow,
+        cy + ph / 2 + 170,
+      );
+    }
+    return true;
+  }
+
+  // v2 scattered: each print flies in from outside and slides across the
+  // snow, landing on a beat with a puff and a groove.
+  bool _scatteredV2(FsCtx ctx, _S s) {
+    final (:sc, :t, :b, :reduce, :idx, film: _) = s;
+    if (reduce) return false;
+    final cam = _cam(s);
+    FsCamera.withCam(ctx, cam, 1, () {
+      kit.snowSurface(ctx, 'day', 2);
+      kit.sparkle(ctx, _time, 'scs', n: 70);
+    });
+    final n = sc.photos.length;
+    final layout = FsSlots.scattered[n] ?? FsSlots.scattered[6]!;
+    final pw = n >= 5 ? 440.0 : 470.0;
+    FsCamera.withCam(ctx, cam, 1.3, () {
+      for (final (i, p) in sc.photos.take(layout.length).indexed) {
+        final land = (1 + i) * b;
+        final slot = layout[i];
+        final tx = slot.x * w;
+        final ty = slot.y * h;
+        final tr = slot.rot;
+        final side = i % 3 == 0
+            ? -1
+            : i % 3 == 1
+            ? 1
+            : 0;
+        final from = side != 0
+            ? [tx + side * 900, ty + 260, tr + side * 0.7]
+            : [tx + 200, h + 450, tr - 0.6];
+        final pos = _slideIn(t, land - 0.8 * b, 0.8 * b, from, [tx, ty, tr]);
+        if (pos.u <= 0) continue;
+        _groove(ctx, from, pos, (t - land + 0.8 * b) / b, pw * 0.7);
+        kit.print(
+          ctx,
+          _photo(p),
+          pos.x,
+          pos.y,
+          pw,
+          pos.r,
+          caption: p.captionOrTime,
+          capSize: 54,
+          shadow: 18 + 18 * (1 - pos.u),
+          flakes: t - land,
+          flakeSeed: 'sc$idx$i',
+        );
+        ambient.puff(
+          ctx,
+          'scp$idx$i',
+          (t - land) / (1.1 * b),
+          tx - side * pw * 0.4,
+          ty + pw * 0.5,
+          150,
+          true,
+          dirx: -side.toDouble(),
+        );
+      }
+    });
+    ambient.draw(ctx, sc.type, _time, b, cam);
+    final line = sc.line;
+    if (line != null) {
+      kit.lineBand(
+        ctx,
+        line,
+        _seg(t, (n + 1) * b, (n + 2) * b),
+        FsBand.snow,
+        1760,
+      );
+    }
+    return true;
+  }
+
+  // v2 icicle line: the print-free plate, only the n prints, each dropped
+  // onto its own peg and swinging like a pendulum (gusts push them).
+  bool _icicleV2(FsCtx ctx, _S s) {
+    final (:sc, :t, :b, :reduce, idx: _, film: _) = s;
+    if (reduce || kit.images.plate(FsPlate.p08Bare) == null) return false;
+    final cam = _cam(s);
+    final shown = sc.photos.take(5).toList();
+    final n = shown.length;
+    const sp = 340.0;
+    const lineY = 823.0;
+    final amp = n >= 5
+        ? 190.0
+        : n == 4
+        ? 110.0
+        : 40.0;
+    final u = FsEase.sine(FsEase.clamp(t / (sc.beats * b)));
+    final panX = FsEase.lerp(amp, -amp, u);
+    FsCamera.withCam(ctx, cam.withX(panX * 0.35), 1, () {
+      kit.plate(ctx, FsPlate.p08Bare);
+      kit.gradV(ctx, 560, 760, const [
+        (0, Color.fromRGBO(214, 228, 240, 0)),
+        (0.5, Color.fromRGBO(214, 228, 240, 0.55)),
+        (1, Color.fromRGBO(214, 228, 240, 0)),
+      ], const Rect.fromLTWH(-200, 560, w + 400, 200));
+      for (final (i, tip) in FsSlots.tips.indexed) {
+        final per = 1.8 + fsRnd(['tip', i]) * 2.6;
+        final ph = (_time + fsRnd(['tph', i]) * per) % per;
+        if (ph >= 1.1) continue;
+        final at = FsFrame.at(tip);
+        ctx.fillPath(
+          Path()..addOval(
+            Rect.fromCenter(
+              center: Offset(at.dx, at.dy + 6 + 1100 * ph * ph * 0.5),
+              width: 12,
+              height: 22,
+            ),
+          ),
+          Color.fromRGBO(235, 245, 255, FsEase.clamp(1 - ph / 1.1) * 0.85),
+        );
+      }
+      kit.sparkle(
+        ctx,
+        _time,
+        'ics',
+        n: 24,
+        area: const Rect.fromLTWH(0, 30, w, 620),
+      );
+    });
+    final g = ambient.gusts.env(_time);
+    FsCamera.withCam(ctx, cam.withX(panX), 1, () {
+      final x0 = w / 2 - (n - 1) * sp / 2;
+      double px(int i) => x0 + i * sp;
+      const sag = 26.0;
+      final line = Path()..moveTo(-600, lineY - 30);
+      for (var i = 0; i < n; i++) {
+        line.quadraticBezierTo(px(i) - sp / 2, lineY + sag, px(i), lineY);
+      }
+      line.quadraticBezierTo(
+        px(n - 1) + sp / 2,
+        lineY + sag,
+        w + 600,
+        lineY - 30,
+      );
+      ctx.strokePath(line, const Color(0xFF9A7B58), 3.4);
+      for (final (i, p) in shown.indexed) {
+        final land = (0.5 + i * 0.75) * b;
+        final lt = t - land;
+        if (lt < -0.45 * b) continue;
+        var yoff = 0.0;
+        double ang;
+        if (lt < 0) {
+          final u2 = 1 + lt / (0.45 * b);
+          yoff = -520 * (1 - FsEase.inCubic(u2));
+          ang = i.isOdd ? 0.2 : -0.2;
+        } else {
+          final th0 = i.isOdd ? 0.3 : -0.3;
+          ang =
+              th0 * math.exp(-0.9 * lt) * math.cos(2 * math.pi * lt / 1.15) +
+              0.035 * math.sin(_time * 1.3 + i * 1.7) +
+              (g != null ? 0.14 * g.e * g.dir : 0);
+        }
+        ctx.scoped(() {
+          ctx.translate(px(i), lineY + yoff);
+          ctx.rotate(ang);
+          kit.print(
+            ctx,
+            _photo(p),
+            0,
+            268,
+            300,
+            0,
+            caption: p.captionOrTime,
+            capSize: 44,
+            shadow: 18,
+          );
+          // The peg: the pivot the print hangs from.
+          ctx.fillPath(
+            Path()..addRRect(
+              RRect.fromRectAndRadius(
+                const Rect.fromLTWH(-14, -50, 28, 92),
+                const Radius.circular(5),
+              ),
+            ),
+            const Color(0xFFA88560),
+          );
+          ctx.fillRect(
+            const Rect.fromLTWH(-2, -46, 4, 84),
+            const Color.fromRGBO(0, 0, 0, 0.22),
+          );
+        });
+      }
+    });
+    ambient.draw(ctx, sc.type, _time, b, cam);
+    final line = sc.line;
+    if (line != null) {
+      kit.lineBand(ctx, line, _seg(t, 1.5 * b, 2.5 * b), FsBand.blue, 1520);
+    }
+    return true;
+  }
 
   // 5.1 Opening — frame 04 with the memory's name written in the frost.
   void _opening(FsCtx ctx, _S s) {
     final (:film, :sc, :t, :b, :reduce, idx: _) = s;
-    ctx.scoped(() {
-      kit.push(ctx, reduce ? 1 : 1 + 0.03 * _seg(t, 0, sc.beats * b));
-      kit.plate(ctx, FsPlate.p04);
-    });
-    final fl = 0.55 + 0.25 * math.sin(t * 9) + 0.2 * math.sin(t * 23);
-    if (ctx.alpha > 0) {
-      ctx.canvas.drawRect(
-        const Rect.fromLTWH(400, 820, 280, 280),
-        Paint()
-          ..shader = ui.Gradient.radial(const Offset(540, 955), 120, [
-            ctx.tint(Color.fromRGBO(255, 190, 110, (0.35 * fl).clamp(0, 1))),
-            ctx.tint(const Color.fromRGBO(255, 170, 80, 0)),
-          ]),
+    final v2 = !reduce && kit.images.plate(FsPlate.p04Clean) != null;
+    if (v2) {
+      // v2 (#544): frame 04 without the baked balloon; the glass balloon
+      // rises in and bobs (the flights take it over from the next PR).
+      final cam = _cam(s);
+      FsCamera.withCam(ctx, cam, 1, () => kit.plate(ctx, FsPlate.p04Clean));
+      final bp = FsEase.out(_seg(t, 0, 2 * b));
+      ctx.scoped(() {
+        ctx.fade(bp);
+        kit.balloon(
+          ctx,
+          _balloonHome.dx,
+          _balloonHome.dy + (1 - bp) * 160 + math.sin(_time * 1.1) * 14,
+          210,
+          FsBalloon.glass,
+          _time,
+          glow: 1 + 0.7 * FsPulse.pulse(_time, b, 3),
+        );
+      });
+      ambient.draw(
+        ctx,
+        sc.type,
+        _time,
+        b,
+        cam,
+        glint: const Rect.fromLTWH(80, 160, 920, 560),
+      );
+    } else {
+      ctx.scoped(() {
+        kit.push(ctx, reduce ? 1 : 1 + 0.03 * _seg(t, 0, sc.beats * b));
+        kit.plate(ctx, FsPlate.p04);
+      });
+      final fl = 0.55 + 0.25 * math.sin(t * 9) + 0.2 * math.sin(t * 23);
+      if (ctx.alpha > 0) {
+        ctx.canvas.drawRect(
+          const Rect.fromLTWH(400, 820, 280, 280),
+          Paint()
+            ..shader = ui.Gradient.radial(const Offset(540, 955), 120, [
+              ctx.tint(Color.fromRGBO(255, 190, 110, (0.35 * fl).clamp(0, 1))),
+              ctx.tint(const Color.fromRGBO(255, 170, 80, 0)),
+            ]),
+        );
+      }
+      kit.snowfall(
+        ctx,
+        t + 3,
+        seed: 'op',
+        density: 0.55,
+        bokeh: false,
+        speed: reduce ? 0.5 : 1,
       );
     }
-    kit.snowfall(
-      ctx,
-      t + 3,
-      seed: 'op',
-      density: 0.55,
-      bokeh: false,
-      speed: reduce ? 0.5 : 1,
-    );
     final ff = _text.fit(film.title, FsFont.hand, 880, 3, 200, 96);
     final lh = ff.size;
     final y0 = 1420 - (ff.lines.length - 1) * lh / 2 + ff.size * 0.3;
@@ -122,7 +817,9 @@ class FsScenes {
       y0,
       lh,
       FsAlign.center,
-      _seg(t, 1.5 * b, 4.5 * b),
+      v2
+          ? _seg(t, b, b + math.min(1.4, film.title.length * 0.07))
+          : _seg(t, 1.5 * b, 4.5 * b),
       (l, x, y) => _text.fingerInk(
         ctx,
         l,
@@ -135,8 +832,11 @@ class FsScenes {
     final dates = film.dateLabel;
     if (dates.isEmpty) return;
     ctx.scoped(() {
-      ctx.fade(_seg(t, 4.5 * b, 5.5 * b));
-      final yd = math.max(1690.0, y0 + (ff.lines.length - 1) * lh + 150);
+      final dp = v2 ? _seg(t, 2.5 * b, 3.3 * b) : _seg(t, 4.5 * b, 5.5 * b);
+      ctx.fade(dp);
+      final yd =
+          math.max(1690.0, y0 + (ff.lines.length - 1) * lh + 150) +
+          (v2 ? (1 - FsEase.out(dp)) * 30 : 0);
       final f = _text.fit(dates, FsFont.serif, 900, 2, 70, 48);
       // A soft dark band under the dates, so they read on the frost.
       kit.gradV(
@@ -215,6 +915,7 @@ class FsScenes {
   // 5.3 One-place transition: the day (or a one-day memory's chapter)
   // pressed into the snow.
   void _snowday(FsCtx ctx, _S s) {
+    if (_dayV2(ctx, s, multi: false)) return;
     final (:sc, :t, :b, idx: _, film: _, reduce: _) = s;
     _dayBase(ctx, s, FsPlate.p05Trail);
     final big = sc.big ?? '';
@@ -253,6 +954,7 @@ class FsScenes {
   // 5.3 Footprints: the trail revealed step by step, places pressed as the
   // steps reach them.
   void _footprints(FsCtx ctx, _S s) {
+    if (_dayV2(ctx, s, multi: true)) return;
     final (:sc, :t, :b, idx: _, film: _, reduce: _) = s;
     final p = _seg(t, 0.3 * b, (sc.beats - 1.2) * b);
     _dayBase(ctx, s, FsPlate.p05Clean, reveal: p);
@@ -327,13 +1029,31 @@ class FsScenes {
   // 5.2 The list: quests finger-written in the frost; a done one is wiped
   // (cut out of the frost layer) and ticked in amber.
   void _list(FsCtx ctx, _S s) {
-    final (:film, :t, :b, idx: _, sc: _, reduce: _) = s;
-    kit.plate(ctx, FsPlate.p09Frost);
-    ctx.fillRect(FsFrame.rect, const Color.fromRGBO(225, 235, 245, 0.25));
+    final (:film, :sc, :t, :b, :reduce, idx: _) = s;
+    final v2 = !reduce;
+    final cam = v2 ? _cam(s) : FsCam.still;
+    FsCamera.withCam(ctx, cam, 1, () {
+      kit.plate(ctx, FsPlate.p09Frost);
+      ctx.fillRect(
+        FsFrame.rect,
+        Color.fromRGBO(225, 235, 245, v2 ? 0.22 : 0.25),
+      );
+    });
+    if (v2) {
+      ambient.draw(
+        ctx,
+        sc.type,
+        _time,
+        b,
+        cam,
+        density: 0.6,
+        breath: const Rect.fromLTWH(120, 500, 840, 900),
+      );
+    }
     kit.balloon(
       ctx,
       w / 2,
-      300,
+      300 + (v2 ? math.sin(_time * 1.2) * 8 : 0),
       95,
       FsBalloon.mark,
       t,
@@ -351,8 +1071,10 @@ class FsScenes {
           i: i,
           ff: _text.fit(it.text, FsFont.hand, 760, 2, 82, 54),
           y: top + i * gap,
-          wp: _seg(t, (1 + i * 1.5) * b, (2 + i * 1.5) * b),
-          dp: it.done ? _seg(t, (2 + i * 1.5) * b, (2.6 + i * 1.5) * b) : 0.0,
+          wp: _seg(t, (1 + i * 1.5) * b, ((v2 ? 1.7 : 2) + i * 1.5) * b),
+          dp: it.done
+              ? _seg(t, (2 + i * 1.5) * b, ((v2 ? 2.4 : 2.6) + i * 1.5) * b)
+              : 0.0,
         ),
     ];
     // The frost layer: letters and wipes are cut out of it (destination
@@ -461,13 +1183,30 @@ class FsScenes {
           ..moveTo(cx - 14, cy)
           ..lineTo(cx - 14 + 10 * a, cy + 12 * a);
         if (b2 > 0) tick.lineTo(cx - 4 + 26 * b2, cy + 12 - 30 * b2);
-        ctx.strokePath(
-          tick,
-          FsColors.amberDeep,
-          9,
-          cap: StrokeCap.round,
-          join: StrokeJoin.round,
-        );
+        ctx.scoped(() {
+          if (v2) {
+            // The tick pops (1.4 → 1) with an amber glow.
+            ctx.translate(cx, cy);
+            ctx.scale(1 + 0.4 * (1 - FsEase.out(FsEase.clamp(m.dp * 2))));
+            ctx.translate(-cx, -cy);
+            ctx.canvas.drawPath(
+              tick,
+              ctx.strokePaint(
+                FsColors.amber,
+                14,
+                cap: StrokeCap.round,
+                join: StrokeJoin.round,
+              )..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8),
+            );
+          }
+          ctx.strokePath(
+            tick,
+            FsColors.amberDeep,
+            9,
+            cap: StrokeCap.round,
+            join: StrokeJoin.round,
+          );
+        });
       }
     }
   }
@@ -480,48 +1219,68 @@ class FsScenes {
     final q = FsQuad.of(FsSlots.hero);
     final x = q.cx - q.w / 2;
     final y = q.cy - q.h / 2;
-    final burst = 2 * b;
+    // v2 (#544): a shorter reveal — cracks from b1, shatter b1.5–2.1, the
+    // camera pulling back from 1.16 to reveal the photo.
+    final v2 = !reduce;
+    final burst = (v2 ? 1.5 : 2) * b;
+    final crack = (v2 ? 1.0 : 0.6) * b;
+    final cam = v2 ? _cam(s) : FsCam.still;
+    final push = reduce
+        ? 1.0
+        : v2
+        ? 1.12 -
+              0.08 * FsEase.out(_seg(t, burst, burst + 2 * b)) +
+              0.03 * _seg(t, burst, sc.beats * b)
+        : 1 + 0.06 * _seg(t, burst, sc.beats * b);
     ctx.fillRect(FsFrame.rect, const Color(0xFF7D93B0));
-    final push = reduce ? 1.0 : 1 + 0.06 * _seg(t, burst, sc.beats * b);
-    ctx.scoped(() {
-      ctx.canvas.clipRect(Rect.fromLTWH(x - 4, y - 4, q.w + 8, q.h + 8));
-      kit.cover(ctx, _photo(p), x - 4, y - 4, q.w + 8, q.h + 8, zoom: push);
-      kit.iceSlab(
-        ctx,
-        p.id,
-        x - 4,
-        y - 4,
-        q.w + 8,
-        q.h + 8,
-        seed: 'he$idx',
-        crack: _seg(t, 0.6 * b, burst),
-        shatter: _seg(t, burst, burst + b),
-        reduce: reduce,
-      );
+    FsCamera.withCam(ctx, cam, 1, () {
+      ctx.scoped(() {
+        ctx.canvas.clipRect(Rect.fromLTWH(x - 4, y - 4, q.w + 8, q.h + 8));
+        kit.cover(ctx, _photo(p), x - 4, y - 4, q.w + 8, q.h + 8, zoom: push);
+        kit.iceSlab(
+          ctx,
+          p.id,
+          x - 4,
+          y - 4,
+          q.w + 8,
+          q.h + 8,
+          seed: 'he$idx',
+          crack: _seg(t, crack, burst),
+          shatter: _seg(t, burst, burst + (v2 ? 0.6 : 1) * b),
+          reduce: reduce,
+        );
+      });
+      kit.plate(ctx, FsPlate.p02);
+      if (!reduce) {
+        kit.powder(
+          ctx,
+          'pw$idx',
+          _seg(t, burst, burst + 1.6 * b),
+          FsKit.rectPerim(x - 40, y - 40, q.w + 80, q.h + 80),
+          n: ambient.quality.count(v2 ? 300 : 260),
+          spread: v2 ? 340 : 300,
+        );
+      }
     });
-    kit.plate(ctx, FsPlate.p02);
-    if (!reduce) {
-      kit.powder(
+    if (v2) {
+      ambient.draw(ctx, sc.type, _time, b, cam);
+    } else {
+      kit.snowfall(
         ctx,
-        'pw$idx',
-        _seg(t, burst, burst + 1.6 * b),
-        FsKit.rectPerim(x - 40, y - 40, q.w + 80, q.h + 80),
-        n: 260,
-        spread: 300,
+        t + 4,
+        seed: 'herofg',
+        density: 0.35,
+        bokeh: false,
+        speed: reduce ? 0.4 : 0.8,
       );
     }
-    kit.snowfall(
-      ctx,
-      t + 4,
-      seed: 'herofg',
-      density: 0.35,
-      bokeh: false,
-      speed: reduce ? 0.4 : 0.8,
-    );
     final title = (p.caption ?? p.clock).toUpperCase();
     if (title.isNotEmpty || sc.counter.isNotEmpty) {
       ctx.scoped(() {
-        ctx.fade(_seg(t, burst + 0.5 * b, burst + 1.5 * b));
+        final tp = v2
+            ? _seg(t, 2.2 * b, 3 * b)
+            : _seg(t, burst + 0.5 * b, burst + 1.5 * b);
+        ctx.fade(tp);
         final f = _text.fit(title, FsFont.caps, 900, 2, 50, 36);
         final n = title.isEmpty ? 0 : f.lines.length;
         final bottom = 1585 + math.max(0, n - 1) * f.size * 1.3 + 30;
@@ -545,9 +1304,12 @@ class FsScenes {
             1512 + i * f.size * 1.3,
             align: FsAlign.center,
             glow: glow,
-            spacing: f.size * 0.12,
+            // The tracking tightens from 0.45 em to 0.12 em as it fades in.
+            spacing:
+                f.size * (v2 ? FsEase.lerp(0.45, 0.12, FsEase.out(tp)) : 0.12),
           );
         }
+        if (v2) ctx.fade(_seg(t, 3 * b, 3.6 * b));
         _text.line(
           ctx,
           sc.counter,
@@ -576,6 +1338,7 @@ class FsScenes {
 
   // 5.5 Frozen photo — frost creeps in, cracks, shatters on b3.
   void _frozen(FsCtx ctx, _S s) {
+    if (_frozenV2(ctx, s)) return;
     final (:sc, :t, :b, :reduce, :idx, film: _) = s;
     kit.plate(ctx, FsPlate.p03Single);
     final p = sc.photos.first;
@@ -663,6 +1426,7 @@ class FsScenes {
   // 5.6 Pair — two prints on frame 03; the better one frozen, shattering
   // on b3.5.
   void _pair(FsCtx ctx, _S s) {
+    if (_pairV2(ctx, s)) return;
     final (:sc, :t, :b, :reduce, :idx, film: _) = s;
     kit.plate(ctx, FsPlate.p03Pair);
     final crackAt = 3.5 * b;
@@ -744,6 +1508,7 @@ class FsScenes {
   // 5.7 Scattered on snow — one print lands a beat, with a puff of powder;
   // flakes settle on it and melt.
   void _scattered(FsCtx ctx, _S s) {
+    if (_scatteredV2(ctx, s)) return;
     final (:sc, :t, :b, :reduce, :idx, film: _) = s;
     kit.snowSurface(ctx, 'day', 2);
     kit.sparkle(ctx, t, 'scs', n: 70);
@@ -799,6 +1564,7 @@ class FsScenes {
   // 5.8 Icicle line — prints develop one every 0.9 b under frame 08's
   // icicles; drops fall from its real tips.
   void _icicle(FsCtx ctx, _S s) {
+    if (_icicleV2(ctx, s)) return;
     final (:sc, :t, :b, :reduce, idx: _, film: _) = s;
     final n = sc.photos.length;
     final plate = n >= 5
