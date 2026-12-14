@@ -908,6 +908,24 @@ set. Mockup copy showing other numbers is adjusted at implementation.
   carried photo, transition and band; checks; why feature scenes are in;
   the device's particle tier), flagging a director record from another
   film as stale.
+- **Sunkissed: chapter openers, the director picks (#559, after Oman
+  showed fewer notes than its Sky Story):** each day page (day and route)
+  opens a chapter: a small "Day 3" / "Days 4–6" (RU "День", "Дни"), a
+  large title from that day's notes (else a caption, then the place, else
+  the label alone) and up to 2 lines of those days' notes, written on one
+  after another with the scene's motion — on the sky plate centred
+  (title at y 0.20, lines from 0.27), on the envelope at x 0.14 under the
+  label, ending above the first stop (the prints and stops sit lower, the
+  envelope's camera pans less, so the words stay in view and never cover a
+  print). The hero's and pair's prints may carry a line of a note about
+  that photo instead of its caption or place. **The director picks**
+  these words and the note pages' by id from code's candidates (only the
+  user's words, only that scene's days' notes; ids only, as Sky Story);
+  without its picks code takes its top candidates. Short dictated lines
+  stay; lines of one word are skipped. Oman (Arabic retreat): 7 note lines
+  before, 14 after with code's picks (4 chapter titles from the notes, 5
+  opener lines, 4 scene lines, 1 note page). The Plan inspector's
+  storyboard shows each opener and who picked the words.
 - **Golden Vows: code cuts, the director picks (#458, as Neon's #454):**
   code makes the album — one chapter per day (a long day in parts at its
   2 h breaks), at most 4, never dropped (a day too small for 3 prints

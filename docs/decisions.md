@@ -5,6 +5,11 @@ If an issue, spec or design disagrees with a line here, **this file wins**: ask 
 
 ## 2026-12
 
+- 2026-12-15 · films · The director picks Sunkissed's words by id, as Sky Story's (reverses #551's code-only wording): code lists the candidates per scene (only the user's words, only from that scene's days' notes) and one `pick_sunkissed_lines` call picks ids for each day page's title and up to 2 lines, the hero's and pair's print captions and the note pages; no free text. A pick that doesn't hold, or a failed call, takes code's top candidate. `DIRECTOR_VERSION` 16 (#559).
+- 2026-12-15 · films · Sunkissed's day pages (day and route) open a chapter: a small "Day N" / "Days N–M", a title from that day's notes (a name or phrase; else a caption, then the place; with none, the label alone), and up to 2 lines (≤ 44 characters) of those days' notes, each readable before the scene ends. The prints and the envelope's stops sit lower on such a page, so no word covers a print (#559).
+- 2026-12-15 · films · Sunkissed's hero and pair captions prefer a line of a note about that photo (its own note, or one written within 90 min on its day), then its caption, then its place (#559).
+- 2026-12-15 · films · Sunkissed keeps short dictated lines ("Habibi in da house", the user's voice); only lines under 2 words are skipped, and the director ranks the rest (#559).
+- 2026-12-15 · films · Sunkissed plays no second note page when it would drop coverage below 70 %; the extra words come through the day pages (#559).
 - 2026-12-14 · films · First Snow slows down with an adaptive tempo, no rule relaxed: the planner picks the beat once per film, 86 bpm by default, else 88, 90, then 92 (the tempo before), the slowest where every rule holds (coverage, 75 s, variety and the rest of the checks). The tempo is the content's `bpm`, so the phone and an MP4 export match. 200 random winter memories: 86 bpm 153, 88 bpm 14, 90 bpm 11, 92 bpm 22 (#557).
 - 2026-12-14 · films · First Snow's music stays a 92 bpm track played at film bpm / 92 with its pitch kept (just_audio `setSpeed`): down to ~7 % slower. The licensed track that replaces it must tolerate that change of speed (#557).
 - 2026-12-14 · films · Sunkissed keeps a fixed 86 bpm: 200 random warm memories keep every rule at it (coverage, 42–75 s, no repeats), so it needs no adaptive tempo (#557).
