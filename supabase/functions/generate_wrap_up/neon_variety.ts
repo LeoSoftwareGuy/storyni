@@ -1,13 +1,14 @@
-// Neon Night's scene variety (#473): never three scenes of one kind in a
-// row. Only cards can run that long — a chapter's moments are at most two
-// and a card always follows them — so the rule is about chapters that are
-// a card alone, back to back, and the chapter cards around them.
+// Neon Night's scene variety: never the same scene type twice in a row
+// (the standing rule, #561; #473 allowed two). A chapter's two moments
+// differ (dealChapter), so the rule is about chapters that are a card
+// alone, followed by the next chapter's card.
 //
-// First the Note scene moves (no length change): it may play after any
-// chapter from its own on, in time order, instead of only before the
-// Finale. When that isn't enough, a 3–4 photo card-alone chapter plays as
-// a card and a moment (neon_slots.ts varyChapter; ~4 s longer, the 75 s
-// limit trims as usual).
+// The Note scene plays in its own chapter, after its moments (#561:
+// chronology wins; #473 moved it later to break up cards). A 3–4 photo
+// card-alone chapter followed by a card plays as a card and a moment
+// (neon_slots.ts varyChapter; ~4 s longer, the 75 s limit trims as
+// usual). A card-alone chapter of 1–2 photos can't: the contract test
+// reports those memories.
 
 import { NN_VARY_PHOTOS } from "./neon_slots.ts";
 
@@ -18,7 +19,7 @@ export interface NnVarietyChapter {
 }
 
 // The most scenes of one kind in a row.
-export const MAX_NN_SAME_IN_A_ROW = 2;
+export const MAX_NN_SAME_IN_A_ROW = 1;
 
 // The film's scene kinds in playing order, with the Note scene after
 // chapter [noteAfter] (null: before the Finale) when [hasNote].
@@ -50,29 +51,19 @@ export function nnRepeats(kinds: readonly string[]): number {
   return repeats;
 }
 
-// Where the Note scene plays: after the chapter, from its own
-// ([noteChapter]) on, that leaves the fewest repeats — the latest on a
-// tie, so it stays before the Finale whenever that's as good. Null = the
-// usual place (before the Finale), also when its chapter is unknown.
+// Where the Note scene plays: after its own chapter ([noteChapter]), in
+// time order (#561). Null = before the Finale: the last chapter's, or a
+// note whose chapter is unknown.
 export function nnNoteAfter(
   chapters: readonly NnVarietyChapter[],
-  hasPlan: boolean,
+  _hasPlan: boolean,
   noteChapter: number | null,
 ): number | null {
   const last = chapters.length - 1;
   if (noteChapter === null || noteChapter < 0 || noteChapter >= last) {
     return null;
   }
-  let best = last;
-  let fewest = nnRepeats(nnSceneKinds(chapters, hasPlan, true, last));
-  for (let k = last - 1; k >= noteChapter; k--) {
-    const repeats = nnRepeats(nnSceneKinds(chapters, hasPlan, true, k));
-    if (repeats < fewest) {
-      fewest = repeats;
-      best = k;
-    }
-  }
-  return best === last ? null : best;
+  return noteChapter;
 }
 
 // The chapter to play as a card and a moment so the film has fewer

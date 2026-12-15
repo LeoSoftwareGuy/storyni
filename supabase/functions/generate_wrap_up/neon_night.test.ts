@@ -203,7 +203,7 @@ Deno.test("the heart leaves out Always picks that have their moment", () => {
   assertEquals(content.chapters.flatMap((c) => c.photos).length, 40);
 });
 
-Deno.test("a big chapter: a 6-photo card, two full moments, the Always picks shown", () => {
+Deno.test("a big chapter: a 4-photo card, alternating moments, the Always picks shown (#561)", () => {
   const data = fullNight();
   // 10 more photos on day 2, the last two marked Always.
   for (let k = 0; k < 10; k++) {
@@ -218,28 +218,33 @@ Deno.test("a big chapter: a 6-photo card, two full moments, the Always picks sho
     });
   }
   const chapter = buildNeonNightContent(data).chapters[1];
-  assertEquals(chapter.card_photo_ids.length, 6);
-  assertEquals(chapter.moments.length, 2);
+  assertEquals(chapter.card_photo_ids.length, 4);
+  // Never the same moment type twice in a row (#561).
+  const types = chapter.moments.map((m) =>
+    m.type === "timeline" ? "timeline" : "split"
+  );
+  assert(types.every((x, i) => i === 0 || x !== types[i - 1]), `${types}`);
   const shown = [
     ...chapter.card_photo_ids,
     ...chapter.moments.flatMap((m) => m.photo_ids),
   ];
-  // 19 photos: a card of 6 and two moments of up to 6 (#448); the one
-  // left over goes to the heart, never an Always pick.
-  assertEquals(new Set(shown).size, chapter.photos.length - 1);
+  // 19 photos in a film of 40: at least 70 % of the chapter shows; the
+  // ones left over go to the heart, never an Always pick.
+  assert(new Set(shown).size >= 0.7 * chapter.photos.length, `${shown}`);
   assert(shown.includes("x8") && shown.includes("x9"));
   assertStrictlyAfterCard(chapter);
 });
 
-Deno.test("a chapter of up to 6 photos is one full card, no moment (#444)", () => {
+Deno.test("a chapter of up to 4 photos is its card, with a moment only before another card (#444, #561)", () => {
   const data = fullNight();
   // Chapter 2 keeps only its 4 own photos.
   for (const p of data.photos) {
     if (p.id.startsWith("d2x")) p.use_in_wrap_up = false;
   }
   const chapter = buildNeonNightContent(data).chapters[1];
-  assertEquals(chapter.card_photo_ids, ["p04", "p05", "p06", "p07"]);
-  assertEquals(chapter.moments, []);
+  // Day 3 opens on a card: its last 2 photos are a moment (varyChapter).
+  assertEquals(chapter.card_photo_ids, ["p04", "p05"]);
+  assertEquals(chapter.moments.map((m) => m.photo_ids), [["p06", "p07"]]);
 });
 
 // The card's photos come first in time, then each moment's (#426).

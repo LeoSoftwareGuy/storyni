@@ -132,16 +132,18 @@ function smaller(
   chapters: readonly NnSkeletonChapter[],
 ): NnShape | null {
   if (shape.maxWords > 2) return { ...shape, maxWords: shape.maxWords - 1 };
-  if (chapters.some((c) => c.moments.length > 1)) {
-    return { ...shape, merged: shape.merged + 1 };
-  }
   if (shape.showsPlan) return { ...shape, showsPlan: false };
+  if (!shape.shortCards) return { ...shape, shortCards: true };
   if (shape.cardZooms > 1) return { ...shape, cardZooms: 1 };
   if (shape.maxWords > 1) return { ...shape, maxWords: 1 };
-  if (!shape.shortCards) return { ...shape, shortCards: true };
   const moments = chapters.reduce((n, c) => n + c.moments.length, 0);
   if (shape.quietMoments < moments) {
     return { ...shape, quietMoments: shape.quietMoments + 1 };
+  }
+  // Last (#561): two moments as one takes photos off the screen, and the
+  // coverage rule counts them.
+  if (chapters.some((c) => c.moments.length > 1)) {
+    return { ...shape, merged: shape.merged + 1 };
   }
   return null;
 }

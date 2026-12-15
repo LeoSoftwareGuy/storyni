@@ -11,16 +11,17 @@ import 'neon_track.dart';
 /// an estimate; this is the measure. Over the limit, one step at a time
 /// in this order, the last chapter first:
 /// 1. a moment's words 3 → 2;
-/// 2. a chapter's two moments become one;
-/// 3. the Plan scene goes;
-/// 4. a long card line becomes its first short clause;
-/// 5. a card's zooms 2 → 1 (never none).
+/// 2. the Plan scene goes;
+/// 3. a long card line becomes its first short clause;
+/// 4. a card's zooms 2 → 1 (never none).
 /// Should the film still run over, more, so the limit holds:
-/// 6. a card's zoom takes its quickest photo (no caption first);
-/// 7. a moment's words 2 → 1;
-/// 8. a moment's long line becomes its first short clause (#456);
-/// 9. a moment's line goes (#456: on the phone ADE ran 77.4 s, every
-///    other step spent).
+/// 5. a card's zoom takes its quickest photo (no caption first);
+/// 6. a moment's words 2 → 1;
+/// 7. a moment's long line becomes its first short clause (#456);
+/// 8. a moment's line goes (#456: on the phone ADE ran 77.4 s, every
+///    other step spent);
+/// 9. a chapter's two moments become one (#561: last, as it takes photos
+///    off the screen and the coverage rule counts them).
 /// Never a chapter, the Note scene, a chapter's line, its last zoom, nor
 /// a moment's last caption (#456): a moment's words go captions first
 /// while another caption stays, then its line is shortened, then it goes.
@@ -59,7 +60,55 @@ abstract final class NnFit {
     final last = s.chapters.length - 1;
     // 1. Words 3 → 2.
     if (_fewerWords(s, 2) case final next?) return next;
-    // 2. Two moments → one.
+    // 2. The Plan scene.
+    if (s.plan.isNotEmpty) return _story(s, plan: const []);
+    // 3. Long card lines.
+    for (var i = last; i >= 0; i--) {
+      final c = s.chapters[i];
+      final note = c.note;
+      if (note == null || note.runes.length <= shortCardLine) continue;
+      final short = shortClause(note);
+      if (short != null) return _withChapter(s, i, _chapter(c, note: short));
+    }
+    // 4. Zooms 2 → 1.
+    for (var i = last; i >= 0; i--) {
+      final c = s.chapters[i];
+      if (NnChapterTexts.zoomTilesFor(c, i + 1).length > 1) {
+        return _withChapter(s, i, _chapter(c, zooms: 1));
+      }
+    }
+    // Past the four, 75 s still holds (#450):
+    // 5. a card's zoom takes its quickest photo (no caption first);
+    for (var i = last; i >= 0; i--) {
+      final c = s.chapters[i];
+      if (!c.quickZooms) {
+        return _withChapter(s, i, _chapter(c, quickZooms: true));
+      }
+    }
+    // 6. a moment's words 2 → 1.
+    if (_fewerWords(s, 1) case final next?) return next;
+    // 7. a moment's long line → its first short clause;
+    for (var i = last; i >= 0; i--) {
+      final c = s.chapters[i];
+      for (final (j, m) in c.moments.indexed) {
+        if (_shorterLine(m) case final shorter?) {
+          return _withChapter(s, i, _withMoment(c, j, shorter));
+        }
+      }
+    }
+    // 8. a moment's line goes.
+    for (var i = last; i >= 0; i--) {
+      final c = s.chapters[i];
+      for (final (j, m) in c.moments.indexed) {
+        if (m.photos.any((p) => p.line != null)) {
+          final quiet = _rebuilt(m, [
+            for (final p in m.photos) p.line != null ? p.quiet : p,
+          ]);
+          return _withChapter(s, i, _withMoment(c, j, quiet));
+        }
+      }
+    }
+    // 9. Two moments → one (#561: last, it takes photos off the screen).
     for (var i = last; i >= 0; i--) {
       final c = s.chapters[i];
       if (c.moments.length > 1) {
@@ -75,54 +124,6 @@ abstract final class NnFit {
         return s.heartPhotoIds.isEmpty || dropped.isEmpty
             ? next
             : _story(next, heart: [...s.heartPhotoIds, ...dropped]);
-      }
-    }
-    // 3. The Plan scene.
-    if (s.plan.isNotEmpty) return _story(s, plan: const []);
-    // 4. Long card lines.
-    for (var i = last; i >= 0; i--) {
-      final c = s.chapters[i];
-      final note = c.note;
-      if (note == null || note.runes.length <= shortCardLine) continue;
-      final short = shortClause(note);
-      if (short != null) return _withChapter(s, i, _chapter(c, note: short));
-    }
-    // 5. Zooms 2 → 1.
-    for (var i = last; i >= 0; i--) {
-      final c = s.chapters[i];
-      if (NnChapterTexts.zoomTilesFor(c, i + 1).length > 1) {
-        return _withChapter(s, i, _chapter(c, zooms: 1));
-      }
-    }
-    // Past the five, 75 s still holds (#450):
-    // 6. a card's zoom takes its quickest photo (no caption first);
-    for (var i = last; i >= 0; i--) {
-      final c = s.chapters[i];
-      if (!c.quickZooms) {
-        return _withChapter(s, i, _chapter(c, quickZooms: true));
-      }
-    }
-    // 7. a moment's words 2 → 1.
-    if (_fewerWords(s, 1) case final next?) return next;
-    // 8. a moment's long line → its first short clause;
-    for (var i = last; i >= 0; i--) {
-      final c = s.chapters[i];
-      for (final (j, m) in c.moments.indexed) {
-        if (_shorterLine(m) case final shorter?) {
-          return _withChapter(s, i, _withMoment(c, j, shorter));
-        }
-      }
-    }
-    // 9. a moment's line goes.
-    for (var i = last; i >= 0; i--) {
-      final c = s.chapters[i];
-      for (final (j, m) in c.moments.indexed) {
-        if (m.photos.any((p) => p.line != null)) {
-          final quiet = _rebuilt(m, [
-            for (final p in m.photos) p.line != null ? p.quiet : p,
-          ]);
-          return _withChapter(s, i, _withMoment(c, j, quiet));
-        }
       }
     }
     return null;

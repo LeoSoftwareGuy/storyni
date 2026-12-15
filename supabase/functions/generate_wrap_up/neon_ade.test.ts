@@ -83,9 +83,10 @@ Deno.test("ADE: every chapter with notes has card candidates; Brussels has its l
   const brussels = slot(slots, "ch5.card").candidates.map((c) => c.text);
   assert(brussels.includes(BRUSSELS_LINE), brussels.join(" | "));
   // The AMF night's notes are in the Journal on 10-24 (#468: the Journal
-  // is the truth), so they type on 10-24's card — the stadium photos are
-  // under 10-25.
-  const amf = slot(slots, "ch4.card").candidates.map((c) => c.text);
+  // is the truth), so they type on 10-24 — the stadium photos are under
+  // 10-25. Since #561 the card holds the morning's photos only, so they
+  // play on the AMF moment, among the photos they were written with.
+  const amf = slot(slots, "ch4.m1").candidates.map((c) => c.text);
   assert(amf.some((t) => t.startsWith("Выезжаем на AMF тусовку")));
   assert(amf.some((t) => t.startsWith("Мы на месте")));
   // "вчера…", written during the trip, is the night before's: Kuko's card
@@ -377,7 +378,10 @@ Deno.test("ADE: the ribs line plays with the 21:25 photo, on Ch2's card (#456)",
   const picks = adePicks();
   picks["ch2.card"] = { ids: [`ch2.card/${ribs.id}`] };
   const film = neonNightFilm(memory, picks, heroScores).content.chapters[1];
-  assert(film.note!.startsWith(RIBS_NOTE), film.note!);
+  // The ribs line says "полтора метра ребер", the chapter's title: no
+  // text twice in a scene (#561), so the card types another line.
+  assertEquals(film.title, "Полтора метра ребер");
+  assert(!film.note!.startsWith(RIBS_NOTE), film.note!);
   assert(film.card_photo_ids.some((id) => id.startsWith(RIBS_PHOTO)));
   assert(chapters[1].card.some((id) => id.startsWith(RIBS_PHOTO)));
 });
