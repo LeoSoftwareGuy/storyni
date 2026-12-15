@@ -31,6 +31,7 @@ import {
   type FsExample,
   lapland,
   norway,
+  randomWinterMemory,
   skiWeek,
   strongestPicks,
 } from "./fs_fixtures.ts";
@@ -381,97 +382,12 @@ Deno.test("no film photo: no content", () => {
   assertEquals(f.content, null);
 });
 
-// Seeded random winter memories: 15–60 photos over 1–12 days, 0–8 notes,
-// 0–3 places. Every rule check holds.
-function randomMemory(seed: number): FsExample {
-  let a = seed >>> 0;
-  const r = () => {
-    a = (a + 0x6D2B79F5) | 0;
-    let t = Math.imul(a ^ (a >>> 15), 1 | a);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-  const days = 1 + Math.floor(r() * 12);
-  const count = 15 + Math.floor(r() * 46);
-  const places = ["Levi", "Ivalo", "Inari"].slice(0, Math.floor(r() * 4));
-  const start = "2027-01-10";
-  const photos: TripData["photos"] = [];
-  const heroScores: Record<string, number> = {};
-  for (let i = 0; i < count; i++) {
-    const day = Math.floor(r() * days);
-    const minute = 8 * 60 + Math.floor(r() * 15 * 60);
-    const date = new Date(Date.parse(`${start}T00:00:00Z`) + day * 86_400_000);
-    const at = new Date(date.getTime() + minute * 60_000).toISOString();
-    const id = `r${seed}-${i}`;
-    heroScores[id] = 1 + r() * 4;
-    photos.push({
-      id,
-      day_date: date.toISOString().slice(0, 10),
-      taken_at: at,
-      created_at: at,
-      storage_path: `u/${id}.jpg`,
-      caption: r() < 0.3 ? `Caption ${i}` : null,
-      use_in_wrap_up: null,
-      place_text: places.length
-        ? places[Math.min(places.length - 1, Math.floor(day / 4))]
-        : null,
-      utc_offset_minutes: 0,
-    });
-  }
-  const notes: TripData["notes"] = Array.from(
-    { length: Math.floor(r() * 9) },
-    (_, i) => {
-      const p = photos[Math.floor(r() * photos.length)];
-      return {
-        id: `rn${seed}-${i}`,
-        day_date: p.day_date!,
-        content: `We walked to the frozen lake number ${i} and laughed.`,
-        taken_at: p.taken_at,
-        photo_id: r() < 0.6 ? p.id : null,
-        utc_offset_minutes: 0,
-      };
-    },
-  );
-  const quests = Array.from({ length: Math.floor(r() * 5) }, (_, i) => ({
-    title: `Quest ${i}`,
-    day_date: start,
-    time: null,
-    completed_at: null,
-  }));
-  return {
-    bpm: 92,
-    heroScores,
-    strongestNoteId: null,
-    tripData: {
-      trip: {
-        name: `Winter ${seed}`,
-        destination: null,
-        country_code: null,
-        start_date: start,
-        end_date: new Date(
-          Date.parse(`${start}T00:00:00Z`) + (days - 1) * 86_400_000,
-        )
-          .toISOString().slice(0, 10),
-        vibes: [],
-        cover_image_path: null,
-      },
-      notes,
-      photos,
-      completedBonusTasks: [],
-      starsEarned: 0,
-      latestAchievement: null,
-      quests,
-      utc_offset_minutes: 0,
-    },
-  };
-}
-
 Deno.test("random winter memories: every rule check holds", () => {
   const failures: string[] = [];
   // #557: each film plays at the slowest tempo where every rule holds.
   const spread = new Map<number, number>(FS_TEMPOS.map((b) => [b, 0]));
   for (let seed = 1; seed <= 200; seed++) {
-    const ex = randomMemory(seed);
+    const ex = randomWinterMemory(seed);
     const f = firstSnowFilm(ex.tripData, null, { heroScores: ex.heroScores });
     const bpm = f.content!.bpm;
     spread.set(bpm, spread.get(bpm)! + 1);
@@ -527,7 +443,7 @@ Deno.test("a transition opens its chapter: no scene plays another chapter's phot
   }
   const failures: string[] = [];
   for (let seed = 1; seed <= 200; seed++) {
-    const ex = randomMemory(seed);
+    const ex = randomWinterMemory(seed);
     const f = firstSnowFilm(ex.tripData, null, {
       heroScores: ex.heroScores,
       bpm: ex.bpm,
@@ -543,7 +459,7 @@ Deno.test("no cut fits: the plan shortens a quest at a time, latest not-done fir
   // Seed 153: 54 photos and 4 quests — no cut fits 75 s, one quest less
   // does. (Seed 74 until #544: its cut fits since the strip takes 0.5 b a
   // photo from 5 photos, so it needs no fallback now.)
-  const ex = randomMemory(153);
+  const ex = randomWinterMemory(153);
   const options = { heroScores: ex.heroScores, bpm: ex.bpm };
   const f = firstSnowFilm(ex.tripData, null, options);
   assertEquals(f.fallback, {
@@ -576,7 +492,7 @@ Deno.test("no cut fits: the plan shortens a quest at a time, latest not-done fir
 Deno.test("no cut fits even with one quest: the plan goes and says so", () => {
   // Seed 502: 59 photos and 3 quests. (Seed 9 until #544: its cut fits
   // since the strip takes 0.5 b a photo from 5 photos.)
-  const ex = randomMemory(502);
+  const ex = randomWinterMemory(502);
   const f = firstSnowFilm(ex.tripData, null, {
     heroScores: ex.heroScores,
     bpm: ex.bpm,
@@ -638,7 +554,7 @@ Deno.test("every scene's photo count is within its limits (#512)", () => {
   }
   const failures: string[] = [];
   for (let seed = 1; seed <= 200; seed++) {
-    const ex = randomMemory(seed);
+    const ex = randomWinterMemory(seed);
     const f = firstSnowFilm(ex.tripData, null, {
       heroScores: ex.heroScores,
       bpm: ex.bpm,
