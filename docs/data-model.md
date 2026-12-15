@@ -770,6 +770,30 @@ Post-MVP: `video_path`, `video_status`.
   (`soleLineChars`) readable from `soleLineAt` (0.6 s), marked
   `sole_line` for the director; picking one leaves `sN.line2` empty.
 
+- **Sunkissed follows the trip** (#562, no schema change; `sk_version`
+  stays 1): `cutSunkissed` splits the photos into chapters as Sky Story
+  (`groupDaysEvenly`, `MAX_SKY_PAGES`, parts at `SKY_PART_BREAK_MINUTES`),
+  plans each chapter's scenes (`planChapters`: its day page first, water /
+  night where their photos are, a feature for every chapter but the last,
+  drops by `DROP_ORDER` for 75 s) and keeps the first split whose checks
+  pass, else fewer chapters. Its input takes `notePages [{beats, day}]`
+  (was `noteReadBeats`), so a note page plays in its note's chapter.
+  `content.sunkissed.chapters [{days, part}]` and each scene's `chapter`
+  (null for the opening, quest list, finale and ending) are new; the app
+  ignores them. New checks: chapters in day order, one day page per
+  chapter, every scene (carries too) from its chapter's days; "half the
+  cuts carried" leaves out the cuts into a later chapter's day page.
+  `opensOnBackReference` (excerpts.ts) keeps lines that open on a
+  back-pointing pronoun off Sunkissed's lists (`noteLineCandidates(…,
+  standAlone)`). `DIRECTOR_VERSION` 17.
+- **Film contract** (#561, tests only): `film_contract.ts` maps each
+  template's content to chapters and scenes and checks the shared rules;
+  `film_contract_fixtures.ts` (Oman, named memories, `randomMemories`;
+  `randomWinterMemory` moved to `fs_fixtures.ts`), `film_contract.test.ts`
+  (per template, with its known failures) and
+  `tools/film_contract_report.ts`. `tools/sk_storyboard.ts` prints Oman's
+  Sunkissed storyboard.
+
 ### `photo_analysis` (#328)
 `photo_id PK/FK photos cascade, trip_id FK cascade, storage_path (the file
 analysed — a new path means re-analyse), summary (≤12 words, visible only),

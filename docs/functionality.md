@@ -929,6 +929,28 @@ set. Mockup copy showing other numbers is adjusted at implementation.
   `[code]` (with both counts in its header). A page's only line may run
   to 56 characters and starts writing earlier (0.6 s), so a short day page
   still reads it; with two lines each stays within 44.
+- **Sunkissed follows the trip (#562, after Oman played Day 3, Day 3,
+  Day 4, Days 4–6, …, Day 2):** the film is cut into Sky Story's chapters
+  (Journal days in order, neighbouring days grouped past 5, a long day in
+  parts at its 2 h breaks), each opened by one day page (day or route) and
+  followed only by its own scenes; the opening, finale and ending stay.
+  Water and night play in the chapter with the most water / evening
+  photos, and every chapter but the last gets a feature scene. A photo is
+  carried only within its chapter and only into a scene it suits (a
+  water photo into water, an evening one into night); the cover crosses
+  into the first day page only when it is from that chapter. When 75 s
+  can't hold every chapter's rules, neighbouring chapters merge, as Sky
+  Story's. Words stand alone (no line opening on "He…", "That…", "Он…"),
+  a chapter's title comes from its days' notes first (the fullest day of a
+  grouped chapter), and no text shows twice on a page. Oman: Days 1–2,
+  Day 3, Day 4, Days 5–6, Days 7–8 — 74.7 s, 45 / 62 photos.
+- **The film contract (#561):** one test runs every film's planner (Sky
+  Story, Golden Vows, Neon Night, Field Notes, First Snow, Sunkissed) on
+  the same memories (Oman, ADE, Budapest, Lapland, the specs' examples,
+  200 random) and checks the shared rules: days in order, one day page a
+  chapter, nothing from another chapter, no text twice in a scene, 75 s,
+  coverage, variety, reveals. Known failures of the other films are listed
+  with their follow-up (`tools/film_contract_report.ts` prints them).
 - **Golden Vows: code cuts, the director picks (#458, as Neon's #454):**
   code makes the album — one chapter per day (a long day in parts at its
   2 h breaks), at most 4, never dropped (a day too small for 3 prints
