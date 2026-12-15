@@ -82,7 +82,7 @@ Deno.test("the Note plays in its own chapter, after its moments (#561)", () => {
   assertEquals(nnNoteAfter(chapters, false, 4), null);
 });
 
-Deno.test("a card-alone chapter before a card is varied; 2-photo days can't be", () => {
+Deno.test("a card-alone chapter before a card is varied; a 2-photo one becomes a split alone (#564)", () => {
   const run = [cardAlone(), cardAlone(), cardAlone(), cardAlone()];
   // No Note: the first card alone becomes a card and a moment.
   assertEquals(nnChapterToVary(run, false, false, null, new Set()), 0);
@@ -113,10 +113,26 @@ Deno.test("a card-alone chapter before a card is varied; 2-photo days can't be",
     ),
     null,
   );
-  // 1–2 photo chapters never vary: the contract lists such films (#561).
+  // A 2-photo chapter before a card plays as a split alone (#564).
+  const timeline: NnVarietyChapter = {
+    card: ["a", "b", "c"],
+    moments: [{ type: "timeline" }],
+  };
   assertEquals(
     nnChapterToVary(
-      [cardAlone(2), cardAlone(2), cardAlone(2)],
+      [timeline, cardAlone(2), cardAlone(4)],
+      false,
+      false,
+      null,
+      new Set(),
+    ),
+    1,
+  );
+  // …unless the chapter before ends on a split: split · split helps
+  // nothing, and the contract lists such films (#564).
+  assertEquals(
+    nnChapterToVary(
+      [withSplit, cardAlone(2), cardAlone(4)],
       false,
       false,
       null,

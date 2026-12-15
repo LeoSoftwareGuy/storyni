@@ -71,10 +71,16 @@ export interface CScene {
   dayPage: boolean;
   // The finale / mosaic: the whole film's photos.
   finale?: boolean;
-  // Coverage (#561): the photos this scene shows at ≥ 15 % of the
-  // frame's width for ≥ 1 s, as its player draws them. Absent: all of
-  // [photo_ids], unless [finale] (then none).
+  // Coverage (#564): the photos this scene shows at ≥ 5 % of the frame's
+  // width, as its player draws them. Absent: all of [photo_ids], unless
+  // [smallTiles] (then none).
   shown?: string[];
+  // A finale whose tiles are under 5 % of the frame's width (Sky Story's
+  // mosaic, 36 px; Neon Night's heart, 40 px).
+  smallTiles?: boolean;
+  // The photos it features at ≥ 15 % of the frame's width for ≥ 1 s.
+  // Absent: all of [photo_ids], unless [finale] (then none).
+  featured?: string[];
   reveal?: boolean;
   photo_ids: string[];
   // A photo flown in from the scene before.
@@ -128,6 +134,7 @@ export const CONTRACT_RULES = [
   "no text twice in one scene",
   "length ≤ 75 s",
   "coverage",
+  "featured",
   "no scene type twice in a row",
   "at most 3 reveals",
 ] as const;
@@ -188,6 +195,7 @@ function skyBoard(input: ContractInput): CFilm | null {
     chapter: null,
     dayPage: false,
     finale: true,
+    smallTiles: true,
     photo_ids: c.mosaic_photo_ids,
     words: [],
   });
@@ -356,26 +364,34 @@ function neonBoard(input: ContractInput): CFilm | null {
   c.chapters.forEach((ch, i) => {
     const words: CWord[] = [{ text: ch.title, what: "title" }];
     if (ch.note) words.push({ text: ch.note, what: "card line" });
-    scenes.push({
-      kind: "card",
-      chapter: i,
-      dayPage: true,
-      photo_ids: ch.card_photo_ids,
-      shown: nnCardShown(ch.card_photo_ids),
-      words,
-    });
-    for (const m of ch.moments) {
+    // A split alone (#564): no card; the split opens the chapter with its
+    // title as its label.
+    if (!ch.no_card) {
+      scenes.push({
+        kind: "card",
+        chapter: i,
+        dayPage: true,
+        photo_ids: ch.card_photo_ids,
+        featured: nnCardShown(ch.card_photo_ids),
+        words,
+      });
+    }
+    ch.moments.forEach((m, j) => {
+      const opens = ch.no_card === true && j === 0;
       scenes.push({
         kind: m.type,
         chapter: i,
-        dayPage: false,
+        dayPage: opens,
         photo_ids: m.photo_ids,
-        words: (m.words ?? []).map((w) => ({
-          text: w.text,
-          what: "moment words",
-        })),
+        words: [
+          ...(opens ? [{ text: ch.title, what: "title" }] : []),
+          ...(m.words ?? []).map((w) => ({
+            text: w.text,
+            what: "moment words",
+          })),
+        ],
       });
-    }
+    });
     if (i === noteAfter && c.note) {
       scenes.push({
         kind: "note",
@@ -395,6 +411,7 @@ function neonBoard(input: ContractInput): CFilm | null {
     chapter: null,
     dayPage: false,
     finale: true,
+    smallTiles: true,
     photo_ids: c.heart_photo_ids,
     words: [],
   });
@@ -441,9 +458,13 @@ function fnBoard(input: ContractInput): CFilm | null {
       shown: s.type === "roll"
         ? s.photo_ids.slice(0, FN_ROLL_FRAMES)
         : undefined,
+      featured: s.type === "roll"
+        ? s.photo_ids.slice(0, FN_ROLL_FRAMES)
+        : undefined,
       dayPage: s.type === "daytrans",
       finale: s.type === "finale",
-      photo_ids: s.photo_ids,
+      // The mosaic holds the finale's photos (#564: 5.3 % wide).
+      photo_ids: s.type === "finale" ? c.finale_photo_ids : s.photo_ids,
       words,
     };
   });
@@ -490,7 +511,8 @@ function fsBoard(input: ContractInput): CFilm | null {
       dayPage,
       finale: s.type === "finale",
       reveal: FS_REVEALS.has(s.type),
-      photo_ids: s.photo_ids,
+      // The snowflake holds the finale's photos (#564: ≥ 6.8 % wide).
+      photo_ids: s.type === "finale" ? c.finale_photo_ids : s.photo_ids,
       words,
     };
   });
@@ -587,7 +609,7 @@ function skBoard(input: ContractInput): CFilm | null {
       dayPage,
       finale: s.type === "finale",
       // The finale's rays hold its prints large (#561).
-      shown: s.type === "finale" ? s.photo_ids : undefined,
+      featured: s.type === "finale" ? s.photo_ids : undefined,
       reveal: SK_REVEALS.has(s.type as SkType),
       photo_ids: s.photo_ids,
       carry_in: s.carry_in,
@@ -627,17 +649,23 @@ export function boardOf(
 
 // --- Coverage: what each player shows large enough ---------------------
 //
-// A photo counts as shown only when it is on screen at ≥ 15 % of the
-// frame's width for ≥ 1 s (#561). Measured on the players:
-// - Sky Story's mosaic tiles are 36 px of 1080 (sky_mosaic.dart);
-// - Golden Vows' heart cells shrink to hold max(N, 44) photos;
-// - Neon Night's card is a contact sheet of 106.5 px cells
-//   (neon_chapter_card.dart): a tile 2 columns wide is 225 px (21 %),
-//   a 1-column tall tile 106.5 px (10 %); its heart holds every photo;
-// - Field Notes' mosaic holds max(N, 80) cells; the roll draws 12 frames
-//   of 280 px;
-// - First Snow's snowflake shrinks its prints to hold every photo;
-// - Sunkissed's finale rays hold their prints large: they count.
+// Two measures (#564), on the players:
+// - shown: on screen at ≥ 5 % of the frame's width. The coverage rule
+//   counts it: every photo under 30, else 70 %.
+// - featured: at ≥ 15 % of the frame's width for ≥ 1 s; at least
+//   min(n, 20) photos.
+// Measured:
+// - Sky Story's mosaic tiles are 36 px of 1080 (3.3 %, sky_mosaic.dart):
+//   not shown;
+// - Golden Vows' heart cells hold max(N, 44) photos: 8–10 % (shown, not
+//   featured);
+// - Neon Night's card is a contact sheet of 106.5 px cells: a tile 2
+//   columns wide is 225 px (21 %, featured), a 1-column tile 10 %
+//   (shown); its heart's tiles are 40 px (3.7 %): not shown;
+// - Field Notes' mosaic holds max(N, 80) cells: 5.3 % (shown); the roll
+//   draws 12 frames of 280 px (featured), the rest never;
+// - First Snow's snowflake prints are ≥ 73 px (6.8 %, shown);
+// - Sunkissed's finale rays hold their prints large: featured.
 // Overlap is not measured: a print covered by the next one still counts.
 
 const FN_ROLL_FRAMES = 12;
@@ -900,14 +928,26 @@ export function checkContract(film: CFilm, input: ContractInput): Violation[] {
     add("length ≤ 75 s", `${film.seconds.toFixed(1)} s`);
   }
   const n = film.photos;
-  const inScenes = new Set(
-    scenes.flatMap((s) => s.shown ?? (s.finale ? [] : s.photo_ids)),
+  // Shown (≥ 5 % wide): every photo under 30, else 70 % (#564).
+  const shown = new Set(
+    scenes.flatMap((s) => s.shown ?? (s.smallTiles ? [] : s.photo_ids)),
   ).size;
   const need = n < 30 ? n : Math.ceil(n * 0.7);
-  if (inScenes < need) {
+  if (shown < need) {
     add(
       "coverage",
-      `${inScenes} / ${n} photos shown (≥ 15 % wide, ≥ 1 s), ${need} needed`,
+      `${shown} / ${n} photos shown (≥ 5 % wide), ${need} needed`,
+    );
+  }
+  // Featured (≥ 15 % wide for ≥ 1 s): at least min(n, 20) (#564).
+  const featured = new Set(
+    scenes.flatMap((s) => s.featured ?? (s.finale ? [] : s.photo_ids)),
+  ).size;
+  const want = Math.min(n, 20);
+  if (featured < want) {
+    add(
+      "featured",
+      `${featured} / ${n} photos featured (≥ 15 % wide, ≥ 1 s), ${want} needed`,
     );
   }
   if (film.variety) {

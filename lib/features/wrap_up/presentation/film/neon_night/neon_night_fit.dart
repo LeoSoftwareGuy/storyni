@@ -108,19 +108,36 @@ abstract final class NnFit {
         }
       }
     }
-    // 9. Two moments → one (#561: last, it takes photos off the screen).
+    // 9. Two moments → one (#561: last, it takes photos off the screen;
+    // #564: two of them, never all) — the latest pair whose merged type
+    // differs from the moments around it.
     for (var i = last; i >= 0; i--) {
       final c = s.chapters[i];
       if (c.moments.length > 1) {
-        final merged = _merged(c.moments);
+        final ms = c.moments;
+        var at = ms.length - 2;
+        for (var j = ms.length - 2; j >= 0; j--) {
+          final type = _merged([ms[j], ms[j + 1]]).type;
+          if ((j == 0 || ms[j - 1].type != type) &&
+              (j + 2 >= ms.length || ms[j + 2].type != type)) {
+            at = j;
+            break;
+          }
+        }
+        final pair = [ms[at], ms[at + 1]];
+        final merged = _merged(pair);
         final kept = {for (final p in merged.photos) p.id};
         // What the merged moment leaves out joins the heart.
         final dropped = [
-          for (final m in c.moments)
+          for (final m in pair)
             for (final p in m.photos)
               if (!kept.contains(p.id)) p.id,
         ];
-        final next = _withChapter(s, i, _chapter(c, moments: [merged]));
+        final next = _withChapter(
+          s,
+          i,
+          _chapter(c, moments: [...ms]..replaceRange(at, at + 2, [merged])),
+        );
         return s.heartPhotoIds.isEmpty || dropped.isEmpty
             ? next
             : _story(next, heart: [...s.heartPhotoIds, ...dropped]);
@@ -268,6 +285,8 @@ abstract final class NnFit {
     cardPhotos: c.cardPhotos,
     zooms: zooms ?? c.zooms,
     quickZooms: quickZooms ?? c.quickZooms,
+    hasCard: c.hasCard,
+    dayLabel: c.dayLabel,
   );
 
   static NeonNightStory _withChapter(NeonNightStory s, int i, NnChapter c) =>

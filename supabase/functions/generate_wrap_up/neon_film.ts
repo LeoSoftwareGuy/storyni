@@ -11,7 +11,7 @@
 // card line is never cut for length — nor a moment's last caption. The app holds the
 // film to 75 s on its own timeline as well (NnFit).
 
-import { dayTitleFor } from "./film_slots.ts";
+import { dayTitleFor, placeTitlesFor } from "./film_slots.ts";
 import type { TripData } from "./gather.ts";
 import { decorativePhotos } from "./decorative.ts";
 import { firstNameOf } from "./sky_story.ts";
@@ -95,6 +95,7 @@ function cut(
     names: namesOf(tripData),
     moments,
     dayTitle: dayTitleFor(tripData, chapters),
+    placeTitles: placeTitlesFor(chapters),
     shortCards: shape.shortCards,
     quietMoments: new Set(
       [...moments.keys()].reverse().slice(0, shape.quietMoments),
@@ -112,6 +113,7 @@ function cut(
       cardCaptions: c.card.map((id) => byId.get(id)?.caption?.trim() || null),
       cardHeroScores: c.card.map((id) => heroScores[id] ?? null),
       cardLine: text(`ch${i + 1}.card`),
+      noCard: c.card.length === 0 && c.moments.length > 0,
       moments: c.moments.map((m, j) => ({
         type: m.type,
         photos: m.photo_ids.length,
@@ -236,6 +238,13 @@ export function neonNightFilm(
         hero_score: heroScores[p.id] ?? null,
       })),
       card_photo_ids: c.card,
+      // A title that fell back to its place (#564): the day label shows
+      // small above it ("День 1 · вечер").
+      ...(result(`${ch}.title`)?.chosen[0]?.id === "place"
+        ? { day_label: dayTitleFor(tripData, chapters)(i) }
+        : {}),
+      // A split alone, no card (#564): its title is the split's label.
+      ...(c.card.length === 0 && c.moments.length > 0 ? { no_card: true } : {}),
       note: tidyEnd(card?.chosen[0]?.text ?? null),
       card_zooms: shape.cardZooms,
       excerpts,
@@ -250,7 +259,9 @@ export function neonNightFilm(
         words: [...momentWords[j]].sort((a, b) =>
           m.photo_ids.indexOf(a.photo_id!) - m.photo_ids.indexOf(b.photo_id!)
         ).map((w) => ({ photo_id: w.photo_id!, text: tidyEnd(w.text)! })),
-        place: m.type === "split"
+        place: c.card.length === 0 && j === 0
+          ? result(`${ch}.title`)?.chosen[0]?.text ?? null
+          : m.type === "split"
           ? m.photo_ids.map((id) => byId.get(id)?.place_text?.trim())
             .find((place) => place) || null
           : null,

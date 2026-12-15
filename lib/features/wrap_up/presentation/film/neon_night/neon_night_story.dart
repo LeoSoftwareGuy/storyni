@@ -165,13 +165,23 @@ class NnChapter extends Equatable {
     List<NnPhoto>? cardPhotos,
     this.zooms = 2,
     this.quickZooms = false,
+    this.hasCard = true,
+    this.dayLabel,
   }) : cardPhotos = cardPhotos == null || cardPhotos.isEmpty
            ? photos
            : cardPhotos,
        assert(photos.isNotEmpty, 'a chapter has photos'),
        // 0 = the card alone: a small chapter shows all its photos there
-       // (#444).
-       assert(moments.length <= 2, 'a chapter has 0–2 moments');
+       // (#444); a big one plays as many as its photos need (#561).
+       assert(hasCard || moments.isNotEmpty, 'no card: a moment plays');
+
+  /// Whether its card plays (#564: a 2-photo chapter may be a split
+  /// alone, its title the split's label).
+  final bool hasCard;
+
+  /// A title that fell back to its place (#564): the day label the card
+  /// shows small above it, in place of "CH 03/05".
+  final String? dayLabel;
 
   /// The director's title in the UI language, e.g. "Doors open".
   final String title;
@@ -198,7 +208,8 @@ class NnChapter extends Equatable {
   /// The user's own words, typed out on the card; none → no typed line.
   final String? note;
 
-  /// The 1–2 blocks after the card, in order. Their photos carry the
+  /// The blocks after the card, in order (#561: as many as its photos
+  /// need). Their photos carry the
   /// chapter's note lines (#426).
   final List<NnMoment> moments;
 
@@ -211,6 +222,8 @@ class NnChapter extends Equatable {
     cardPhotos,
     note,
     moments,
+    hasCard,
+    dayLabel,
   ];
 }
 

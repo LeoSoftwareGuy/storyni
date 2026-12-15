@@ -1449,6 +1449,55 @@ export function dayTitleFor(
   return (i) => titles[i];
 }
 
+// A chapter title when nothing else fits (#564), before the day label:
+// the place most of its photos are tagged with, else the name inside one
+// of its title candidates ("На Куко Unreal" → "Куко Unreal": a name of a
+// word or two, which may sit inside a line). The day label then shows
+// small above it.
+const NAME_LEADS = new Set([
+  "на",
+  "в",
+  "во",
+  "к",
+  "у",
+  "из",
+  "с",
+  "со",
+  "по",
+  "за",
+  "at",
+  "in",
+  "on",
+  "to",
+  "from",
+  "the",
+]);
+
+export function nameInTitle(text: string): string | null {
+  const words = text.trim().split(/\s+/u);
+  let k = 0;
+  while (k < words.length && NAME_LEADS.has(words[k].toLowerCase())) k++;
+  const rest = words.slice(k);
+  if (k === 0 || rest.length === 0 || rest.length > 2) return null;
+  if (!rest.every((w) => /^[\p{Lu}\p{N}]/u.test(w))) return null;
+  return rest.join(" ");
+}
+
+export function placeTitlesFor(
+  chapters: readonly SlotChapter[],
+): (chapter: number, candidates: readonly string[]) => string[] {
+  return (i, candidates) => {
+    const count = new Map<string, number>();
+    for (const p of chapters[i]?.photos ?? []) {
+      const place = p.place_text?.trim();
+      if (place) count.set(place, (count.get(place) ?? 0) + 1);
+    }
+    const places = [...count].sort((a, b) => b[1] - a[1]).map(([p]) => p);
+    const names = candidates.flatMap((c) => nameInTitle(c) ?? []);
+    return [...new Set([...places, ...names])];
+  };
+}
+
 // --- Shared with Golden Vows and Sky Story (#463) ---------------------------
 
 // Words that open a short phrase of a note (#460): "for a golden

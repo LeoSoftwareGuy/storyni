@@ -228,7 +228,7 @@ Deno.test(`Neon Night: ${RUNS} random memories and broken picks all play (#454)`
     // Every slot resolved from its own list (or a checked free title).
     for (const x of report) {
       for (const c of x.chosen) {
-        if (c.id === "day" || c.id === "free") continue;
+        if (c.id === "day" || c.id === "free" || c.id === "place") continue;
         assert(
           x.candidates.some((k) => k.id === c.id),
           `seed ${seed}: ${x.slot} ${c.id}`,
@@ -236,7 +236,9 @@ Deno.test(`Neon Night: ${RUNS} random memories and broken picks all play (#454)`
       }
     }
     const ids = report.flatMap((x) =>
-      x.chosen.map((c) => c.id).filter((id) => id !== "day" && id !== "free")
+      x.chosen.map((c) => c.id).filter((id) =>
+        id !== "day" && id !== "free" && id !== "place"
+      )
     );
     assertEquals(new Set(ids).size, ids.length, `seed ${seed}: an id twice`);
     for (const c of content.chapters) {
@@ -354,7 +356,7 @@ Deno.test(`Golden Vows: ${RUNS} random memories and broken picks all play (#458)
     // Every pick from its own list (or checked words of the director's).
     for (const x of report) {
       for (const c of x.chosen) {
-        if (c.id === "day" || c.id === "free") continue;
+        if (c.id === "day" || c.id === "free" || c.id === "place") continue;
         assert(
           x.candidates.some((k) => k.id === c.id),
           `seed ${seed}: ${x.slot} ${c.id}`,

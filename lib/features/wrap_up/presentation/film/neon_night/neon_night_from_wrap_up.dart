@@ -59,7 +59,8 @@ NeonNightStory? neonNightFromWrapUp(
           for (final id in moment.photoIds)
             if (ids.contains(id)) byId[id]!,
         ], clock),
-    ].take(2).toList();
+      // Every moment the server dealt (#561: as many as its photos need).
+    ];
     chapters.add(
       NnChapter(
         title: entry.chapter.title,
@@ -83,6 +84,9 @@ NeonNightStory? neonNightFromWrapUp(
         ),
         note: entry.chapter.note,
         zooms: entry.chapter.cardZooms ?? 2,
+        // A split alone (#564): its title is the split's label.
+        hasCard: !(entry.chapter.noCard && moments.isNotEmpty),
+        dayLabel: entry.chapter.dayLabel,
         moments: _withLines(
           // No moment: the card alone (#444) when it has its own photos;
           // content from before falls back to a timeline of the chapter.

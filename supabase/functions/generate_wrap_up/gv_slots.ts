@@ -666,6 +666,8 @@ export interface GvResolveOptions {
   guard?: WordGuard;
   // Chapter [i]'s title when nothing fits: "День N".
   dayTitle: (chapter: number) => string;
+  // A place for a title nothing else fits (#564), before the day label.
+  placeTitles?: (chapter: number, candidates: readonly string[]) => string[];
   // Words the album shows anyway: the memory's name and place on the
   // title page.
   shown: readonly string[];
@@ -770,9 +772,15 @@ export function resolveGvSlots(
     let { source } = picked;
     const { chosen, problems } = picked;
     if (chosen.length === 0 && slot.kind === "title") {
+      // The place, its chapter's eyebrow small above it (#564); else the
+      // day.
+      const place = (options.placeTitles?.(
+        slot.chapter!,
+        slot.candidates.map((c) => c.text),
+      ) ?? []).find((t) => [...t].length <= MAX_GV_TITLE_CHARS && free(t));
       chosen.push({
-        id: "day",
-        text: options.dayTitle(slot.chapter!),
+        id: place ? "place" : "day",
+        text: place ?? options.dayTitle(slot.chapter!),
         note_id: null,
         photo_id: null,
         score: 0,

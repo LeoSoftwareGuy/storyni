@@ -18,7 +18,11 @@ class NnChapterShape {
     this.zooms,
     this.zoomTiles,
     this.spareZooms = const [],
+    this.hasCard = true,
   }) : assert(photos >= 1, 'a chapter has photos');
+
+  /// Whether its card plays (#564: a split alone has none).
+  final bool hasCard;
 
   /// The tiles its own [zooms] show, best first, with [zoomHolds] in the
   /// same order; null = the seeded picks.
@@ -86,7 +90,7 @@ class NeonNightTimeline {
       const NnIgnitionSpec(),
       if (hasPlan) const NnPlanSpec(),
       for (var i = 0; i < count; i++) ...[
-        _cardSpec(chapters[i], i, count),
+        if (chapters[i].hasCard) _cardSpec(chapters[i], i, count),
         for (final (j, type) in chapters[i].moments.indexed)
           NnMomentSpec(
             chapter: i,

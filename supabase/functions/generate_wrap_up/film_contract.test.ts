@@ -28,22 +28,22 @@ import {
 const KNOWN: Record<ContractTemplate, Record<string, string>> = {
   sky_story: {
     "coverage":
-      "#561 question: pages hold 5 photos, 5 pages; the mosaic's 36 px tiles don't count",
+      "#564 report: the mosaic's 36 px tiles (3.3 %) aren't shown; pages hold 5 photos, 5 pages (183 memories)",
+    "featured":
+      "#564 report: 5 pages of up to 5 photos feature fewer than 20 (67 memories)",
   },
   golden_vows: {
-    "coverage": "#561 question: the heart's small cells don't count",
+    "featured":
+      "#564 report: prints and main pages feature fewer than 20; the heart shows the rest (75 memories)",
   },
   neon_night: {
     "coverage":
-      "#561 report: 7 memories of 54–62 photos can't show 70 % within 75 s",
+      "#564 report: the heart's 40 px tiles (3.7 %) aren't shown; 7 memories of 54–62 photos",
     "no scene type twice in a row":
-      "#561 report: a 2-photo day's card is too small for a moment (31 memories)",
+      "#564 report: a 2-photo day between a split and a card: a split alone would be split · split (12 memories)",
   },
   field_notes: {},
-  first_snow: {
-    "coverage":
-      "#561 report: Oman and random winter 31 can't show 70 % within 75 s at any tempo",
-  },
+  first_snow: {},
   sunkissed: {},
 };
 

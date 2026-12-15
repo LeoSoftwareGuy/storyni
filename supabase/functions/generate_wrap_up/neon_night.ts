@@ -89,6 +89,12 @@ export interface NeonNightContent {
     // The card's own photos (#390): its grid and zooms, never a moment's.
     // Older content has none — the app then uses every chapter photo.
     card_photo_ids: string[];
+    // A 2-photo chapter played as a split alone (#564): no card; the
+    // split's label is the chapter's title. Absent: the card plays.
+    no_card?: true;
+    // A title that fell back to its place (#564): the day label the card
+    // shows small above it. Absent: the card's "CH 03/05".
+    day_label?: string;
     // The card's typed line (#448: the chapter's best excerpt), or null.
     note: string | null;
     // How many photos the card zooms (#448); absent in older content = 2.

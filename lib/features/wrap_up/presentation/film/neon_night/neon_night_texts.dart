@@ -248,7 +248,8 @@ class NnChapterTexts {
     return NnChapterTexts._(
       accent: accent,
       header: neonLayout(
-        'CH ${two(index + 1)}/${two(count)}',
+        // A place title says its day above it (#564).
+        chapter.dayLabel?.toUpperCase() ?? 'CH ${two(index + 1)}/${two(count)}',
         NeonType.mono(52, color: accent),
       ),
       range: neonLayout(

@@ -32,7 +32,11 @@ export function nnSceneKinds(
   const kinds = ["ignition", ...(hasPlan ? ["plan"] : [])];
   const last = chapters.length - 1;
   chapters.forEach((c, i) => {
-    kinds.push("card", ...c.moments.map((m) => m.type));
+    // A chapter with no card (#564) opens on its split.
+    kinds.push(
+      ...(c.card.length > 0 ? ["card"] : []),
+      ...c.moments.map((m) => m.type),
+    );
     if (hasNote && (noteAfter ?? last) === i) kinds.push("note");
   });
   if (hasNote && chapters.length === 0) kinds.push("note");
@@ -96,7 +100,12 @@ export function nnChapterToVary(
       c.card.length < NN_VARY_PHOTOS[0] || c.card.length > NN_VARY_PHOTOS[1]
     ) return;
     const tried = chapters.map((x, j) =>
-      j === i ? { card: x.card, moments: [{ type: "split" }] } : x
+      j === i
+        ? {
+          card: x.card.length <= 2 ? [] : x.card,
+          moments: [{ type: "split" }],
+        }
+        : x
     );
     const repeats = repeatsOf(tried);
     if (repeats < fewest) {

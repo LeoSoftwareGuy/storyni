@@ -106,10 +106,20 @@ class WrapUpNeonChapter extends Equatable {
     this.note,
     this.cardPhotoIds = const [],
     this.cardZooms,
+    this.noCard = false,
+    this.dayLabel,
     this.excerpts = const [],
     this.days = const [],
     this.rejectedExcerpts = const [],
   });
+
+  /// A 2-photo chapter played as a split alone (#564): no card; the
+  /// split's label is the chapter's title.
+  final bool noCard;
+
+  /// A title that fell back to its place (#564): the day label shown small
+  /// above it ("День 1 · вечер"); null = the card's "CH 03/05".
+  final String? dayLabel;
 
   final String title;
 
@@ -145,6 +155,8 @@ class WrapUpNeonChapter extends Equatable {
     moments,
     cardPhotoIds,
     cardZooms,
+    noCard,
+    dayLabel,
     excerpts,
     days,
     rejectedExcerpts,

@@ -22,7 +22,7 @@ import { decorativePhotos } from "./decorative.ts";
 import { readingSeconds } from "./film_length.ts";
 import type { WrapUpLanguage } from "./language.ts";
 import { WRAP_UP_LIMITS } from "./wrap_up_limits.ts";
-import { namesOf, type SlotPicks } from "./film_slots.ts";
+import { namesOf, placeTitlesFor, type SlotPicks } from "./film_slots.ts";
 import {
   type GoldenVowsContent,
   GV_VERSION,
@@ -161,6 +161,7 @@ export function goldenVowsFilm(
     language,
     names: namesOf(tripData),
     dayTitle: (i) => gvDayTitle(tripData, skeleton, i, language),
+    placeTitles: placeTitlesFor(skeleton.chapters),
     shown: [tripData.trip.name, tripData.trip.destination ?? ""],
     guard: gvWordGuard(tripData, options.summaries ?? new Map()),
   });

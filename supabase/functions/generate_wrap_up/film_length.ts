@@ -163,6 +163,8 @@ export interface NnShapeChapter {
   // scores: which ones it zooms, and how long each holds (#448).
   cardCaptions?: (string | null)[];
   cardHeroScores?: (number | null)[];
+  // A 2-photo chapter played as a split alone, no card (#564).
+  noCard?: boolean;
 }
 
 // [beats] up to whole bars.
@@ -234,7 +236,7 @@ export function nnFilmBeats(
     (note === false ? 0 : nnNoteBeats(typeof note === "string" ? note : null)) +
     chapters.reduce(
       (sum, c, i) =>
-        sum + nnChapterCardBeats(i, chapters.length, c) +
+        sum + (c.noCard ? 0 : nnChapterCardBeats(i, chapters.length, c)) +
         c.moments.reduce((s, m) => s + nnMomentBeats(m), 0),
       0,
     );

@@ -238,26 +238,52 @@ export function buildNeonSkeleton(
     chapter.momentWhy = variety.why.slice(-chapter.moments.length);
     chapters.push(chapter);
   });
-  // For the film's length: a chapter's two moments play as one, the last
-  // chapter first.
+  // For the film's length: two of a chapter's moments play as one, the
+  // last chapter first (#564: two, never all of them) — the latest pair
+  // whose merged type differs from the moments around it.
   let merges = shape.merged;
   for (let i = chapters.length - 1; i >= 0 && merges > 0; i--) {
     const c = chapters[i];
-    if (c.moments.length < 2) continue;
-    const ids = new Set(c.moments.flatMap((m) => m.photo_ids));
-    const variety: NnVariety = {
-      types: chapters.flatMap((o) =>
-        o === c ? [] : o.moments.map((m) => m.type)
-      ),
-      why: [],
-    };
-    c.moments = [
-      momentFor(c.photos.filter((p) => ids.has(p.id)), heroScores, variety),
-    ];
-    c.momentWhy = variety.why.map((w) =>
-      `two moments as one, for length: ${w}`
-    );
-    merges--;
+    while (c.moments.length >= 2 && merges > 0) {
+      const merged = (j: number) => {
+        const ids = new Set([
+          ...c.moments[j].photo_ids,
+          ...c.moments[j + 1].photo_ids,
+        ]);
+        const variety: NnVariety = {
+          types: chapters.flatMap((o) =>
+            o === c ? [] : o.moments.map((m) => m.type)
+          ),
+          why: [],
+        };
+        return {
+          moment: momentFor(
+            c.photos.filter((p) => ids.has(p.id)),
+            heroScores,
+            variety,
+          ),
+          why: variety.why,
+        };
+      };
+      let at = c.moments.length - 2;
+      for (let j = c.moments.length - 2; j >= 0; j--) {
+        const type = merged(j).moment.type;
+        if (
+          c.moments[j - 1]?.type !== type && c.moments[j + 2]?.type !== type
+        ) {
+          at = j;
+          break;
+        }
+      }
+      const { moment, why } = merged(at);
+      c.moments.splice(at, 2, moment);
+      c.momentWhy = [
+        ...(c.momentWhy ?? []).slice(0, at),
+        ...why.map((w) => `two moments as one, for length: ${w}`),
+        ...(c.momentWhy ?? []).slice(at + 2),
+      ];
+      merges--;
+    }
   }
   return chapters;
 }
@@ -269,11 +295,13 @@ const FILM_MIN_SHOWN_SHARE = 0.7;
 
 // The fewest and most photos a card-alone chapter needs to play as a
 // card and a moment instead (#473).
-export const NN_VARY_PHOTOS: [number, number] = [3, 4];
+// A 2-photo chapter plays as a split alone, with no card (#564).
+export const NN_VARY_PHOTOS: [number, number] = [2, 4];
 
-// [chapter], a card alone of 3–4 photos, as a card of its first photos
-// and a split or burst of its last 2 (#473), in time order — so it isn't
-// a third card in a row. A moment of 2 already plays after a 5-photo
+// [chapter], a card alone of 2–4 photos, as a card of its first photos
+// and a split or burst of its last 2 (#473), in time order — so two
+// cards never play in a row (#561). A 2-photo chapter is then a split
+// alone: no card, its title the split's label (#564). A moment of 2 already plays after a 5-photo
 // chapter's card of 3. Anything else stays as dealt.
 export function varyChapter(
   chapter: NnSkeletonChapter,
@@ -287,7 +315,10 @@ export function varyChapter(
   ) return;
   const pool = chapter.photos.filter((p) => chapter.card.includes(p.id));
   chapter.card = pool.slice(0, n - 2).map((p) => p.id);
-  chapter.moments = [momentFor(pool.slice(n - 2), heroScores, variety)];
+  chapter.moments = n === 2
+    // A split alone, which carries the chapter's title (#564).
+    ? [{ type: "split", photo_ids: pool.map((p) => p.id) }]
+    : [momentFor(pool.slice(n - 2), heroScores, variety)];
 }
 
 // The card photos whose captions its zooms show (#446), as the app picks
@@ -393,7 +424,9 @@ export function buildNeonSlots(
         chapter.photos.filter((p) => m.photo_ids.includes(p.id))
       ),
     ];
-    const sceneOf = (n: Note): number => noteScene(scenes, n) - 1;
+    // No card (#564): its notes play on the split.
+    const sceneOf = (n: Note): number =>
+      chapter.card.length === 0 ? 0 : noteScene(scenes, n) - 1;
     const sceneNotes = new Map(own.map((n) => [n.id!, sceneOf(n)]));
 
     // The card line: a sentence or piece short enough for a card, of the
@@ -680,6 +713,8 @@ export interface ResolveOptions {
   moments: ReadonlyMap<string, ContentMoment>;
   // A chapter's title when nothing fits: "Day N" in the user's language.
   dayTitle: (chapter: number) => string;
+  // A place for a title nothing else fits (#564), before the day label.
+  placeTitles?: (chapter: number, candidates: readonly string[]) => string[];
   // A film still over its length: short card lines as good as the pick,
   // and a moment's line gives way to a shorter one of its note.
   shortCards?: boolean;
@@ -908,9 +943,14 @@ export function resolveNeonSlots(
       if (chosen.length > 0 && source === "none") source = "code";
     }
     if (chosen.length === 0 && slot.kind === "title") {
+      // The place, the day label small above it (#564); else the day.
+      const place = (options.placeTitles?.(
+        slot.chapter!,
+        slot.candidates.map((c) => c.text),
+      ) ?? []).find((t) => [...t].length <= MAX_NN_TITLE_CHARS && free(t));
       chosen.push({
-        id: "day",
-        text: options.dayTitle(slot.chapter!),
+        id: place ? "place" : "day",
+        text: place ?? options.dayTitle(slot.chapter!),
         note_id: null,
         photo_id: null,
         score: 0,
