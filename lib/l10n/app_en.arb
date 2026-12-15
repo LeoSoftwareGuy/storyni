@@ -2538,6 +2538,18 @@
       }
     }
   },
+  "skyStory_partMorning": "morning",
+  "@skyStory_partMorning": {
+    "description": "Sky Story film: a page of a day split into parts, before 12:00, after its day in the eyebrow and fallback headline ('Day 1 · morning') (#561); shown uppercase in the eyebrow."
+  },
+  "skyStory_partAfternoon": "afternoon",
+  "@skyStory_partAfternoon": {
+    "description": "Sky Story film: a page of a day split into parts, 12:00–17:00 ('Day 1 · afternoon') (#561)."
+  },
+  "skyStory_partEvening": "evening",
+  "@skyStory_partEvening": {
+    "description": "Sky Story film: a page of a day split into parts, from 17:00 ('Day 1 · evening') (#561)."
+  },
   "goldenVows_packedHeading": "Before the big day",
   "@goldenVows_packedHeading": {
     "description": "Golden Vows film: the heading of the packing card, in script (#346)."

@@ -1,5 +1,6 @@
 import 'film_seconds_model.dart';
 import '../../domain/entities/wrap_up_sky.dart';
+import '../../domain/entities/film_day_part.dart';
 
 /// The `content.sky` version this app reads.
 const skyContentVersion = 1;
@@ -53,6 +54,7 @@ WrapUpSkyPage? _page(dynamic json) {
     endDate: _date(json['end_date']),
     photoCount: photoCount is int && photoCount > 0 ? photoCount : 0,
     headline: _optionalString(json['headline']),
+    dayPart: FilmDayPart.parse(json['part']),
     heroPhotoId: hero,
     extraPhotoIds: _ids(
       json['extra_photo_ids'],

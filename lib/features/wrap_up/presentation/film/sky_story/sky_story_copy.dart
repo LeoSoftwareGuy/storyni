@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 
 import '../../../../../l10n/app_localizations.dart';
 import 'sky_story.dart';
+import '../../../domain/entities/film_day_part.dart';
 
 /// Sky Story's words in the film's language (#345): composed once per
 /// language from `SkyStory`, then painted every frame.
@@ -169,8 +170,20 @@ class SkyPageCopy extends Equatable {
     final last = page.lastDay;
     return last != null && last != page.firstDay
         ? l10n.skyStory_days(page.firstDay, last)
-        : l10n.skyStory_day(page.firstDay);
+        : withPart(l10n.skyStory_day(page.firstDay), page.dayPart, l10n);
   }
+
+  /// "Day 1 · morning" for a page of a day split into parts (#561).
+  static String withPart(
+    String day,
+    FilmDayPart? part,
+    AppLocalizations l10n,
+  ) => switch (part) {
+    null => day,
+    FilmDayPart.morning => '$day · ${l10n.skyStory_partMorning}',
+    FilmDayPart.afternoon => '$day · ${l10n.skyStory_partAfternoon}',
+    FilmDayPart.evening => '$day · ${l10n.skyStory_partEvening}',
+  };
 
   /// `DAY 1 · FRI 12 JUNE · 64 PHOTOS`. A taped page shows its count in
   /// the badge instead; a page with no photos counted leaves it out.
@@ -190,7 +203,7 @@ class SkyPageCopy extends Equatable {
           ? DateFormat('d MMMM', locale).format(page.date)
           : _dayRange(page.date, end, locale);
     } else {
-      day = l10n.skyStory_day(page.firstDay);
+      day = withPart(l10n.skyStory_day(page.firstDay), page.dayPart, l10n);
       date = DateFormat('EEE d MMMM', locale).format(page.date);
     }
     return [

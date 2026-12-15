@@ -4201,6 +4201,24 @@ abstract class AppLocalizations {
   /// **'Day {day}'**
   String skyStory_day(int day);
 
+  /// Sky Story film: a page of a day split into parts, before 12:00, after its day in the eyebrow and fallback headline ('Day 1 · morning') (#561); shown uppercase in the eyebrow.
+  ///
+  /// In en, this message translates to:
+  /// **'morning'**
+  String get skyStory_partMorning;
+
+  /// Sky Story film: a page of a day split into parts, 12:00–17:00 ('Day 1 · afternoon') (#561).
+  ///
+  /// In en, this message translates to:
+  /// **'afternoon'**
+  String get skyStory_partAfternoon;
+
+  /// Sky Story film: a page of a day split into parts, from 17:00 ('Day 1 · evening') (#561).
+  ///
+  /// In en, this message translates to:
+  /// **'evening'**
+  String get skyStory_partEvening;
+
   /// Golden Vows film: the heading of the packing card, in script (#346).
   ///
   /// In en, this message translates to:

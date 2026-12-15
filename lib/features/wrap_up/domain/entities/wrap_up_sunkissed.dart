@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'film_day_part.dart';
 
 /// The Sunkissed warm-weather film for a draft (#551), from
 /// `content.sunkissed`: the scenes code cut for a warm memory, their beats,
@@ -84,6 +85,7 @@ class WrapUpSkScene extends Equatable {
     this.note,
     this.line,
     this.days = const [],
+    this.dayPart,
     this.title,
     this.titleFromNote = false,
     this.lines = const [],
@@ -121,6 +123,10 @@ class WrapUpSkScene extends Equatable {
   /// up to 2 lines of those days' notes. Empty on other scenes and in
   /// content before #559.
   final List<int> days;
+
+  /// A day page of a day split into parts (#561): its part, which the
+  /// label says ("Day 3 · evening"); else null.
+  final FilmDayPart? dayPart;
   final String? title;
 
   /// Whether [title] is words of a note (else a caption or place).
@@ -148,6 +154,7 @@ class WrapUpSkScene extends Equatable {
     note,
     line,
     days,
+    dayPart,
     title,
     titleFromNote,
     lines,

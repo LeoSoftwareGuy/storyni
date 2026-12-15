@@ -37,6 +37,9 @@ export interface SkyPageContent {
   photo_count: number;
   // null: the app shows the page's place, else "Day N".
   headline: string | null;
+  // A page of a day split into parts (#561): its part, which its label
+  // says ("DAY 1 · MORNING"); absent or null for a whole day.
+  part?: "morning" | "afternoon" | "evening" | null;
   hero_photo_id: string;
   extra_photo_ids: string[];
   note_id: string | null;

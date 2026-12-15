@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 
 import '../scene_variety.dart';
+import '../../../domain/entities/film_day_part.dart';
 
 /// What one Sky Story film shows (#345): the opening title and one page per
 /// chapter. Raw data only; the copy is composed in the film's language at
@@ -90,6 +91,7 @@ class SkyPage extends Equatable {
     required this.photoCount,
     required this.hero,
     this.headline,
+    this.dayPart,
     this.lastDay,
     this.endDate,
     this.extras = const [],
@@ -114,6 +116,9 @@ class SkyPage extends Equatable {
   /// The director's title for the page; null shows its place, else
   /// `Day 2` (`SkyPageCopy.headlineFor`).
   final String? headline;
+
+  /// A page of a day split into parts (#561): "DAY 1 · MORNING".
+  final FilmDayPart? dayPart;
   final SkyPhoto hero;
 
   /// Photos dealt under the hero or circling the balloon; up to
@@ -141,6 +146,7 @@ class SkyPage extends Equatable {
     endDate,
     photoCount,
     headline,
+    dayPart,
     hero,
     extras,
     note,

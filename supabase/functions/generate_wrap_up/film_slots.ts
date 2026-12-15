@@ -1338,44 +1338,90 @@ export function choose(
 
 // A chapter's last-resort title: "Day N" / "День N" in the user's
 // language, N its day's place among the film's days (#454: never
-// "День 1 · 3"). A later part of a day says when it is — "День 1 · вечер"
-// by its first photo's local hour, never a clock time — so no two
-// chapters share a title; the same stretch again takes an ordinal
-// ("День 1 · вторая ночь").
-export type Stretch = "morning" | "afternoon" | "evening" | "night";
-const STRETCH: Record<"ru" | "en", Record<Stretch, string>> = {
-  ru: { morning: "утро", afternoon: "день", evening: "вечер", night: "ночь" },
-  en: {
-    morning: "morning",
-    afternoon: "afternoon",
-    evening: "evening",
-    night: "night",
-  },
+// "День 1 · 3"). A day split into parts says when each part is (#561, in
+// every film: "Day 1 · morning", "· afternoon", "· evening", by most of
+// its photos' local hours: before 12 morning, 12–17 afternoon, from 17 —
+// and after midnight, the evening's — evening), never a clock time; the
+// same stretch again takes an ordinal ("День 1 · второй вечер"), so no
+// two chapters share a title.
+export type Stretch = "morning" | "afternoon" | "evening";
+export const STRETCH: Record<"ru" | "en", Record<Stretch, string>> = {
+  ru: { morning: "утро", afternoon: "день", evening: "вечер" },
+  en: { morning: "morning", afternoon: "afternoon", evening: "evening" },
 };
-// Second to fifth, by the Russian word's gender (утро n, день/вечер m,
-// ночь f) — short enough for a title of 22 ("День 12 · третий вечер").
+// Second to fifth, by the Russian word's gender (утро n, день/вечер m) —
+// short enough for a title of 22 ("День 12 · третий вечер").
 const ORDINALS: Record<"ru" | "en", Record<Stretch, string[]>> = {
   ru: {
     morning: ["второе", "третье", "4-е", "5-е"],
     afternoon: ["второй", "третий", "4-й", "5-й"],
     evening: ["второй", "третий", "4-й", "5-й"],
-    night: ["вторая", "третья", "4-я", "5-я"],
   },
   en: Object.fromEntries(
-    (["morning", "afternoon", "evening", "night"] as const).map((
+    (["morning", "afternoon", "evening"] as const).map((
       k,
     ) => [k, ["2nd", "3rd", "4th", "5th"]]),
   ) as Record<Stretch, string[]>,
 };
 
+// The stretch of a local [hour] (#561): before 12 morning, 12–17
+// afternoon, from 17 evening; before 05:00 is the evening's night (a
+// logical day runs to 08:00).
 export function stretchOf(hour: number): Stretch {
   return hour >= 5 && hour < 12
     ? "morning"
     : hour >= 12 && hour < 17
     ? "afternoon"
-    : hour >= 17 && hour < 23
-    ? "evening"
-    : "night";
+    : "evening";
+}
+
+// The stretch most of [photos] were taken in (the earliest photo's on a
+// tie), on their place's clock. A photo after midnight on the evening's
+// Journal day (the night of the Kuko club, 03:00–06:30) is the evening.
+export function stretchOfPhotos(
+  tripData: TripData,
+  photos: readonly Photo[],
+): Stretch {
+  const count: Record<Stretch, number> = {
+    morning: 0,
+    afternoon: 0,
+    evening: 0,
+  };
+  let first: { ms: number; stretch: Stretch } | null = null;
+  for (const p of photos) {
+    const at = p.taken_at ?? p.created_at;
+    if (!at) continue;
+    const local = new Date(localMs(tripData, p, at));
+    if (Number.isNaN(local.getTime())) continue;
+    const night = p.day_date !== null &&
+      local.toISOString().slice(0, 10) > p.day_date;
+    const stretch = night ? "evening" : stretchOf(local.getUTCHours());
+    count[stretch]++;
+    if (!first || Date.parse(at) < first.ms) {
+      first = { ms: Date.parse(at), stretch };
+    }
+  }
+  const most = Math.max(...Object.values(count));
+  const tied = (Object.keys(count) as Stretch[]).filter((s) =>
+    count[s] === most
+  );
+  return tied.length === 1 || !first || !tied.includes(first.stretch)
+    ? tied[0]
+    : first.stretch;
+}
+
+// Each chapter's part of its day (#561), or null for a chapter that is a
+// whole day (or days): a chapter whose first day another chapter shares.
+export function partStretches(
+  tripData: TripData,
+  chapters: readonly SlotChapter[],
+): (Stretch | null)[] {
+  return chapters.map((c, i) => {
+    const split = chapters.some((x, j) =>
+      j !== i && x.days[0] !== undefined && x.days[0] === c.days[0]
+    );
+    return split ? stretchOfPhotos(tripData, c.photos) : null;
+  });
 }
 
 export function dayTitleFor(
@@ -1387,14 +1433,11 @@ export function dayTitleFor(
   const all = [...new Set(chapters.flatMap((c) => c.days))].sort();
   const word = lang === "ru" ? "День" : "Day";
   const count = new Map<string, number>();
+  const parts = partStretches(tripData, chapters);
   const titles = chapters.map((c, i) => {
     const day = `${word} ${Math.max(0, all.indexOf(c.days[0] ?? "")) + 1}`;
-    if (chapters.findIndex((x) => x.days[0] === c.days[0]) === i) return day;
-    const first = c.photos[0];
-    const at = first?.taken_at ?? first?.created_at;
-    const stretch = stretchOf(
-      at ? new Date(localMs(tripData, first, at)).getUTCHours() : 20,
-    );
+    const stretch = parts[i];
+    if (stretch === null) return day;
     const key = `${day}|${stretch}`;
     const n = count.get(key) ?? 0;
     count.set(key, n + 1);

@@ -1078,6 +1078,7 @@ function buildCut(
     keys: c.keys,
     days: c.days,
     part: c.part,
+    photo_ids: c.photos.map((p) => p.id),
   }));
   const checks = skChecks(scenes, n, shown, seconds, fresh, out, byId);
   return {
@@ -1102,6 +1103,8 @@ export interface SkChapterOut {
   days: number[];
   // A later part of the chapter before's day.
   part: boolean;
+  // Its film photos, in time order (for its part of the day, #561).
+  photo_ids: string[];
 }
 
 // The rule checks of a cut (Plan inspector).

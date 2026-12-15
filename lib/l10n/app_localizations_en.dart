@@ -2731,6 +2731,15 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get skyStory_partMorning => 'morning';
+
+  @override
+  String get skyStory_partAfternoon => 'afternoon';
+
+  @override
+  String get skyStory_partEvening => 'evening';
+
+  @override
   String get goldenVows_packedHeading => 'Before the big day';
 
   @override
