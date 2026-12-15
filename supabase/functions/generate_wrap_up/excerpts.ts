@@ -233,6 +233,18 @@ const TRAILING_CONNECTOR =
 const SUBJECT_OPENER =
   /^(?:i|i'm|i've|we|we're|we've|you|he|she|it|it's|they|they're|that's|there|this|мы|я|ты|он|она|оно|они|это|там)(?=\s|$)/iu;
 
+// A line that opens on a pronoun pointing back at something the film
+// doesn't show ("He basically brought us there.", "They pulled like
+// mad…", "Это было…") doesn't make sense alone (#562): a film that plays
+// a line on its own prefers another sentence of the note. "It" and "we"
+// stay: "It's so warm", "We swam" read alone.
+const BACK_REFERENCE =
+  /^(?:he|she|they|him|her|them|his|hers|their|theirs|this|that|these|those|there|он|она|оно|они|его|её|ее|их|ему|ей|им|это|этот|эта|эти|тот|та|те|там)(?![\p{L}\p{N}'’])/iu;
+
+export function opensOnBackReference(text: string): boolean {
+  return BACK_REFERENCE.test(text.trim().replace(/^[«"“'(]+/u, ""));
+}
+
 // [text] reads as a sentence on its own (#505): it opens a sentence of its
 // note ([opens]), with a capital or with its subject, and stops neither on
 // a bare number nor on a connector.

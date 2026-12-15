@@ -18,7 +18,12 @@ import {
   type SlotPicks,
   TIER_BONUS,
 } from "./film_slots.ts";
-import { isCleanClause, isDrugReference, isSensitive } from "./excerpts.ts";
+import {
+  isCleanClause,
+  isDrugReference,
+  isSensitive,
+  opensOnBackReference,
+} from "./excerpts.ts";
 import { skyWordGuard } from "./sky_slots.ts";
 import {
   buildSkSlots,
@@ -130,6 +135,10 @@ export interface SunkissedContent {
     // slot chose them; else the print shows its caption or place.
     captions: Record<string, SkWord>;
   })[];
+  // The chapters in day order (#562): each its Journal day numbers, and
+  // whether it is a later part of the chapter before's day; a scene's
+  // `chapter` indexes them (null: the whole film's).
+  chapters: { days: number[]; part: boolean }[];
   photos: Record<string, SkPhotoContent>;
   counts: { photos: number; days: number; places: number };
   seconds: number;
@@ -239,7 +248,7 @@ export function sunkissedFilm(
   // the second from another note (#557).
   const probe = cutSunkissed({
     tripData,
-    noteReadBeats: [],
+    notePages: [],
     heroScores: options.heroScores,
   });
   if (probe.base.photos.length === 0) return empty;
@@ -250,6 +259,8 @@ export function sunkissedFilm(
       ...slot,
       candidates: slot.candidates.filter((c) =>
         noteBeatsOf(c.text) <= SK_RANGE.note[4] && !tried.has(c.id) &&
+        // A line that makes sense alone (#562).
+        !opensOnBackReference(c.text) &&
         !pages.some((p) => p.note_id === c.note_id)
       ),
     };
@@ -266,10 +277,20 @@ export function sunkissedFilm(
     const c = resolved.get("note")?.chosen[0];
     return c?.note_id ? { note_id: c.note_id, text: c.text } : null;
   };
+  // A page plays in its note's chapter (#562): the note's day.
+  const noteDay = new Map(
+    tripData.notes.filter((x) => x.id).map((x) => [
+      x.id!,
+      noteAboutDay(tripData, x, x.day_date),
+    ]),
+  );
   const cutWith = (lines: readonly SkWords[]) =>
     cutSunkissed({
       tripData,
-      noteReadBeats: lines.map((p) => noteBeatsOf(p.text)),
+      notePages: lines.map((p) => ({
+        beats: noteBeatsOf(p.text),
+        day: noteDay.get(p.note_id) ?? "",
+      })),
       heroScores: options.heroScores,
     });
   // A cut holds when it is within 75 s and shows the photos the coverage
@@ -319,7 +340,9 @@ export function sunkissedFilm(
       break;
     }
   }
-  pages.splice(cut.scenes.filter((s) => s.type === "note").length);
+  // The pages that play, in film order (#562: each in its chapter).
+  const playing = cut.note_pages.map((i) => pages[i]).filter((p) => p);
+  pages.splice(0, pages.length, ...playing);
   // The page's photo is the carried one; the line's own photo, when it has
   // one the film shows, is only checked, never forced.
   void fsNotePhoto;
@@ -416,6 +439,7 @@ export function sunkissedFilm(
     quests: plan.map((q) => q.title),
     note: notePages[0] ?? null,
     scenes,
+    chapters: cut.chapters.map((c) => ({ days: [...c.days], part: c.part })),
     photos,
     counts: {
       photos: cut.base.photos.length,
@@ -501,6 +525,8 @@ export function skSceneLines(
     const day = noteAboutDay(tripData, n, n.day_date);
     for (const l of linesOf(n, null)) {
       if (!isCleanClause(l.text, l.opens) || l.tier === "generic") continue;
+      // It makes sense alone (#562): no "He basically brought us there."
+      if (opensOnBackReference(l.text)) continue;
       if ([...l.text].length > SK_LINE_CHARS) continue;
       // Short dictated lines are the user's voice (#557): only a single
       // word is too little.

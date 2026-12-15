@@ -35,6 +35,7 @@ import {
   isGeneric,
   isMeasurement,
   lineThemeFor,
+  opensOnBackReference,
   sentencesOf,
 } from "./excerpts.ts";
 import { themeTemplate } from "./film_template.ts";
@@ -316,6 +317,9 @@ export function noteLineCandidates(
   own: readonly Note[],
   maxChars: number,
   minWords = 1,
+  // Only lines that make sense alone (#562, Sunkissed): none opening on a
+  // pronoun that points back at something unseen.
+  standAlone = false,
 ): SlotCandidate[] {
   const theme = lineThemeFor(themeTemplate(tripData.trip.vibes));
   const lines = own.flatMap((n) => linesOf(n, theme))
@@ -323,7 +327,8 @@ export function noteLineCandidates(
     .filter((l) => l.text.trim().split(/\s+/u).length >= minWords)
     // A line opens a sentence or with a capital, never mid-sentence
     // (#505: "found one of the more stunning night skies…").
-    .filter((l) => isCleanClause(l.text, l.opens));
+    .filter((l) => isCleanClause(l.text, l.opens))
+    .filter((l) => !standAlone || !opensOnBackReference(l.text));
   const specific = lines.some((l) => l.tier !== "generic");
   const candidates = lines.filter((l) => !specific || l.tier !== "generic")
     .map((l) => ({
