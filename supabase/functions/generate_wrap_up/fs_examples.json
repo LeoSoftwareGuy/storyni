@@ -25,12 +25,14 @@
      "first_day": 1,
      "last_day": 1,
      "part": 1,
+     "stretch": "afternoon",
      "title": "Home"
     },
     {
      "first_day": 1,
      "last_day": 1,
      "part": 2,
+     "stretch": "evening",
      "title": null
     }
    ],
@@ -307,18 +309,21 @@
      "first_day": 1,
      "last_day": 2,
      "part": null,
+     "stretch": null,
      "title": "Levi"
     },
     {
      "first_day": 3,
      "last_day": 4,
      "part": null,
+     "stretch": null,
      "title": null
     },
     {
      "first_day": 5,
      "last_day": 5,
      "part": null,
+     "stretch": null,
      "title": null
     }
    ],
@@ -859,12 +864,14 @@
      "first_day": 1,
      "last_day": 4,
      "part": null,
+     "stretch": null,
      "title": null
     },
     {
      "first_day": 5,
      "last_day": 8,
      "part": null,
+     "stretch": null,
      "title": null
     }
    ],
@@ -1627,18 +1634,21 @@
      "first_day": 1,
      "last_day": 2,
      "part": null,
+     "stretch": null,
      "title": "Rovaniemi"
     },
     {
      "first_day": 3,
      "last_day": 4,
      "part": null,
+     "stretch": null,
      "title": null
     },
     {
      "first_day": 5,
      "last_day": 5,
      "part": null,
+     "stretch": null,
      "title": null
     }
    ],

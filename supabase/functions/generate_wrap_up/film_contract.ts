@@ -11,7 +11,7 @@
 //   words, and a photo carried across a cut stays in its chapter;
 // - no text shows twice in one scene;
 // - plus the standing rules: ≤ 75 s, coverage, no scene type twice in a
-//   row (day pages aside), at most 3 reveals.
+//   row (day pages too), at most 3 reveals.
 //
 // Opening, quest list, finale and ending scenes are the whole film's
 // (chapter null): they may show any day.
@@ -69,8 +69,12 @@ export interface CScene {
   // Snow day transition, a Neon / Golden Vows chapter card, a Sunkissed
   // day or route page).
   dayPage: boolean;
-  // The finale / mosaic: holds every photo, never counts for coverage.
+  // The finale / mosaic: the whole film's photos.
   finale?: boolean;
+  // Coverage (#561): the photos this scene shows at ≥ 15 % of the
+  // frame's width for ≥ 1 s, as its player draws them. Absent: all of
+  // [photo_ids], unless [finale] (then none).
+  shown?: string[];
   reveal?: boolean;
   photo_ids: string[];
   // A photo flown in from the scene before.
@@ -357,6 +361,7 @@ function neonBoard(input: ContractInput): CFilm | null {
       chapter: i,
       dayPage: true,
       photo_ids: ch.card_photo_ids,
+      shown: nnCardShown(ch.card_photo_ids),
       words,
     });
     for (const m of ch.moments) {
@@ -432,6 +437,10 @@ function fnBoard(input: ContractInput): CFilm | null {
     return {
       kind: s.type,
       chapter: global ? null : s.group,
+      // The roll draws its first 12 frames (fn_scenes.dart `_roll`).
+      shown: s.type === "roll"
+        ? s.photo_ids.slice(0, FN_ROLL_FRAMES)
+        : undefined,
       dayPage: s.type === "daytrans",
       finale: s.type === "finale",
       photo_ids: s.photo_ids,
@@ -546,11 +555,23 @@ function skBoard(input: ContractInput): CFilm | null {
     // (a carried print: its place), as the app draws it.
     const printed = !["opening", "quest", "finale", "ending", "note"]
       .includes(s.type);
+    // Each caption once per scene (#561, the app's onceACaption): a twin
+    // shows its place when that isn't shown yet, else nothing.
+    const seen = new Set<string>(
+      [s.title?.text, ...s.lines.map((l) => l.text)].flatMap((x) =>
+        x ? [norm(x)] : []
+      ),
+    );
     for (const id of printed ? s.photo_ids : []) {
       const slot = s.captions[id];
       const p = c.photos[id];
       const carried = id === s.carry_in;
-      const text = slot?.text ?? (carried ? p?.place : p?.caption);
+      let text: string | null = slot?.text ??
+        (carried ? p?.place : p?.caption) ?? p?.place ?? null;
+      if (text && seen.has(norm(text))) {
+        text = p?.place && !seen.has(norm(p.place)) ? p.place : null;
+      }
+      if (text) seen.add(norm(text));
       if (text) {
         words.push({
           text,
@@ -565,6 +586,8 @@ function skBoard(input: ContractInput): CFilm | null {
       chapter,
       dayPage,
       finale: s.type === "finale",
+      // The finale's rays hold its prints large (#561).
+      shown: s.type === "finale" ? s.photo_ids : undefined,
       reveal: SK_REVEALS.has(s.type as SkType),
       photo_ids: s.photo_ids,
       carry_in: s.carry_in,
@@ -602,6 +625,33 @@ export function boardOf(
   }
 }
 
+// --- Coverage: what each player shows large enough ---------------------
+//
+// A photo counts as shown only when it is on screen at ≥ 15 % of the
+// frame's width for ≥ 1 s (#561). Measured on the players:
+// - Sky Story's mosaic tiles are 36 px of 1080 (sky_mosaic.dart);
+// - Golden Vows' heart cells shrink to hold max(N, 44) photos;
+// - Neon Night's card is a contact sheet of 106.5 px cells
+//   (neon_chapter_card.dart): a tile 2 columns wide is 225 px (21 %),
+//   a 1-column tall tile 106.5 px (10 %); its heart holds every photo;
+// - Field Notes' mosaic holds max(N, 80) cells; the roll draws 12 frames
+//   of 280 px;
+// - First Snow's snowflake shrinks its prints to hold every photo;
+// - Sunkissed's finale rays hold their prints large: they count.
+// Overlap is not measured: a print covered by the next one still counts.
+
+const FN_ROLL_FRAMES = 12;
+
+// Which of a Neon card's photos sit in tiles 2 columns wide (ported from
+// NnContactSheet.forPhotos).
+export function nnCardShown(ids: readonly string[]): string[] {
+  const n = ids.length;
+  if (n <= 4) return [...ids];
+  if (n === 5) return ids.slice(0, 3);
+  if (n < 10) return [ids[0], ids[3]];
+  return [ids[0], ids[3]];
+}
+
 // --- Checks --------------------------------------------------------------
 
 function uniqueSorted(xs: readonly number[]): number[] {
@@ -634,16 +684,28 @@ function photoDays(tripData: TripData): Map<string, number> {
 }
 
 // Each note's day number: its Journal day, or the day before for a note
-// about "yesterday" written during the trip (noteAboutDay).
-function noteDays(tripData: TripData): Map<string, number> {
+// about "yesterday" written during the trip (noteAboutDay). A note of a
+// day without photos plays on the nearest day with photos (#468), so it
+// is that day's.
+function noteDays(
+  tripData: TripData,
+  pDays: ReadonlyMap<string, number>,
+): Map<string, number> {
   const start = tripData.trip.start_date;
+  const photoDays = uniqueSorted([...pDays.values()]);
+  const nearest = (d: number) =>
+    photoDays.length === 0 || photoDays.includes(d)
+      ? d
+      : photoDays.reduce((best, x) =>
+        Math.abs(x - d) < Math.abs(best - d) ? x : best
+      );
   return new Map(
     tripData.notes.flatMap((n) =>
       start && n.id && n.day_date
         ? [
           [
             n.id,
-            dayNumberOf(start, noteAboutDay(tripData, n, n.day_date)),
+            nearest(dayNumberOf(start, noteAboutDay(tripData, n, n.day_date))),
           ] as const,
         ]
         : []
@@ -699,8 +761,13 @@ const sameText = (a: string, b: string) => {
   const y = norm(b);
   if (!x || !y) return false;
   if (x === y) return true;
+  // One inside the other: a phrase of 3+ words, or most of it (a name of
+  // a word or two inside a line is the line's subject, not a repeat:
+  // "Szimpla Kert" over "This particular is called Szimpla Kert…"; Neon's
+  // `overlaps`, #448).
   const [short, long] = x.length <= y.length ? [x, y] : [y, x];
-  return short.split(" ").length >= 2 && long.includes(short);
+  return ` ${long} `.includes(` ${short} `) &&
+    (short.split(" ").length >= 3 || short.length >= 0.6 * long.length);
 };
 
 const label = (days: readonly number[]) =>
@@ -719,7 +786,7 @@ export function checkContract(film: CFilm, input: ContractInput): Violation[] {
     out.push({ template: film.template, memory: input.name, rule, detail });
   const { tripData } = input;
   const pDays = photoDays(tripData);
-  const nDays = noteDays(tripData);
+  const nDays = noteDays(tripData, pDays);
   const { chapters, scenes } = film;
 
   // Chapters in the order they play.
@@ -817,13 +884,8 @@ export function checkContract(film: CFilm, input: ContractInput): Violation[] {
         }
       }
     }
-    // (Two prints the user captioned alike are the user's words, not a
-    // choice the film made: only a chosen word against anything counts.)
-    const print = (w: CWord) => /print|caption|place/.test(w.what);
     s.words.forEach((w, k) => {
-      const twin = s.words.slice(0, k).find((v) =>
-        sameText(v.text, w.text) && !(print(v) && print(w))
-      );
+      const twin = s.words.slice(0, k).find((v) => sameText(v.text, w.text));
       if (twin) {
         add(
           "no text twice in one scene",
@@ -839,17 +901,20 @@ export function checkContract(film: CFilm, input: ContractInput): Violation[] {
   }
   const n = film.photos;
   const inScenes = new Set(
-    scenes.filter((s) => !s.finale).flatMap((s) => s.photo_ids),
+    scenes.flatMap((s) => s.shown ?? (s.finale ? [] : s.photo_ids)),
   ).size;
   const need = n < 30 ? n : Math.ceil(n * 0.7);
   if (inScenes < need) {
-    add("coverage", `${inScenes} / ${n} photos in scenes, ${need} needed`);
+    add(
+      "coverage",
+      `${inScenes} / ${n} photos shown (≥ 15 % wide, ≥ 1 s), ${need} needed`,
+    );
   }
   if (film.variety) {
     for (let i = 1; i < scenes.length; i++) {
       const a = scenes[i - 1];
       const b = scenes[i];
-      if (a.kind === b.kind && !a.dayPage && !b.dayPage) {
+      if (a.kind === b.kind) {
         add(
           "no scene type twice in a row",
           `scenes ${i} and ${i + 1}: ${b.kind}`,

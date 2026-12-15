@@ -27,41 +27,24 @@ import {
 
 const KNOWN: Record<ContractTemplate, Record<string, string>> = {
   sky_story: {
-    "no text twice in one scene":
-      "#561 follow-up: a headline that is one of the page's lines",
     "coverage":
-      "#561 question: at most 5 photos a page, the mosaic holds the rest",
+      "#561 question: pages hold 5 photos, 5 pages; the mosaic's 36 px tiles don't count",
   },
   golden_vows: {
-    "no text twice in one scene":
-      "#561 follow-up: a chapter title equal to its page line, a label to its note",
-    "coverage": "#561 question: the heart holds every photo",
+    "coverage": "#561 question: the heart's small cells don't count",
   },
   neon_night: {
-    "no scene mixes chapters":
-      "#561 question: the Note scene moves past its chapter (#473)",
-    "every word comes from its scene's own days":
-      "#561 question: the Note scene moves past its chapter (#473)",
-    "no text twice in one scene":
-      "#561 follow-up: a chapter title equal to its card line",
-    "coverage": "#561 follow-up: random memories of 38–57 photos",
-    "no scene type twice in a row":
-      "#561 question: Neon's own rule is never 3 in a row (#473)",
-  },
-  field_notes: {
-    "every word comes from its scene's own days":
-      '#561 follow-up: Budapest\'s Day 4 "Travis Fimmel" note heads Day 3',
-    "length ≤ 75 s": "#561 follow-up: random warm 43 runs 77.5 s",
-  },
-  first_snow: {
-    "every word comes from its scene's own days":
-      '#561 follow-up: Budapest\'s Day 4 "Travis Fimmel" note heads Day 3',
-    "coverage": "#561 follow-up: Oman 38 / 62, random winter 31",
-  },
-  sunkissed: {
     "coverage":
-      "#561 question: Sunkissed's 70 % counts the finale's ring (#557)",
+      "#561 report: 7 memories of 54–62 photos can't show 70 % within 75 s",
+    "no scene type twice in a row":
+      "#561 report: a 2-photo day's card is too small for a moment (31 memories)",
   },
+  field_notes: {},
+  first_snow: {
+    "coverage":
+      "#561 report: Oman and random winter 31 can't show 70 % within 75 s at any tempo",
+  },
+  sunkissed: {},
 };
 
 const memories = [...namedMemories(), ...randomMemories()];
