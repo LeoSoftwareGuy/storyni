@@ -665,7 +665,16 @@ export function fieldNotesFilm(
     if (optional.length === 0) {
       const dt = list.find((s) => s.type === "daytrans" && s.beats > 4) ??
         list.find((s) => s.type === "chapter" && s.beats > 7);
-      if (!dt) break;
+      if (!dt) {
+        // The last resort (#561, as First Snow's): the plan, when every
+        // other step is spent and the film still runs past 75 s.
+        const plan = list.findIndex((s) => s.type === "plan");
+        if (plan < 0) break;
+        list.splice(plan, 1);
+        trims.push("the plan left out: the film still ran past its limit");
+        list = fixRepeats(list);
+        continue;
+      }
       dt.beats -= 1;
       trims.push(`a ${dt.type} a beat shorter`);
       continue;

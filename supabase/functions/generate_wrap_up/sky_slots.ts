@@ -474,6 +474,10 @@ export interface SkySlotResult {
   chosen: SlotChosen[];
   source: "director" | "code" | "none";
   reason: string;
+  // A headline: candidates ranked above the chosen one that were left out
+  // only for a phrase of their own page's line (#561). The film plays the
+  // first again when the length trims drop that line.
+  blocked?: string[];
 }
 
 export interface SkyResolveOptions {
@@ -607,6 +611,10 @@ export function resolveSkySlots(
   options: SkyResolveOptions,
 ): Map<string, SkySlotResult> {
   const lines: string[] = [];
+  // Each page's lines (#561: a headline is never a phrase of its own
+  // page's line; another page's line may name the same place).
+  const pageLines = new Map<string, string[]>();
+  const pageOf = (slot: string) => slot.split(".")[0];
   const titles: string[] = options.shown.filter((t) => t.trim());
   const results = new Map<string, SkySlotResult>();
   const ordered = [...slots].sort((a, b) =>
@@ -617,12 +625,18 @@ export function resolveSkySlots(
     // A line never repeats another, nor a clause of it.
     const within = (a: string, b: string) =>
       norm(a).includes(norm(b)) || norm(b).includes(norm(a));
-    const free = (text: string) =>
+    const freeElsewhere = (text: string) =>
       isLine
         ? !lines.some((l) => sameLine(l, text) || within(l, text)) &&
           !titles.some((t) => sameLine(t, text))
         : !titles.some((t) => sameLine(t, text)) &&
-          !lines.some((l) => sameLine(l, text) || repeatsTitle(l, text));
+          !lines.some((l) => sameLine(l, text));
+    const onItsPage = (text: string) =>
+      !isLine &&
+      (pageLines.get(pageOf(slot.slot)) ?? []).some((l) =>
+        repeatsTitle(l, text, true)
+      );
+    const free = (text: string) => freeElsewhere(text) && !onItsPage(text);
     const pick = picks?.[slot.slot];
     const picked = choose(slot, pick, {
       freeText: slot.free
@@ -647,7 +661,13 @@ export function resolveSkySlots(
           : null,
     });
     const { chosen, problems, source } = picked;
-    for (const c of chosen) (isLine ? lines : titles).push(c.text);
+    for (const c of chosen) {
+      (isLine ? lines : titles).push(c.text);
+      if (isLine) {
+        const page = pageOf(slot.slot);
+        pageLines.set(page, [...(pageLines.get(page) ?? []), c.text]);
+      }
+    }
     const reason = source === "director"
       ? problems.length > 0
         ? `director's pick; dropped ${problems.join("; ")}`
@@ -666,12 +686,20 @@ export function resolveSkySlots(
       : problems.length > 0
       ? `${problems.join("; ")} → top candidate`
       : "director picked none: top candidate";
+    const top = chosen[0]
+      ? slot.candidates.findIndex((c) => c.id === chosen[0].id)
+      : slot.candidates.length;
+    const blocked = isLine ? [] : slot.candidates
+      .slice(0, top < 0 ? slot.candidates.length : top)
+      .filter((c) => freeElsewhere(c.text) && onItsPage(c.text))
+      .map((c) => c.text);
     results.set(slot.slot, {
       slot: slot.slot,
       kind: slot.kind,
       chosen,
       source,
       reason,
+      ...(blocked.length > 0 ? { blocked } : {}),
     });
   }
   return results;

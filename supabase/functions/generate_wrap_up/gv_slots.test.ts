@@ -172,7 +172,8 @@ Deno.test("a title nothing fits is the day", () => {
     ["ch1.title", "ch2.title", "ch3.title"].map((s) =>
       r.get(s)!.chosen[0].text
     ),
-    ["День 1", "День 1 · вечер", "День 2"],
+    // Every part of a split day says when (#561), the first too.
+    ["День 1 · утро", "День 1 · вечер", "День 2"],
   );
 });
 
