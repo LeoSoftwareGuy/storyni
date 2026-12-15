@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 
 import '../../../domain/entities/wrap_up_field_notes.dart';
+import '../film_captions.dart';
 
 /// A photo as the Field Notes film shows it (#494): the user's caption (it
 /// always wins over the clock time), its place, the time on the place's
@@ -216,7 +217,21 @@ FieldNotesStory? fieldNotesFromWrapUp(
   final cover = withScore(fn.coverPhotoId) ?? finale.first;
   final scenes = <FnScene>[];
   for (final s in fn.scenes) {
-    final own = [for (final id in s.photoIds) ?withScore(id)];
+    // Each caption once per scene (#561).
+    final own = onceACaption(
+      [for (final id in s.photoIds) ?withScore(id)],
+      caption: (p) => p.caption,
+      place: (p) => p.place,
+      withCaption: (p, c) => FnPhoto(
+        id: p.id,
+        caption: c,
+        place: p.place,
+        takenAt: p.takenAt,
+        day: p.day,
+        quality: p.quality,
+        kind: p.kind,
+      ),
+    );
     if (_needsPhotos.contains(s.type) && own.isEmpty) continue;
     scenes.add(
       FnScene(

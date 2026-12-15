@@ -3,6 +3,7 @@ import '../../../domain/entities/wrap_up_neon_night.dart';
 import 'neon_night_scene_spec.dart';
 import 'neon_night_fit.dart';
 import 'neon_night_story.dart';
+import '../film_captions.dart';
 
 /// How many photos each moment plays with (as the server checks them).
 const neonMomentPhotos = {
@@ -67,13 +68,19 @@ NeonNightStory? neonNightFromWrapUp(
         from: photos.first.takenAt,
         to: photos.last.takenAt,
         photos: photos,
-        cardPhotos: [
-          for (final photo in [
-            for (final id in entry.chapter.cardPhotoIds)
-              if (ids.contains(id)) byId[id]!,
-          ]..sort((a, b) => a.takenAt.compareTo(b.takenAt)))
-            photoOf(photo),
-        ],
+        // Each caption once per card (#561): a later twin zooms quiet.
+        cardPhotos: onceACaption(
+          [
+            for (final photo in [
+              for (final id in entry.chapter.cardPhotoIds)
+                if (ids.contains(id)) byId[id]!,
+            ]..sort((a, b) => a.takenAt.compareTo(b.takenAt)))
+              photoOf(photo),
+          ],
+          caption: (p) => p.caption,
+          place: (p) => null,
+          withCaption: (p, _) => p.quiet,
+        ),
         note: entry.chapter.note,
         zooms: entry.chapter.cardZooms ?? 2,
         moments: _withLines(
