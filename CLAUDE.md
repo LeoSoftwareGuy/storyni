@@ -52,25 +52,20 @@ flutter analyze
 
 **Never run the full test suite locally, and never golden tests.** While iterating you may run the specific test file(s) for the code you changed. CI (`ci.yml`) runs the full `flutter test` and the Deno tests on every PR: after pushing, check the PR's CI and fix anything red before reporting done.
 
-## Detailed guides (read the relevant one before starting a task)
+## Detailed guides
+Auto-loaded (always in context):
 - Product decisions (read before planning; wins over issues, specs and designs): @docs/decisions.md
-- Backlog with milestones and issues: @docs/issue-backlog.md
-- Monetization plan (only for paywall/limits/pricing work): `docs/monetization-plan.md`
-- Overall planed scope of app functionalities: @docs/functionality.md
-- Backend architecture design: @docs/data-model.md
-- Architecture and folder structure: @docs/guidelines.md,00-tech-stack-and-philosophy.md, 01-architecture-and-folder-structure.md,
-02-riverpod-conventions.md,
-03-error-handling.md,
-04-data-layer-supabase.md,
-05-domain-layer.md,
-06-presentation-controllers-and-mutations.md,
-07-routing-gorouter.md,
-08-cross-feature-communication.md,
-09-naming-and-style-cheatsheet.md,
-10-anti-patterns-and-evolution.md
 - Dart/Flutter coding standards: @docs/coding-standards.md
 - Supabase rules (migrations, RLS, edge functions): @docs/supabase.md
 - Task workflow, branches and PRs: @docs/workflow.md
+
+Read on demand (not auto-loaded, to keep startup context small; each has a table of contents at the top):
+- `docs/functionality.md`: what the app does, screen by screen (§15 is the films). Read the section for the feature you're changing before you start.
+- `docs/data-model.md`: tables, RPCs and `wrap_ups.content`. Read the section for the table you're changing before you start.
+- `docs/issue-backlog.md`: the old v6 backlog, history only (`decisions.md` and GitHub win). Read only for background on a milestone.
+- `docs/monetization-plan.md`: only for paywall / limits / pricing work.
+- `docs/guidelines.md`: architecture and folder structure; its table links `docs/00-…` to `docs/10-…` (Riverpod, errors, data layer, routing, naming). Read the relevant one before adding a layer, provider or route.
+
 ## Designs (and the legacy Figma file)
  
 Current designs live in `docs/design/<feature>/` (Claude Design exports — see Shared context above). The older Figma file is legacy reference only, for screens that have no `docs/design/` folder:

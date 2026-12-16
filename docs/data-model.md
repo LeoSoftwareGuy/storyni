@@ -9,6 +9,19 @@ every table, explicit grants (auto-expose disabled). DB keeps `trips` (UI:
 photo 2 · quest 1 (flat) · bonus per template. Vibes and achievement seeds stay
 as below. Compare and the expenses breakdown are fully derived client-side.
 
+## Contents
+
+Read only the section for the table you're changing (search for its heading). The migrations in `supabase/migrations/` are the truth; this file explains them.
+
+- **Design decisions**: no trip_days, derived status, star ledger, owner-only, vibes, achievements, covers.
+- **Tables**: `profiles`, `trips` (picked place, edit dates), `quests`, `journal_notes` (many timed notes, logical day), `day_notes` (dropped), `photos` (film pick), `checklist_items`, `expenses`, `bonus_task_templates` / `bonus_task_assignments`, `points_ledger`, achievements.
+- **`wrap_ups`**: draft vs kept, the `director` record and `content`, by far the longest section. Bold-led bullets, each tagged with its issue:
+  - core: draft / frozen, director, film from the vibes (#433), film length (#434), limits (#432), template routing (#507);
+  - per film: `content.sky` (#345, #463), `content.golden_vows` (#346, #458, #460), `content.neon_night` (#363, #444–#473, #564), Field Notes (#495, #500), First Snow (#508, #512, #557), Sunkissed (#551, #557, #559, #562);
+  - shared: the real story (#398), chosen lines (#419), times where they happened (#461), wall-clock and photo Edit time (#468, #483), the Journal day is the truth (#468), readable clauses (#469), variety first (#503), words as sentences (#505), films follow the trip (#561), shown and featured (#564), film contract (#561).
+- **`photo_analysis`**: the director's cached photo analysis.
+- **Views**, **Storage**, **Seeds**, **Countries** (#487), **Open questions**, **Resolved**.
+
 ## Design decisions
 
 1. No `trip_days` table — children carry `day_date`; "Day N" computed.

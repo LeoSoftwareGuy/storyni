@@ -3,7 +3,7 @@
 ## Linting and formatting
  
 - Lints: `flutter_lints` (or `very_good_analysis` for stricter defaults) — configured in `analysis_options.yaml`. Zero analyzer warnings in PRs.
-- Formatting: `dart format` with default settings. Run before every commit.
+- Formatting: `dart format` with default settings (the pre-PR checks are in CLAUDE.md).
 ## Naming
  
 - Files: `snake_case.dart`. One public class per file, file named after it (`login_screen.dart` → `LoginScreen`).

@@ -3,6 +3,32 @@
 > One-liner: the place where your travel life lives — plan your memory, log it as you
 > go, and it becomes a beautiful journal you keep forever.
 
+## Contents
+
+Read only the section for the feature you're changing (search for its heading).
+
+- **Product language**: memory / stars / wrap-up wording, the Storyni name, EN + RU UI.
+- **1. Guest landing**: pre-auth marketing screen.
+- **2. Auth**: sign-up / log-in, forgot password and reset link, Google and Apple sign-in.
+- **3. Home**: header, stats, Happening now, Coming up, Kept forever grid, bottom nav balloon.
+- **4. Create memory**: the 5-step balloon flow (cover, name, where with place suggestions, dates, vibes).
+- **5. Manage memory**: the one edit sheet (rename, where, dates, cover, vibes, delete); draft vs kept rules.
+- **6. Plan**: day quests timeline. **6b. Time picker**: the shared sky-dial picker.
+- **7. Checklist**: packing categories and progress.
+- **8. Journal**: timed notes and photos on one timeline, logical day, photo notes, In the film picks, added later.
+- **9. Photo detail + tagging**: place, people, caption.
+- **10. Expenses** / **11. Compare**: overview, breakdown, add-expense sheet v2, side-by-side compare.
+- **12. Bonus tasks**: the daily tray and local notifications.
+- **13. Stars** / **14. Location capture**.
+- **15. Wrap-up playback**: the films, by far the longest section. Bold-led bullets, each tagged with its issue:
+  - routing and length: "The film comes from facts" (#507), "Film length follows the photos" (#434);
+  - Sky Story (#345, #463), Golden Vows (#346, #458, #460), Neon Night (#363, #444–#473), Last Round (#476);
+  - Field Notes (#494, #495, #500), First Snow (#508, #512, #544, #557), Sunkissed (#551, #557, #559, #562);
+  - shared rules: the real story (#398), variety first (#503), words as sentences (#505), every film follows the trip (#561, #564), the film contract (#561), times where they happened (#461), the Journal day is the truth (#468), readable lines (#469), the user's words (#399), film controls (#479).
+- **16. Profile ("You")**: stats, countries, achievements, text size, subscription, Reduce flashing.
+- **17. Kept Memory page**: the read-only kept memory with its film and slideshow.
+- **Out of scope**, **Design gaps**, **Monetization**.
+
 v5: bonus-task mechanic v2 (daily tray). Source of truth for screens: the **redesign handoff** (`docs/design/` — 13-screen
 design reference `Wander - Travel Memory Journal.dc.html` + README with tokens,
 interactions, motion). Supersedes the "Leo's team library" Figma file. A Figma copy
