@@ -2,6 +2,7 @@ import 'package:equatable/equatable.dart';
 
 import '../../../domain/entities/wrap_up_first_snow.dart';
 import 'fs_labels.dart';
+import '../film_captions.dart';
 
 /// A photo as First Snow shows it (#508): the user's caption (it always
 /// wins over the clock time), its place, the time on the place's clock,
@@ -270,7 +271,20 @@ FirstSnowStory? firstSnowFromWrapUp(
   final labels = FsLabels.of(fs.language);
   final scenes = <FsScene>[];
   for (final s in fs.scenes) {
-    var own = [for (final id in s.photoIds) ?withScore(id)];
+    // Each caption once per scene (#561).
+    var own = onceACaption(
+      [for (final id in s.photoIds) ?withScore(id)],
+      caption: (p) => p.caption,
+      place: (p) => p.place,
+      withCaption: (p, c) => FsPhoto(
+        id: p.id,
+        caption: c,
+        place: p.place,
+        takenAt: p.takenAt,
+        day: p.day,
+        quality: p.quality,
+      ),
+    );
     final needsPhotos = fsMinPhotos.containsKey(s.type);
     if (needsPhotos && own.isEmpty) continue;
     if (s.type == WrapUpFsSceneType.note && s.line == null) continue;
@@ -282,9 +296,13 @@ FirstSnowStory? firstSnowFromWrapUp(
     final chapter = s.chapter == null || s.chapter! >= fs.chapters.length
         ? null
         : fs.chapters[s.chapter!];
-    final dayLabel = chapter == null
+    final range = chapter == null
         ? null
         : labels.dayRange(chapter.firstDay, chapter.lastDay);
+    // A part of a split day says when (#561): "Day 1 · morning".
+    final dayLabel = range == null || chapter?.dayPart == null
+        ? range
+        : chapter!.dayPart!.after(range, ru: fs.language == 'ru');
     final title = chapter?.title;
     final (big, small) = switch (type) {
       WrapUpFsSceneType.footprints => (dayLabel, title),

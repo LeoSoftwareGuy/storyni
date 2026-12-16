@@ -488,6 +488,10 @@ export function resolveFnSlots(
   options: FnResolveOptions,
 ): Map<string, FnSlotResult> {
   const lines: string[] = [];
+  // Each scene's lines (#561: a title is never a phrase of its own
+  // scene's line).
+  const sceneLines = new Map<string, string[]>();
+  const sceneOf = (slot: string) => slot.split(".")[0];
   const titles: string[] = options.shown.filter((t) => t.trim());
   const results = new Map<string, FnSlotResult>();
   const ordered = [...slots].sort((a, b) =>
@@ -502,7 +506,10 @@ export function resolveFnSlots(
         ? !lines.some((l) => sameLine(l, text) || within(l, text)) &&
           !titles.some((t) => sameLine(t, text))
         : !titles.some((t) => sameLine(t, text)) &&
-          !lines.some((l) => sameLine(l, text) || repeatsTitle(l, text));
+          !lines.some((l) => sameLine(l, text) || repeatsTitle(l, text)) &&
+          !(sceneLines.get(sceneOf(slot.slot)) ?? []).some((l) =>
+            repeatsTitle(l, text, true)
+          );
     const pick = picks?.[slot.slot];
     const picked = choose(slot, pick, {
       freeText: slot.free
@@ -525,7 +532,13 @@ export function resolveFnSlots(
           : null,
     });
     const { chosen, problems, source } = picked;
-    for (const c of chosen) (isLine ? lines : titles).push(c.text);
+    for (const c of chosen) {
+      (isLine ? lines : titles).push(c.text);
+      if (isLine) {
+        const scene = sceneOf(slot.slot);
+        sceneLines.set(scene, [...(sceneLines.get(scene) ?? []), c.text]);
+      }
+    }
     const reason = source === "director"
       ? problems.length > 0
         ? `director's pick; dropped ${problems.join("; ")}`

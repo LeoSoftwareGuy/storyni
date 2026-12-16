@@ -126,6 +126,7 @@ class NeonNightCanvas extends StatefulWidget {
           zooms: c.zooms,
           zoomTiles: c.zoomTiles,
           spareZooms: c.spareZooms,
+          hasCard: c.hasCard,
           cardMinBeats: c.cardMinBeats,
           momentMinBeats: [
             for (final (j, type) in c.moments.indexed)

@@ -54,7 +54,8 @@
       "date": "2026-09-01",
       "end_date": null,
       "photo_count": 5,
-      "headline": "Whole city below",
+      "headline": null,
+      "part": null,
       "hero_photo_id": "p00",
       "extra_photo_ids": [
        "p01",
@@ -79,6 +80,7 @@
       "end_date": null,
       "photo_count": 5,
       "headline": "At Manteigaria",
+      "part": null,
       "hero_photo_id": "p05",
       "extra_photo_ids": [
        "p06",
@@ -103,6 +105,7 @@
       "end_date": null,
       "photo_count": 5,
       "headline": "At Miradouro",
+      "part": null,
       "hero_photo_id": "p10",
       "extra_photo_ids": [
        "p11",
@@ -199,7 +202,8 @@
       "date": "2026-09-01",
       "end_date": null,
       "photo_count": 9,
-      "headline": "Whole city below",
+      "headline": null,
+      "part": null,
       "hero_photo_id": "p00",
       "extra_photo_ids": [
        "p01",
@@ -224,6 +228,7 @@
       "end_date": null,
       "photo_count": 8,
       "headline": "At Manteigaria",
+      "part": null,
       "hero_photo_id": "p09",
       "extra_photo_ids": [
        "p10",
@@ -248,6 +253,7 @@
       "end_date": null,
       "photo_count": 8,
       "headline": "At Miradouro",
+      "part": null,
       "hero_photo_id": "p18",
       "extra_photo_ids": [
        "p19",
@@ -374,7 +380,8 @@
       "date": "2026-09-01",
       "end_date": null,
       "photo_count": 14,
-      "headline": "Whole city below",
+      "headline": null,
+      "part": null,
       "hero_photo_id": "p00",
       "extra_photo_ids": [
        "p01",
@@ -399,6 +406,7 @@
       "end_date": null,
       "photo_count": 13,
       "headline": "At Manteigaria",
+      "part": null,
       "hero_photo_id": "p14",
       "extra_photo_ids": [
        "p15",
@@ -423,6 +431,7 @@
       "end_date": null,
       "photo_count": 13,
       "headline": "At Miradouro",
+      "part": null,
       "hero_photo_id": "p28",
       "extra_photo_ids": [
        "p29",
@@ -499,7 +508,8 @@
       "date": "2026-09-01",
       "end_date": null,
       "photo_count": 5,
-      "headline": "Whole city below",
+      "headline": null,
+      "part": null,
       "hero_photo_id": "p00",
       "extra_photo_ids": [
        "p01",
@@ -524,6 +534,7 @@
       "end_date": null,
       "photo_count": 5,
       "headline": "At Manteigaria",
+      "part": null,
       "hero_photo_id": "p05",
       "extra_photo_ids": [
        "p06",
@@ -548,6 +559,7 @@
       "end_date": null,
       "photo_count": 5,
       "headline": "At Miradouro",
+      "part": null,
       "hero_photo_id": "p10",
       "extra_photo_ids": [
        "p11",
@@ -777,7 +789,8 @@
       "date": "2026-09-01",
       "end_date": null,
       "photo_count": 9,
-      "headline": "Whole city below",
+      "headline": null,
+      "part": null,
       "hero_photo_id": "p00",
       "extra_photo_ids": [
        "p01",
@@ -802,6 +815,7 @@
       "end_date": null,
       "photo_count": 8,
       "headline": "At Manteigaria",
+      "part": null,
       "hero_photo_id": "p09",
       "extra_photo_ids": [
        "p10",
@@ -826,6 +840,7 @@
       "end_date": null,
       "photo_count": 8,
       "headline": "At Miradouro",
+      "part": null,
       "hero_photo_id": "p18",
       "extra_photo_ids": [
        "p19",
@@ -1152,7 +1167,8 @@
       "date": "2026-09-01",
       "end_date": null,
       "photo_count": 14,
-      "headline": "Whole city below",
+      "headline": null,
+      "part": null,
       "hero_photo_id": "p00",
       "extra_photo_ids": [
        "p01",
@@ -1177,6 +1193,7 @@
       "end_date": null,
       "photo_count": 13,
       "headline": "At Manteigaria",
+      "part": null,
       "hero_photo_id": "p14",
       "extra_photo_ids": [
        "p15",
@@ -1201,6 +1218,7 @@
       "end_date": null,
       "photo_count": 13,
       "headline": "At Miradouro",
+      "part": null,
       "hero_photo_id": "p28",
       "extra_photo_ids": [
        "p29",
@@ -1484,7 +1502,8 @@
       "date": "2026-09-01",
       "end_date": null,
       "photo_count": 5,
-      "headline": "Whole city below",
+      "headline": null,
+      "part": null,
       "hero_photo_id": "p00",
       "extra_photo_ids": [
        "p01",
@@ -1509,6 +1528,7 @@
       "end_date": null,
       "photo_count": 5,
       "headline": "At Manteigaria",
+      "part": null,
       "hero_photo_id": "p05",
       "extra_photo_ids": [
        "p06",
@@ -1533,6 +1553,7 @@
       "end_date": null,
       "photo_count": 5,
       "headline": "At Miradouro",
+      "part": null,
       "hero_photo_id": "p10",
       "extra_photo_ids": [
        "p11",
@@ -1786,7 +1807,8 @@
      "number": 1,
      "written_at": "2026-09-01T20:00:00Z",
      "note_id": "n0",
-     "photo_id": null
+     "photo_id": null,
+     "after_chapter": 0
     },
     "headline": "Lisbon",
     "first_name": null,
@@ -1891,7 +1913,8 @@
       "date": "2026-09-01",
       "end_date": null,
       "photo_count": 9,
-      "headline": "Whole city below",
+      "headline": null,
+      "part": null,
       "hero_photo_id": "p00",
       "extra_photo_ids": [
        "p01",
@@ -1916,6 +1939,7 @@
       "end_date": null,
       "photo_count": 8,
       "headline": "At Manteigaria",
+      "part": null,
       "hero_photo_id": "p09",
       "extra_photo_ids": [
        "p10",
@@ -1940,6 +1964,7 @@
       "end_date": null,
       "photo_count": 8,
       "headline": "At Miradouro",
+      "part": null,
       "hero_photo_id": "p18",
       "extra_photo_ids": [
        "p19",
@@ -2263,7 +2288,8 @@
      "number": 1,
      "written_at": "2026-09-01T20:00:00Z",
      "note_id": "n0",
-     "photo_id": null
+     "photo_id": null,
+     "after_chapter": 0
     },
     "headline": "Lisbon",
     "first_name": null,
@@ -2408,7 +2434,8 @@
       "date": "2026-09-01",
       "end_date": null,
       "photo_count": 14,
-      "headline": "Whole city below",
+      "headline": null,
+      "part": null,
       "hero_photo_id": "p00",
       "extra_photo_ids": [
        "p01",
@@ -2433,6 +2460,7 @@
       "end_date": null,
       "photo_count": 13,
       "headline": "At Manteigaria",
+      "part": null,
       "hero_photo_id": "p14",
       "extra_photo_ids": [
        "p15",
@@ -2457,6 +2485,7 @@
       "end_date": null,
       "photo_count": 13,
       "headline": "At Miradouro",
+      "part": null,
       "hero_photo_id": "p28",
       "extra_photo_ids": [
        "p29",
@@ -2574,13 +2603,10 @@
       "card_photo_ids": [
        "p00",
        "p01",
-       "p02",
-       "p03",
-       "p04",
-       "p05"
+       "p02"
       ],
       "note": null,
-      "card_zooms": 2,
+      "card_zooms": 1,
       "excerpts": [],
       "days": [
        "2026-09-01"
@@ -2590,12 +2616,21 @@
        {
         "type": "timeline",
         "photo_ids": [
+         "p03",
+         "p04",
+         "p05",
          "p06",
+         "p07"
+        ],
+        "words": [],
+        "place": null
+       },
+       {
+        "type": "split",
+        "photo_ids": [
          "p08",
          "p09",
-         "p10",
-         "p12",
-         "p13"
+         "p10"
         ],
         "words": [],
         "place": null
@@ -2687,17 +2722,15 @@
       "card_photo_ids": [
        "p14",
        "p15",
-       "p16",
-       "p17",
-       "p18"
+       "p16"
       ],
       "note": null,
-      "card_zooms": 2,
+      "card_zooms": 1,
       "excerpts": [
        {
-        "text": "Pastéis de nata at Manteigaria, still warm, three each.",
+        "text": "Pastéis de nata at Manteigaria",
         "note_id": "n1",
-        "photo_id": "p26",
+        "photo_id": "p24",
         "source": "code",
         "score": 102
        }
@@ -2710,17 +2743,26 @@
        {
         "type": "timeline",
         "photo_ids": [
+         "p17",
+         "p18",
          "p19",
-         "p21",
+         "p20",
+         "p21"
+        ],
+        "words": [],
+        "place": null
+       },
+       {
+        "type": "split",
+        "photo_ids": [
          "p22",
          "p23",
-         "p25",
-         "p26"
+         "p24"
         ],
         "words": [
          {
-          "photo_id": "p26",
-          "text": "Pastéis de nata at Manteigaria, still warm, three each."
+          "photo_id": "p24",
+          "text": "Pastéis de nata at Manteigaria"
          }
         ],
         "place": null
@@ -2812,17 +2854,15 @@
       "card_photo_ids": [
        "p28",
        "p29",
-       "p30",
-       "p31",
-       "p32"
+       "p30"
       ],
       "note": null,
-      "card_zooms": 2,
+      "card_zooms": 1,
       "excerpts": [
        {
         "text": "Our last sunset at Miradouro da Senhora do Monte.",
         "note_id": "n2",
-        "photo_id": "p27",
+        "photo_id": "p38",
         "source": "code",
         "score": 103
        }
@@ -2835,16 +2875,25 @@
        {
         "type": "timeline",
         "photo_ids": [
+         "p31",
+         "p32",
          "p33",
-         "p35",
+         "p34",
+         "p35"
+        ],
+        "words": [],
+        "place": null
+       },
+       {
+        "type": "split",
+        "photo_ids": [
          "p36",
          "p37",
-         "p39",
-         "p27"
+         "p38"
         ],
         "words": [
          {
-          "photo_id": "p27",
+          "photo_id": "p38",
           "text": "Our last sunset at Miradouro da Senhora do Monte."
          }
         ],
@@ -2858,7 +2907,8 @@
      "number": 1,
      "written_at": "2026-09-01T20:00:00Z",
      "note_id": "n0",
-     "photo_id": null
+     "photo_id": null,
+     "after_chapter": 0
     },
     "headline": "Lisbon",
     "first_name": null,
@@ -2980,6 +3030,7 @@
       "end_date": null,
       "photo_count": 8,
       "headline": "В Амстердаме",
+      "part": "afternoon",
       "hero_photo_id": "7b9eee86-d27a-4263-ae02-cdb2d829e792",
       "extra_photo_ids": [
        "cd16a50b-3981-465d-ba60-33078d7f4eef",
@@ -3004,6 +3055,7 @@
       "end_date": null,
       "photo_count": 5,
       "headline": null,
+      "part": "evening",
       "hero_photo_id": "2bd9809d-ae25-452e-b250-1c6397d7a674",
       "extra_photo_ids": [
        "6eca4520-d5b4-4e2a-aed2-7760f35a40f5",
@@ -3028,6 +3080,7 @@
       "end_date": null,
       "photo_count": 4,
       "headline": "На Куко Unreal",
+      "part": "evening",
       "hero_photo_id": "764ecd51-0180-4683-b777-200e375078ed",
       "extra_photo_ids": [
        "620303b8-4aa3-4b7c-8c11-fe813dfd62a1",
@@ -3051,6 +3104,7 @@
       "end_date": null,
       "photo_count": 4,
       "headline": "Против Мираба",
+      "part": null,
       "hero_photo_id": "f3d3f0b4-d645-45fd-a946-2aa8998df1cd",
       "extra_photo_ids": [
        "20ed0ad1-2fa5-452a-9e3b-0b721f1ace2e",
@@ -3074,6 +3128,7 @@
       "end_date": null,
       "photo_count": 6,
       "headline": "В Брюсель",
+      "part": null,
       "hero_photo_id": "a6ffe1ff-b299-45c8-9136-3c3b82f0d0fc",
       "extra_photo_ids": [
        "4b028163-05eb-4808-8995-2332f0e2e7a5",
@@ -3323,15 +3378,15 @@
        "02d9ee87-6b80-457f-ab8f-c4c1bd67f73a",
        "e5be04ce-b606-415f-9b03-70c08b0fe4a3"
       ],
-      "note": "сначало были на Куко Unreal",
+      "note": "В общем мы вчера пришли где-то в 8 утра",
       "card_zooms": 1,
       "excerpts": [
        {
-        "text": "сначало были на Куко Unreal",
+        "text": "В общем мы вчера пришли где-то в 8 утра",
         "note_id": "695a05ea-8fc3-4e4c-b64f-0733c3f79911",
         "photo_id": "e5be04ce-b606-415f-9b03-70c08b0fe4a3",
-        "source": "code",
-        "score": 110
+        "source": "director",
+        "score": 103
        }
       ],
       "days": [
@@ -3339,12 +3394,12 @@
       ],
       "rejected_excerpts": [
        {
-        "text": "Это самый крутой сет который я слышал или это М?",
-        "score": 109
+        "text": "сначало были на Куко Unreal",
+        "score": 110
        },
        {
-        "text": "В общем мы вчера пришли где-то в 8 утра",
-        "score": 103
+        "text": "Это самый крутой сет который я слышал или это М?",
+        "score": 109
        },
        {
         "text": "поехали в другую локацию так как купили билеты туда тоже заранее.",
@@ -3391,19 +3446,17 @@
       ],
       "card_photo_ids": [
        "20ed0ad1-2fa5-452a-9e3b-0b721f1ace2e",
-       "f3d3f0b4-d645-45fd-a946-2aa8998df1cd",
-       "48da458f-98c8-414f-9453-af81cec6f9da",
-       "ad570c04-90bf-4d84-9931-7a3e90db9caa"
+       "f3d3f0b4-d645-45fd-a946-2aa8998df1cd"
       ],
-      "note": "Мы на месте это просто огромный футбольный стадион",
+      "note": "Идем завтракать в город нашли english breakfast.",
       "card_zooms": 1,
       "excerpts": [
        {
-        "text": "Мы на месте это просто огромный футбольный стадион",
-        "note_id": "14c07398-380e-4d0a-9382-cb480c8b64cc",
-        "photo_id": "ad570c04-90bf-4d84-9931-7a3e90db9caa",
-        "source": "director",
-        "score": 61
+        "text": "Идем завтракать в город нашли english breakfast.",
+        "note_id": "f33b871c-c682-4680-bc74-260c570ad1a3",
+        "photo_id": "f3d3f0b4-d645-45fd-a946-2aa8998df1cd",
+        "source": "code",
+        "score": 102
        }
       ],
       "days": [
@@ -3411,27 +3464,21 @@
       ],
       "rejected_excerpts": [
        {
-        "text": "Откисаем и смотрим ufc Петр ян против Мираба",
-        "score": 103
-       },
-       {
-        "text": "Идем завтракать в город нашли english breakfast.",
-        "score": 102
-       },
-       {
-        "text": "Выезжаем на AMF тусовку за окном ливень но мы готовы дать еще один бой.",
-        "score": 61
-       },
-       {
         "text": "Зашли в продуктовый и поехали в дом откисать.",
-        "score": 61
-       },
-       {
-        "text": "держим кулочки за нашего слона.",
         "score": 61
        }
       ],
-      "moments": []
+      "moments": [
+       {
+        "type": "split",
+        "photo_ids": [
+         "48da458f-98c8-414f-9453-af81cec6f9da",
+         "ad570c04-90bf-4d84-9931-7a3e90db9caa"
+        ],
+        "words": [],
+        "place": null
+       }
+      ]
      },
      {
       "title": "Брюссель",
@@ -3535,7 +3582,7 @@
      "written_at": "2026-10-24T02:00:00+00:00",
      "note_id": "e2528865-8652-4b44-a65e-f698f5e30db0",
      "photo_id": null,
-     "after_chapter": 3
+     "after_chapter": 2
     },
     "headline": "Куко Unreal",
     "first_name": null,
@@ -3630,6 +3677,7 @@
       "end_date": null,
       "photo_count": 8,
       "headline": "В Амстердаме",
+      "part": "afternoon",
       "hero_photo_id": "7b9eee86-d27a-4263-ae02-cdb2d829e792",
       "extra_photo_ids": [
        "cd16a50b-3981-465d-ba60-33078d7f4eef",
@@ -3654,6 +3702,7 @@
       "end_date": null,
       "photo_count": 5,
       "headline": null,
+      "part": "evening",
       "hero_photo_id": "2bd9809d-ae25-452e-b250-1c6397d7a674",
       "extra_photo_ids": [
        "6eca4520-d5b4-4e2a-aed2-7760f35a40f5",
@@ -3678,6 +3727,7 @@
       "end_date": null,
       "photo_count": 4,
       "headline": "На Куко Unreal",
+      "part": "evening",
       "hero_photo_id": "764ecd51-0180-4683-b777-200e375078ed",
       "extra_photo_ids": [
        "620303b8-4aa3-4b7c-8c11-fe813dfd62a1",
@@ -3701,6 +3751,7 @@
       "end_date": null,
       "photo_count": 4,
       "headline": "Против Мираба",
+      "part": null,
       "hero_photo_id": "f3d3f0b4-d645-45fd-a946-2aa8998df1cd",
       "extra_photo_ids": [
        "20ed0ad1-2fa5-452a-9e3b-0b721f1ace2e",
@@ -3724,6 +3775,7 @@
       "end_date": null,
       "photo_count": 6,
       "headline": "В Брюсель",
+      "part": null,
       "hero_photo_id": "a6ffe1ff-b299-45c8-9136-3c3b82f0d0fc",
       "extra_photo_ids": [
        "4b028163-05eb-4808-8995-2332f0e2e7a5",
@@ -3830,6 +3882,7 @@
       "end_date": null,
       "photo_count": 2,
       "headline": "From Tallinn",
+      "part": null,
       "hero_photo_id": "f8710fb6-e80e-4c39-86c7-535b7c874318",
       "extra_photo_ids": [
        "2a3015fb-9e76-48ac-bc8b-8d2920b65777"
@@ -3855,6 +3908,7 @@
       "end_date": null,
       "photo_count": 9,
       "headline": null,
+      "part": "afternoon",
       "hero_photo_id": "a95bd32e-1ff4-4c1d-8656-17a276c06893",
       "extra_photo_ids": [
        "5d120b72-72e5-45fa-9526-3a7f84e4375c",
@@ -3883,6 +3937,7 @@
       "end_date": null,
       "photo_count": 5,
       "headline": "Szimpla Kert",
+      "part": "evening",
       "hero_photo_id": "6438ee46-bb02-4ab2-b918-71750538e3bd",
       "extra_photo_ids": [
        "1a1ff08d-0651-4d0e-913e-03c5e64a4ca9",
@@ -3907,6 +3962,7 @@
       "end_date": null,
       "photo_count": 7,
       "headline": "Famous spas",
+      "part": null,
       "hero_photo_id": "133bbde8-1a94-4e41-8c21-ef92537b7b86",
       "extra_photo_ids": [
        "d3863676-22e4-4005-8268-b57ec4116036",

@@ -1,4 +1,5 @@
 import '../../domain/entities/wrap_up_sunkissed.dart';
+import '../../domain/entities/film_day_part.dart';
 
 /// The `content.sunkissed` version this app reads.
 const sunkissedContentVersion = 1;
@@ -90,6 +91,7 @@ WrapUpSkScene? _scene(dynamic json) {
       for (final d in _list(json['days']))
         if (d is num && d >= 1) d.toInt(),
     ],
+    dayPart: FilmDayPart.parse(json['part']),
     title: _string(_map(json['title'])['text']),
     titleFromNote: _string(_map(json['title'])['note_id']) != null,
     lines: [

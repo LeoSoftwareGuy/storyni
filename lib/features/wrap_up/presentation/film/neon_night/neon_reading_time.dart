@@ -29,6 +29,7 @@ abstract final class NnReadingTime {
           zooms: NnChapterTexts.zoomTilesFor(chapter, i + 1).length,
           zoomTiles: NnChapterTexts.zoomTilesFor(chapter, i + 1),
           spareZooms: spareZooms(chapter, i + 1, beat),
+          hasCard: chapter.hasCard,
           cardMinBeats: cardBeats(
             chapter,
             beat,

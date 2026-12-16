@@ -20,12 +20,16 @@ void main() {
     expect(NnFit.toLongest(story, maxSeconds: length + 1), same(story));
   });
 
-  test('just over: the first steps only — words, then a merge, the Plan '
-      'kept', () {
+  test('just over: the first steps only — words, then the Plan, the '
+      'moments kept (#561: a merge goes last)', () {
     final fitted = NnFit.toLongest(story, maxSeconds: length - 0.5);
     expect(NnFit.lengthOf(fitted, NeonTrack.beat), lessThan(length));
-    expect(fitted.plan, story.plan, reason: 'the Plan goes only third');
-    for (final c in fitted.chapters) {
+    for (final (i, c) in fitted.chapters.indexed) {
+      expect(
+        c.moments.length,
+        story.chapters[i].moments.length,
+        reason: 'two moments become one only last',
+      );
       expect(NnChapterTexts.zoomTilesFor(c, 1), isNotEmpty);
     }
   });

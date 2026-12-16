@@ -122,6 +122,7 @@ SkyPage _withNote(SkyPage page, {String? note, String? signature}) => SkyPage(
   photoCount: page.photoCount,
   hero: page.hero,
   headline: page.headline,
+  dayPart: page.dayPart,
   extras: page.extras,
   note: note,
   signature: note == null ? null : signature,

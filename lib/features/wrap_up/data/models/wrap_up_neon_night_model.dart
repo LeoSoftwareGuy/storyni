@@ -98,6 +98,8 @@ WrapUpNeonChapter? _chapter(dynamic json) {
     note: _string(json['note']),
     moments: moments,
     cardPhotoIds: _ids(json['card_photo_ids']),
+    noCard: json['no_card'] == true,
+    dayLabel: _string(json['day_label']),
     cardZooms: switch (json['card_zooms']) {
       final num n => n.round().clamp(0, 2),
       _ => null,

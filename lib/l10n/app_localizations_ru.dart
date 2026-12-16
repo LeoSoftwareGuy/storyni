@@ -2786,6 +2786,15 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String get skyStory_partMorning => 'утро';
+
+  @override
+  String get skyStory_partAfternoon => 'день';
+
+  @override
+  String get skyStory_partEvening => 'вечер';
+
+  @override
   String get goldenVows_packedHeading => 'Перед важным днём';
 
   @override

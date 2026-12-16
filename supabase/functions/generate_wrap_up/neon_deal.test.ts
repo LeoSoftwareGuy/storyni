@@ -62,28 +62,29 @@ Deno.test("momentFor: the type follows the photos' time spread", () => {
   );
 });
 
-Deno.test("dealChapter: a card of 3–6, then 1–2 moments, in time order (#448)", () => {
+Deno.test("dealChapter: a card of up to 4, then moments alternating a timeline and a split, every photo shown (#561)", () => {
   for (
     const [n, card, moments] of [
       [3, 3, []],
       [4, 4, []],
       // 5–6 photos: a card and a moment, never five cards in a row.
-      [5, 3, [2]],
-      [6, 3, [3]],
-      [7, 4, [3]],
-      [9, 4, [5]],
-      [10, 4, [3, 3]],
-      [12, 5, [3, 4]],
-      [14, 6, [3, 5]],
-      [22, 6, [6, 6]],
-    ] as [number, number, number[]][]
+      [5, 3, ["split2"]],
+      [6, 3, ["split3"]],
+      [7, 4, ["split3"]],
+      [9, 4, ["timeline5"]],
+      [10, 4, ["timeline6"]],
+      // A card of 5–6 drew photos in 1-column tiles, 10 % of the frame.
+      [12, 4, ["timeline5", "split3"]],
+      [14, 4, ["timeline6", "split4"]],
+      [22, 4, ["timeline6", "split4", "timeline5", "split3"]],
+    ] as [number, number, string[]][]
   ) {
     const c = chapterOf(run("p", "2026-10-24T20:00:00Z", n, 10));
     dealChapter(c, null);
     assertEquals(c.card.length, card, `${n} photos: card`);
     assertEquals(
-      c.moments.map((m) => m.photo_ids.length).sort(),
-      [...moments].sort(),
+      c.moments.map((m) => `${m.type}${m.photo_ids.length}`),
+      moments,
       `${n} photos: moments`,
     );
     const order = [...c.card, ...c.moments.flatMap((m) => m.photo_ids)];
@@ -97,19 +98,18 @@ Deno.test("dealChapter: a card of 3–6, then 1–2 moments, in time order (#448
   }
 });
 
-Deno.test("dealChapter: two moments split at the longest gap", () => {
+Deno.test("dealChapter: a big chapter's moments alternate, in time order (#561)", () => {
   const c = chapterOf([
     ...run("eve", "2026-10-24T18:00:00Z", 4, 5),
     ...run("din", "2026-10-24T19:00:00Z", 3, 5),
     ...run("rave", "2026-10-25T01:00:00Z", 4, 2),
   ]);
   dealChapter(c, null);
-  assertEquals(c.card, ["eve0", "eve1", "eve2", "eve3"]);
-  assertEquals(c.moments[0].photo_ids, ["din0", "din1", "din2"]);
-  assertEquals(c.moments[1], {
-    type: "split",
-    photo_ids: ["rave0", "rave1", "rave2", "rave3"],
-  });
+  assertEquals(c.card, ["eve0", "eve1", "eve2"]);
+  // Never two splits in a row (#561): a timeline, then a split — the
+  // sizes come from the alternation, not from the longest gap.
+  assertEquals(c.moments.map((m) => m.type), ["timeline", "split"]);
+  assertEquals(c.moments[1].photo_ids, ["rave1", "rave2", "rave3"]);
 });
 
 // ADE-Amsterdam's shape: three days, the last a short one (Brussels).
@@ -153,11 +153,14 @@ Deno.test("three days: a chapter each, never merged for length; ≥ 70 % shown",
     `${shown.size} / ${data.photos.length} shown`,
   );
   for (const c of content.chapters) {
-    // 4–6 on a card; 3 when a chapter of 5–6 also has a moment (#448).
-    if (c.photos.length >= 7) assert(c.card_photo_ids.length >= 4);
+    // At most 4 on a card (#561); 3 when a chapter of 5–6 also has a
+    // moment (#448). A chapter of 3–4 has a moment only so that two cards
+    // never play in a row (#561, varyChapter).
+    assert(c.card_photo_ids.length <= 4, c.title);
+    if (c.photos.length >= 7) assertEquals(c.card_photo_ids.length, 4);
     if (c.photos.length >= 5) {
       assert(c.moments.length >= 1, `${c.title}: a card and a moment`);
-    } else assertEquals(c.moments.length, 0);
+    } else assert(c.moments.length <= 1, c.title);
     for (const m of c.moments) {
       if (m.type === "timeline") assert(m.photo_ids.length <= 6);
       else assert(m.photo_ids.length >= 2 && m.photo_ids.length <= 4);
@@ -205,7 +208,9 @@ Deno.test("a long caption stays on its card, unzoomed; hero scores in content (#
   )!;
   // It never pulls photos off the card (the app doesn't zoom it).
   assert(chapter.card_photo_ids.includes("d2a1"), "on the card");
-  assert(chapter.card_photo_ids.length >= 4, "a full card");
+  // Its 4 photos: a card of 2 and a moment, so that two cards never play
+  // in a row (#561).
+  assert(chapter.card_photo_ids.length >= 2, "a card of its own");
   assertEquals(chapter.photos.find((p) => p.id === "d2a0")!.hero_score, 5);
   assertEquals(chapter.photos.find((p) => p.id === "d2a1")!.hero_score, null);
 });

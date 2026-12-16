@@ -27,6 +27,7 @@ SkyStory? skyStoryFromWrapUp(
           endDate: page.endDate,
           photoCount: page.photoCount,
           headline: page.headline,
+          dayPart: page.dayPart,
           hero: hero,
           // In the order they were taken (#399 T6).
           extras: _byTime(

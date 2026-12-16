@@ -666,6 +666,8 @@ export interface GvResolveOptions {
   guard?: WordGuard;
   // Chapter [i]'s title when nothing fits: "День N".
   dayTitle: (chapter: number) => string;
+  // A place for a title nothing else fits (#564), before the day label.
+  placeTitles?: (chapter: number, candidates: readonly string[]) => string[];
   // Words the album shows anyway: the memory's name and place on the
   // title page.
   shown: readonly string[];
@@ -716,6 +718,10 @@ export function resolveGvSlots(
   options: GvResolveOptions,
 ): Map<string, GvSlotResult> {
   const lines: string[] = [];
+  // Each scene's lines (#561: a title is never a phrase of its own
+  // scene's line; chN.pK.note under chN.title, mainK.note by its label).
+  const sceneLines = new Map<string, string[]>();
+  const sceneOf = (slot: string) => slot.split(".")[0];
   const titles: string[] = options.shown.filter((t) => t.trim());
   const results = new Map<string, GvSlotResult>();
   // Captions first: they always play, so no other slot takes their words.
@@ -738,7 +744,11 @@ export function resolveGvSlots(
           slot.kind === "finale"
             ? t.toLowerCase() === text.toLowerCase()
             : sameLine(t, text)
-        ) && !lines.some((l) => sameLine(l, text) || repeatsTitle(l, text));
+        ) && !lines.some((l) => sameLine(l, text) || repeatsTitle(l, text)) &&
+          // #561: never a phrase of its own scene's line.
+          !(sceneLines.get(sceneOf(slot.slot)) ?? []).some((l) =>
+            repeatsTitle(l, text, true)
+          );
     const pick = slot.fixed ? undefined : picks?.[slot.slot];
     const picked = choose(slot, pick, {
       freeText: slot.free
@@ -762,9 +772,15 @@ export function resolveGvSlots(
     let { source } = picked;
     const { chosen, problems } = picked;
     if (chosen.length === 0 && slot.kind === "title") {
+      // The place, its chapter's eyebrow small above it (#564); else the
+      // day.
+      const place = (options.placeTitles?.(
+        slot.chapter!,
+        slot.candidates.map((c) => c.text),
+      ) ?? []).find((t) => [...t].length <= MAX_GV_TITLE_CHARS && free(t));
       chosen.push({
-        id: "day",
-        text: options.dayTitle(slot.chapter!),
+        id: place ? "place" : "day",
+        text: place ?? options.dayTitle(slot.chapter!),
         note_id: null,
         photo_id: null,
         score: 0,
@@ -773,6 +789,10 @@ export function resolveGvSlots(
     }
     for (const c of chosen) {
       (isLine ? lines : titles).push(c.text);
+      if (isLine) {
+        const scene = sceneOf(slot.slot);
+        sceneLines.set(scene, [...(sceneLines.get(scene) ?? []), c.text]);
+      }
       // A caption's words are taken for lines and titles alike.
       if (slot.fixed) (isLine ? titles : lines).push(c.text);
     }

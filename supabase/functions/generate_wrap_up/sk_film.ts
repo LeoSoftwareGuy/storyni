@@ -8,6 +8,7 @@
 // candidates (sk_slots.ts); without picks code takes its top candidates.
 
 import type { TripData } from "./gather.ts";
+import { partStretches, type Stretch } from "./film_slots.ts";
 import type { WrapUpLanguage } from "./language.ts";
 import {
   linesOf,
@@ -129,6 +130,9 @@ export interface SunkissedContent {
     // "Day N" / "Days N–M"), a title (null: the app shows the day) and
     // up to 2 lines of those days' notes.
     days: number[];
+    // A day page of a day split into parts (#561): its part, which the
+    // label says ("Day 3 · evening"); null for a whole day.
+    part: Stretch | null;
     title: SkWord | null;
     lines: SkWords[];
     // A hero's or pair's print captions by photo id (#557), when a
@@ -138,7 +142,7 @@ export interface SunkissedContent {
   // The chapters in day order (#562): each its Journal day numbers, and
   // whether it is a later part of the chapter before's day; a scene's
   // `chapter` indexes them (null: the whole film's).
-  chapters: { days: number[]; part: boolean }[];
+  chapters: { days: number[]; part: boolean; stretch: Stretch | null }[];
   photos: Record<string, SkPhotoContent>;
   counts: { photos: number; days: number; places: number };
   seconds: number;
@@ -388,6 +392,15 @@ export function sunkissedFilm(
     const c = chosenOf(slot);
     return c ? { note_id: c.note_id, text: c.text, by: byOf(slot) } : null;
   };
+  // Each chapter's part of its day (#561), null for whole days.
+  const photoById = new Map(tripData.photos.map((p) => [p.id, p]));
+  const stretches = partStretches(
+    tripData,
+    cut.chapters.map((c) => ({
+      days: c.keys,
+      photos: c.photo_ids.flatMap((id) => photoById.get(id) ?? []),
+    })),
+  );
   const scenes = cut.scenes.map((s, i) => {
     const opener = s.type === "day" || s.type === "route";
     const captions: Record<string, SkWord> = {};
@@ -403,6 +416,7 @@ export function sunkissedFilm(
       // A scene line is code's (no slot picks it).
       line: lines.has(i) ? { ...lines.get(i)!, by: "code" as const } : null,
       days: opener ? skPageDays(cut, i).numbers : [],
+      part: opener && s.chapter !== null ? stretches[s.chapter] ?? null : null,
       title: opener ? words(`s${i}.title`) : null,
       lines: opener
         ? [1, 2].flatMap((k) => {
@@ -439,7 +453,11 @@ export function sunkissedFilm(
     quests: plan.map((q) => q.title),
     note: notePages[0] ?? null,
     scenes,
-    chapters: cut.chapters.map((c) => ({ days: [...c.days], part: c.part })),
+    chapters: cut.chapters.map((c, k) => ({
+      days: [...c.days],
+      part: c.part,
+      stretch: stretches[k] ?? null,
+    })),
     photos,
     counts: {
       photos: cut.base.photos.length,

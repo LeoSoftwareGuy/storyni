@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'film_day_part.dart';
 
 /// Sky Story's pages for a draft (#345), from `content.sky`: the director's
 /// choices, or pages built by code when it couldn't plan. Ids only for
@@ -55,6 +56,7 @@ class WrapUpSkyPage extends Equatable {
     this.lastDay,
     this.endDate,
     this.headline,
+    this.dayPart,
     this.extraPhotoIds = const [],
     this.noteId,
     this.note,
@@ -72,6 +74,9 @@ class WrapUpSkyPage extends Equatable {
 
   /// null: the film shows the page's place, else `Day N`.
   final String? headline;
+
+  /// A page of a day split into parts (#561): its part, else null.
+  final FilmDayPart? dayPart;
   final String heroPhotoId;
   final List<String> extraPhotoIds;
   final String? noteId;
@@ -95,6 +100,7 @@ class WrapUpSkyPage extends Equatable {
     endDate,
     photoCount,
     headline,
+    dayPart,
     heroPhotoId,
     extraPhotoIds,
     noteId,

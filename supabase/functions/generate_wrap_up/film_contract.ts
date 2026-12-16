@@ -11,7 +11,7 @@
 //   words, and a photo carried across a cut stays in its chapter;
 // - no text shows twice in one scene;
 // - plus the standing rules: ≤ 75 s, coverage, no scene type twice in a
-//   row (day pages aside), at most 3 reveals.
+//   row (day pages too), at most 3 reveals.
 //
 // Opening, quest list, finale and ending scenes are the whole film's
 // (chapter null): they may show any day.
@@ -60,6 +60,24 @@ export interface CWord {
   what: string;
 }
 
+// The app's finale tile counts (#564), each tile 54 px (5 % wide).
+const SKY_MOSAIC_TILES = 122;
+const NN_HEART_TILES = 137;
+
+// The photos [tiles] cells show of [ids]: all of them, or sampled evenly
+// (the app's ⌊k × N / cells⌋) when there are more photos than cells.
+function tilesShow(ids: readonly string[], tiles: number): string[] {
+  if (ids.length <= tiles) return [...ids];
+  return [
+    ...new Set(
+      Array.from(
+        { length: tiles },
+        (_, k) => ids[Math.floor((k * ids.length) / tiles) % ids.length],
+      ),
+    ),
+  ];
+}
+
 export interface CScene {
   kind: string;
   // Its chapter's index, or null: the whole film's (opening, quest list,
@@ -69,8 +87,18 @@ export interface CScene {
   // Snow day transition, a Neon / Golden Vows chapter card, a Sunkissed
   // day or route page).
   dayPage: boolean;
-  // The finale / mosaic: holds every photo, never counts for coverage.
+  // The finale / mosaic: the whole film's photos.
   finale?: boolean;
+  // Coverage (#564): the photos this scene shows at ≥ 5 % of the frame's
+  // width, as its player draws them. Absent: all of [photo_ids], unless
+  // [smallTiles] (then none).
+  shown?: string[];
+  // A finale whose tiles are under 5 % of the frame's width (none since
+  // #564 grew Sky Story's mosaic and Neon Night's heart to 54 px).
+  smallTiles?: boolean;
+  // The photos it features at ≥ 15 % of the frame's width for ≥ 1 s.
+  // Absent: all of [photo_ids], unless [finale] (then none).
+  featured?: string[];
   reveal?: boolean;
   photo_ids: string[];
   // A photo flown in from the scene before.
@@ -124,6 +152,7 @@ export const CONTRACT_RULES = [
   "no text twice in one scene",
   "length ≤ 75 s",
   "coverage",
+  "featured",
   "no scene type twice in a row",
   "at most 3 reveals",
 ] as const;
@@ -184,6 +213,8 @@ function skyBoard(input: ContractInput): CFilm | null {
     chapter: null,
     dayPage: false,
     finale: true,
+    // #564: 116 + 6 tiles of 54 px (sky_mosaic.dart).
+    shown: tilesShow(c.mosaic_photo_ids, SKY_MOSAIC_TILES),
     photo_ids: c.mosaic_photo_ids,
     words: [],
   });
@@ -352,25 +383,34 @@ function neonBoard(input: ContractInput): CFilm | null {
   c.chapters.forEach((ch, i) => {
     const words: CWord[] = [{ text: ch.title, what: "title" }];
     if (ch.note) words.push({ text: ch.note, what: "card line" });
-    scenes.push({
-      kind: "card",
-      chapter: i,
-      dayPage: true,
-      photo_ids: ch.card_photo_ids,
-      words,
-    });
-    for (const m of ch.moments) {
+    // A split alone (#564): no card; the split opens the chapter with its
+    // title as its label.
+    if (!ch.no_card) {
+      scenes.push({
+        kind: "card",
+        chapter: i,
+        dayPage: true,
+        photo_ids: ch.card_photo_ids,
+        featured: nnCardShown(ch.card_photo_ids),
+        words,
+      });
+    }
+    ch.moments.forEach((m, j) => {
+      const opens = ch.no_card === true && j === 0;
       scenes.push({
         kind: m.type,
         chapter: i,
-        dayPage: false,
+        dayPage: opens,
         photo_ids: m.photo_ids,
-        words: (m.words ?? []).map((w) => ({
-          text: w.text,
-          what: "moment words",
-        })),
+        words: [
+          ...(opens ? [{ text: ch.title, what: "title" }] : []),
+          ...(m.words ?? []).map((w) => ({
+            text: w.text,
+            what: "moment words",
+          })),
+        ],
       });
-    }
+    });
     if (i === noteAfter && c.note) {
       scenes.push({
         kind: "note",
@@ -390,6 +430,8 @@ function neonBoard(input: ContractInput): CFilm | null {
     chapter: null,
     dayPage: false,
     finale: true,
+    // #564: 137 cells of 54 px tiles (neon_heart.dart).
+    shown: tilesShow(c.heart_photo_ids, NN_HEART_TILES),
     photo_ids: c.heart_photo_ids,
     words: [],
   });
@@ -432,9 +474,17 @@ function fnBoard(input: ContractInput): CFilm | null {
     return {
       kind: s.type,
       chapter: global ? null : s.group,
+      // The roll draws its first 12 frames (fn_scenes.dart `_roll`).
+      shown: s.type === "roll"
+        ? s.photo_ids.slice(0, FN_ROLL_FRAMES)
+        : undefined,
+      featured: s.type === "roll"
+        ? s.photo_ids.slice(0, FN_ROLL_FRAMES)
+        : undefined,
       dayPage: s.type === "daytrans",
       finale: s.type === "finale",
-      photo_ids: s.photo_ids,
+      // The mosaic holds the finale's photos (#564: 5.3 % wide).
+      photo_ids: s.type === "finale" ? c.finale_photo_ids : s.photo_ids,
       words,
     };
   });
@@ -481,7 +531,8 @@ function fsBoard(input: ContractInput): CFilm | null {
       dayPage,
       finale: s.type === "finale",
       reveal: FS_REVEALS.has(s.type),
-      photo_ids: s.photo_ids,
+      // The snowflake holds the finale's photos (#564: ≥ 6.8 % wide).
+      photo_ids: s.type === "finale" ? c.finale_photo_ids : s.photo_ids,
       words,
     };
   });
@@ -546,11 +597,23 @@ function skBoard(input: ContractInput): CFilm | null {
     // (a carried print: its place), as the app draws it.
     const printed = !["opening", "quest", "finale", "ending", "note"]
       .includes(s.type);
+    // Each caption once per scene (#561, the app's onceACaption): a twin
+    // shows its place when that isn't shown yet, else nothing.
+    const seen = new Set<string>(
+      [s.title?.text, ...s.lines.map((l) => l.text)].flatMap((x) =>
+        x ? [norm(x)] : []
+      ),
+    );
     for (const id of printed ? s.photo_ids : []) {
       const slot = s.captions[id];
       const p = c.photos[id];
       const carried = id === s.carry_in;
-      const text = slot?.text ?? (carried ? p?.place : p?.caption);
+      let text: string | null = slot?.text ??
+        (carried ? p?.place : p?.caption) ?? p?.place ?? null;
+      if (text && seen.has(norm(text))) {
+        text = p?.place && !seen.has(norm(p.place)) ? p.place : null;
+      }
+      if (text) seen.add(norm(text));
       if (text) {
         words.push({
           text,
@@ -565,6 +628,8 @@ function skBoard(input: ContractInput): CFilm | null {
       chapter,
       dayPage,
       finale: s.type === "finale",
+      // The finale's rays hold its prints large (#561).
+      featured: s.type === "finale" ? s.photo_ids : undefined,
       reveal: SK_REVEALS.has(s.type as SkType),
       photo_ids: s.photo_ids,
       carry_in: s.carry_in,
@@ -602,6 +667,39 @@ export function boardOf(
   }
 }
 
+// --- Coverage: what each player shows large enough ---------------------
+//
+// Two measures (#564), on the players:
+// - shown: on screen at ≥ 5 % of the frame's width. The coverage rule
+//   counts it: every photo under 30, else 70 %.
+// - featured: at ≥ 15 % of the frame's width for ≥ 1 s; at least
+//   min(n, 20) photos.
+// Measured:
+// - Sky Story's mosaic tiles are 36 px of 1080 (3.3 %, sky_mosaic.dart):
+//   not shown;
+// - Golden Vows' heart cells hold max(N, 44) photos: 8–10 % (shown, not
+//   featured);
+// - Neon Night's card is a contact sheet of 106.5 px cells: a tile 2
+//   columns wide is 225 px (21 %, featured), a 1-column tile 10 %
+//   (shown); its heart's tiles are 40 px (3.7 %): not shown;
+// - Field Notes' mosaic holds max(N, 80) cells: 5.3 % (shown); the roll
+//   draws 12 frames of 280 px (featured), the rest never;
+// - First Snow's snowflake prints are ≥ 73 px (6.8 %, shown);
+// - Sunkissed's finale rays hold their prints large: featured.
+// Overlap is not measured: a print covered by the next one still counts.
+
+const FN_ROLL_FRAMES = 12;
+
+// Which of a Neon card's photos sit in tiles 2 columns wide (ported from
+// NnContactSheet.forPhotos).
+export function nnCardShown(ids: readonly string[]): string[] {
+  const n = ids.length;
+  if (n <= 4) return [...ids];
+  if (n === 5) return ids.slice(0, 3);
+  if (n < 10) return [ids[0], ids[3]];
+  return [ids[0], ids[3]];
+}
+
 // --- Checks --------------------------------------------------------------
 
 function uniqueSorted(xs: readonly number[]): number[] {
@@ -634,16 +732,28 @@ function photoDays(tripData: TripData): Map<string, number> {
 }
 
 // Each note's day number: its Journal day, or the day before for a note
-// about "yesterday" written during the trip (noteAboutDay).
-function noteDays(tripData: TripData): Map<string, number> {
+// about "yesterday" written during the trip (noteAboutDay). A note of a
+// day without photos plays on the nearest day with photos (#468), so it
+// is that day's.
+function noteDays(
+  tripData: TripData,
+  pDays: ReadonlyMap<string, number>,
+): Map<string, number> {
   const start = tripData.trip.start_date;
+  const photoDays = uniqueSorted([...pDays.values()]);
+  const nearest = (d: number) =>
+    photoDays.length === 0 || photoDays.includes(d)
+      ? d
+      : photoDays.reduce((best, x) =>
+        Math.abs(x - d) < Math.abs(best - d) ? x : best
+      );
   return new Map(
     tripData.notes.flatMap((n) =>
       start && n.id && n.day_date
         ? [
           [
             n.id,
-            dayNumberOf(start, noteAboutDay(tripData, n, n.day_date)),
+            nearest(dayNumberOf(start, noteAboutDay(tripData, n, n.day_date))),
           ] as const,
         ]
         : []
@@ -699,8 +809,13 @@ const sameText = (a: string, b: string) => {
   const y = norm(b);
   if (!x || !y) return false;
   if (x === y) return true;
+  // One inside the other: a phrase of 3+ words, or most of it (a name of
+  // a word or two inside a line is the line's subject, not a repeat:
+  // "Szimpla Kert" over "This particular is called Szimpla Kert…"; Neon's
+  // `overlaps`, #448).
   const [short, long] = x.length <= y.length ? [x, y] : [y, x];
-  return short.split(" ").length >= 2 && long.includes(short);
+  return ` ${long} `.includes(` ${short} `) &&
+    (short.split(" ").length >= 3 || short.length >= 0.6 * long.length);
 };
 
 const label = (days: readonly number[]) =>
@@ -719,7 +834,7 @@ export function checkContract(film: CFilm, input: ContractInput): Violation[] {
     out.push({ template: film.template, memory: input.name, rule, detail });
   const { tripData } = input;
   const pDays = photoDays(tripData);
-  const nDays = noteDays(tripData);
+  const nDays = noteDays(tripData, pDays);
   const { chapters, scenes } = film;
 
   // Chapters in the order they play.
@@ -817,13 +932,8 @@ export function checkContract(film: CFilm, input: ContractInput): Violation[] {
         }
       }
     }
-    // (Two prints the user captioned alike are the user's words, not a
-    // choice the film made: only a chosen word against anything counts.)
-    const print = (w: CWord) => /print|caption|place/.test(w.what);
     s.words.forEach((w, k) => {
-      const twin = s.words.slice(0, k).find((v) =>
-        sameText(v.text, w.text) && !(print(v) && print(w))
-      );
+      const twin = s.words.slice(0, k).find((v) => sameText(v.text, w.text));
       if (twin) {
         add(
           "no text twice in one scene",
@@ -838,18 +948,33 @@ export function checkContract(film: CFilm, input: ContractInput): Violation[] {
     add("length ≤ 75 s", `${film.seconds.toFixed(1)} s`);
   }
   const n = film.photos;
-  const inScenes = new Set(
-    scenes.filter((s) => !s.finale).flatMap((s) => s.photo_ids),
+  // Shown (≥ 5 % wide): every photo under 30, else 70 % (#564).
+  const shown = new Set(
+    scenes.flatMap((s) => s.shown ?? (s.smallTiles ? [] : s.photo_ids)),
   ).size;
   const need = n < 30 ? n : Math.ceil(n * 0.7);
-  if (inScenes < need) {
-    add("coverage", `${inScenes} / ${n} photos in scenes, ${need} needed`);
+  if (shown < need) {
+    add(
+      "coverage",
+      `${shown} / ${n} photos shown (≥ 5 % wide), ${need} needed`,
+    );
+  }
+  // Featured (≥ 15 % wide for ≥ 1 s): at least min(n, 20) (#564).
+  const featured = new Set(
+    scenes.flatMap((s) => s.featured ?? (s.finale ? [] : s.photo_ids)),
+  ).size;
+  const want = Math.min(n, 20);
+  if (featured < want) {
+    add(
+      "featured",
+      `${featured} / ${n} photos featured (≥ 15 % wide, ≥ 1 s), ${want} needed`,
+    );
   }
   if (film.variety) {
     for (let i = 1; i < scenes.length; i++) {
       const a = scenes[i - 1];
       const b = scenes[i];
-      if (a.kind === b.kind && !a.dayPage && !b.dayPage) {
+      if (a.kind === b.kind) {
         add(
           "no scene type twice in a row",
           `scenes ${i} and ${i + 1}: ${b.kind}`,

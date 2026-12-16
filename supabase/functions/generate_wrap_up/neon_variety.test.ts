@@ -8,6 +8,7 @@ import { neonNightFilm } from "./neon_film.ts";
 import type { NeonNightContent } from "./neon_night.ts";
 import {
   nnChapterToVary,
+  nnJoinsToTry,
   nnNoteAfter,
   nnRepeats,
   nnSceneKinds,
@@ -55,15 +56,14 @@ Deno.test("scene kinds: the Note plays after its chapter, else before the heart"
   ]);
 });
 
-Deno.test("repeats count every third scene of a kind in a row", () => {
-  assertEquals(nnRepeats(["card", "card", "note", "card"]), 0);
-  assertEquals(nnRepeats(["card", "card", "card"]), 1);
-  assertEquals(nnRepeats(["card", "card", "card", "card", "split"]), 2);
+Deno.test("repeats count every scene of the kind before it (#561: never twice in a row)", () => {
+  assertEquals(nnRepeats(["card", "split", "card"]), 0);
+  assertEquals(nnRepeats(["card", "card", "note", "card"]), 1);
+  assertEquals(nnRepeats(["card", "card", "card"]), 2);
+  assertEquals(nnRepeats(["card", "card", "card", "card", "split"]), 3);
 });
 
-Deno.test("the Note breaks a run of cards, never before its own chapter", () => {
-  // card · card · card · card·split · card·split: only a Note after chapter
-  // 0 or 1 breaks the run; the later of the two wins.
+Deno.test("the Note plays in its own chapter, after its moments (#561)", () => {
   const chapters = [
     cardAlone(),
     cardAlone(),
@@ -71,29 +71,23 @@ Deno.test("the Note breaks a run of cards, never before its own chapter", () => 
     withSplit,
     withSplit,
   ];
-  assertEquals(nnNoteAfter(chapters, false, 0), 1);
-  // Its note belongs to chapter 2: it can't break the run, but right
-  // after its chapter it still shortens it (4 cards in a row → 3).
+  // Chronology wins (#561, reverses #473's move to a later chapter).
+  assertEquals(nnNoteAfter(chapters, false, 0), 0);
   assertEquals(nnNoteAfter(chapters, false, 2), 2);
-  // Its note belongs to the last but one chapter: nothing helps there.
   assertEquals(
     nnNoteAfter([withSplit, cardAlone(), withSplit], false, 1),
-    null,
+    1,
   );
-  // Unknown chapter: the usual place.
+  // Unknown chapter, or the last: before the heart.
   assertEquals(nnNoteAfter(chapters, false, null), null);
+  assertEquals(nnNoteAfter(chapters, false, 4), null);
 });
 
-Deno.test("the Note stays before the heart when nothing needs varying", () => {
-  assertEquals(nnNoteAfter([withSplit, withSplit, withSplit], false, 0), null);
-});
-
-Deno.test("a chapter is varied only when the Note can't break the run", () => {
+Deno.test("a card-alone chapter before a card is varied; a 2-photo one becomes a split alone (#564)", () => {
   const run = [cardAlone(), cardAlone(), cardAlone(), cardAlone()];
-  // No Note: the second card alone becomes a card and a moment.
-  const first = nnChapterToVary(run, false, false, null, new Set());
-  assertEquals(first, 1);
-  // Nothing to vary when the film has no repeats.
+  // No Note: the first card alone becomes a card and a moment.
+  assertEquals(nnChapterToVary(run, false, false, null, new Set()), 0);
+  // card · split · card · card · split: the lone card before a card.
   assertEquals(
     nnChapterToVary(
       [withSplit, cardAlone(), withSplit],
@@ -102,12 +96,44 @@ Deno.test("a chapter is varied only when the Note can't break the run", () => {
       null,
       new Set(),
     ),
+    1,
+  );
+  // Nothing to vary when no card follows a card.
+  assertEquals(
+    nnChapterToVary([withSplit, withSplit], false, false, null, new Set()),
     null,
   );
-  // 1–2 photo chapters and 5+ never vary: nothing helps.
+  // The Note between them already breaks the run.
   assertEquals(
     nnChapterToVary(
-      [cardAlone(2), cardAlone(2), cardAlone(2)],
+      [cardAlone(), cardAlone()],
+      false,
+      true,
+      0,
+      new Set(),
+    ),
+    null,
+  );
+  // A 2-photo chapter before a card plays as a split alone (#564).
+  const timeline: NnVarietyChapter = {
+    card: ["a", "b", "c"],
+    moments: [{ type: "timeline" }],
+  };
+  assertEquals(
+    nnChapterToVary(
+      [timeline, cardAlone(2), cardAlone(4)],
+      false,
+      false,
+      null,
+      new Set(),
+    ),
+    1,
+  );
+  // …unless the chapter before ends on a split: split · split helps
+  // nothing, and the contract lists such films (#564).
+  assertEquals(
+    nnChapterToVary(
+      [withSplit, cardAlone(2), cardAlone(4)],
       false,
       false,
       null,
@@ -117,16 +143,16 @@ Deno.test("a chapter is varied only when the Note can't break the run", () => {
   );
 });
 
-Deno.test("ADE: the Note plays between the last cards; no 3 of a kind in a row", () => {
+Deno.test("ADE: the Note plays in the Kuko chapter; never one kind twice in a row", () => {
   const { memory, heroScores } = adeFilmMemory();
   const film = neonNightFilm(memory, adePicks(), heroScores);
   const kinds = kindsOf(film.content);
   assertEquals(nnRepeats(kinds), 0, kinds.join(" · "));
-  assertEquals(film.content.note?.after_chapter, 3);
-  // Moving the Note changes no chapter: every chapter keeps its scenes.
+  assertEquals(film.content.note?.after_chapter, 2);
+  // The AMF day, a card alone before Brussels' card, plays a moment too.
   assertEquals(
     film.content.chapters.map((c) => c.moments.length),
-    [1, 1, 0, 0, 1],
+    [1, 1, 0, 1, 1],
   );
 });
 
@@ -176,4 +202,23 @@ Deno.test("five card-alone days: the film varies its chapters, in time order", (
     const ids = [...c.card_photo_ids, ...c.moments.flatMap((m) => m.photo_ids)];
     assertEquals(ids, c.photos.map((p) => p.id));
   }
+});
+
+Deno.test("a 2-photo card-alone day joins the smaller neighbour first (#564)", () => {
+  const ch = (start: number, photos: number, moments = 1) => ({
+    start,
+    photos: Array.from({ length: photos }),
+    card: Array.from(
+      { length: Math.min(photos, 4) },
+      (_, i) => `p${start + i}`,
+    ),
+    moments: Array.from({ length: moments }, () => ({ type: "split" })),
+  });
+  // Before: 5 photos, after: 9 → join the day before (drop its own start).
+  assertEquals(nnJoinsToTry([ch(0, 5), ch(5, 2, 0), ch(7, 9)]), [5, 7]);
+  // Before: 9, after: 4 → join the day after (drop the next start).
+  assertEquals(nnJoinsToTry([ch(0, 9), ch(9, 2, 0), ch(11, 4)]), [11, 9]);
+  // The first chapter can only join the next; bigger days never join.
+  assertEquals(nnJoinsToTry([ch(0, 2, 0), ch(2, 6)]), [2]);
+  assertEquals(nnJoinsToTry([ch(0, 4, 0), ch(4, 6)]), []);
 });

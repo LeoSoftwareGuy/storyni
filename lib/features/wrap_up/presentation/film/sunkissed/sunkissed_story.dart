@@ -2,6 +2,7 @@ import '../../../domain/entities/wrap_up_sunkissed.dart';
 import 'sk_print.dart';
 import 'sk_story.dart';
 import 'sk_tokens.dart';
+import '../film_captions.dart';
 
 /// The film the player draws from the server's cut (`content.sunkissed`,
 /// #551): the scenes as sent — their beats, photos, carried photo and
@@ -54,14 +55,31 @@ SkPlan skPlanFromWrapUp(
         start: start,
         dur: dur,
         // A caption the scene's slot chose (#559) over the photo's own.
-        photos: [for (final id in ids) photo(id, s.captions[id])],
+        // Each caption once per scene (#561).
+        photos: onceACaption(
+          [for (final id in ids) photo(id, s.captions[id])],
+          caption: (p) => p.caption,
+          place: (p) => p.place,
+          withCaption: (p, c) => SkPhoto(
+            id: p.id,
+            orientation: p.orientation,
+            caption: c,
+            place: p.place,
+            hour: p.hour,
+          ),
+          // A day page's title and lines aren't repeated on its prints.
+          shown: [s.title, ...s.lines],
+        ),
         day: s.day,
         questItems: type == SkSceneType.quest ? film.quests : const [],
         // A note page's own line (#557: up to two pages), else the film's
         // one note line (content before #557).
         note: type == SkSceneType.note ? s.note ?? film.note ?? '' : '',
         line: s.line,
-        label: label(s.days),
+        // A part of a split day says when (#561): "Day 3 · evening".
+        label: s.dayPart == null || label(s.days) == null
+            ? label(s.days)
+            : s.dayPart!.after(label(s.days)!, ru: ru),
         title: s.title,
         lines: s.lines,
         wordsBy: s.wordsBy,

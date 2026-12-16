@@ -18,9 +18,9 @@ import type { TripData } from "./gather.ts";
 import type { WrapUpLanguage } from "./language.ts";
 import { decorativePhotos } from "./decorative.ts";
 import { filmSecondsOf, readingSeconds } from "./film_length.ts";
-import { namesOf, type SlotPicks } from "./film_slots.ts";
+import { namesOf, partStretches, type SlotPicks } from "./film_slots.ts";
 import { sentencesOf } from "./excerpts.ts";
-import { timeOf } from "./neon_night.ts";
+import { repeatsTitle, sameLine, timeOf } from "./neon_night.ts";
 import { WRAP_UP_LIMITS } from "./wrap_up_limits.ts";
 import {
   firstNameOf,
@@ -589,9 +589,29 @@ export function skyStoryFilm(
     }
   }
 
+  // A headline left out for a line its page no longer shows comes back
+  // (#561): the trims above may drop the line it repeated.
+  for (const [k, w] of work.entries()) {
+    const slot = resolved.get(`p${k + 1}.headline`);
+    const back = slot?.blocked?.find((text) =>
+      !w.lines.some((l) => repeatsTitle(l.text, text, true)) &&
+      !(w.sky_line && repeatsTitle(w.sky_line.text, text, true)) &&
+      !work.some((o) => o.headline !== null && sameLine(o.headline, text))
+    );
+    if (back !== undefined) {
+      trims.push(`p${k + 1}: headline "${back}" back, its line trimmed`);
+      w.headline = back;
+    }
+  }
+
   const start = tripData.trip.start_date;
+  // Each page's part of a split day (#561).
+  const parts = partStretches(
+    tripData,
+    work.map((w) => ({ days: w.page.days, photos: w.page.photos })),
+  );
   const pages: SkyPageContent[] = start
-    ? work.map((w) => {
+    ? work.map((w, k) => {
       const multi = w.page.last_day > w.page.first_day;
       const noteId = w.lines[0]?.note_id ?? null;
       return {
@@ -601,6 +621,7 @@ export function skyStoryFilm(
         end_date: multi ? dateOf(start, w.page.last_day) : null,
         photo_count: w.page.photos.length,
         headline: w.headline,
+        part: w.page.is_part ? parts[k] : null,
         hero_photo_id: w.page.hero.id,
         extra_photo_ids: [...w.page.extras].sort((a, b) =>
           timeOf(a) - timeOf(b)

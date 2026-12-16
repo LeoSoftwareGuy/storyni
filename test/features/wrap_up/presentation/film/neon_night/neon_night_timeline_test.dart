@@ -198,4 +198,25 @@ void main() {
       NeonNightTimeline.reference().film,
     );
   });
+
+  test('a chapter with no card opens on its split (#564)', () {
+    final timeline = NeonNightTimeline(
+      chapters: const [
+        NnChapterShape(
+          moments: [NnMomentType.split],
+          photos: 2,
+          hasCard: false,
+        ),
+        NnChapterShape(moments: [], photos: 4),
+      ],
+      hasPlan: false,
+      hasNote: false,
+    );
+    final cards = [
+      for (final s in timeline.scenes)
+        if (s.spec is NnChapterCardSpec) (s.spec as NnChapterCardSpec).chapter,
+    ];
+    expect(cards, [1]);
+    expect(timeline.scenes[1].spec, isA<NnMomentSpec>());
+  });
 }

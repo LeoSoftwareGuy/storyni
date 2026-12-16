@@ -2806,6 +2806,18 @@
   "@skyStory_day": {
     "x-review": "pending"
   },
+  "skyStory_partMorning": "утро",
+  "@skyStory_partMorning": {
+    "x-review": "pending"
+  },
+  "skyStory_partAfternoon": "день",
+  "@skyStory_partAfternoon": {
+    "x-review": "pending"
+  },
+  "skyStory_partEvening": "вечер",
+  "@skyStory_partEvening": {
+    "x-review": "pending"
+  },
   "goldenVows_packedHeading": "Перед важным днём",
   "@goldenVows_packedHeading": {
     "x-review": "pending"

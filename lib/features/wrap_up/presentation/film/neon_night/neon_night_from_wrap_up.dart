@@ -3,6 +3,7 @@ import '../../../domain/entities/wrap_up_neon_night.dart';
 import 'neon_night_scene_spec.dart';
 import 'neon_night_fit.dart';
 import 'neon_night_story.dart';
+import '../film_captions.dart';
 
 /// How many photos each moment plays with (as the server checks them).
 const neonMomentPhotos = {
@@ -58,7 +59,8 @@ NeonNightStory? neonNightFromWrapUp(
           for (final id in moment.photoIds)
             if (ids.contains(id)) byId[id]!,
         ], clock),
-    ].take(2).toList();
+      // Every moment the server dealt (#561: as many as its photos need).
+    ];
     chapters.add(
       NnChapter(
         title: entry.chapter.title,
@@ -67,15 +69,24 @@ NeonNightStory? neonNightFromWrapUp(
         from: photos.first.takenAt,
         to: photos.last.takenAt,
         photos: photos,
-        cardPhotos: [
-          for (final photo in [
-            for (final id in entry.chapter.cardPhotoIds)
-              if (ids.contains(id)) byId[id]!,
-          ]..sort((a, b) => a.takenAt.compareTo(b.takenAt)))
-            photoOf(photo),
-        ],
+        // Each caption once per card (#561): a later twin zooms quiet.
+        cardPhotos: onceACaption(
+          [
+            for (final photo in [
+              for (final id in entry.chapter.cardPhotoIds)
+                if (ids.contains(id)) byId[id]!,
+            ]..sort((a, b) => a.takenAt.compareTo(b.takenAt)))
+              photoOf(photo),
+          ],
+          caption: (p) => p.caption,
+          place: (p) => null,
+          withCaption: (p, _) => p.quiet,
+        ),
         note: entry.chapter.note,
         zooms: entry.chapter.cardZooms ?? 2,
+        // A split alone (#564): its title is the split's label.
+        hasCard: !(entry.chapter.noCard && moments.isNotEmpty),
+        dayLabel: entry.chapter.dayLabel,
         moments: _withLines(
           // No moment: the card alone (#444) when it has its own photos;
           // content from before falls back to a timeline of the chapter.

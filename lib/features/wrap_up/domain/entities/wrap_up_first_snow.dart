@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'film_day_part.dart';
 
 /// The First Snow film for a draft (#508), from `content.first_snow`: the
 /// scenes code cut for a winter memory, their beats and words. Ids only
@@ -123,6 +124,7 @@ class WrapUpFsChapter extends Equatable {
     required this.firstDay,
     required this.lastDay,
     this.part,
+    this.dayPart,
     this.title,
   });
 
@@ -131,10 +133,13 @@ class WrapUpFsChapter extends Equatable {
 
   /// Its part of a one-day memory, else null.
   final int? part;
+
+  /// That part's time of day (#561: "Day 1 · morning"), else null.
+  final FilmDayPart? dayPart;
   final String? title;
 
   @override
-  List<Object?> get props => [firstDay, lastDay, part, title];
+  List<Object?> get props => [firstDay, lastDay, part, dayPart, title];
 }
 
 class WrapUpFsQuest extends Equatable {

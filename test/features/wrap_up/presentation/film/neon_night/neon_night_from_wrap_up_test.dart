@@ -402,4 +402,76 @@ void main() {
     final noB = _all().where((id) => !id.startsWith('b')).toSet();
     expect(noteOf(withNoteAfter(1), noB)!.afterChapter, 0);
   });
+
+  group('#564', () {
+    WrapUpNeonNight withChapters(List<WrapUpNeonChapter> chapters) =>
+        WrapUpNeonNight(
+          title: 'Night out',
+          startDate: DateTime(2026, 11, 14),
+          plan: const [],
+          chapters: chapters,
+          firstName: 'Leo',
+          totals: const WrapUpNeonTotals(
+            photos: 20,
+            notes: 0,
+            ticks: 0,
+            moments: 20,
+          ),
+        );
+    final pair = [_p('s1', 20, 10), _p('s2', 20, 30)];
+    final many = [for (var i = 0; i < 18; i++) _p('m$i', 21, i * 3)];
+
+    test('a 2-photo chapter plays as a split alone, titled by its label', () {
+      final nn = withChapters([
+        WrapUpNeonChapter(
+          title: 'Kuko',
+          photos: pair,
+          noCard: true,
+          moments: const [
+            WrapUpNeonMoment(
+              type: 'split',
+              photoIds: ['s1', 's2'],
+              place: 'Kuko',
+            ),
+          ],
+        ),
+        WrapUpNeonChapter(title: 'Later', photos: _ch1, moments: const []),
+      ]);
+      final story = neonNightFromWrapUp(
+        nn,
+        photoIds: {'s1', 's2', 'a1', 'a2', 'a3'},
+      )!;
+      expect(story.chapters.first.hasCard, isFalse);
+      expect((story.chapters.first.moments.single as NnSplit).place, 'Kuko');
+      expect(story.chapters.last.hasCard, isTrue);
+    });
+
+    test('every moment a chapter was dealt plays, past two', () {
+      final nn = withChapters([
+        WrapUpNeonChapter(
+          title: 'Night',
+          photos: many,
+          dayLabel: 'День 1 · вечер',
+          cardPhotoIds: const ['m0', 'm1', 'm2', 'm3'],
+          moments: const [
+            WrapUpNeonMoment(
+              type: 'timeline',
+              photoIds: ['m4', 'm5', 'm6', 'm7', 'm8'],
+            ),
+            WrapUpNeonMoment(type: 'split', photoIds: ['m9', 'm10', 'm11']),
+            WrapUpNeonMoment(
+              type: 'timeline',
+              photoIds: ['m12', 'm13', 'm14', 'm15', 'm16'],
+            ),
+          ],
+        ),
+      ]);
+      final story = neonNightFromWrapUp(
+        nn,
+        photoIds: {for (final p in many) p.id},
+      )!;
+      expect(story.chapters.single.moments, hasLength(3));
+      expect(story.chapters.single.dayLabel, 'День 1 · вечер');
+    });
+  });
 }

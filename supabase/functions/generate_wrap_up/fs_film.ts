@@ -20,7 +20,12 @@
 import type { TripData } from "./gather.ts";
 import type { WrapUpLanguage } from "./language.ts";
 import { inclusiveDayCount } from "./assemble.ts";
-import { namesOf, type SlotPicks } from "./film_slots.ts";
+import {
+  namesOf,
+  partStretches,
+  type SlotPicks,
+  type Stretch,
+} from "./film_slots.ts";
 import { firstNameOf } from "./sky_story.ts";
 import { skyWordGuard } from "./sky_slots.ts";
 import { type FnSlotResult, resolveFnSlots } from "./fn_slots.ts";
@@ -140,6 +145,8 @@ export interface FirstSnowContent {
     first_day: number;
     last_day: number;
     part: number | null;
+    // A part's time of day (#561: "Day 1 · morning"), null for days.
+    stretch: Stretch | null;
     title: string | null;
   }[];
   // Timed quests by day and time, then untimed ones in the user's order;
@@ -618,6 +625,15 @@ function firstSnowFilmAt(
     scenes.reduce((a, s) => a + s.beats, 0) * beat * 100,
   ) / 100;
   const chapters = best.cut.chapters;
+  // Each part's time of day (#561), from its photos' local hours.
+  const fsPhotoById = new Map(tripData.photos.map((p) => [p.id, p]));
+  const fsStretches = partStretches(
+    tripData,
+    chapters.map((c) => ({
+      days: c.part === null ? c.dayKeys : [c.dayKeys[0]],
+      photos: c.photos.flatMap((p) => fsPhotoById.get(p.id) ?? []),
+    })),
+  );
   const counter = (ch: number) =>
     `${String(ch + 1).padStart(2, "0")} / ${
       String(Math.max(1, chapters.length)).padStart(2, "0")
@@ -658,6 +674,7 @@ function firstSnowFilmAt(
       first_day: c.days[0],
       last_day: c.days[c.days.length - 1],
       part: c.part,
+      stretch: c.part === null ? null : fsStretches[k] ?? null,
       title: best.cut.showTransitions ? titleOf(k) : null,
     })),
     quests,

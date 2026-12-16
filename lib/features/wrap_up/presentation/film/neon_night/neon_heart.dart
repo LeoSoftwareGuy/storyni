@@ -40,11 +40,13 @@ class NnHeart {
   /// The heart path's box and its viewBox scale (200 × 180 × 4.5).
   static const box = Rect.fromLTWH(90, 330, 900, 810);
   static const scale = 4.5;
-  static const pitch = 44.0;
-  static const columns = 20;
+  // #564: cells of 58 px, tiles of 54 (5 % of the frame's width), so every
+  // photo in the heart counts as shown (was 44 / 40, 222 cells).
+  static const pitch = 58.0;
+  static const columns = 15;
 
   /// A tile inside its cell.
-  static const tileSize = 40.0;
+  static const tileSize = 54.0;
   static const tileRadius = 5.0;
   static const tileBorder = 2.5;
 

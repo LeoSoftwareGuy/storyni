@@ -1,4 +1,5 @@
 import '../../domain/entities/wrap_up_first_snow.dart';
+import '../../domain/entities/film_day_part.dart';
 
 /// The `content.first_snow` version this app reads.
 const firstSnowContentVersion = 1;
@@ -90,6 +91,7 @@ WrapUpFsChapter? _chapter(dynamic json) {
       final num p => p.toInt(),
       _ => null,
     },
+    dayPart: FilmDayPart.parse(json['stretch']),
     title: _string(json['title']),
   );
 }

@@ -944,6 +944,41 @@ set. Mockup copy showing other numbers is adjusted at implementation.
   a chapter's title comes from its days' notes first (the fullest day of a
   grouped chapter), and no text shows twice on a page. Oman: Days 1–2,
   Day 3, Day 4, Days 5–6, Days 7–8 — 74.7 s, 45 / 62 photos.
+- **Every film follows the trip (#561, after #563):** a photo counts as
+  shown only at ≥ 15 % of the frame's width for ≥ 1 s (Sunkissed's
+  finale rays yes; Sky Story's mosaic, Golden Vows' and Neon Night's
+  hearts, Field Notes' mosaic and First Snow's snowflake no; the roll
+  its first 12). **Neon Night:** the Note scene plays in its own
+  chapter; never the same scene type twice in a row (was never 3); a
+  card holds at most 4 photos, the rest moments alternating a timeline
+  and a split or burst, as many as every photo needs (under 30) or the
+  chapter's 70 %; for 75 s, two moments become one last. **A day in
+  parts** says when: "Day 1 · morning / afternoon / evening" (by most of
+  its photos: before 12, 12–17, from 17) — Sky Story's eyebrow and
+  fallback headline, First Snow's day transition, Sunkissed's opener,
+  Neon Night's and Golden Vows' fallback titles. **A caption once per
+  scene:** a later print with the same caption shows its place, else
+  none, and never its scene's title or lines (First Snow, Field Notes,
+  Sunkissed; a Neon card's twin zooms quiet). **No title or headline is
+  its scene's line again**, nor a phrase of 3+ words of it. **Field
+  Notes** drops the plan as its last resort past 75 s.
+- **Shown and featured (#564, after #561's 15 % rule):** a photo is
+  **shown** at ≥ 5 % of the frame's width (mosaic and heart tiles
+  count), and the coverage rule counts shown photos (every one under 30,
+  70 % above); at least min(n, 20) photos are **featured**, at ≥ 15 %
+  for ≥ 1 s. Sky Story's mosaic and Neon Night's heart now use 54 px
+  tiles (the balloon: 116 tiles in 11 columns and a 3 × 2 basket, was
+  250 of 36 px; the heart: 137 cells, was 222 of 40 px), so every photo
+  in them is shown. **Neon Night's 2-photo days:** before a chapter that
+  opens on a card, a split alone with no card, the chapter's title as its
+  label; when that would follow another split, the day joins a
+  neighbouring day's chapter (the smaller neighbour first, as Sky Story
+  groups days), so no scene type plays twice in a row. For length, two
+  moments become one a pair at a time. **A title nothing fits** is the
+  chapter's place ("Куко Unreal", from its photos' place or a name in a
+  title candidate), with the day label small above it (Neon Night's card
+  shows "ДЕНЬ 1 · ВЕЧЕР" in place of "CH 03/05"); the day label alone
+  only without a place (Neon Night, Golden Vows).
 - **The film contract (#561):** one test runs every film's planner (Sky
   Story, Golden Vows, Neon Night, Field Notes, First Snow, Sunkissed) on
   the same memories (Oman, ADE, Budapest, Lapland, the specs' examples,

@@ -27,41 +27,17 @@ import {
 
 const KNOWN: Record<ContractTemplate, Record<string, string>> = {
   sky_story: {
-    "no text twice in one scene":
-      "#561 follow-up: a headline that is one of the page's lines",
-    "coverage":
-      "#561 question: at most 5 photos a page, the mosaic holds the rest",
+    "featured":
+      "#565 (post-launch): 5 pages of up to 5 photos feature fewer than 20 (67 memories)",
   },
   golden_vows: {
-    "no text twice in one scene":
-      "#561 follow-up: a chapter title equal to its page line, a label to its note",
-    "coverage": "#561 question: the heart holds every photo",
+    "featured":
+      "#565 (post-launch): prints and main pages feature fewer than 20; the heart shows the rest (75 memories)",
   },
-  neon_night: {
-    "no scene mixes chapters":
-      "#561 question: the Note scene moves past its chapter (#473)",
-    "every word comes from its scene's own days":
-      "#561 question: the Note scene moves past its chapter (#473)",
-    "no text twice in one scene":
-      "#561 follow-up: a chapter title equal to its card line",
-    "coverage": "#561 follow-up: random memories of 38–57 photos",
-    "no scene type twice in a row":
-      "#561 question: Neon's own rule is never 3 in a row (#473)",
-  },
-  field_notes: {
-    "every word comes from its scene's own days":
-      '#561 follow-up: Budapest\'s Day 4 "Travis Fimmel" note heads Day 3',
-    "length ≤ 75 s": "#561 follow-up: random warm 43 runs 77.5 s",
-  },
-  first_snow: {
-    "every word comes from its scene's own days":
-      '#561 follow-up: Budapest\'s Day 4 "Travis Fimmel" note heads Day 3',
-    "coverage": "#561 follow-up: Oman 38 / 62, random winter 31",
-  },
-  sunkissed: {
-    "coverage":
-      "#561 question: Sunkissed's 70 % counts the finale's ring (#557)",
-  },
+  neon_night: {},
+  field_notes: {},
+  first_snow: {},
+  sunkissed: {},
 };
 
 const memories = [...namedMemories(), ...randomMemories()];
@@ -122,4 +98,26 @@ Deno.test("Sunkissed on Oman: chapters in day order, one day page each, nothing 
     const mine = film.scenes.filter((s) => s.chapter === i);
     assert(mine[0]?.dayPage, `chapter ${i + 1} opens with its day page`);
   });
+});
+
+// #564: the 12 random memories whose 2-photo day sat between a chapter
+// ending on a split and one opening on a card (a split alone would be
+// split · split) join that day to a neighbouring day's chapter: no two
+// scenes of a kind in a row, the days still in order.
+Deno.test("Neon Night: a 2-photo day joins its neighbour's chapter, no two of a kind in a row (#564)", () => {
+  const names = [1, 2, 13, 22, 44, 57].flatMap((n) => [
+    `random warm ${n}`,
+    `random winter ${n}`,
+  ]);
+  const twelve = randomMemories().filter((m) => names.includes(m.name));
+  assertEquals(twelve.length, 12);
+  for (const m of twelve) {
+    const { film, violations } = runContract("neon_night", m);
+    assert(film, m.name);
+    assertEquals(
+      violations.map((v) => `${v.rule}: ${v.detail}`),
+      [],
+      m.name,
+    );
+  }
 });

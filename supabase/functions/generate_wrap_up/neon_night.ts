@@ -89,6 +89,12 @@ export interface NeonNightContent {
     // The card's own photos (#390): its grid and zooms, never a moment's.
     // Older content has none — the app then uses every chapter photo.
     card_photo_ids: string[];
+    // A 2-photo chapter played as a split alone (#564): no card; the
+    // split's label is the chapter's title. Absent: the card plays.
+    no_card?: true;
+    // A title that fell back to its place (#564): the day label the card
+    // shows small above it. Absent: the card's "CH 03/05".
+    day_label?: string;
     // The card's typed line (#448: the chapter's best excerpt), or null.
     note: string | null;
     // How many photos the card zooms (#448); absent in older content = 2.
@@ -436,11 +442,10 @@ export const MIN_NN_TIMELINE_PHOTOS = 5;
 // The Plan scene needs this many rows (#390).
 export const MIN_NN_PLAN_ROWS = 3;
 
-// A chapter's card: its first photos in time (#444), 4 — 5 from
-// NN_CARD_FIVE photos, 6 from NN_CARD_SIX — so its grid is always full.
+// A chapter's card: its first photos in time (#444), at most 4 (#561: a
+// card of 5–6 draws some photos in 1-column tiles, 10 % of the frame,
+// too small to count as shown), so every tile is 2 columns wide.
 export const MIN_NN_CARD_PHOTOS = 4;
-const NN_CARD_FIVE = 12;
-const NN_CARD_SIX = 14;
 // A split or burst shows 3–4 photos (#444, was 2–4).
 export const NN_SCENE_PHOTOS: [number, number] = [3, 4];
 // A moment's type from its photos' time spread (#444): within
@@ -448,9 +453,6 @@ export const NN_SCENE_PHOTOS: [number, number] = [3, 4];
 // (or from 5 photos) a timeline.
 export const NN_BURST_SPREAD_MS = 2 * 60 * 1000;
 export const NN_SPLIT_SPREAD_MS = 10 * 60 * 1000;
-// A chapter gets a second moment when this many photos are left after
-// its card.
-export const NN_TWO_MOMENTS_FROM = 6;
 // A dealt timeline shows at most this many photos (#448: a scene stays
 // under ~12 s); more go to the chapter's other moment or the heart.
 export const NN_TIMELINE_ROOM = 6;
@@ -514,54 +516,24 @@ export interface NnVariety {
   why: string[];
 }
 
-// Where [photos] (time order) split into two runs: at the longest gap
-// that leaves each side NN_SCENE_PHOTOS[0], and — when the photos allow —
-// no side past a timeline's room, so none is left out.
-function splitAtGap(photos: Photo[]): number {
-  const min = NN_SCENE_PHOTOS[0];
-  const room = NN_TIMELINE_ROOM;
-  const fits = photos.length <= 2 * room;
-  let at = Math.floor(photos.length / 2);
-  let best = -1;
-  for (let k = min; k <= photos.length - min; k++) {
-    if (fits && (k > room || photos.length - k > room)) continue;
-    // More than both hold: each side fills its moment (#448).
-    if (!fits && (k < room || photos.length - k < room)) continue;
-    const gap = timeOf(photos[k]) - timeOf(photos[k - 1]);
-    if (gap > best) {
-      best = gap;
-      at = k;
-    }
-  }
-  return at;
-}
-
 // Deals [chapter]'s photos in time order (#444), whatever the director's
-// moments said: the card takes the first 4–6, the rest make one moment —
-// two from NN_TWO_MOMENTS_FROM, split at the longest gap — each typed by
-// its time spread. A chapter too small for both shows its photos on the
-// card alone. The note scene's photo is left out.
-// Photos past a moment's room go to the heart.
+// moments said: the card takes its first photos (at most 4, #561), the
+// rest make moments that alternate a timeline (5–6) and a split or burst
+// (3–4), so no two moments of a chapter are of one type (#561) and as
+// many photos as [keep] show (#561: every photo under 30, else the
+// chapter's share); the lowest-rated others go to the heart. A chapter of
+// up to 4 photos is its card alone; of 5–6, a card of 3 and a moment.
+// The note scene's photo is left out.
 export function dealChapter(
   chapter: DealtChapter,
   notePhoto: string | null,
   heroScores: Readonly<Record<string, number>> = {},
   variety?: NnVariety,
+  keep?: number,
 ): void {
   const photos = chapter.photos.filter((p) => p.id !== notePhoto);
   const pool = photos.length >= NN_SCENE_PHOTOS[0] ? photos : chapter.photos;
   const n = pool.length;
-  const cardSize = n >= NN_CARD_SIX
-    ? 6
-    : n >= NN_CARD_FIVE
-    ? 5
-    : n >= MIN_NN_CARD_PHOTOS + NN_SCENE_PHOTOS[0]
-    ? MIN_NN_CARD_PHOTOS
-    : Math.min(n, 6);
-  // Up to 4 photos: one full card of them all, no moment. 5–6 (#448 — not
-  // a slideshow of cards): a card of 3 and a moment of the rest. A
-  // captioned photo sits on a card unzoomed when its caption is too long;
-  // it never pulls photos off the card (#448).
   if (n <= MIN_NN_CARD_PHOTOS) {
     chapter.card = pool.map((p) => p.id);
     chapter.moments = [];
@@ -572,17 +544,73 @@ export function dealChapter(
     chapter.moments = [momentFor(pool.slice(3), heroScores, variety)];
     return;
   }
-  chapter.card = pool.slice(0, cardSize).map((p) => p.id);
-  const rest = pool.slice(cardSize);
-  if (rest.length >= NN_TWO_MOMENTS_FROM) {
-    const at = splitAtGap(rest);
-    chapter.moments = [
-      momentFor(rest.slice(0, at), heroScores, variety),
-      momentFor(rest.slice(at), heroScores, variety),
-    ];
-  } else {
-    chapter.moments = [momentFor(rest, heroScores, variety)];
+  const want = Math.min(n, Math.max(keep ?? n, MIN_NN_CARD_PHOTOS + 3));
+  // The card of 4 (or 3) whose rest makes the most of [want].
+  let best: { card: number; sizes: number[] } | null = null;
+  for (const card of [MIN_NN_CARD_PHOTOS, 3]) {
+    const sizes = momentSizes(Math.min(want, n) - card);
+    const shows = card + sizes.reduce((a, b) => a + b, 0);
+    const bestShows = best
+      ? best.card + best.sizes.reduce((a, b) => a + b, 0)
+      : -1;
+    if (shows > bestShows) best = { card, sizes };
   }
+  const { card, sizes } = best!;
+  chapter.card = pool.slice(0, card).map((p) => p.id);
+  const rest = pool.slice(card);
+  const room = sizes.reduce((a, b) => a + b, 0);
+  // The photos past the moments' room: the lowest-rated go to the heart
+  // (Always picks, then captioned, then hero score stay).
+  const rank = (p: Photo) =>
+    (p.use_in_wrap_up === true ? 1000 : 0) +
+    (p.caption?.trim() ? 100 : 0) +
+    (heroScores[p.id] ?? 0) * 10;
+  const kept = new Set(
+    [...rest].map((p, i) => ({ p, i })).sort((a, b) =>
+      rank(b.p) - rank(a.p) || a.i - b.i
+    ).slice(0, room).map((x) => x.p.id),
+  );
+  const shown = rest.filter((p) => kept.has(p.id));
+  chapter.moments = [];
+  let at = 0;
+  for (const size of sizes) {
+    chapter.moments.push(
+      momentFor(shown.slice(at, at + size), heroScores, variety),
+    );
+    at += size;
+  }
+}
+
+// The sizes of moments holding up to [count] photos, alternating a
+// timeline (5–6) and a split or burst (3–4), the fewest moments that hold
+// the most (#561). Empty below 3. With k moments either order holds any
+// count between its sizes' minima and maxima, so the first k whose range
+// holds [count] (else [count] − 1: 7 fits no k) gives it.
+export function momentSizes(count: number): number[] {
+  const T = [MIN_NN_TIMELINE_PHOTOS, NN_TIMELINE_ROOM] as const;
+  const S = NN_SCENE_PHOTOS;
+  for (let want = count; want >= S[0]; want--) {
+    for (let k = 1; k * S[0] <= want; k++) {
+      for (const timelineFirst of [true, false]) {
+        const ranges = Array.from(
+          { length: k },
+          (_, i) => (i % 2 === 0) === timelineFirst ? T : S,
+        );
+        const min = ranges.reduce((a, r) => a + r[0], 0);
+        const max = ranges.reduce((a, r) => a + r[1], 0);
+        if (want < min || want > max) continue;
+        const sizes = ranges.map((r) => r[0]);
+        let left = want - min;
+        for (let i = 0; i < k && left > 0; i++) {
+          const add = Math.min(left, ranges[i][1] - ranges[i][0]);
+          sizes[i] += add;
+          left -= add;
+        }
+        return sizes;
+      }
+    }
+  }
+  return [];
 }
 
 // At most this many photos of a moment show words (#448): lines and
@@ -627,11 +655,19 @@ export function overlaps(a: string, b: string): boolean {
 
 // Whether [text] repeats [title] (#448): the same words, or it opens
 // with them ("Домой пришли в 8 утра, ноги…" under "Домой пришли в 8 утра").
-export function repeatsTitle(text: string, title: string | null): boolean {
+// [anywhere] (#561, a title over its own scene's line): a phrase of 3+
+// words anywhere in the line is the line again; a title of a word or two
+// (a place: "Брюссель") may still be in it.
+export function repeatsTitle(
+  text: string,
+  title: string | null,
+  anywhere = false,
+): boolean {
   if (!title) return false;
   const norm = (t: string) =>
     t.toLowerCase().replace(/ё/g, "е").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
-  // A title of a word or two (a place: "Брюссель") may open a line.
-  return sameLine(text, title) ||
-    (norm(title).split(" ").length >= 3 && norm(text).startsWith(norm(title)));
+  const [line, head] = [norm(text), norm(title)];
+  if (sameLine(text, title)) return true;
+  if (head.split(" ").length < 3) return false;
+  return anywhere ? ` ${line} `.includes(` ${head} `) : line.startsWith(head);
 }
