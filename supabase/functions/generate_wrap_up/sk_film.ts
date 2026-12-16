@@ -28,6 +28,8 @@ import {
 import { skyWordGuard } from "./sky_slots.ts";
 import {
   buildSkSlots,
+  namesUnseenPlace,
+  photoStems,
   resolveSkSlots,
   skPageDays,
   type SkSlot,
@@ -524,6 +526,7 @@ export function skSceneLines(
 ): Map<number, SkWords> {
   const out = new Map<number, SkWords>();
   const byId = cut.base.byId;
+  const tripById = new Map(tripData.photos.map((p) => [p.id, p]));
   const notes = tripData.notes.filter((n) => n.id && n.content.trim());
   // Never words the film already shows (a note page, an opener, a
   // caption), nor a piece of them.
@@ -568,7 +571,16 @@ export function skSceneLines(
       s.photo_ids.map((id) => byId.get(id)?.dayKey).filter((d) => d),
     );
     const seconds = beatsToSeconds(s.beats);
+    // Never a destination none of the scene's chapter shows (#569).
+    const seen = photoStems(
+      cut.base.photos.filter((p) =>
+        s.chapter === null
+          ? days.has(p.dayKey)
+          : cut.chapters[s.chapter]?.keys.includes(p.dayKey)
+      ).map((p) => tripById.get(p.id)),
+    );
     const list = cands.filter((c) =>
+      !namesUnseenPlace(c.text, seen) &&
       (c.note.photo_id
         ? s.photo_ids.includes(c.note.photo_id) ||
           (!byId.has(c.note.photo_id) && days.has(c.day))

@@ -397,7 +397,10 @@ export function skyStoryFilm(
           .filter((c) =>
             c.note_id === l.note_id &&
             [...c.text].length < [...l.text].length &&
-            !others(l).has(c.text) && rank(c.score) >= rank(scoreOf(l))
+            !others(l).has(c.text) && rank(c.score) >= rank(scoreOf(l)) &&
+            // Never the page's headline again (#561, #569: "Went to
+            // grand Kabul mosque today" under "Grand Kabul mosque").
+            !(w.headline && repeatsTitle(c.text, w.headline, true))
           )
           .sort((a, b) =>
             // The one that fits, then the user's best words.

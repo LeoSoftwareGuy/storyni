@@ -21,6 +21,7 @@
 
 import type { TripData } from "./gather.ts";
 import { norm, noteAboutDay } from "./film_slots.ts";
+import { isWeakLine } from "./excerpts.ts";
 import { dayNumberOf } from "./sky_story.ts";
 import { withFilmPhotos } from "./film_photos.ts";
 import { WRAP_UP_LIMITS } from "./wrap_up_limits.ts";
@@ -150,6 +151,7 @@ export const CONTRACT_RULES = [
   "no carry crosses chapters",
   "every word comes from its scene's own days",
   "no text twice in one scene",
+  "no weak note line",
   "length ≤ 75 s",
   "coverage",
   "featured",
@@ -827,6 +829,9 @@ const label = (days: readonly number[]) =>
     ? `Days ${days[0]}–${days[days.length - 1]}`
     : `Days ${days.join(", ")}`;
 
+// The words that name a scene rather than say a line of a note.
+const NAMING = new Set(["title", "headline", "label"]);
+
 // Every rule [film] breaks for [input].
 export function checkContract(film: CFilm, input: ContractInput): Violation[] {
   const out: Violation[] = [];
@@ -930,6 +935,14 @@ export function checkContract(film: CFilm, input: ContractInput): Violation[] {
             `${at} in ${label(days)}: ${w.what} "${w.text}" is ${label(from)}`,
           );
         }
+      }
+    }
+    // A line of a note is never a stutter, empty praise or a scrap
+    // (#569: "It's it's really nice."). Titles name things: not lines.
+    for (const w of s.words) {
+      if (!w.note_id || NAMING.has(w.what)) continue;
+      if (isWeakLine(w.text)) {
+        add("no weak note line", `${at}: ${w.what} "${w.text}"`);
       }
     }
     s.words.forEach((w, k) => {

@@ -25,7 +25,12 @@
 import type { TripData } from "./gather.ts";
 import type { ToolDefinition } from "./anthropic_tool.ts";
 import type { WrapUpLanguage } from "./language.ts";
-import { excerptScore, isGeneric } from "./excerpts.ts";
+import {
+  excerptScore,
+  isGeneric,
+  isWeakLine,
+  sentencesOf,
+} from "./excerpts.ts";
 import {
   choose,
   contentScene,
@@ -628,7 +633,11 @@ export function buildGvSlots(
     language,
     names,
     THEME,
-  ).filter((c) => !isNegative(c.text) && !isGeneric(c.text));
+  ).filter((c) =>
+    !isNegative(c.text) && !isGeneric(c.text) &&
+    // A line under the heart, so a line's rules (#569).
+    !isWeakLine(c.text)
+  );
   slots.push({
     slot: "finale",
     kind: "finale",
@@ -843,7 +852,9 @@ export function gvUnlistedNotes(
     const reason = home === "none"
       ? "no chapter on its day"
       : linesOf(n, THEME).length === 0
-      ? "no line left after the drug filter"
+      ? sentencesOf(n.content).every(isWeakLine)
+        ? "only a stutter, empty praise or a scrap (#569)"
+        : "no line left after the drug filter"
       : linesOf(n, THEME).every((l) => l.tier === "generic")
       ? "only generic lines, and its page has a specific one"
       : `no line fits its page (≤ ${MAX_GV_HERO_LINE_CHARS} chars on a main page, ${MAX_GV_PAGE_LINE_CHARS} on prints)`;

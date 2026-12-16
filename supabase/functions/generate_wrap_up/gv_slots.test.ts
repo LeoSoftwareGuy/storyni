@@ -188,6 +188,11 @@ Deno.test("chapter eyebrows: number and most photos' part of the day", () => {
 
 Deno.test("every note has a page (#460)", () => {
   const { data, skeleton, slots } = album();
-  // Every note plays somewhere (#460: on its page of prints too).
-  assertEquals(gvUnlistedNotes(data, skeleton, slots), []);
+  // Every note plays somewhere (#460: on its page of prints too), but
+  // one of empty praise (#569: "Было хорошо.").
+  assertEquals(gvUnlistedNotes(data, skeleton, slots), [{
+    note_id: "n4",
+    reason: "only a stutter, empty praise or a scrap (#569)",
+    text: "Было хорошо.",
+  }]);
 });

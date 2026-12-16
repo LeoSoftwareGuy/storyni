@@ -30,13 +30,14 @@ abstract final class SkColors {
   static const inkSoft = Color(0xFF6B4A36);
 }
 
-/// The 13 plates, one per scene type (§2), at 720 × 1290. Plates 01, 06,
+/// The plates, one per scene type (§2) but the day page, whose sky is
+/// drawn (#569), at 720 × 1290. Plates 01, 06,
 /// 08 and 11 have their props removed and the gap inpainted: the props
 /// are [SkCutout]s, drawn at their own parallax depth.
 enum SkPlate {
   p01,
   p02,
-  p03,
+  // No p03: the day page's sky is drawn (#569, `SkSky`).
   p04,
   p05,
   p06,
@@ -54,11 +55,15 @@ enum SkPlate {
 /// A foreground prop (Rule 4): its plate rect (fractions of the frame)
 /// and its parallax depth `f`.
 enum SkCutout {
-  glasses(SkPlate.p01, Rect.fromLTWH(0.0, 0.0667, 0.4319, 0.2566), 1.10),
-  lemon(SkPlate.p01, Rect.fromLTWH(0.7986, 0.6930, 0.2014, 0.1574), 1.08),
-  coffee(SkPlate.p06, Rect.fromLTWH(0.3208, 0.0, 0.3583, 0.1946), 1.12),
-  camera(SkPlate.p08, Rect.fromLTWH(0.1375, 0.6891, 0.7292, 0.2574), 1.06),
-  candle(SkPlate.p11, Rect.fromLTWH(0.3778, 0.8341, 0.2444, 0.1419), 1.10);
+  // Every prop sits on its plate's surface, its shadow and ring baked into
+  // the plate: f = 1.0, so it moves exactly with the plate (#569; the
+  // design's 1.06–1.12 slid them off their shadows). Their motion is their
+  // own: ice glints, the condensation drop, the candle's flicker.
+  glasses(SkPlate.p01, Rect.fromLTWH(0.0, 0.0667, 0.4319, 0.2566), 1.0),
+  lemon(SkPlate.p01, Rect.fromLTWH(0.7986, 0.6930, 0.2014, 0.1574), 1.0),
+  coffee(SkPlate.p06, Rect.fromLTWH(0.3208, 0.0, 0.3583, 0.1946), 1.0),
+  camera(SkPlate.p08, Rect.fromLTWH(0.1375, 0.6891, 0.7292, 0.2574), 1.0),
+  candle(SkPlate.p11, Rect.fromLTWH(0.3778, 0.8341, 0.2444, 0.1419), 1.0);
 
   const SkCutout(this.plate, this.rect, this.depth);
 

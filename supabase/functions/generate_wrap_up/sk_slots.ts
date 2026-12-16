@@ -214,19 +214,42 @@ export function buildSkSlots(
         candidates: readable(titles, end - SK_OPENER_AT[0]),
         shown,
       });
-      const lines = noteLineCandidates(
+      // A line of the day its prints show comes first (#569: a chapter of
+      // Days 5–6 with Day 6 prints writes a Day 6 line).
+      const printDays = new Set(
+        s.photo_ids.map((id) => cut.base.byId.get(id)?.dayKey),
+      );
+      // What the chapter's photos show (their descriptions, captions and
+      // places): a line about it ranks up, a line naming a destination
+      // none of them shows ranks down (#569: "Today we decided to go
+      // visit body shop." under a canyon's photos).
+      const seen = photoStems(
+        cut.base.photos.filter((p) => days.has(p.dayKey)).map((p) =>
+          byId.get(p.id)
+        ),
+      );
+      const sameDay = (list: SlotCandidate[]) =>
+        list.map((c) => {
+          const n = c.note_id ? notes.find((x) => x.id === c.note_id) : null;
+          const day = n && printDays.has(dayOf(n)) ? SAME_DAY_BONUS : 0;
+          return { ...c, score: c.score + day + photoFit(c.text, seen) };
+        }).filter((c) => !namesUnseenPlace(c.text, seen))
+          .sort((a, b) => b.score - a.score);
+      const lines = sameDay(noteLineCandidates(
         tripData,
         own,
         SK_DAY_LINE_CHARS,
         2,
         true,
-      );
+      ));
       // The first line may also be the page's only one (#559): up to 56
       // characters, read from its earlier start. Those rank after every
       // line that leaves room for a second.
       const short = readable(lines, end - SK_OPENER_AT[1]);
       const solo = readable(
-        noteLineCandidates(tripData, own, SK_SOLE_LINE_CHARS, 2, true),
+        sameDay(
+          noteLineCandidates(tripData, own, SK_SOLE_LINE_CHARS, 2, true),
+        ),
         end - SK_SOLE_LINE_AT,
       ).filter((c) => !short.some((s) => s.id === c.id));
       if (short.length + solo.length > 0) {
@@ -332,6 +355,93 @@ function titleFragment(text: string): number {
     (words.some((w) => BASE_VERB.test(w)) ? 8 : 0) +
     (new Set(words).size < words.length ? 8 : 0);
 }
+
+// A line's fit with its chapter's photos (#569): + when it names what
+// they show, − when it names a destination ("visit X", "went to X") none
+// of them shows.
+export const PHOTO_MATCH_BONUS = 12;
+export const UNSEEN_PLACE_PENALTY = 40;
+
+const STOP = new Set([
+  "this",
+  "that",
+  "with",
+  "from",
+  "there",
+  "their",
+  "they",
+  "were",
+  "have",
+  "been",
+  "into",
+  "just",
+  "like",
+  "really",
+  "basically",
+  "today",
+  "about",
+  "around",
+  "some",
+  "very",
+  "what",
+  "when",
+  "where",
+  "which",
+  "people",
+  "person",
+  "decided",
+]);
+
+// The word stems (5 letters, words of 4+) of [text], stop words aside.
+function stems(text: string): string[] {
+  return (text.toLowerCase().match(/\p{L}{4,}/gu) ?? [])
+    .filter((w) => !STOP.has(w))
+    .map((w) => w.slice(0, 5));
+}
+
+export function photoStems(
+  photos: readonly (Photo | undefined)[],
+): Set<string> {
+  return new Set(
+    photos.flatMap((p) =>
+      p
+        ? stems(
+          [p.summary, p.caption, p.place_text].filter((x) => x).join(" "),
+        )
+        : []
+    ),
+  );
+}
+
+const DESTINATION =
+  /\b(?:visit(?:ed|ing)?|went to|go to|going to|drove to|headed to|arrived (?:at|in))\s+(?:the\s+|a\s+)?([^.,!?;]+)/iu;
+
+// [text] sends the trip somewhere none of the photos [seen] shows, in
+// common words ("…go visit body shop." under a canyon's photos): a
+// dictation slip or another day's errand, never a chapter's words (#569).
+// A name ("visit Wadi Shab") can't be checked against the photos'
+// descriptions, so it never counts.
+export function namesUnseenPlace(
+  text: string,
+  seen: ReadonlySet<string>,
+): boolean {
+  if (seen.size === 0) return false;
+  const dest = text.match(DESTINATION)?.[1];
+  if (!dest) return false;
+  const words = dest.trim().split(/\s+/u).slice(0, 3);
+  if (words.some((w) => /^\p{Lu}/u.test(w))) return false;
+  const named = stems(words.join(" "));
+  return named.length > 0 && !named.some((w) => seen.has(w));
+}
+
+export function photoFit(text: string, seen: ReadonlySet<string>): number {
+  if (namesUnseenPlace(text, seen)) return -UNSEEN_PLACE_PENALTY;
+  return stems(text).some((w) => seen.has(w)) ? PHOTO_MATCH_BONUS : 0;
+}
+
+// What a line of the day an opener's prints show gains over another day's
+// of its chapter (#569).
+const SAME_DAY_BONUS = 30;
 
 // The note pages first (the strongest words), then the openers' titles
 // and lines, the captions last.

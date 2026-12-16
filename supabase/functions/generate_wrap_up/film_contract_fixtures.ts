@@ -41,6 +41,10 @@ import { memory as warmMemory, randomWarmMemory } from "./sk_fixtures.ts";
 
 export const CONTRACT_RANDOM = 100;
 
+// The Day 6 note of "Arabic retreat", as dictated (#569).
+export const OMAN_DAY_6_NOTE =
+  "My friends invited me to their house where them they and their mom used to live it's absolutely astonishing. I've never seen as a person from Europe of course I've never seen anything like that. It's it's really nice.";
+
 const fromFs = (name: string, ex: FsExample): ContractInput => ({
   name,
   tripData: ex.tripData,
@@ -94,6 +98,13 @@ export function namedMemories(): ContractInput[] {
       name: "gv wedding",
       tripData: gvMemory({ wedding: true }),
       heroScores: gvHeroScores(),
+    },
+    // The Oman Day 6 note (#569): its lines are "My friends invited me
+    // to their house" and "I've never seen anything like that.", never
+    // "It's it's really nice.".
+    {
+      name: "sk day 6 note",
+      tripData: warmMemory(18, { note: OMAN_DAY_6_NOTE, quests: 2 }),
     },
     ...[5, 12, 18, 30].map((n) => ({
       name: `sk reference n${n}`,

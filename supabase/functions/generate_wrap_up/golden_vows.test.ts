@@ -60,7 +60,8 @@ Deno.test("content: the memory's facts, the user's words, code's album", () => {
         "Я держала его за руку и не хотела уходить.",
         false,
       ],
-      ["g16", "", "Было хорошо.", true],
+      // "Было хорошо." is empty praise: never a line (#569).
+      ["g16", "", null, true],
     ],
   );
   assertEquals(content.chapters.map((c) => [c.title, c.line]), [
@@ -97,8 +98,11 @@ Deno.test("the director's picks play when they hold", () => {
   const data = gvMemory();
   const cut = goldenVowsFilm(data, null, { heroScores: gvHeroScores() });
   const finale = cut.slots.find((s) => s.slot === "finale")!;
-  // Its last candidate: words nothing else shows.
-  const pick = finale.candidates[finale.candidates.length - 1];
+  // Its last candidate of words nothing else shows (no chapter's title).
+  const titles = cut.content.chapters.map((c) => c.title ?? "");
+  const pick = [...finale.candidates].reverse().find((c) =>
+    !titles.some((t) => t && c.text.includes(t))
+  )!;
   const film = goldenVowsFilm(data, {
     finale: { ids: [scopedId("finale", pick.id)] },
     "ch1.title": { ids: [], free_title: "Утро у Сены" },

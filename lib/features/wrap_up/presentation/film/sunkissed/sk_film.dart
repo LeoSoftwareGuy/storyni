@@ -88,8 +88,37 @@ abstract final class SkFilm {
       amb = _scenes(canvas, plan, t, images, lowTier, reduced);
     });
     SkLayers.vignette(canvas);
-    // The grain stays on frames and plates and thins out over photos.
-    SkLayers.grain(canvas, images, amb, grainShift, mask);
+    // The grain stays on frames and plates, thins out over photos and over
+    // the day page's smooth sky (#569).
+    SkLayers.grain(
+      canvas,
+      images,
+      amb,
+      grainShift,
+      mask,
+      skyShare(plan, t, reduced: reduced),
+    );
+  }
+
+  /// How much of the frame at [t] is a day page's drawn sky (0–1): 1 on a
+  /// day page, eased across the cuts into and out of one.
+  static double skyShare(SkPlan plan, double t, {bool reduced = false}) {
+    final scenes = plan.scenes;
+    if (scenes.isEmpty) return 0;
+    final time = skClamp(t, 0, plan.total - 1e-4);
+    final i = plan.sceneAt(time);
+    final sc = scenes[i];
+    final tr = reduced ? SkFrame.beat / 2 : SkFrame.transition;
+    double sky(SkSceneSpec s) => s.type == SkSceneType.day ? 1 : 0;
+    if (i < scenes.length - 1 && time > sc.start + sc.dur - tr / 2) {
+      final b = scenes[i + 1];
+      return skLerp(sky(sc), sky(b), skSat((time - (b.start - tr / 2)) / tr));
+    }
+    if (i > 0 && time < sc.start + tr / 2) {
+      final a = scenes[i - 1];
+      return skLerp(sky(a), sky(sc), skSat((time - (sc.start - tr / 2)) / tr));
+    }
+    return sky(sc);
   }
 
   /// The scenes of the frame at [t]; returns the ambient time it used.

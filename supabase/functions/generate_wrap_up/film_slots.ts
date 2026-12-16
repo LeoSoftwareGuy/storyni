@@ -9,13 +9,16 @@ import type { TripData } from "./gather.ts";
 import { bannedPhraseIn, cleanAiLine } from "./banned_phrases.ts";
 import { tripLogicalDays } from "./logical_day.ts";
 import {
+  clauseCuts,
   clausesOf,
+  endsMidThought,
   endsOnNumber,
   excerptScore,
   isDrugReference,
   isGeneric,
   isMeasurement,
   isSensitive,
+  isWeakLine,
   type LineTheme,
   MAX_EXCERPT_CHARS,
   runOnPieces,
@@ -562,6 +565,9 @@ export function linesOf(note: Note, theme: LineTheme | null): Line[] {
     const pieces = [
       ...([...sentence].length <= MAX_EXCERPT_CHARS ? [sentence] : []),
       ...piecesOf(sentence),
+      // A long sentence's start or a clause that reads alone, cut at a
+      // clause (#569: "My friends invited me to their house").
+      ...clauseCuts(sentence),
     ];
     for (const piece of pieces) {
       // A list's bullet isn't the user's words (#468: "• Weight: …"), nor
@@ -575,6 +581,13 @@ export function linesOf(note: Note, theme: LineTheme | null): Line[] {
       ).startsWith(text);
       if (text.split(/\s+/u).length < 2 && !isNameOnly(text)) continue;
       if (!text || endsOnNumber(text) || isNameOnly(text)) continue;
+      // No stutter, no empty praise, no scrap of under 4 words without a
+      // name (#569: never "It's it's really nice.").
+      if (isWeakLine(text)) continue;
+      // A piece of a sentence ends a thought: never "…where them they".
+      if (text !== withoutConnector(sentence) && endsMidThought(text)) {
+        continue;
+      }
       if (seen.has(text) || [...text].length > MAX_EXCERPT_CHARS) continue;
       seen.add(text);
       const score = excerptScore(text, theme);

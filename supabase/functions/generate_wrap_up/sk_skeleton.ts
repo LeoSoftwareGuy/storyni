@@ -785,6 +785,8 @@ interface CutContext {
   water: string[];
   evening: string[];
   noteBeats: number[];
+  // Each note page's note's Journal day (SkInputs.notePages).
+  noteDays: string[];
   limitBeats: number;
 }
 
@@ -810,6 +812,7 @@ export function cutSunkissed(input: SkInputs): SkCut {
     water,
     evening,
     noteBeats,
+    noteDays: notePages.map((p) => p.day),
     limitBeats,
   };
   const build = (
@@ -859,8 +862,17 @@ function buildCut(
   tried: PlanTry,
   merges: readonly string[],
 ): SkCut {
-  const { base, photos, n, waterSet, water, evening, noteBeats, limitBeats } =
-    ctx;
+  const {
+    base,
+    photos,
+    n,
+    waterSet,
+    water,
+    evening,
+    noteBeats,
+    noteDays,
+    limitBeats,
+  } = ctx;
   const features = { ...tried.features };
   features.chapters = `${chapters.length} chapter(s): ${
     chapters.map((c) => label(c.days)).join(", ")
@@ -977,12 +989,28 @@ function buildCut(
       : b === "night"
       ? hourOf(byId.get(id)?.t ?? 0) >= SK_EVENING_HOUR
       : true;
+  // Each note page's note day, in film order (#569): the page carries in
+  // a photo of that day, so its line and its photo are of one day (the
+  // Day 6 house under a Day 5 line was not).
+  const pageDays = tried.notePages.map((k) => noteDays[k] ?? "");
+  const nextPageDay = (i: number): string | null => {
+    if (plan[i + 1]?.type !== "note") return null;
+    const k = plan.slice(0, i + 1).filter((x) => x.type === "note").length;
+    return pageDays[k] || null;
+  };
   const scenes: SkScene[] = [];
   let prevFresh: string[] = [];
+  let notePage = 0;
   plan.forEach((s, i) => {
     const c = s.chapter === null ? null : chapters[s.chapter];
+    const pageDay = s.type === "note" ? pageDays[notePage++] || null : null;
+    const ofDay = (id: string) => byId.get(id)?.dayKey === pageDay;
     const carry = s.carried
-      ? [...prevFresh].reverse().find((id) => suits(s.type, id)) ?? null
+      ? [...prevFresh].reverse().find((id) =>
+        suits(s.type, id) && (!pageDay || ofDay(id))
+      ) ??
+        [...prevFresh].reverse().find((id) => suits(s.type, id)) ??
+        null
       : null;
     const need = Math.max(0, s.count - (carry ? 1 : 0));
     const pool = c ? c.photos : photos;
@@ -1008,6 +1036,26 @@ function buildCut(
       // The chapter's generic photos ran out: take what is left of it.
       if (fresh.length < need) {
         fresh.push(...takeFrom(pool, need - fresh.length, order));
+      }
+    }
+    // The scene before a note page shows a photo of the page's day when
+    // its chapter has one left (#569): its last fresh photo makes way.
+    const before = plan[i + 1]?.carried ? nextPageDay(i) : null;
+    if (
+      before && fresh.length > 0 &&
+      !fresh.some((id) => byId.get(id)?.dayKey === before) &&
+      s.type !== "water" && s.type !== "night" && s.type !== "opening"
+    ) {
+      const swap = takeFrom(
+        (c ? c.photos : photos).filter((p) =>
+          p.dayKey === before && !reserved.has(p.id)
+        ),
+        1,
+        byTime,
+      )[0];
+      if (swap) {
+        used.delete(fresh[fresh.length - 1]);
+        fresh[fresh.length - 1] = swap;
       }
     }
     const ids = carry ? [carry, ...fresh] : fresh;
