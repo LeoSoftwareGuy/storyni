@@ -545,3 +545,88 @@ export function lapland(): FsExample {
     ],
   );
 }
+
+// Seeded random winter memories: 15–60 photos over 1–12 days, 0–8 notes,
+// 0–3 places. Every rule check holds.
+export function randomWinterMemory(seed: number): FsExample {
+  let a = seed >>> 0;
+  const r = () => {
+    a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  const days = 1 + Math.floor(r() * 12);
+  const count = 15 + Math.floor(r() * 46);
+  const places = ["Levi", "Ivalo", "Inari"].slice(0, Math.floor(r() * 4));
+  const start = "2027-01-10";
+  const photos: TripData["photos"] = [];
+  const heroScores: Record<string, number> = {};
+  for (let i = 0; i < count; i++) {
+    const day = Math.floor(r() * days);
+    const minute = 8 * 60 + Math.floor(r() * 15 * 60);
+    const date = new Date(Date.parse(`${start}T00:00:00Z`) + day * 86_400_000);
+    const at = new Date(date.getTime() + minute * 60_000).toISOString();
+    const id = `r${seed}-${i}`;
+    heroScores[id] = 1 + r() * 4;
+    photos.push({
+      id,
+      day_date: date.toISOString().slice(0, 10),
+      taken_at: at,
+      created_at: at,
+      storage_path: `u/${id}.jpg`,
+      caption: r() < 0.3 ? `Caption ${i}` : null,
+      use_in_wrap_up: null,
+      place_text: places.length
+        ? places[Math.min(places.length - 1, Math.floor(day / 4))]
+        : null,
+      utc_offset_minutes: 0,
+    });
+  }
+  const notes: TripData["notes"] = Array.from(
+    { length: Math.floor(r() * 9) },
+    (_, i) => {
+      const p = photos[Math.floor(r() * photos.length)];
+      return {
+        id: `rn${seed}-${i}`,
+        day_date: p.day_date!,
+        content: `We walked to the frozen lake number ${i} and laughed.`,
+        taken_at: p.taken_at,
+        photo_id: r() < 0.6 ? p.id : null,
+        utc_offset_minutes: 0,
+      };
+    },
+  );
+  const quests = Array.from({ length: Math.floor(r() * 5) }, (_, i) => ({
+    title: `Quest ${i}`,
+    day_date: start,
+    time: null,
+    completed_at: null,
+  }));
+  return {
+    bpm: 92,
+    heroScores,
+    strongestNoteId: null,
+    tripData: {
+      trip: {
+        name: `Winter ${seed}`,
+        destination: null,
+        country_code: null,
+        start_date: start,
+        end_date: new Date(
+          Date.parse(`${start}T00:00:00Z`) + (days - 1) * 86_400_000,
+        )
+          .toISOString().slice(0, 10),
+        vibes: [],
+        cover_image_path: null,
+      },
+      notes,
+      photos,
+      completedBonusTasks: [],
+      starsEarned: 0,
+      latestAchievement: null,
+      quests,
+      utc_offset_minutes: 0,
+    },
+  };
+}

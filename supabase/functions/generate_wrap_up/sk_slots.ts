@@ -71,6 +71,9 @@ export interface SkSlot {
   // the page's sole line (over 44 characters, or readable only from the
   // earlier start); a page that takes one shows no second line.
   sole?: ReadonlySet<string>;
+  // What the page's prints already write (#562: their captions, a
+  // carried print's place): a title or line never says it again.
+  shown?: readonly string[];
   max_picks: 1;
   candidates: SlotCandidate[];
 }
@@ -85,13 +88,15 @@ export interface SkSlotResult {
   reason: string;
 }
 
-// A day page's own days: those of the photos it shows fresh (a carried
-// photo belongs to the scene before), as Journal day keys and numbers.
+// A scene's own days: its chapter's (#562), as Journal day keys and
+// numbers; a scene of the whole film, those of the photos it shows fresh.
 export function skPageDays(
   cut: SkCut,
   scene: number,
 ): { keys: string[]; numbers: number[] } {
   const s = cut.scenes[scene];
+  const chapter = s.chapter === null ? undefined : cut.chapters[s.chapter];
+  if (chapter) return { keys: [...chapter.keys], numbers: [...chapter.days] };
   const fresh = s.photo_ids.filter((id) => id !== s.carry_in);
   const ids = fresh.length > 0 ? fresh : s.photo_ids;
   const photos = ids.map((id) => cut.base.byId.get(id)).filter((p) => p);
@@ -157,6 +162,31 @@ export function buildSkSlots(
     if (s.type === "day" || s.type === "route") {
       const days = new Set(skPageDays(cut, i).keys);
       const own = notes.filter((n) => days.has(dayOf(n)));
+      // The prints' own words on this page (the app: a carried print its
+      // place, the others their captions).
+      const shown = s.photo_ids.flatMap((id) => {
+        const p = byId.get(id);
+        const w = id === s.carry_in ? p?.place_text : p?.caption;
+        return w?.trim() ? [w.trim()] : [];
+      });
+      // A chapter of several days is named after its fullest day first
+      // (#562).
+      const perDay = new Map<string, number>();
+      for (const p of cut.base.photos) {
+        if (days.has(p.dayKey)) {
+          perDay.set(p.dayKey, (perDay.get(p.dayKey) ?? 0) + 1);
+        }
+      }
+      const fullest = [...perDay].sort((a, b) => b[1] - a[1])[0]?.[0];
+      const fromFullest = (c: SlotCandidate) => {
+        if (days.size < 2 || !fullest) return false;
+        if (c.note_id) {
+          const n = notes.find((x) => x.id === c.note_id);
+          return !!n && dayOf(n) === fullest;
+        }
+        return !!c.photo_id &&
+          cut.base.byId.get(c.photo_id)?.dayKey === fullest;
+      };
       // An opener names its day: words from a note title it when the
       // day's photos in the film show what they name (#469, at chapter
       // level), not only the 1–3 prints on the page.
@@ -169,9 +199,10 @@ export function buildSkSlots(
         unmatched: true,
       }).candidates.map((c) => ({
         ...c,
+        // A note's phrase before a caption (#562), the fullest day's first.
         score:
           (c.note_id ? c.score + 40 : c.photo_id ? c.score + 10 : c.score) -
-          titleFragment(c.text),
+          titleFragment(c.text) + (fromFullest(c) ? 25 : 0),
       })).sort((a, b) => b.score - a.score);
       const end = seconds + TAIL_SECONDS;
       slots.push({
@@ -181,14 +212,21 @@ export function buildSkSlots(
         photo_id: null,
         max_picks: 1,
         candidates: readable(titles, end - SK_OPENER_AT[0]),
+        shown,
       });
-      const lines = noteLineCandidates(tripData, own, SK_DAY_LINE_CHARS, 2);
+      const lines = noteLineCandidates(
+        tripData,
+        own,
+        SK_DAY_LINE_CHARS,
+        2,
+        true,
+      );
       // The first line may also be the page's only one (#559): up to 56
       // characters, read from its earlier start. Those rank after every
       // line that leaves room for a second.
       const short = readable(lines, end - SK_OPENER_AT[1]);
       const solo = readable(
-        noteLineCandidates(tripData, own, SK_SOLE_LINE_CHARS, 2),
+        noteLineCandidates(tripData, own, SK_SOLE_LINE_CHARS, 2, true),
         end - SK_SOLE_LINE_AT,
       ).filter((c) => !short.some((s) => s.id === c.id));
       if (short.length + solo.length > 0) {
@@ -200,6 +238,7 @@ export function buildSkSlots(
           max_picks: 1,
           candidates: [...short, ...solo],
           sole: new Set(solo.map((c) => c.id)),
+          shown,
         });
       }
       const second = readable(lines, end - SK_OPENER_AT[2]);
@@ -211,6 +250,7 @@ export function buildSkSlots(
           photo_id: null,
           max_picks: 1,
           candidates: second,
+          shown,
         });
       }
       return;
@@ -232,6 +272,7 @@ export function buildSkSlots(
           about,
           SK_CAPTION_CHARS,
           2,
+          true,
         ).map((c) => ({ ...c, photo_id: id, score: c.score + 100 }));
         const caption = p.caption?.trim();
         const place = p.place_text?.trim();
@@ -313,8 +354,20 @@ export function resolveSkSlots(
   );
   const within = (a: string, b: string) =>
     norm(a).includes(norm(b)) || norm(b).includes(norm(a));
+  // The same words: equal, or one holds the other's phrase of 2+ words
+  // ("Bazaar place" in "Went to the bazaar place"; "Nizwa" alone may sit
+  // in a line).
+  const samePhrase = (a: string, b: string) => {
+    const [x, y] = [norm(a), norm(b)];
+    if (!x || !y) return false;
+    if (x === y) return true;
+    const [short, long] = x.length <= y.length ? [x, y] : [y, x];
+    return short.split(" ").length >= 2 && long.includes(short);
+  };
   // Pages whose first line can only be their sole one (#559).
   const soleOn = new Set<number>();
+  // The words each scene already writes.
+  const pageWords = new Map<number, string[]>();
   for (const slot of ordered) {
     const isTitle = slot.kind === "title";
     if (slot.slot.endsWith(".line2") && soleOn.has(slot.scene)) {
@@ -329,12 +382,18 @@ export function resolveSkSlots(
       });
       continue;
     }
+    // A page never writes the same words twice (#562): a title is no
+    // line's piece, nor a print's caption on its page.
+    const onPage = (text: string) =>
+      [...(slot.shown ?? []), ...(pageWords.get(slot.scene) ?? [])].some((
+        w,
+      ) => samePhrase(w, text));
     const free = (text: string) =>
-      isTitle
+      !onPage(text) && (isTitle
         ? !titles.some((t) => sameLine(t, text)) &&
           !lines.some((l) => sameLine(l, text) || repeatsTitle(l, text))
         : !lines.some((l) => within(l, text)) &&
-          !titles.some((t) => sameLine(t, text));
+          !titles.some((t) => samePhrase(t, text)));
     const pick = picks?.[slot.slot];
     const { chosen, problems, source } = choose(slot, pick, {
       freeText: null,
@@ -348,6 +407,7 @@ export function resolveSkSlots(
     for (const c of chosen) {
       if (slot.sole?.has(c.id)) soleOn.add(slot.scene);
       (isTitle ? titles : lines).push(c.text);
+      pageWords.set(slot.scene, [...(pageWords.get(slot.scene) ?? []), c.text]);
       if (slot.kind === "note" && c.note_id) notesOnPages.add(c.note_id);
     }
     const reason = source === "director"

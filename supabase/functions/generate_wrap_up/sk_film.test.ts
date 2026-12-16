@@ -70,14 +70,17 @@ const seq = (n: number, o = {}) =>
   )
     .content!.scenes.map((s) => s.type).join(" ");
 
-Deno.test("reference plans: 12 and 18 photos play the design's order", () => {
+// #562: the design's reference plans had one day page; a memory over 3
+// days now plays a chapter per day, each opened by its day page, the
+// feature scenes dealt to the chapters that hold them.
+Deno.test("reference plans: 12 and 18 photos over 3 days play a chapter a day (#562)", () => {
   assertEquals(
     seq(12),
-    "opening quest day hero water rack pair note finale ending",
+    "opening quest day water note day pair day hero finale ending",
   );
   assertEquals(
     seq(18),
-    "opening quest day montage note pair rack hero night finale ending",
+    "opening quest day rack hero note day montage day pair night finale ending",
   );
 });
 
@@ -108,8 +111,7 @@ Deno.test("each photo is carried across at most one cut; carried photo opens the
 
 Deno.test("60 photos: near-duplicates and weak shots go first, every day keeps a photo (#555)", () => {
   const m = memory(60, { note: "We swam all afternoon and it was perfect." });
-  // All strong (5) except a run of weak ones in the middle, and day 3's
-  // photos all weak but one.
+  // All strong (5) except a run of weak ones in the middle.
   const scores: Record<string, number> = {};
   const weak = new Set<string>();
   for (const p of m.photos) scores[p.id] = 5;
@@ -118,18 +120,33 @@ Deno.test("60 photos: near-duplicates and weak shots go first, every day keeps a
     weak.add(`p${String(i).padStart(2, "0")}`);
   }
   const film = sunkissedFilm(m, { heroScores: scores });
-  const shown = new Set(film.content!.scenes.flatMap((s) => s.photo_ids));
-  const unshown = m.photos.map((p) => p.id).filter((id) => !shown.has(id));
-  assert(unshown.length > 0, "something must be left out at 60 photos");
-  // Weak shots go first (#557: 0.7 s beats hold fewer photos than there
-  // are weak ones here, so every weak one goes, then the fewest strong).
-  if (unshown.length <= weak.size) {
-    for (const id of unshown) {
-      assert(weak.has(id), `${id} left out but not weak`);
-    }
-  } else {
-    for (const id of weak) assert(!shown.has(id), `weak ${id} shown`);
-  }
+  const c = film.content!;
+  const inScenes = new Set(
+    c.scenes.filter((s) => s.type !== "finale").flatMap((s) => s.photo_ids),
+  );
+  const shown = new Set(c.scenes.flatMap((s) => s.photo_ids));
+  assert(inScenes.size < m.photos.length, "something must be left out");
+  // Each chapter leaves out its own photos (#562): its weak shots before
+  // any strong one, unless a water or evening scene needs it.
+  const dayOf = new Map(m.photos.map((p) => [p.id, p.day_date]));
+  const keys = [...new Set(m.photos.map((p) => p.day_date!))].sort();
+  const reserved = new Set(
+    m.photos.filter((_p, i) => i < 4 || i >= 56).map((p) => p.id),
+  );
+  c.chapters.forEach((ch, k) => {
+    const days = new Set(ch.days.map((d) => keys[d - 1]));
+    const mine = m.photos.filter((p) => days.has(dayOf.get(p.id)!));
+    const strongOut = mine.filter((p) =>
+      !weak.has(p.id) && !inScenes.has(p.id) && !reserved.has(p.id)
+    );
+    const weakIn = mine.filter((p) => weak.has(p.id) && inScenes.has(p.id));
+    assert(
+      strongOut.length === 0 || weakIn.length <= 1,
+      `chapter ${k + 1}: ${strongOut.map((p) => p.id)} out, ${
+        weakIn.map((p) => p.id)
+      } in`,
+    );
+  });
   for (const day of new Set(m.photos.map((p) => p.day_date))) {
     assert(
       m.photos.some((p) => p.day_date === day && shown.has(p.id)),
@@ -374,8 +391,10 @@ Deno.test("Sunkissed picks: re-applied by id; another slot's id falls back (#557
 });
 
 // #559: a page's only line may run to 56 characters, read from its earlier
-// start; a page that takes one shows no second line. Oman's second Day 3
-// page (4.2 s) gets a line this way.
+// start; a page that takes one shows no second line. Since #562 Oman's
+// five chapters fill 75 s with every scene at its shortest: Days 7–8's
+// page (4.2 s) has no line that reads in time ("Today we decided to visit
+// omani national Museum" takes 4.7 s), so it shows its title alone.
 Deno.test("an opener's only line: up to 56 characters, no second line (#559)", () => {
   const film = sunkissedFilm(arabicFilmMemory(), {
     heroScores: arabicHeroScores(),
@@ -384,8 +403,9 @@ Deno.test("an opener's only line: up to 56 characters, no second line (#559)", (
   const pages = film.content!.scenes.filter((s) =>
     s.type === "day" || s.type === "route"
   );
+  assert(pages.every((s) => s.title), "every opener has a title");
+  assert(pages.filter((s) => s.lines.length >= 1).length >= 4);
   for (const s of pages) {
-    assert(s.lines.length >= 1, `days ${s.days}: no line`);
     for (const l of s.lines) {
       assert([...l.text].length <= (s.lines.length === 1 ? 56 : 44), l.text);
     }
