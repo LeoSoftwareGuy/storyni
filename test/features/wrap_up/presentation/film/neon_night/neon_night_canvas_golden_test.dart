@@ -313,29 +313,47 @@ void main() {
 
   // Finale (§5.8) and Ending (§5.9) at the MP4's instants: the drop, the
   // heart building and outlined, the glow-up and confetti, the headline,
-  // the heart fading, the end card, the fade to black.
+  // the heart fading, the end card, the fade to black. Each instant is
+  // the MP4's time after its drop at 51.429 s, from the film's own drop
+  // (#564: #561 moved the Note scene, so the drop moved too).
+  List<(String, double)> fromDrop(
+    NeonNightStory story,
+    List<(String, double)> mp4,
+  ) {
+    final drop = NeonNightCanvas.timelineFor(story).finaleCue;
+    return [for (final (name, t) in mp4) (name, drop + t - 51.429)];
+  }
+
   testWidgets('finale and ending', skip: _skip, (tester) async {
     await _pumpFilm(tester);
-    await _expectAt(tester, const [
-      ('51_5', 51.5),
-      ('52_5', 52.5),
-      ('54_3', 54.286),
-      ('55_5', 55.5),
-      ('56_2', 56.19),
-      ('58_0', 58.0),
-      ('59_5', 59.5),
-      ('60_5', 60.5),
-      ('62_4', 62.381),
-      ('64_0', 64.0),
-    ], 'finale');
+    await _expectAt(
+      tester,
+      fromDrop(NeonNightFixtures.reference, const [
+        ('51_5', 51.5),
+        ('52_5', 52.5),
+        ('54_3', 54.286),
+        ('55_5', 55.5),
+        ('56_2', 56.19),
+        ('58_0', 58.0),
+        ('59_5', 59.5),
+        ('60_5', 60.5),
+        ('62_4', 62.381),
+        ('64_0', 64.0),
+      ]),
+      'finale',
+    );
   });
 
   testWidgets('finale, reduced flashing', skip: _skip, (tester) async {
     await _pumpFilm(tester, reduced: true);
-    await _expectAt(tester, const [
-      ('51_5', 51.5),
-      ('55_5', 55.5),
-    ], 'finale_reduced');
+    await _expectAt(
+      tester,
+      fromDrop(NeonNightFixtures.reference, const [
+        ('51_5', 51.5),
+        ('55_5', 55.5),
+      ]),
+      'finale_reduced',
+    );
   });
 
   testWidgets('finale and ending in Russian', skip: _skip, (tester) async {
@@ -344,13 +362,17 @@ void main() {
       story: NeonNightFixtures.referenceRu,
       locale: const Locale('ru'),
     );
-    await _expectAt(tester, const [
-      ('56_2', 56.19),
-      ('62_4', 62.381),
-    ], 'finale_ru');
+    await _expectAt(
+      tester,
+      fromDrop(NeonNightFixtures.referenceRu, const [
+        ('56_2', 56.19),
+        ('62_4', 62.381),
+      ]),
+      'finale_ru',
+    );
   });
 
-  // 11 photos repeating over ~220 cells; counted totals; the note's line
+  // 11 photos repeating over the heart's cells; counted totals; the note's line
   // as headline.
   testWidgets('a small night: finale and ending', skip: _skip, (tester) async {
     final story = NeonNightFixtures.few;
