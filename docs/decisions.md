@@ -5,6 +5,7 @@ If an issue, spec or design disagrees with a line here, **this file wins**: ask 
 
 ## 2026-12
 
+- 2026-12-16 · films · Sunkissed's music is "Afrobeat" by kiravale (Pixabay, id 593655, Pixabay Content License; `assets/audio/sunkissed_afrobeat.m4a`), replacing #551's placeholder (Leo, #571). It plays at its natural 106 bpm; the film keeps its 86 bpm clock (#557), so cuts aren't tied to the music's beats. Not stretched: matching it would mean ~19 % slower music or a faster film.
 - 2026-12-16 · films · Noon's day sky is its own (Leo, PR #570): clear blue overhead (#4FA8E2) through the spec's pale noon blue to Sunkissed cream (#FBF1DE) and gold at the horizon; never grey (#569).
 - 2026-12-16 · films · `DIRECTOR_VERSION` 18 (Leo, PR #570): drafts ask the director again once with #569's filtered note-line candidates.
 - 2026-12-16 · films · A Sunkissed opener or scene line never sends the trip to a destination its chapter's photos don't show in common words ("Today we decided to go visit body shop." under a canyon: the export's dictation of "Wadi Shab"); a name ("visit Wadi Shab") is never checked against the photos' descriptions and stays. Lines whose words the chapter's photos show rank first (+12) (#569).

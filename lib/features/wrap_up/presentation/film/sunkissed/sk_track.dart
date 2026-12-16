@@ -1,25 +1,21 @@
 import '../film_music.dart';
-import 'sk_tokens.dart';
 
-/// Sunkissed's track (#551): a PLACEHOLDER — a plucked-string bed with a
-/// soft pulse on every beat, made for the film
-/// (`docs/design/sunkissed/tools/music.py`, credits in
-/// `assets/audio/CREDITS.md`) until a licensed warm-weather track replaces
-/// it before release.
+/// Sunkissed's track (#571): "Afrobeat" by kiravale, from Pixabay
+/// (credits in `assets/audio/CREDITS.md`), replacing #551's placeholder.
 ///
-/// It runs at 86 bpm in 4/4 (#557, was 100) — the film's own clock
-/// (~0.7 s a beat, [SkFrame.beat]), so the server's cut plays as sent.
-/// Beat 0 is the first downbeat. It runs 28 bars (78.1 s), longer than the
-/// longest film (75 s); the film fades it out with its own ending.
+/// It runs at 106 bpm and plays at its natural speed: the film keeps its
+/// own 86 bpm clock (#557, `SkFrame.beat`), so its cuts aren't tied to the
+/// music's beats (Leo, #571). The whole track (75.8 s) plays, longer than
+/// the longest film (75 s); the film fades it out with its own ending.
 abstract final class SkTrack {
-  /// The track's tempo.
-  static const double bpm = 86;
+  /// The track's own tempo; the film doesn't follow it.
+  static const double bpm = 106;
 
-  static const String asset = 'assets/audio/sunkissed_plucked_bed.m4a';
+  static const String asset = 'assets/audio/sunkissed_afrobeat.m4a';
 
-  /// How long the bundled cut plays, s.
-  static const double length = 78.14;
+  /// How long the bundled track plays, s.
+  static const double length = 75.79;
 
-  /// The player for the track, on the film clock.
+  /// The player for the track, at its natural speed.
   static FilmMusicPlayer player() => JustAudioFilmMusicPlayer(asset);
 }
