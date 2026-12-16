@@ -38,6 +38,7 @@ import {
   isGeneric,
   isMeasurement,
   isSensitive,
+  isWeakLine,
   sentencesOf,
 } from "./excerpts.ts";
 import {
@@ -239,7 +240,10 @@ export function buildFsNoteSlot(
     if (
       [...text].length > fsNoteRoom(text) || text.split(/\s+/u).length < 2 ||
       isSensitive(text) || isDrugReference(text) || isNameOnly(text) ||
-      !isCleanClause(text, true)
+      !isCleanClause(text, true) ||
+      // No stutter, empty praise or scrap (#569): never "It's it's
+      // really nice.", nor a whole note that holds one.
+      isWeakLine(text)
     ) return;
     const score = excerptScore(text, null);
     const c: SlotCandidate = {

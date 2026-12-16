@@ -214,19 +214,33 @@ export function buildSkSlots(
         candidates: readable(titles, end - SK_OPENER_AT[0]),
         shown,
       });
-      const lines = noteLineCandidates(
+      // A line of the day its prints show comes first (#569: a chapter of
+      // Days 5–6 with Day 6 prints writes a Day 6 line).
+      const printDays = new Set(
+        s.photo_ids.map((id) => cut.base.byId.get(id)?.dayKey),
+      );
+      const sameDay = (list: SlotCandidate[]) =>
+        list.map((c) => {
+          const n = c.note_id ? notes.find((x) => x.id === c.note_id) : null;
+          return n && printDays.has(dayOf(n))
+            ? { ...c, score: c.score + SAME_DAY_BONUS }
+            : c;
+        }).sort((a, b) => b.score - a.score);
+      const lines = sameDay(noteLineCandidates(
         tripData,
         own,
         SK_DAY_LINE_CHARS,
         2,
         true,
-      );
+      ));
       // The first line may also be the page's only one (#559): up to 56
       // characters, read from its earlier start. Those rank after every
       // line that leaves room for a second.
       const short = readable(lines, end - SK_OPENER_AT[1]);
       const solo = readable(
-        noteLineCandidates(tripData, own, SK_SOLE_LINE_CHARS, 2, true),
+        sameDay(
+          noteLineCandidates(tripData, own, SK_SOLE_LINE_CHARS, 2, true),
+        ),
         end - SK_SOLE_LINE_AT,
       ).filter((c) => !short.some((s) => s.id === c.id));
       if (short.length + solo.length > 0) {
@@ -332,6 +346,10 @@ function titleFragment(text: string): number {
     (words.some((w) => BASE_VERB.test(w)) ? 8 : 0) +
     (new Set(words).size < words.length ? 8 : 0);
 }
+
+// What a line of the day an opener's prints show gains over another day's
+// of its chapter (#569).
+const SAME_DAY_BONUS = 30;
 
 // The note pages first (the strongest words), then the openers' titles
 // and lines, the captions last.

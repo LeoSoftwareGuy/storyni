@@ -451,3 +451,26 @@ Deno.test("every picked word says who picked it (#559)", () => {
   );
   assertEquals(other?.title?.by, "code");
 });
+
+Deno.test("Oman: a note page carries a photo of its own note's day (#569)", () => {
+  const memory = arabicFilmMemory();
+  const film = sunkissedFilm(memory, {
+    heroScores: arabicHeroScores(),
+    summaries: arabicSummaries(),
+  });
+  const c = film.content!;
+  const photoDay = new Map(memory.photos.map((p) => [p.id, p.day_date]));
+  const noteDay = new Map(memory.notes.map((n) => [n.id, n.day_date]));
+  const pages = c.scenes.filter((s) => s.type === "note" && s.note);
+  assert(pages.length > 0);
+  for (const s of pages) {
+    const carried = s.photo_ids[0];
+    assertEquals(
+      photoDay.get(carried),
+      noteDay.get(s.note!.note_id),
+      `${s.note!.text} over ${carried}`,
+    );
+  }
+  // Never the stutter of the Day 6 note, anywhere.
+  assert(!JSON.stringify(c).includes("It's it's really nice."));
+});

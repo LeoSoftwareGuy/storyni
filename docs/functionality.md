@@ -1012,6 +1012,29 @@ set. Mockup copy showing other numbers is adjusted at implementation.
   chapter, nothing from another chapter, no text twice in a scene, 75 s,
   coverage, variety, reveals. Known failures of the other films are listed
   with their follow-up (`tools/film_contract_report.ts` prints them).
+- **Sunkissed's day sky, props and better note lines (#569, after the
+  Arabic retreat phone test):** **the day page's sky is drawn**, not plate
+  03: a smooth vertical gradient per grade (plate 03's colours times the
+  grade's SUNKISSED.md gradient and darken), thin cloud wisps drifting as
+  before, the sun's disc and a soft glow, all vector, so they stay sharp at
+  any zoom; no round blobs. The noon sun sits top right (0.86, 0.06), clear
+  of the day label, title and lines; the grain over the sky is 0.05 (0.10
+  elsewhere). **Props move with their plate:** the sunglasses, lemon, iced
+  coffee, camera and candle have depth 1.0, so they stay on their baked
+  shadows and rings; their own motion (glints, the drop, the flicker)
+  stays. **Note lines, every film:** no line is a stutter ("It's it's
+  really nice."), empty praise ("It's really nice.", "you look nice",
+  "Было хорошо.") or under 4 words without a name ("Habibi in da house",
+  "Muscat at night" stay); a long sentence also offers its start cut at a
+  clause (comma, "and", "where", "because"…, ≤ 56 characters: "My friends
+  invited me to their house") and a later clause that opens on its subject
+  ("I've never seen anything like that."), the user's exact words; a line
+  about a person, a place, an activity or a meal ranks higher (still under
+  feelings and the film's vibe). A Sunkissed note page carries in a photo
+  of its note's day (the scene before shows one when its chapter has one),
+  and an opener's lines prefer the day its prints show. Oman: the Days 5–6
+  opener writes "My friends invited me to their house"; the warm-water
+  note page shows a Day 5 photo (was Day 6's house).
 - **Golden Vows: code cuts, the director picks (#458, as Neon's #454):**
   code makes the album — one chapter per day (a long day in parts at its
   2 h breaks), at most 4, never dropped (a day too small for 3 prints
