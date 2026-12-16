@@ -49,16 +49,37 @@ enum SkPlate {
   p13;
 
   String get asset => 'assets/film/sunkissed/plates/$name.webp';
+
+  /// The plates a film loads: plate 03 is no longer drawn, the day page's
+  /// sky is (#569, `SkSky`).
+  static const loaded = [
+    p01,
+    p02,
+    p04,
+    p05,
+    p06,
+    p07,
+    p08,
+    p09,
+    p10,
+    p11,
+    p12,
+    p13,
+  ];
 }
 
 /// A foreground prop (Rule 4): its plate rect (fractions of the frame)
 /// and its parallax depth `f`.
 enum SkCutout {
-  glasses(SkPlate.p01, Rect.fromLTWH(0.0, 0.0667, 0.4319, 0.2566), 1.10),
-  lemon(SkPlate.p01, Rect.fromLTWH(0.7986, 0.6930, 0.2014, 0.1574), 1.08),
-  coffee(SkPlate.p06, Rect.fromLTWH(0.3208, 0.0, 0.3583, 0.1946), 1.12),
-  camera(SkPlate.p08, Rect.fromLTWH(0.1375, 0.6891, 0.7292, 0.2574), 1.06),
-  candle(SkPlate.p11, Rect.fromLTWH(0.3778, 0.8341, 0.2444, 0.1419), 1.10);
+  // Every prop sits on its plate's surface, its shadow and ring baked into
+  // the plate: f = 1.0, so it moves exactly with the plate (#569; the
+  // design's 1.06–1.12 slid them off their shadows). Their motion is their
+  // own: ice glints, the condensation drop, the candle's flicker.
+  glasses(SkPlate.p01, Rect.fromLTWH(0.0, 0.0667, 0.4319, 0.2566), 1.0),
+  lemon(SkPlate.p01, Rect.fromLTWH(0.7986, 0.6930, 0.2014, 0.1574), 1.0),
+  coffee(SkPlate.p06, Rect.fromLTWH(0.3208, 0.0, 0.3583, 0.1946), 1.0),
+  camera(SkPlate.p08, Rect.fromLTWH(0.1375, 0.6891, 0.7292, 0.2574), 1.0),
+  candle(SkPlate.p11, Rect.fromLTWH(0.3778, 0.8341, 0.2444, 0.1419), 1.0);
 
   const SkCutout(this.plate, this.rect, this.depth);
 
