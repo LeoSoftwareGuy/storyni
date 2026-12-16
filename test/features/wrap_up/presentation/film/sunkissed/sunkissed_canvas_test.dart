@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
@@ -87,11 +88,15 @@ void main() {
     });
   });
 
-  test('the track runs on the film clock: 100 bpm is 0.6 s a beat', () {
-    expect(60 / SkTrack.bpm, SkFrame.beat);
+  test('the track plays at its own speed; the film keeps 86 bpm (#571)', () {
+    // The film's clock stays #557's 86 bpm; the 106 bpm track isn't
+    // stretched to it.
+    expect(SkFrame.beat, closeTo(60 / 86, 1e-9));
+    expect(SkTrack.bpm, 106);
     // Longer than the longest film (75 s), which the film fades out.
     expect(SkTrack.length, greaterThan(75));
-    expect(SkTrack.asset, 'assets/audio/sunkissed_plucked_bed.m4a');
+    expect(SkTrack.asset, 'assets/audio/sunkissed_afrobeat.m4a');
+    expect(File(SkTrack.asset).existsSync(), isTrue);
   });
 }
 

@@ -886,9 +886,10 @@ set. Mockup copy showing other numbers is adjusted at implementation.
   server's cut as sent on one 540 x 960 clock at 100 bpm; every frame a
   pure function of film time; no frame before the plates, cut-outs, sprites
   and photos are decoded (at most a few seconds); it plays before Sky
-  Story, which takes over if it fails. Music: a placeholder plucked bed
-  with a pulse on every beat (a licensed track replaces it before
-  release), speaker button in the controls. **Particle tier:** full or
+  Story, which takes over if it fails. Music: "Afrobeat" by kiravale
+  (Pixabay, #571; was a placeholder plucked bed), 106 bpm at its natural
+  speed while the film keeps its 86 bpm clock, so cuts aren't on the
+  music's beats; speaker button in the controls. **Particle tier:** full or
   light, picked once when the film starts from the device (an MP4 export
   is always full). **Reduce Motion** (the phone's): cameras held, ambient
   layers and grain still, the balloon parked, every cut a half-beat

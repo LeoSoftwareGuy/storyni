@@ -47,12 +47,13 @@
   out, encoded to AAC 128 kbps, 44.1 kHz. Since #557 a film plays at
   86–92 bpm and the track at film bpm / 92 with its pitch kept (down to
   ~7 % slower, 83.7 s at 86 bpm); its replacement must tolerate that.
-- `sunkissed_plucked_bed.m4a` — the Sunkissed film's music (#551), a
-  PLACEHOLDER until a licensed warm-weather track replaces it before
-  release (a launch blocker). Made for this project, no third-party
-  material: a synthesized plucked-string loop, pad, shaker, soft low pulse
-  on every beat and a bell on each downbeat
-  (`docs/design/sunkissed/tools/music.py`, run as `python music.py out.wav
-  86 28`). 86 bpm (~0.7 s a beat, #557; was 100), 4/4, 28 bars (78.1 s,
-  longer than the 75 s longest film), beat 0 the first downbeat, 3 s fade
-  out, encoded to AAC 128 kbps, 44.1 kHz (macOS `afconvert`).
+- `sunkissed_afrobeat.m4a` — the Sunkissed film's music (#571,
+  replacing #551's synthesized placeholder). "Afrobeat" by kiravale, from
+  Pixabay (track id 593655; downloaded 2026-12-16 as
+  `kiravale-afrobeat-593655.mp3`, 75.8 s). Pixabay Content License
+  (https://pixabay.com/service/license-summary/): free use, no attribution
+  required, modifying allowed; used here inside the generated film rather
+  than distributed on its own. 106 bpm, played at its natural speed: the
+  film keeps its own 86 bpm clock (#557), so cuts aren't tied to the
+  music's beats. The whole track (75.8 s, longer than the 75 s longest
+  film; it ends on its own fade), re-encoded to AAC 128 kbps, 48 kHz.
