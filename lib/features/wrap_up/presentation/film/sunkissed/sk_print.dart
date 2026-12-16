@@ -3,6 +3,7 @@ import 'dart:ui' as ui;
 
 import 'sk_draw.dart';
 import 'sk_math.dart';
+import 'sk_photo_mask.dart';
 import 'sk_text.dart';
 import 'sk_tokens.dart';
 
@@ -178,7 +179,8 @@ abstract final class SkPrint {
   static const _paperFallback = ui.Color(0xFFE9C79A);
 
   /// Draws [photo] centred at ([x], [y]), [w] wide, tilted [rot] rad.
-  /// Returns the print's dimensions.
+  /// Returns the print's dimensions. [windowOut] gets the photo window as a
+  /// polygon, in the caller's coordinates.
   static SkPrintDims draw(
     ui.Canvas canvas,
     SkPrintPhoto photo,
@@ -187,6 +189,7 @@ abstract final class SkPrint {
     double w,
     double rot, {
     SkPrintStyle style = const SkPrintStyle(),
+    ui.Path? windowOut,
   }) {
     final d = SkPrintDims.of(photo.orientation, w, style.kind);
     final left = -d.w / 2;
@@ -194,6 +197,23 @@ abstract final class SkPrint {
     final body = ui.Rect.fromLTWH(left, top, d.w, d.h);
     final window = ui.Rect.fromLTWH(left + d.wx, top + d.wy, d.ww, d.wh);
     final lift = style.lift;
+    if (windowOut != null) {
+      // The photo window as the caller's canvas sees it.
+      final k = style.scale;
+      final sx = k * style.squash;
+      final cr = math.cos(rot);
+      final sr = math.sin(rot);
+      ui.Offset at(double px, double py) => ui.Offset(
+        x + cr * px * sx - sr * py * k,
+        y + sr * px * sx + cr * py * k,
+      );
+      windowOut.addPolygon([
+        at(window.left, window.top),
+        at(window.right, window.top),
+        at(window.right, window.bottom),
+        at(window.left, window.bottom),
+      ], true);
+    }
 
     canvas.save();
     canvas.translate(x, y);
@@ -357,6 +377,7 @@ abstract final class SkPrint {
       canvas.drawRect(window, ui.Paint()..color = _paperFallback);
       return;
     }
+    SkPhotoMask.current?.add(canvas.getTransform(), window);
     canvas.drawImageRect(
       img,
       coverCrop(
@@ -366,7 +387,8 @@ abstract final class SkPrint {
         window.height,
       ),
       window,
-      ui.Paint()..filterQuality = ui.FilterQuality.medium,
+      // High: a photo is almost always drawn smaller than it is decoded.
+      ui.Paint()..filterQuality = ui.FilterQuality.high,
     );
   }
 }

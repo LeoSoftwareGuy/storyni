@@ -2,6 +2,7 @@ import 'dart:ui' as ui;
 
 import 'sk_images.dart';
 import 'sk_math.dart';
+import 'sk_photo_mask.dart';
 import 'sk_tokens.dart';
 
 /// The film-wide layers drawn over every frame (#551, spec §1 and §4): a
@@ -47,17 +48,58 @@ abstract final class SkLayers {
   }
 
   /// Four seeded 192 px tiles at α ≈ 0.10, overlay blend, re-chosen 24
-  /// times a second. [shift] lets an MP4 offset it.
+  /// times a second. [shift] lets an MP4 offset it. Over the photo windows
+  /// of [mask] it is [photoGrain] / 0.10 of that, so a photo stays clean
+  /// and the frames, plates and paper keep the film look.
   static void grain(
     ui.Canvas canvas,
     SkImageSource images,
     double t, [
     int shift = 0,
+    SkPhotoMask? mask,
   ]) {
     final g = grainAt(t, shift);
     final tile = images.sprite(SkSprite.grains[g.tile]);
     if (tile == null) return;
-    final paint = ui.Paint()..blendMode = ui.BlendMode.overlay;
+    if (mask == null || mask.isEmpty) {
+      _tiles(canvas, tile, g, ui.Paint()..blendMode = ui.BlendMode.overlay);
+      return;
+    }
+    final over = ui.Path.combine(
+      ui.PathOperation.difference,
+      ui.Path()..addRect(SkFrame.rect),
+      mask.path,
+    );
+    canvas
+      ..save()
+      ..clipPath(over);
+    _tiles(canvas, tile, g, ui.Paint()..blendMode = ui.BlendMode.overlay);
+    canvas
+      ..restore()
+      ..save()
+      ..clipPath(mask.path);
+    _tiles(
+      canvas,
+      tile,
+      g,
+      ui.Paint()
+        ..blendMode = ui.BlendMode.overlay
+        ..color = const ui.Color.fromRGBO(0, 0, 0, photoGrain / frameGrain),
+    );
+    canvas.restore();
+  }
+
+  /// The grain's alpha over frames and plates (baked into the tiles) and
+  /// the most it may be over a photo.
+  static const frameGrain = 0.10;
+  static const photoGrain = 0.04;
+
+  static void _tiles(
+    ui.Canvas canvas,
+    ui.Image tile,
+    ({int tile, double ox, double oy}) g,
+    ui.Paint paint,
+  ) {
     final src = ui.Rect.fromLTWH(
       0,
       0,

@@ -22,6 +22,16 @@ class SkMontageScene extends SkSceneDef {
   static const _wheel = (0.393, 0.903);
   static const _flash = (0.375, 0.845);
 
+  /// The flash bloom's last moment, in seconds after the shot.
+  static const _bloomEnd = 0.3;
+
+  /// The bloom's strength [d] seconds after a shot: a sharp decay that
+  /// reaches exactly 0 at 0.3 s.
+  static double bloom(double d) => d >= _bloomEnd
+      ? 0
+      : math.exp(-math.max(0, d) * 11) *
+            (1 - skSeg(d, _bloomEnd * 0.6, _bloomEnd));
+
   /// The first shot's flash, seconds into the scene (#557: 0.3 s — at
   /// 0.06 D the montage opened on ~1 s of camera alone).
   static const double firstShot = 0.3;
@@ -136,8 +146,9 @@ class SkMontageScene extends SkSceneDef {
     // The flash bloom of every shot.
     for (final x in ts) {
       final d = u - x;
-      if (d < -0.02 || d > 0.4) continue;
-      final f = math.exp(-math.max(0, d) * 11);
+      // Gone by 0.3 s, so a print is clean as it settles.
+      if (d < -0.02 || d >= _bloomEnd) continue;
+      final f = bloom(d);
       final fp = cam.toScreen(_w * _flash.$1, _h * _flash.$2);
       const r = _w * 1.1;
       ui.Color col(int r, int g, int b, double a) =>

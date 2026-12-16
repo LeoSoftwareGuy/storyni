@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/painting.dart';
@@ -17,22 +18,25 @@ abstract interface class SkImageSource {
 
 /// Everything a Sunkissed film draws, decoded before its first frame
 /// (#551): the plates, cut-outs and sprites (about 2.7 MB of files in
-/// all) and every photo once, at [photoSide] px on its long side. Nothing
-/// loads mid-film.
+/// all) and every photo once, at [photoSide] px on its long side (sized to
+/// the largest print on this screen, see [photoSideFor]). Nothing loads
+/// mid-film.
 class SkImages implements SkImageSource {
   factory SkImages(
     ImageProvider? Function(String id) photo, {
     required Iterable<String> photoIds,
     Iterable<SkPlate> plates = SkPlate.values,
+    int? photoSide,
   }) {
+    final side = photoSide ?? deviceSide();
     final images = SkImages._(
       SkyPhotoImages((id) {
         final full = photo(id);
         if (full == null) return null;
         return ResizeImage(
           full,
-          width: photoSide,
-          height: photoSide,
+          width: side,
+          height: side,
           policy: ResizeImagePolicy.fit,
         );
       }),
@@ -49,10 +53,34 @@ class SkImages implements SkImageSource {
 
   SkImages._(this._photos, this._assets);
 
-  /// A photo's long side, decoded. The biggest a photo is drawn is the
-  /// hero's window (about 0.30 of the frame at 1.22× zoom), well below it
-  /// on any phone.
-  static const photoSide = 720;
+  /// The longest side, in frame units (of 540 × 960), of the biggest photo
+  /// window any print reaches: a portrait montage print dropping in at ×1.15
+  /// under the 1.14 camera (≈ 392), the cover's ×1.35 drop under the opening's
+  /// 1.6 camera (≈ 375), a carried print at mid-flight (≈ 371).
+  static const maxPrintUnits = 400.0;
+
+  /// Photos are decoded at least this long a side (≈ the biggest print on
+  /// a 3× phone, 956 px, plus headroom) and at most [maxPhotoSide].
+  static const minPhotoSide = 1080;
+  static const maxPhotoSide = 1600;
+
+  /// The decode side for a film shown [fit] px per frame unit on a screen of
+  /// [dpr] device pixels per logical pixel: the biggest print in physical
+  /// pixels, so a photo is never upscaled; capped for memory.
+  static int photoSideFor({required double fit, required double dpr}) =>
+      (maxPrintUnits * fit * dpr).ceil().clamp(minPhotoSide, maxPhotoSide);
+
+  /// [photoSideFor] this device's screen (the film is fitted to it).
+  static int deviceSide() {
+    final view = ui.PlatformDispatcher.instance.implicitView;
+    if (view == null || view.devicePixelRatio <= 0) return minPhotoSide;
+    final logical = view.physicalSize / view.devicePixelRatio;
+    final fit = math.min(
+      logical.width / SkFrame.width,
+      logical.height / SkFrame.height,
+    );
+    return photoSideFor(fit: fit, dpr: view.devicePixelRatio);
+  }
 
   final SkyPhotoImages _photos;
   final SkyPhotoImages _assets;

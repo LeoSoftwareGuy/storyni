@@ -402,7 +402,7 @@ class _SunkissedFilmState extends State<_SunkissedFilm> {
   /// doesn't restart; it reads the latest URLs from the widget.
   ImageProvider? _photo(String id) {
     final url = widget.state.imageUrlForPhoto(id);
-    return url == null ? null : WrapUpFilmPhoto.providerFor(url);
+    return url == null ? null : WrapUpFilmPhoto.sourceFor(url);
   }
 
   @override
