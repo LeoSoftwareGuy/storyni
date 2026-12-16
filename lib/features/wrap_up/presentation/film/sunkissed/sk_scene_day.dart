@@ -7,6 +7,7 @@ import 'sk_draw.dart';
 import 'sk_math.dart';
 import 'sk_print.dart';
 import 'sk_scene.dart';
+import 'sk_sky.dart';
 import 'sk_story.dart';
 import 'sk_text.dart';
 import 'sk_tokens.dart';
@@ -116,8 +117,10 @@ enum SkGrade {
     mid: ui.Color(0xFFE8F3F9),
     bottom: ui.Color(0xFFFFF7E6),
     alpha: 0.6,
-    sunX: 0.52,
-    sunY: 0.15,
+    // The spec's (0.52, 0.15) sat behind the day label and title (#569):
+    // the sun is in the free sky at the top right.
+    sunX: 0.86,
+    sunY: 0.06,
     sunSlope: -0.01,
     sun: ui.Color(0xFFFFFFFF),
     glow: ui.Color.fromRGBO(255, 255, 240, 0.45),
@@ -252,91 +255,9 @@ class SkDayScene extends SkSceneDef {
     final g = gradeOf(c.spec);
     canvas.save();
     canvas.transform(cam.matrix());
-    SkDraw.plate(canvas, c.images.plate(SkPlate.p03));
-
-    // The grade: a multiply gradient over everything, a dim at dusk.
-    const big = ui.Rect.fromLTWH(-_w, -_h, _w * 3, _h * 3);
-    canvas.drawRect(
-      big,
-      ui.Paint()
-        ..blendMode = ui.BlendMode.multiply
-        ..shader = ui.Gradient.linear(
-          ui.Offset.zero,
-          const ui.Offset(0, _h),
-          [
-            g.top.withValues(alpha: g.alpha),
-            g.mid.withValues(alpha: g.alpha),
-            g.bottom.withValues(alpha: g.alpha),
-          ],
-          const [0, 0.6, 1],
-          ui.TileMode.clamp,
-        ),
-    );
-    if (g.dark > 0) {
-      canvas.drawRect(
-        big,
-        ui.Paint()..color = ui.Color.fromRGBO(30, 20, 50, g.dark),
-      );
-    }
-
-    // The sun travels along an arc segment, clipped at the horizon.
-    final p = skSat(u / d);
-    final sx = (g.sunX + (p - 0.5) * 0.12) * _w;
-    final sy =
-        (g.sunY - math.sin(p * math.pi) * 0.015 + (p - 0.5) * g.sunSlope) * _h;
-    const r = _w * 0.36;
-    canvas.drawRect(
-      ui.Rect.fromLTWH(sx - r, sy - r, r * 2, r * 2),
-      ui.Paint()
-        ..blendMode = ui.BlendMode.screen
-        ..shader = ui.Gradient.radial(
-          ui.Offset(sx, sy),
-          r,
-          [
-            g.glow.withValues(alpha: g.glow.a * 0.9),
-            const ui.Color.fromRGBO(255, 200, 150, 0),
-          ],
-        ),
-    );
-    canvas.save();
-    canvas.clipRect(const ui.Rect.fromLTRB(-_w, -_h, _w * 2, _h * 0.82));
-    canvas.drawCircle(
-      ui.Offset(sx, sy),
-      _w * 0.055,
-      ui.Paint()
-        ..color = g.sun
-        ..maskFilter = const ui.MaskFilter.blur(ui.BlurStyle.normal, 15),
-    );
-    canvas.drawCircle(ui.Offset(sx, sy), _w * 0.055, ui.Paint()..color = g.sun);
-    canvas.restore();
-
-    // Clouds drift.
-    final cloud = c.images.sprite(SkSprite.cloud);
-    if (cloud != null) {
-      for (var i = 0; i < 4; i++) {
-        final x =
-            ((skH2(i, 21) * 1.4 + t * (0.012 + i * 0.004)) % 1.6 - 0.3) * _w;
-        final y = _h * (0.08 + skH2(i, 22) * 0.45);
-        canvas.drawImageRect(
-          cloud,
-          ui.Rect.fromLTWH(
-            0,
-            0,
-            cloud.width.toDouble(),
-            cloud.height.toDouble(),
-          ),
-          ui.Rect.fromLTWH(x, y, 300 * (0.7 + skH2(i, 23) * 0.5), 120 * 0.8),
-          ui.Paint()
-            ..color = ui.Color.fromRGBO(
-              0,
-              0,
-              0,
-              skSat(0.5 + 0.2 * math.sin(t * 0.3 + i)),
-            )
-            ..filterQuality = ui.FilterQuality.medium,
-        );
-      }
-    }
+    // The sky is drawn, not a plate (#569): a smooth gradient, the sun
+    // on its arc and thin wisps, sharp at any zoom.
+    SkSky.draw(canvas, g, skSat(u / d), t);
     c.balloon(SkBalloonScene.day);
 
     final opens = c.spec.opens;

@@ -25,7 +25,7 @@ class SkImages implements SkImageSource {
   factory SkImages(
     ImageProvider? Function(String id) photo, {
     required Iterable<String> photoIds,
-    Iterable<SkPlate> plates = SkPlate.values,
+    Iterable<SkPlate> plates = SkPlate.loaded,
     int? photoSide,
   }) {
     final side = photoSide ?? deviceSide();

@@ -50,19 +50,25 @@ abstract final class SkLayers {
   /// Four seeded 192 px tiles at α ≈ 0.10, overlay blend, re-chosen 24
   /// times a second. [shift] lets an MP4 offset it. Over the photo windows
   /// of [mask] it is [photoGrain] / 0.10 of that, so a photo stays clean
-  /// and the frames, plates and paper keep the film look.
+  /// and the frames, plates and paper keep the film look. [sky] (0–1) is
+  /// how much of the frame is the day page's smooth sky (#569): there the
+  /// grain is [skyGrain], since grain on a flat gradient reads as noise.
   static void grain(
     ui.Canvas canvas,
     SkImageSource images,
     double t, [
     int shift = 0,
     SkPhotoMask? mask,
+    double sky = 0,
   ]) {
     final g = grainAt(t, shift);
     final tile = images.sprite(SkSprite.grains[g.tile]);
     if (tile == null) return;
+    final paint = ui.Paint()
+      ..blendMode = ui.BlendMode.overlay
+      ..color = ui.Color.fromRGBO(0, 0, 0, grainAlpha(sky) / frameGrain);
     if (mask == null || mask.isEmpty) {
-      _tiles(canvas, tile, g, ui.Paint()..blendMode = ui.BlendMode.overlay);
+      _tiles(canvas, tile, g, paint);
       return;
     }
     final over = ui.Path.combine(
@@ -73,7 +79,7 @@ abstract final class SkLayers {
     canvas
       ..save()
       ..clipPath(over);
-    _tiles(canvas, tile, g, ui.Paint()..blendMode = ui.BlendMode.overlay);
+    _tiles(canvas, tile, g, paint);
     canvas
       ..restore()
       ..save()
@@ -93,6 +99,14 @@ abstract final class SkLayers {
   /// the most it may be over a photo.
   static const frameGrain = 0.10;
   static const photoGrain = 0.04;
+
+  /// The most it may be over the day page's drawn sky (#569).
+  static const skyGrain = 0.05;
+
+  /// The grain's alpha outside the photos when [sky] (0–1) of the frame is
+  /// the day page's sky.
+  static double grainAlpha(double sky) =>
+      skLerp(frameGrain, skyGrain, skSat(sky));
 
   static void _tiles(
     ui.Canvas canvas,
