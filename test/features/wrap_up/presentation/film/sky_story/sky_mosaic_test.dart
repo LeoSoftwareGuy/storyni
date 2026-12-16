@@ -12,20 +12,24 @@ void main() {
   ];
 
   group('layout (the reference at 50 s)', () {
-    test('250 envelope tiles in the box, 8 basket tiles', () {
-      expect(envelope, hasLength(250));
+    test('116 envelope tiles of 54 px in the box, 6 basket tiles (#564)', () {
+      expect(envelope, hasLength(116));
       expect(
         mosaic.tiles.where((t) => t.tint == SkyTileTint.basket),
-        hasLength(8),
+        hasLength(6),
       );
       for (final tile in envelope) {
-        expect(tile.home.dx - tile.size / 2, greaterThanOrEqualTo(222));
+        expect(tile.home.dx - tile.size / 2, greaterThanOrEqualTo(223));
         expect(tile.home.dx + tile.size / 2, lessThanOrEqualTo(858));
-        expect(tile.home.dy - tile.size / 2, greaterThanOrEqualTo(320));
+        expect(tile.home.dy - tile.size / 2, greaterThanOrEqualTo(348));
         expect(tile.home.dy + tile.size / 2, lessThanOrEqualTo(1156));
       }
-      expect(SkyMosaic.grid.every((row) => row.length == 16), isTrue);
-      expect(SkyMosaic.grid, hasLength(21));
+      expect(SkyMosaic.grid.every((row) => row.length == 11), isTrue);
+      expect(SkyMosaic.grid, hasLength(14));
+      // 5 % of the frame's width: every photo in it counts as shown.
+      for (final tile in mosaic.tiles) {
+        expect(tile.size, greaterThanOrEqualTo(54));
+      }
     });
 
     test('symmetric about the middle, tint and all', () {
@@ -37,7 +41,7 @@ void main() {
     });
 
     test('red and cream gores alternate across the widest row', () {
-      expect(SkyMosaic.grid[8], 'RRccRRRccRRRccRR');
+      expect(SkyMosaic.grid[3], 'RccRRcRRccR');
       final cream = envelope.where((t) => t.tint == SkyTileTint.cream).length;
       expect(cream / envelope.length, inInclusiveRange(0.35, 0.5));
     });

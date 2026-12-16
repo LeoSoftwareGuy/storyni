@@ -60,6 +60,24 @@ export interface CWord {
   what: string;
 }
 
+// The app's finale tile counts (#564), each tile 54 px (5 % wide).
+const SKY_MOSAIC_TILES = 122;
+const NN_HEART_TILES = 137;
+
+// The photos [tiles] cells show of [ids]: all of them, or sampled evenly
+// (the app's ⌊k × N / cells⌋) when there are more photos than cells.
+function tilesShow(ids: readonly string[], tiles: number): string[] {
+  if (ids.length <= tiles) return [...ids];
+  return [
+    ...new Set(
+      Array.from(
+        { length: tiles },
+        (_, k) => ids[Math.floor((k * ids.length) / tiles) % ids.length],
+      ),
+    ),
+  ];
+}
+
 export interface CScene {
   kind: string;
   // Its chapter's index, or null: the whole film's (opening, quest list,
@@ -75,8 +93,8 @@ export interface CScene {
   // width, as its player draws them. Absent: all of [photo_ids], unless
   // [smallTiles] (then none).
   shown?: string[];
-  // A finale whose tiles are under 5 % of the frame's width (Sky Story's
-  // mosaic, 36 px; Neon Night's heart, 40 px).
+  // A finale whose tiles are under 5 % of the frame's width (none since
+  // #564 grew Sky Story's mosaic and Neon Night's heart to 54 px).
   smallTiles?: boolean;
   // The photos it features at ≥ 15 % of the frame's width for ≥ 1 s.
   // Absent: all of [photo_ids], unless [finale] (then none).
@@ -195,7 +213,8 @@ function skyBoard(input: ContractInput): CFilm | null {
     chapter: null,
     dayPage: false,
     finale: true,
-    smallTiles: true,
+    // #564: 116 + 6 tiles of 54 px (sky_mosaic.dart).
+    shown: tilesShow(c.mosaic_photo_ids, SKY_MOSAIC_TILES),
     photo_ids: c.mosaic_photo_ids,
     words: [],
   });
@@ -411,7 +430,8 @@ function neonBoard(input: ContractInput): CFilm | null {
     chapter: null,
     dayPage: false,
     finale: true,
-    smallTiles: true,
+    // #564: 137 cells of 54 px tiles (neon_heart.dart).
+    shown: tilesShow(c.heart_photo_ids, NN_HEART_TILES),
     photo_ids: c.heart_photo_ids,
     words: [],
   });

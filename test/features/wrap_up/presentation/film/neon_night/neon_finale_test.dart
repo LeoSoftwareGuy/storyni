@@ -26,13 +26,14 @@ void main() {
   group('heart cells (§5.8)', () {
     final heart = NnHeart(photos: 86);
 
-    test('about 220 cells on a 44 px grid, every centre inside', () {
-      expect(heart.cells, hasLength(222));
+    test('cells on a 58 px grid, every centre inside (#564: 54 px tiles)', () {
+      expect(heart.cells, hasLength(137));
+      expect(NnHeart.tileSize / 1080, greaterThanOrEqualTo(0.05));
       for (final cell in heart.cells) {
-        expect(cell.width, 44);
+        expect(cell.width, 58);
         expect(NnHeart.path.contains(cell.center), isTrue);
-        // On the 20-column grid centred in the box.
-        expect((cell.left - 100) % 44, 0);
+        // On the 15-column grid centred in the box.
+        expect((cell.left - 105) % 58, 0);
       }
     });
 
@@ -64,7 +65,13 @@ void main() {
       final first = heart.ranks.indexOf(0);
       final last = heart.ranks.indexOf(heart.cells.length - 1);
       expect(heart.popBeat(first), 0.5);
-      expect(heart.popBeat(last), closeTo(6, 0.03));
+      expect(
+        heart.popBeat(last),
+        closeTo(
+          0.5 + 5.5 * (heart.cells.length - 1) / heart.cells.length,
+          1e-9,
+        ),
+      );
       expect(heart.popAt(0.49, first, beat), (0.0, 0.0));
       final (s, degrees) = heart.popAt(0.5 + beat.secToBeat(0.35), first, beat);
       expect(s, closeTo(1, 1e-9));

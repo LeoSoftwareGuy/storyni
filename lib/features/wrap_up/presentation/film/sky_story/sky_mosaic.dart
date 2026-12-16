@@ -7,8 +7,9 @@ import 'package:flutter/animation.dart';
 /// `paintSkyOutro`.
 ///
 /// The envelope is the reference's own grid, sampled tile by tile at 50 s
-/// (`R` red-tinted gore, `c` cream stripe): 250 tiles at a 40 px pitch over
-/// x 222–858, y 320–1156, with the basket's 4×2 sepia tiles below.
+/// (`R` red-tinted gore, `c` cream stripe), coarsened in #564 to 116 tiles
+/// of 54 px over x 223–857, y 348–1156, with the basket's 3×2 sepia tiles
+/// below.
 class SkyMosaic {
   SkyMosaic({required this.gatherStart, required int photoCount})
     : tiles = _build(gatherStart, photoCount);
@@ -19,15 +20,20 @@ class SkyMosaic {
   /// Every tile, bottom rows first.
   final List<SkyMosaicTile> tiles;
 
-  static const pitch = 40.0;
-  static const tileSize = 36.0;
-  static const tileRadius = 6.0;
-  static const left = 222.0;
-  static const top = 320.0;
+  // #564: tiles of 54 px (5 % of the frame's width) so every photo in the
+  // mosaic counts as shown; the reference's 36 px grid resampled onto
+  // the same envelope (x 223–857, y 348–1156), its gores striped from the
+  // widest row.
+  static const pitch = 58.0;
+  static const tileSize = 54.0;
+  static const tileRadius = 8.0;
+  static const left = 223.0;
+  static const top = 348.0;
 
-  static const basketPitch = 38.0;
-  static const basketTileSize = 34.0;
-  static const basketLeft = 466.0;
+  static const basketPitch = 58.0;
+  static const basketTileSize = 54.0;
+  static const basketColumns = 3;
+  static const basketLeft = 540 - (basketColumns * basketPitch - 4) / 2;
   static const basketTop = 1212.0;
 
   /// The burner's glow behind the basket.
@@ -35,27 +41,20 @@ class SkyMosaic {
   static const glowRadius = 210.0;
 
   static const grid = [
-    '.....RcRRcR.....',
-    '...RRcRccRcRR...',
-    '..RRccRccRccRR..',
-    '..RccRRccRRccR..',
-    '.RRccRRccRRccRR.',
-    'RRRccRRccRRccRRR',
-    'RRcccRRccRRcccRR',
-    'RRcccRRccRRcccRR',
-    'RRccRRRccRRRccRR',
-    'RRcccRRccRRcccRR',
-    'RRcccRRccRRcccRR',
-    '.RRccRRccRRccRR.',
-    '.RRccRRccRRccRR.',
-    '..RRcRRccRRcRR..',
-    '..RRccRccRccRR..',
-    '...RccRccRccR...',
-    '...RRcRccRcRR...',
-    '....RcRccRcR....',
-    '....RcRccRcR....',
-    '.....RcRRcR.....',
-    '.....RcRRcR.....',
+    '..cRRcRRc..',
+    '.ccRRcRRcc.',
+    '.ccRRcRRcc.',
+    'RccRRcRRccR',
+    'RccRRcRRccR',
+    'RccRRcRRccR',
+    'RccRRcRRccR',
+    '.ccRRcRRcc.',
+    '.ccRRcRRcc.',
+    '.ccRRcRRcc.',
+    '..cRRcRRc..',
+    '...RRcRR...',
+    '...RRcRR...',
+    '....RcR....',
   ];
 
   /// After the gather starts: the first tiles leave, the last start, and
@@ -86,7 +85,7 @@ class SkyMosaic {
     final cells = <(Offset, double, SkyTileTint, int)>[];
     final rows = grid.length + 2; // + the basket's two rows
     for (var r = 0; r < 2; r++) {
-      for (var c = 0; c < 4; c++) {
+      for (var c = 0; c < basketColumns; c++) {
         cells.add((
           Offset(
             basketLeft + basketPitch * c + basketTileSize / 2,
