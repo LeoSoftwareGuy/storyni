@@ -801,6 +801,21 @@ Post-MVP: `video_path`, `video_status`.
   `onceACaption` (film_captions.dart) keeps each caption once per scene.
   The contract counts a scene's `shown` photos (≥ 15 % wide, ≥ 1 s) and
   no day-page exemption for variety.
+- **Shown and featured, split-alone days, place titles** (#564, no
+  schema change): the contract's CScene has `shown` (≥ 5 % wide; the
+  coverage rule) and `featured` (≥ 15 % for ≥ 1 s; min(n, 20)); the
+  mosaic and heart count as shown through `tilesShow` (122 and 137
+  tiles). `content.neon_night.chapters[]` gains `no_card: true` (a
+  2-photo chapter played as a split alone; the app's
+  `NnChapter.hasCard`, the timeline skips its card, `nnFilmBeats` counts
+  0 card beats) and `day_label` (a title that fell back to its place:
+  the day label the card shows above it; `placeTitlesFor`, `nameInTitle`
+  in film_slots.ts, also used by Golden Vows). `buildNeonSkeleton` takes
+  `joined` chapter starts (`nnJoinsToTry`, neon_variety.ts): a 2-photo
+  day that can't vary joins a neighbouring day's chapter; each
+  skeleton chapter keeps its `start`. The length step `merged` merges one
+  pair of moments per step (as `NnFit` step 9). The app plays every
+  moment a chapter was dealt (was the first 2).
 - **Film contract** (#561, tests only): `film_contract.ts` maps each
   template's content to chapters and scenes and checks the shared rules;
   `film_contract_fixtures.ts` (Oman, named memories, `randomMemories`;

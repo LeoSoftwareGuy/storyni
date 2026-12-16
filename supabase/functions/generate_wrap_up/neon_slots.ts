@@ -179,6 +179,8 @@ export interface NnSkeletonChapter {
   days: string[];
   // Per moment: which types fitted its photos and why this one (#503).
   momentWhy?: string[];
+  // Where it starts among the memory's photos (#564: a join drops it).
+  start?: number;
 }
 
 // The film's chapters with every scene's photos (#454 step 1): one per
@@ -191,6 +193,9 @@ export function buildNeonSkeleton(
   // Chapters (by index) dealt as a card and a moment though they'd be a
   // card alone (#473: never 3 cards in a row; neon_film.ts decides).
   varied: ReadonlySet<number> = new Set(),
+  // Chapter starts dropped (#564): a 2-photo day joined to its
+  // neighbouring day's chapter, as Sky Story groups neighbouring days.
+  joined: ReadonlySet<number> = new Set(),
 ): NnSkeletonChapter[] {
   const all = nnPhotos(tripData);
   const film = filmPhotos(
@@ -200,9 +205,11 @@ export function buildNeonSkeleton(
   const shown = new Set(film.map((p) => p.id));
   const context = nnCheckContext(tripData);
   const required = nnChapterStarts(context);
-  const starts = required.length > 0
-    ? required
-    : singleNightStarts(context, all.map((p) => p.id));
+  const starts =
+    (required.length > 0
+      ? required
+      : singleNightStarts(context, all.map((p) => p.id)))
+      .filter((s, i) => i === 0 || !joined.has(s));
   const days = tripLogicalDays(tripData);
   const chapters: NnSkeletonChapter[] = [];
   starts.forEach((start, i) => {
@@ -212,6 +219,7 @@ export function buildNeonSkeleton(
     if (photos.length === 0) return;
     const chapter: NnSkeletonChapter = {
       photos,
+      start,
       card: [],
       moments: [],
       days: [

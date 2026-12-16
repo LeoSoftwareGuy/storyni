@@ -8,6 +8,7 @@ import { neonNightFilm } from "./neon_film.ts";
 import type { NeonNightContent } from "./neon_night.ts";
 import {
   nnChapterToVary,
+  nnJoinsToTry,
   nnNoteAfter,
   nnRepeats,
   nnSceneKinds,
@@ -201,4 +202,23 @@ Deno.test("five card-alone days: the film varies its chapters, in time order", (
     const ids = [...c.card_photo_ids, ...c.moments.flatMap((m) => m.photo_ids)];
     assertEquals(ids, c.photos.map((p) => p.id));
   }
+});
+
+Deno.test("a 2-photo card-alone day joins the smaller neighbour first (#564)", () => {
+  const ch = (start: number, photos: number, moments = 1) => ({
+    start,
+    photos: Array.from({ length: photos }),
+    card: Array.from(
+      { length: Math.min(photos, 4) },
+      (_, i) => `p${start + i}`,
+    ),
+    moments: Array.from({ length: moments }, () => ({ type: "split" })),
+  });
+  // Before: 5 photos, after: 9 → join the day before (drop its own start).
+  assertEquals(nnJoinsToTry([ch(0, 5), ch(5, 2, 0), ch(7, 9)]), [5, 7]);
+  // Before: 9, after: 4 → join the day after (drop the next start).
+  assertEquals(nnJoinsToTry([ch(0, 9), ch(9, 2, 0), ch(11, 4)]), [11, 9]);
+  // The first chapter can only join the next; bigger days never join.
+  assertEquals(nnJoinsToTry([ch(0, 2, 0), ch(2, 6)]), [2]);
+  assertEquals(nnJoinsToTry([ch(0, 4, 0), ch(4, 6)]), []);
 });

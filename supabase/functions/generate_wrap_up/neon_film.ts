@@ -16,7 +16,12 @@ import type { TripData } from "./gather.ts";
 import { decorativePhotos } from "./decorative.ts";
 import { firstNameOf } from "./sky_story.ts";
 import { WRAP_UP_LIMITS } from "./wrap_up_limits.ts";
-import { nnChapterToVary, nnNoteAfter } from "./neon_variety.ts";
+import {
+  nnChapterToVary,
+  nnFilmRepeats,
+  nnJoinsToTry,
+  nnNoteAfter,
+} from "./neon_variety.ts";
 import {
   filmSecondsOf,
   nnFilmBeats,
@@ -78,8 +83,15 @@ function cut(
   heroScores: Readonly<Record<string, number>>,
   shape: NnShape,
   varied: ReadonlySet<number> = new Set(),
+  joined: ReadonlySet<number> = new Set(),
 ) {
-  const chapters = buildNeonSkeleton(tripData, heroScores, shape, varied);
+  const chapters = buildNeonSkeleton(
+    tripData,
+    heroScores,
+    shape,
+    varied,
+    joined,
+  );
   const slots = buildNeonSlots(tripData, chapters, shape);
   const byId = new Map(tripData.photos.map((p) => [p.id, p]));
   const moments = new Map(
@@ -180,25 +192,50 @@ export function neonNightFilm(
   // Never 3 scenes of one kind in a row (#473): the Note scene moves
   // first; when that's not enough, card-alone chapters become a card and
   // a moment. Decided on the full film, then kept while it shrinks.
-  const varied = new Set<number>();
-  let film = cut(tripData, picks, heroScores, shape, varied);
-  for (let guard = 0; guard < MAX_NN_CHAPTERS; guard++) {
-    const vary = nnChapterToVary(
+  // Still two of a kind in a row (#564): a 2-photo day joins a
+  // neighbouring day's chapter, then the film is varied again.
+  const hasNote = (f: ReturnType<typeof cut>) =>
+    f.resolved.get("note")?.chosen[0] !== undefined;
+  const varyAll = (joined: ReadonlySet<number>) => {
+    const varied = new Set<number>();
+    let film = cut(tripData, picks, heroScores, shape, varied, joined);
+    for (let guard = 0; guard < MAX_NN_CHAPTERS; guard++) {
+      const vary = nnChapterToVary(
+        film.chapters,
+        shape.showsPlan,
+        hasNote(film),
+        noteChapterOf(tripData, film),
+        varied,
+      );
+      if (vary === null) break;
+      varied.add(vary);
+      film = cut(tripData, picks, heroScores, shape, varied, joined);
+    }
+    const repeats = nnFilmRepeats(
       film.chapters,
       shape.showsPlan,
-      film.resolved.get("note")?.chosen[0] !== undefined,
+      hasNote(film),
       noteChapterOf(tripData, film),
-      varied,
     );
-    if (vary === null) break;
-    varied.add(vary);
-    film = cut(tripData, picks, heroScores, shape, varied);
+    return { film, varied, repeats };
+  };
+  let joined = new Set<number>();
+  let best = varyAll(joined);
+  for (let guard = 0; best.repeats > 0 && guard < MAX_NN_CHAPTERS; guard++) {
+    const next = nnJoinsToTry(best.film.chapters)
+      .map((s) => ({ s, ...varyAll(new Set([...joined, s])) }))
+      .find((x) => x.repeats < best.repeats);
+    if (!next) break;
+    joined = new Set([...joined, next.s]);
+    best = next;
   }
+  const varied = best.varied;
+  let film = best.film;
   while (!nnFitsWithin(film.beats, limit)) {
     const next = smaller(shape, film.chapters);
     if (!next) break;
     shape = next;
-    film = cut(tripData, picks, heroScores, shape, varied);
+    film = cut(tripData, picks, heroScores, shape, varied, joined);
   }
   const { chapters, slots, resolved, byId } = film;
   const result = (slot: string) => resolved.get(slot);

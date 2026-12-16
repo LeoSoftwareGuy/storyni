@@ -74,6 +74,48 @@ export function nnNoteAfter(
 // repeats, or null when none helps: a card-alone chapter of 3–4 photos
 // not in [varied]; of those, the one leaving the fewest repeats (with the
 // Note placed again), the earliest on a tie.
+// How many scenes repeat the one before in [chapters]' film.
+export function nnFilmRepeats(
+  chapters: readonly NnVarietyChapter[],
+  hasPlan: boolean,
+  hasNote: boolean,
+  noteChapter: number | null,
+): number {
+  return nnRepeats(
+    nnSceneKinds(
+      chapters,
+      hasPlan,
+      hasNote,
+      hasNote ? nnNoteAfter(chapters, hasPlan, noteChapter) : null,
+    ),
+  );
+}
+
+// The joins to try for a 2-photo card-alone chapter that variety can't
+// help (#564: a split there would be split · split): the chapter start to
+// drop, the smaller neighbour first (Sky Story's even grouping), then the
+// other. Each joins the chapter to a neighbouring day's, so the film
+// stays in day order.
+export function nnJoinsToTry(
+  chapters: readonly (NnVarietyChapter & {
+    start?: number;
+    photos?: readonly unknown[];
+  })[],
+): number[] {
+  const out: number[] = [];
+  chapters.forEach((c, i) => {
+    if (c.moments.length > 0 || c.card.length > 2) return;
+    const size = (j: number) => chapters[j]?.photos?.length ?? Infinity;
+    const before = i > 0 ? c.start : undefined;
+    const after = i + 1 < chapters.length ? chapters[i + 1].start : undefined;
+    const order = size(i - 1) <= size(i + 1)
+      ? [before, after]
+      : [after, before];
+    for (const s of order) if (s !== undefined && !out.includes(s)) out.push(s);
+  });
+  return out;
+}
+
 export function nnChapterToVary(
   chapters: readonly NnVarietyChapter[],
   hasPlan: boolean,

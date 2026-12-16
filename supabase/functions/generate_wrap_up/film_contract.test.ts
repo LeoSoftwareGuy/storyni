@@ -27,21 +27,14 @@ import {
 
 const KNOWN: Record<ContractTemplate, Record<string, string>> = {
   sky_story: {
-    "coverage":
-      "#564 report: the mosaic's 36 px tiles (3.3 %) aren't shown; pages hold 5 photos, 5 pages (183 memories)",
     "featured":
-      "#564 report: 5 pages of up to 5 photos feature fewer than 20 (67 memories)",
+      "post-launch issue: 5 pages of up to 5 photos feature fewer than 20 (67 memories)",
   },
   golden_vows: {
     "featured":
-      "#564 report: prints and main pages feature fewer than 20; the heart shows the rest (75 memories)",
+      "post-launch issue: prints and main pages feature fewer than 20; the heart shows the rest (75 memories)",
   },
-  neon_night: {
-    "coverage":
-      "#564 report: the heart's 40 px tiles (3.7 %) aren't shown; 7 memories of 54–62 photos",
-    "no scene type twice in a row":
-      "#564 report: a 2-photo day between a split and a card: a split alone would be split · split (12 memories)",
-  },
+  neon_night: {},
   field_notes: {},
   first_snow: {},
   sunkissed: {},
@@ -105,4 +98,26 @@ Deno.test("Sunkissed on Oman: chapters in day order, one day page each, nothing 
     const mine = film.scenes.filter((s) => s.chapter === i);
     assert(mine[0]?.dayPage, `chapter ${i + 1} opens with its day page`);
   });
+});
+
+// #564: the 12 random memories whose 2-photo day sat between a chapter
+// ending on a split and one opening on a card (a split alone would be
+// split · split) join that day to a neighbouring day's chapter: no two
+// scenes of a kind in a row, the days still in order.
+Deno.test("Neon Night: a 2-photo day joins its neighbour's chapter, no two of a kind in a row (#564)", () => {
+  const names = [1, 2, 13, 22, 44, 57].flatMap((n) => [
+    `random warm ${n}`,
+    `random winter ${n}`,
+  ]);
+  const twelve = randomMemories().filter((m) => names.includes(m.name));
+  assertEquals(twelve.length, 12);
+  for (const m of twelve) {
+    const { film, violations } = runContract("neon_night", m);
+    assert(film, m.name);
+    assertEquals(
+      violations.map((v) => `${v.rule}: ${v.detail}`),
+      [],
+      m.name,
+    );
+  }
 });
