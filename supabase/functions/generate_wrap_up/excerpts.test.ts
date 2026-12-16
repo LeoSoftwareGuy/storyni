@@ -24,6 +24,7 @@ import {
   withoutConnector,
 } from "./excerpts.ts";
 import { isNameOnly, linesOf, piecesOf } from "./film_slots.ts";
+import { arabicFilmMemory } from "./arabic_retreat.ts";
 
 Deno.test("candidates are whole sentences, exactly as written", () => {
   assertEquals(
@@ -309,4 +310,21 @@ Deno.test("a concrete subject ranks higher, under the feelings (#569)", () => {
         "Last glass of Saperavi, looking at the whole Alazani valley.",
       ),
   );
+});
+
+Deno.test("every line and cut is the note's exact words, a substring of it (#569)", () => {
+  const notes = [
+    ...arabicFilmMemory().notes,
+    { id: "n6", content: OMAN_DAY_6 },
+  ];
+  const flat = (t: string) => t.replace(/\s+/gu, " ").trim();
+  for (const n of notes) {
+    const content = flat(n.content);
+    for (const l of linesOf(n as never, null)) {
+      assert(content.includes(l.text), `${l.text} ⊄ ${content}`);
+    }
+    for (const t of excerptCandidates(n.content)) {
+      assert(content.includes(t), `${t} ⊄ ${content}`);
+    }
+  }
 });

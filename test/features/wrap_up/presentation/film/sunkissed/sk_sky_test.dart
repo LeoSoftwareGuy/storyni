@@ -71,6 +71,23 @@ void main() {
       expect(top[SkGrade.noon]!.b, greaterThan(top[SkGrade.noon]!.r));
     });
 
+    test('noon is clear blue above, warm cream and gold below, never grey', () {
+      // Grey: the channels within 0.08 of each other, and not near white.
+      bool grey(ui.Color c) {
+        final hi = [c.r, c.g, c.b].reduce((a, b) => a > b ? a : b);
+        final lo = [c.r, c.g, c.b].reduce((a, b) => a < b ? a : b);
+        return hi - lo < 0.08 && hi < 0.9;
+      }
+
+      for (var y = 0.0; y <= 1.0001; y += 0.02) {
+        expect(grey(SkSky.colorAt(SkGrade.noon, y)), isFalse, reason: '$y');
+      }
+      final top = SkSky.colorAt(SkGrade.noon, 0);
+      expect(top.b - top.r, greaterThan(0.4));
+      final horizon = SkSky.colorAt(SkGrade.noon, SkSky.horizon);
+      expect(horizon.r, greaterThan(horizon.b + 0.25));
+    });
+
     test('the sun never sits behind the day label, title or lines', () {
       // An opener's words: its short centred label (baseline 0.125), its
       // title (0.2, 54 px) and lines from 0.27 (up to 4 rows), within
@@ -111,9 +128,8 @@ void main() {
       expect(cut, closeTo(0.5, 0.01));
     });
 
-    test('plate 03 is no longer loaded', () {
-      expect(SkPlate.loaded, isNot(contains(SkPlate.p03)));
-      expect(SkPlate.loaded.length, SkPlate.values.length - 1);
+    test('plate 03 is gone: the sky is drawn', () {
+      expect(SkPlate.values.map((p) => p.name), isNot(contains('p03')));
     });
   });
 
@@ -126,7 +142,7 @@ void main() {
   // ── 3× crops of the four grades ─────────────────────────────────────────
   // Skipped unless SK_SKY_DIR is set: renders a day page opener of each
   // grade at an iPhone's 3× (1170 px wide), zoomed in by the camera at its
-  // end, and writes `sky_<grade>.png` (the top 1170 × 1300, words and sun)
+  // end, and writes `sky_<grade>.png` (the whole 1170 × 2080 frame)
   // there.
   final dir = Platform.environment['SK_SKY_DIR'];
   testWidgets('renders the 3× sky crops', skip: dir == null, (tester) async {
@@ -145,15 +161,15 @@ void main() {
         final pic = rec.endRecording();
         final full = await pic.toImage(1170, (SkFrame.height * k).round());
         pic.dispose();
-        const crop = ui.Rect.fromLTWH(0, 0, 1170, 1300);
+        const crop = ui.Rect.fromLTWH(0, 0, 1170, 2080);
         final out = ui.PictureRecorder();
         ui.Canvas(out).drawImageRect(
           full,
           crop,
-          const ui.Rect.fromLTWH(0, 0, 1170, 1300),
+          const ui.Rect.fromLTWH(0, 0, 1170, 2080),
           ui.Paint(),
         );
-        final img = await out.endRecording().toImage(1170, 1300);
+        final img = await out.endRecording().toImage(1170, 2080);
         final bytes = (await img.toByteData(format: ui.ImageByteFormat.png))!;
         File('$dir/sky_${g.name}.png')
           ..createSync(recursive: true)

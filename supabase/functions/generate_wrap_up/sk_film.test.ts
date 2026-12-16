@@ -404,7 +404,9 @@ Deno.test("an opener's only line: up to 56 characters, no second line (#559)", (
     s.type === "day" || s.type === "route"
   );
   assert(pages.every((s) => s.title), "every opener has a title");
-  assert(pages.filter((s) => s.lines.length >= 1).length >= 4);
+  // Day 4's only line was "…go visit body shop.", a destination its
+  // canyon photos don't show (#569): it plays its title alone too.
+  assert(pages.filter((s) => s.lines.length >= 1).length >= 3);
   for (const s of pages) {
     for (const l of s.lines) {
       assert([...l.text].length <= (s.lines.length === 1 ? 56 : 44), l.text);
@@ -473,4 +475,31 @@ Deno.test("Oman: a note page carries a photo of its own note's day (#569)", () =
   }
   // Never the stutter of the Day 6 note, anywhere.
   assert(!JSON.stringify(c).includes("It's it's really nice."));
+});
+
+Deno.test("Oman Day 4: no opener line sends the trip to a place its photos don't show (#569)", () => {
+  const run = (memory: ReturnType<typeof arabicFilmMemory>) =>
+    sunkissedFilm(memory, {
+      heroScores: arabicHeroScores(),
+      summaries: arabicSummaries(),
+    });
+  const day4 = (f: ReturnType<typeof run>) =>
+    f.slots.filter((s) =>
+      s.kind === "line" &&
+      f.content!.scenes[s.scene].days.includes(4)
+    ).flatMap((s) => s.candidates.map((c) => c.text));
+  // The export's dictation slip: "visit body shop" under a canyon.
+  const film = run(arabicFilmMemory());
+  assert(!JSON.stringify(film.content).includes("body shop"));
+  // The same sentence with the real name stays a candidate: a name is
+  // never checked against the photos' descriptions.
+  const fixed = arabicFilmMemory();
+  fixed.notes = fixed.notes.map((n) => ({
+    ...n,
+    content: n.content.replace("visit body shop", "visit Wadi Shab"),
+  }));
+  assert(
+    day4(run(fixed)).includes("Today we decided to go visit Wadi Shab."),
+    day4(run(fixed)).join(" | "),
+  );
 });

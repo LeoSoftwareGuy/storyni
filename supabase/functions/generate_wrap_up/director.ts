@@ -118,9 +118,10 @@ export const MAX_DIRECTOR_RUNS = 4;
 // picks from code's lists, no classic plan call; #468: the Journal day
 // is the film's day; #469: readable clauses of run-on notes, headlines
 // that match their page; #508: First Snow picks from code's lists; #562:
-// Sunkissed's scenes follow the trip's chapters, so its slots moved). A
+// Sunkissed's scenes follow the trip's chapters, so its slots moved;
+// #569: every film's note-line candidates are filtered and cut anew). A
 // record made under older rules runs again once, within MAX_DIRECTOR_RUNS.
-export const DIRECTOR_VERSION = 17;
+export const DIRECTOR_VERSION = 18;
 
 export type DirectorCall = TokenUsage & {
   call: "analysis" | "plan" | "section";

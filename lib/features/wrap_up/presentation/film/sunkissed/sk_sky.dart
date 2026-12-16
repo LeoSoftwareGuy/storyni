@@ -29,8 +29,36 @@ abstract final class SkSky {
     (1, ui.Color(0xFFD8AA7E)),
   ];
 
+  /// Noon's own sky (#569: the plate's grey-blue top made it grey): a
+  /// clear blue overhead, the spec's pale noon blue, then Sunkissed's cream
+  /// (`SkColors.cream`) and gold toward the horizon. No grey: every stop's
+  /// colour is blue, cream or gold, only near-white where blue meets cream.
+  static const _noon = <(double, ui.Color)>[
+    (0, ui.Color(0xFF4FA8E2)),
+    (0.15, ui.Color(0xFF6DB9E9)),
+    (0.3, ui.Color(0xFF9ACFEE)),
+    (0.45, ui.Color(0xFFC6E3EF)),
+    (0.52, ui.Color(0xFFE4EEEA)),
+    (0.6, ui.Color(0xFFFBF1DE)),
+    (0.72, ui.Color(0xFFFBE6BE)),
+    (0.8, ui.Color(0xFFF6D59A)),
+    (0.84, ui.Color(0xFFF0C77E)),
+    (1, ui.Color(0xFFE9B96A)),
+  ];
+
   /// Where the stops of the sky's gradient sit.
-  static const stops = [0.0, 0.15, 0.3, 0.45, 0.6, 0.72, 0.8, 0.84, 1.0];
+  static const stops = [
+    0.0,
+    0.15,
+    0.3,
+    0.45,
+    0.52,
+    0.6,
+    0.72,
+    0.8,
+    0.84,
+    1.0,
+  ];
 
   /// The horizon: the sun sets behind it.
   static const horizon = 0.82;
@@ -54,8 +82,10 @@ abstract final class SkSky {
 
   /// The sky's colour at height [y] (0 top, 1 bottom) for [g]: the plate's
   /// colour, multiplied by the grade's gradient (top / mid at 0.6 / bottom,
-  /// SUNKISSED.md §2, scene 3) at its alpha, then dimmed by its darken.
+  /// SUNKISSED.md §2, scene 3) at its alpha, then dimmed by its darken;
+  /// noon is its own clear blue to cream and gold (#569).
   static ui.Color colorAt(SkGrade g, double y) {
+    if (g == SkGrade.noon) return _lerpStops(_noon, y);
     final base = _lerpStops(_base, y);
     final grade = _lerpStops([(0, g.top), (0.6, g.mid), (1, g.bottom)], y);
     final k = 1 - g.dark;

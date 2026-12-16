@@ -1034,7 +1034,12 @@ set. Mockup copy showing other numbers is adjusted at implementation.
   of its note's day (the scene before shows one when its chapter has one),
   and an opener's lines prefer the day its prints show. Oman: the Days 5–6
   opener writes "My friends invited me to their house"; the warm-water
-  note page shows a Day 5 photo (was Day 6's house).
+  note page shows a Day 5 photo (was Day 6's house). Plate 03 is deleted;
+  noon is its own sky, clear blue to cream and gold. An opener's and a
+  scene's line prefer words its chapter's photos show and never send the
+  trip somewhere none of them shows ("…go visit body shop." under a
+  canyon; a name such as "Wadi Shab" stays). Drafts re-ask the director
+  once (`DIRECTOR_VERSION` 18).
 - **Golden Vows: code cuts, the director picks (#458, as Neon's #454):**
   code makes the album — one chapter per day (a long day in parts at its
   2 h breaks), at most 4, never dropped (a day too small for 3 prints

@@ -30,13 +30,14 @@ abstract final class SkColors {
   static const inkSoft = Color(0xFF6B4A36);
 }
 
-/// The 13 plates, one per scene type (§2), at 720 × 1290. Plates 01, 06,
+/// The plates, one per scene type (§2) but the day page, whose sky is
+/// drawn (#569), at 720 × 1290. Plates 01, 06,
 /// 08 and 11 have their props removed and the gap inpainted: the props
 /// are [SkCutout]s, drawn at their own parallax depth.
 enum SkPlate {
   p01,
   p02,
-  p03,
+  // No p03: the day page's sky is drawn (#569, `SkSky`).
   p04,
   p05,
   p06,
@@ -49,23 +50,6 @@ enum SkPlate {
   p13;
 
   String get asset => 'assets/film/sunkissed/plates/$name.webp';
-
-  /// The plates a film loads: plate 03 is no longer drawn, the day page's
-  /// sky is (#569, `SkSky`).
-  static const loaded = [
-    p01,
-    p02,
-    p04,
-    p05,
-    p06,
-    p07,
-    p08,
-    p09,
-    p10,
-    p11,
-    p12,
-    p13,
-  ];
 }
 
 /// A foreground prop (Rule 4): its plate rect (fractions of the frame)
