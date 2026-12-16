@@ -5,6 +5,7 @@ import 'sk_balloon.dart';
 import 'sk_images.dart';
 import 'sk_layers.dart';
 import 'sk_math.dart';
+import 'sk_photo_mask.dart';
 import 'sk_print.dart';
 import 'sk_scene.dart';
 import 'sk_scenes.dart';
@@ -81,8 +82,26 @@ abstract final class SkFilm {
     int grainShift = 0,
     bool reduced = false,
   }) {
+    if (plan.scenes.isEmpty) return;
+    var amb = 0.0;
+    final mask = SkPhotoMask.collect(() {
+      amb = _scenes(canvas, plan, t, images, lowTier, reduced);
+    });
+    SkLayers.vignette(canvas);
+    // The grain stays on frames and plates and thins out over photos.
+    SkLayers.grain(canvas, images, amb, grainShift, mask);
+  }
+
+  /// The scenes of the frame at [t]; returns the ambient time it used.
+  static double _scenes(
+    ui.Canvas canvas,
+    SkPlan plan,
+    double t,
+    SkImageSource images,
+    bool lowTier,
+    bool reduced,
+  ) {
     final scenes = plan.scenes;
-    if (scenes.isEmpty) return;
     final time = skClamp(t, 0, plan.total - 1e-4);
     final i = plan.sceneAt(time);
     final sc = scenes[i];
@@ -152,8 +171,7 @@ abstract final class SkFilm {
       canvas.drawPicture(pic);
       pic.dispose();
     }
-    SkLayers.vignette(canvas);
-    SkLayers.grain(canvas, images, amb, grainShift);
+    return amb;
   }
 
   /// The carried photo, from [a]'s exit pose to [b]'s entry pose: eased,

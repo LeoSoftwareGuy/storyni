@@ -108,6 +108,7 @@ class SkWaterScene extends SkSceneDef {
       );
     }
     c.balloon(SkBalloonScene.water);
+    final windows = ui.Path();
     for (var k = 0; k < n && k < _pos.length; k++) {
       final photo = c.spec.photos[k];
       if (c.hide == photo.id) continue;
@@ -161,10 +162,18 @@ class SkWaterScene extends SkSceneDef {
           caption: photo.id == c.spec.carryIn ? photo.place : photo.caption,
           capP: skSeg(u, t0 + 0.6, t0 + 1.4),
         ),
+        windowOut: windows,
       );
     }
+    // The upper caustics play over the frames only, never the photos.
     canvas.save();
-    canvas.clipRect(const ui.Rect.fromLTWH(0, _h * 0.2, _w, _h));
+    canvas.clipPath(
+      ui.Path.combine(
+        ui.PathOperation.difference,
+        ui.Path()..addRect(const ui.Rect.fromLTWH(0, _h * 0.2, _w, _h)),
+        windows,
+      ),
+    );
     _caustics(c, t + 3, 0.14, 0);
     canvas.restore();
     // Above the prints, on open water the camera rises to.

@@ -43,6 +43,12 @@ class WrapUpFilmPhoto extends StatelessWidget {
 
   static const _maxDecodeDimension = 1200;
 
+  /// The photo as stored, for a film that sizes its own decode (Sunkissed
+  /// wraps it in one [ResizeImage] — a [ResizeImage] cannot wrap another).
+  /// Same cache key as [providerFor], so it shares the downloaded file.
+  static ImageProvider sourceFor(String url) =>
+      CachedNetworkImageProvider(url, cacheKey: storageCacheKey(url));
+
   @override
   Widget build(BuildContext context) {
     final placeholder = ColoredBox(color: placeholderColor);

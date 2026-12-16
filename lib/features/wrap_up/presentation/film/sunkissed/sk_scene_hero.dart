@@ -29,6 +29,43 @@ class SkHeroScene extends SkSceneDef {
     (0.3, 0.6, 1.25, 0.26, 8, 0.8),
   ];
 
+  /// The most the leaf shadows (multiply) and the dapple (screen) may
+  /// darken or lighten the photo itself.
+  static const maxLeaf = 0.18;
+  static const maxDapple = 0.20;
+
+  /// The two leaf shadows; [cap] limits their alpha (over the photo).
+  static void _leafShadows(SkSceneContext c, double t, double? cap) {
+    final leaf = c.images.sprite(SkSprite.leaf);
+    if (leaf == null) return;
+    for (final (lx, ly, sc, al, sd, sp) in _leaves) {
+      c.canvas
+        ..save()
+        ..translate(
+          lx * _w +
+              math.sin(t * sp * 1.6 + sd) * 18 +
+              math.sin(t * 3.1 + sd) * 7,
+          ly * _h + math.cos(t * sp * 1.3 + sd) * 12 + math.sin(t * 2.7) * 4,
+        )
+        ..rotate(sd + math.sin(t * sp * 1.4) * 0.1)
+        ..scale(sc, sc)
+        ..drawImage(
+          leaf,
+          const ui.Offset(-300, -300),
+          ui.Paint()
+            ..blendMode = ui.BlendMode.multiply
+            ..color = ui.Color.fromRGBO(
+              0,
+              0,
+              0,
+              cap == null ? al : math.min(al, cap),
+            )
+            ..filterQuality = ui.FilterQuality.medium,
+        )
+        ..restore();
+    }
+  }
+
   @override
   SkCamera cam(SkSceneSpec spec, double time) {
     final u = spec.still ? 0.0 : time;
@@ -100,39 +137,39 @@ class SkHeroScene extends SkSceneDef {
       canvas.restore();
     }
 
-    // Leaf shadows gust across the photo itself, over dappled light.
-    final leaf = c.images.sprite(SkSprite.leaf);
-    if (leaf != null) {
-      for (final (lx, ly, sc, al, sd, sp) in _leaves) {
-        canvas.save();
-        canvas.translate(
-          lx * _w +
-              math.sin(t * sp * 1.6 + sd) * 18 +
-              math.sin(t * 3.1 + sd) * 7,
-          ly * _h + math.cos(t * sp * 1.3 + sd) * 12 + math.sin(t * 2.7) * 4,
-        );
-        canvas.rotate(sd + math.sin(t * sp * 1.4) * 0.1);
-        canvas.scale(sc, sc);
-        canvas.drawImage(
-          leaf,
-          const ui.Offset(-300, -300),
-          ui.Paint()
-            ..blendMode = ui.BlendMode.multiply
-            ..color = ui.Color.fromRGBO(0, 0, 0, al)
-            ..filterQuality = ui.FilterQuality.medium,
-        );
-        canvas.restore();
-      }
-    }
-    SkDraw.dapple(
-      canvas,
-      c.images,
-      t * 1.7,
-      11,
-      11,
-      const ui.Rect.fromLTWH(0.2, 0.25, 0.6, 0.45),
-      0.42,
+    // Leaf shadows gust across the plate and, lighter, over the photo
+    // itself (inside its window: multiply <= 0.18, dapple <= 0.20), so a
+    // settled photo stays clean.
+    final heroWindow = ui.Rect.fromLTWH(
+      window.left * _w,
+      window.top * _h,
+      window.width * _w,
+      window.height * _h,
     );
+    final outside = ui.Path.combine(
+      ui.PathOperation.difference,
+      ui.Path()..addRect(const ui.Rect.fromLTWH(-_w, -_h, _w * 3, _h * 3)),
+      ui.Path()..addRect(heroWindow),
+    );
+    for (final inside in [false, true]) {
+      canvas.save();
+      if (inside) {
+        canvas.clipRect(heroWindow);
+      } else {
+        canvas.clipPath(outside);
+      }
+      _leafShadows(c, t, inside ? maxLeaf : null);
+      SkDraw.dapple(
+        canvas,
+        c.images,
+        t * 1.7,
+        11,
+        11,
+        const ui.Rect.fromLTWH(0.2, 0.25, 0.6, 0.45),
+        inside ? maxDapple : 0.42,
+      );
+      canvas.restore();
+    }
     SkDraw.dust(canvas, t, 13, 18, 0.5);
     final cap = photo?.caption;
     if (cap != null) {
