@@ -28,11 +28,11 @@ import {
 const KNOWN: Record<ContractTemplate, Record<string, string>> = {
   sky_story: {
     "featured":
-      "post-launch issue: 5 pages of up to 5 photos feature fewer than 20 (67 memories)",
+      "#565 (post-launch): 5 pages of up to 5 photos feature fewer than 20 (67 memories)",
   },
   golden_vows: {
     "featured":
-      "post-launch issue: prints and main pages feature fewer than 20; the heart shows the rest (75 memories)",
+      "#565 (post-launch): prints and main pages feature fewer than 20; the heart shows the rest (75 memories)",
   },
   neon_night: {},
   field_notes: {},
