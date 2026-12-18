@@ -6,66 +6,15 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
-import '../../../../core/widgets/app_snackbar.dart';
 import '../../../photo/domain/entities/photo_entity.dart';
 import '../../../photo/presentation/widgets/storage_photo_image.dart';
 
-/// Horizontally scrollable day pills — a small thumbnail is shown only for
-/// a day that already has a photo. Simplified from Figma's two-row
-/// hero-thumbnail treatment to the app's existing pill/tab visual language.
-/// A future day (`day_date` > today) shows a lock icon and isn't tappable;
-/// past days and today stay fully open (#118).
-class DayTabs extends StatelessWidget {
-  const DayTabs({
-    required this.days,
-    required this.selectedDay,
-    required this.thumbnailForDay,
-    required this.onSelect,
-    required this.isDayLocked,
-    this.isDayEmpty,
-    super.key,
-  });
-
-  final List<DateTime> days;
-  final DateTime selectedDay;
-  final PhotoEntity? Function(DateTime day) thumbnailForDay;
-  final ValueChanged<DateTime> onSelect;
-  final bool Function(DateTime day) isDayLocked;
-
-  /// Drives the empty-day dot indicator (#140/M6-4b) — optional so callers
-  /// that don't have this data yet aren't forced to supply it.
-  final bool Function(DateTime day)? isDayEmpty;
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      height: 40,
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        itemCount: days.length,
-        separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.sm),
-        itemBuilder: (context, index) {
-          final day = days[index];
-          final isSelected = _isSameDate(day, selectedDay);
-          final isLocked = isDayLocked(day);
-          return _DayTab(
-            key: Key('journal-day-tab-${day.toIso8601String()}'),
-            day: day,
-            isSelected: isSelected,
-            isLocked: isLocked,
-            isEmpty: !isLocked && (isDayEmpty?.call(day) ?? false),
-            thumbnail: thumbnailForDay(day),
-            onTap: () =>
-                isLocked ? _showLockedDayMessage(context) : onSelect(day),
-          );
-        },
-      ),
-    );
-  }
-}
-
-class _DayTab extends StatelessWidget {
-  const _DayTab({
+/// One day's date pill in the Journal's day strip — a small thumbnail is
+/// shown only for a day that already has a photo. A future day
+/// (`day_date` > today) shows a lock icon; past days and today stay fully
+/// open (#118).
+class DayTabChip extends StatelessWidget {
+  const DayTabChip({
     super.key,
     required this.day,
     required this.isSelected,
@@ -188,10 +137,3 @@ class _EmptyDayDot extends StatelessWidget {
     );
   }
 }
-
-void _showLockedDayMessage(BuildContext context) {
-  showAppSnackbar(context, context.l10n.journal_dayNotYet);
-}
-
-bool _isSameDate(DateTime a, DateTime b) =>
-    a.year == b.year && a.month == b.month && a.day == b.day;

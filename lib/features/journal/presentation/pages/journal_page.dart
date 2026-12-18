@@ -30,8 +30,7 @@ import '../../domain/note_time.dart';
 import '../controllers/journal_controller.dart';
 import '../controllers/journal_state.dart';
 import '../mutations/journal_mutations.dart';
-import '../widgets/day_range_hero.dart';
-import '../widgets/day_tabs.dart';
+import '../widgets/day_strip.dart';
 import '../widgets/journal_action_buttons.dart';
 import '../widgets/journal_header.dart';
 import '../widgets/timeline/day_timeline_view.dart';
@@ -182,14 +181,7 @@ class _JournalContentState extends ConsumerState<_JournalContent> {
               if (!state.hasDateRange || currentDay == null)
                 const _NoDatesYet()
               else ...[
-                DayRangeHero(
-                  days: state.dayDates,
-                  selectedDay: currentDay,
-                  onSelect: notifier.selectDay,
-                  isDayLocked: state.isDayLocked,
-                ),
-                const SizedBox(height: AppSpacing.base),
-                DayTabs(
+                DayStrip(
                   days: state.dayDates,
                   selectedDay: currentDay,
                   thumbnailForDay: state.thumbnailForDay,
