@@ -972,11 +972,13 @@ export function checkContract(film: CFilm, input: ContractInput): Violation[] {
       `${shown} / ${n} photos shown (≥ 5 % wide), ${need} needed`,
     );
   }
-  // Featured (≥ 15 % wide for ≥ 1 s): at least min(n, 20) (#564).
+  // Featured (≥ 15 % wide for ≥ 1 s): at least min(n, 20) (#564); Sky
+  // Story min(n, 15): 5 pages × 5 photos with its openings and transitions
+  // don't fit 20 in 75 s (#565).
   const featured = new Set(
     scenes.flatMap((s) => s.featured ?? (s.finale ? [] : s.photo_ids)),
   ).size;
-  const want = Math.min(n, 20);
+  const want = Math.min(n, film.template === "sky_story" ? 15 : 20);
   if (featured < want) {
     add(
       "featured",

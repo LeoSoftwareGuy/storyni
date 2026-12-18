@@ -96,7 +96,8 @@ void main() {
         expect(
           length,
           lessThanOrEqualTo(
-            math.min(WrapUpLimits.longestFilmSeconds, 4.0 * photos),
+            // Floating-point noise on a film that fills its limit (#565).
+            math.min(WrapUpLimits.longestFilmSeconds, 4.0 * photos) + 1e-6,
           ),
         );
         if (target > length) {

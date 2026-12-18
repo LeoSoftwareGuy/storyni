@@ -28,11 +28,11 @@ import {
 const KNOWN: Record<ContractTemplate, Record<string, string>> = {
   sky_story: {
     "featured":
-      "#565 (post-launch): 5 pages of up to 5 photos feature fewer than 20 (67 memories)",
+      "#565: small films: pacing rule wins over the featured floor (15 of 223 memories)",
   },
   golden_vows: {
     "featured":
-      "#565 (post-launch): prints and main pages feature fewer than 20; the heart shows the rest (75 memories)",
+      "#565: 5 of 223 memories (62, 53, 43, 35 photos) stay 0.8–1.6 s over the limit when the carousel tops up their featured photos, as every main page there has a caption; Leo decides",
   },
   neon_night: {},
   field_notes: {},

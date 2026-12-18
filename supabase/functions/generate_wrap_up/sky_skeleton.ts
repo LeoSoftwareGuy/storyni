@@ -218,6 +218,46 @@ export function buildSkySkeleton(
       { photos: whole.slice(at), part: true },
     );
   }
+  // Still pages to spare, a day with no 2 h break: the busiest single-day
+  // page holding more photos than it shows splits where its photos break
+  // most near the middle (#565: "Day 1 · morning / afternoon"); both parts
+  // keep SKY_MIN_PART_PHOTOS.
+  while (groups.length < maxPages && splits < maxSplits) {
+    let busiest = -1;
+    groups.forEach((g, gi) => {
+      if (new Set(g.photos.map(dayOf)).size !== 1) return;
+      if (g.photos.length <= SKY_PAGE_SLOTS) return;
+      if (g.photos.length < 2 * SKY_MIN_PART_PHOTOS) return;
+      if (busiest < 0 || g.photos.length > groups[busiest].photos.length) {
+        busiest = gi;
+      }
+    });
+    if (busiest < 0) break;
+    const whole = groups[busiest].photos;
+    const mid = whole.length / 2;
+    let at = Math.ceil(mid);
+    let bestGap = -1;
+    const third = Math.max(1, Math.floor(whole.length / 6));
+    for (
+      let k = Math.max(SKY_MIN_PART_PHOTOS, Math.ceil(mid) - third);
+      k <=
+        Math.min(whole.length - SKY_MIN_PART_PHOTOS, Math.floor(mid) + third);
+      k++
+    ) {
+      const gap = timeOf(whole[k]) - timeOf(whole[k - 1]);
+      if (gap > bestGap) {
+        bestGap = gap;
+        at = k;
+      }
+    }
+    splits++;
+    groups.splice(
+      busiest,
+      1,
+      { photos: whole.slice(0, at), part: true },
+      { photos: whole.slice(at), part: true },
+    );
+  }
   // Still pages to spare: a page with more Always picks than it shows
   // gets a continuation page (#378), the most overflowing first.
   while (groups.length < maxPages && splits < maxSplits) {

@@ -247,6 +247,14 @@ export function goldenVowsFilm(
     carouselOf,
   );
   content = fitted.content;
+  topUpFeatured(
+    content,
+    photos,
+    carouselOf,
+    fitted.trims,
+    heroScores,
+    tripData,
+  );
   renumberPages(content);
   const shownIds = new Set([
     ...content.heroes.map((h) => h.photo_id),
@@ -426,6 +434,73 @@ function fitToLongest(
   // 6. The app shortens the chapter pages (GvFit).
   if (!fits()) trims.push("chapter pages shortened in the app");
   return { content, trims, notes };
+}
+
+// Featured coverage (#565): at least min(photos, 20) photos on a page that
+// shows them big. The photos no page features go on the carousel (up to 12,
+// two rows of big prints), the cheapest time per photo; when the film is
+// then too long, the packing card, then the weakest main pages (down to 2)
+// give way. Never enlarges the heart's tiles. When it can't be reached
+// within the time, the film stays as it was.
+function topUpFeatured(
+  content: GoldenVowsContent,
+  photos: readonly { id: string }[],
+  carouselOf: (ids: string[]) => GoldenVowsContent["carousel"],
+  trims: string[],
+  heroScores: Readonly<Record<string, number>>,
+  tripData: TripData,
+) {
+  const want = Math.min(photos.length, 20);
+  const featured = () =>
+    new Set([
+      ...content.heroes.map((h) => h.photo_id),
+      ...content.chapters.flatMap((c) => c.photo_ids),
+      ...(content.carousel?.photo_ids ?? []),
+    ]);
+  const have = featured();
+  if (have.size >= want) return;
+  const at = new Map(photos.map((p, k) => [p.id, k]));
+  const byId = new Map(tripData.photos.map((p) => [p.id, p]));
+  const always = (id: string) => byId.get(id)?.use_in_wrap_up === true;
+  const need = want - have.size;
+  const current = content.carousel?.photo_ids ?? [];
+  const room = MAX_GV_CAROUSEL - current.length;
+  const add = photos.map((p) => p.id).filter((id) => !have.has(id))
+    .sort((a, b) =>
+      Number(always(b)) - Number(always(a)) || at.get(a)! - at.get(b)!
+    )
+    .slice(0, Math.min(room, need));
+  if (add.length < need) return;
+  const carousel = carouselOf(
+    [...current, ...add].sort((a, b) => at.get(a)! - at.get(b)!),
+  );
+  if (!carousel) return;
+  const before = structuredClone(content);
+  content.carousel = carousel;
+  // The ~4 s a photo of a small album (#460) gives way, the 75 s never.
+  const limit = WRAP_UP_LIMITS.longestFilmSeconds - GV_ESTIMATE_MARGIN_SECONDS;
+  const fits = () => gvShortestSeconds(content) <= limit;
+  const mine = [`featured top-up: ${add.length} photos on the carousel`];
+  if (!fits() && content.packing) {
+    content.packing = null;
+    mine.push("no packing card");
+  }
+  const droppable = content.heroes
+    .filter((h) => !byId.get(h.photo_id)?.caption?.trim())
+    .sort((a, b) =>
+      Number(always(a.photo_id)) - Number(always(b.photo_id)) ||
+      (heroScores[a.photo_id] ?? 0) - (heroScores[b.photo_id] ?? 0)
+    );
+  for (const hero of droppable) {
+    if (fits() || content.heroes.length <= MIN_GV_HEROES) break;
+    content.heroes = content.heroes.filter((h) => h !== hero);
+    mine.push("a main page left out");
+  }
+  if (!fits() || featured().size < want) {
+    Object.assign(content, before);
+    return;
+  }
+  trims.push(...mine);
 }
 
 // Pages left after the trims play 0, 1, 2, … in their order (#460).

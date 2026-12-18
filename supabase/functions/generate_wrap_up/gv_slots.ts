@@ -595,11 +595,9 @@ export function buildGvSlots(
     });
   });
 
-  // The carousel's title: also when only a second page of prints may
-  // end up there (#460).
-  const mayCarousel = skeleton.carousel.length > 0 ||
-    skeleton.chapters.some((c) => c.pages.length > 1);
-  if (mayCarousel) {
+  // The carousel's title: always, as a second page of prints (#460) or
+  // the photos no other page features (#565) may end up there.
+  if (skeleton.chapters.length > 0 || skeleton.carousel.length > 0) {
     slots.push({
       slot: "carousel.title",
       kind: "carousel",

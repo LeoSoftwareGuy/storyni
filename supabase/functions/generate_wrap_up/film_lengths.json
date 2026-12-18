@@ -201,15 +201,34 @@
       "last_day": null,
       "date": "2026-09-01",
       "end_date": null,
-      "photo_count": 9,
+      "photo_count": 4,
       "headline": null,
-      "part": null,
+      "part": "morning",
       "hero_photo_id": "p00",
       "extra_photo_ids": [
        "p01",
-       "p03",
+       "p02",
+       "p03"
+      ],
+      "note_id": null,
+      "note": null,
+      "excerpts": [],
+      "sky_line": null
+     },
+     {
+      "first_day": 1,
+      "last_day": null,
+      "date": "2026-09-01",
+      "end_date": null,
+      "photo_count": 5,
+      "headline": null,
+      "part": "afternoon",
+      "hero_photo_id": "p04",
+      "extra_photo_ids": [
        "p05",
-       "p07"
+       "p06",
+       "p07",
+       "p08"
       ],
       "note_id": "n0",
       "note": "Tram 28 up to the castle, the whole city below us.",
@@ -226,15 +245,33 @@
       "last_day": null,
       "date": "2026-09-02",
       "end_date": null,
-      "photo_count": 8,
-      "headline": "At Manteigaria",
-      "part": null,
+      "photo_count": 4,
+      "headline": null,
+      "part": "morning",
       "hero_photo_id": "p09",
       "extra_photo_ids": [
        "p10",
        "p11",
-       "p13",
-       "p15"
+       "p12"
+      ],
+      "note_id": null,
+      "note": null,
+      "excerpts": [],
+      "sky_line": null
+     },
+     {
+      "first_day": 2,
+      "last_day": null,
+      "date": "2026-09-02",
+      "end_date": null,
+      "photo_count": 4,
+      "headline": "At Manteigaria",
+      "part": "afternoon",
+      "hero_photo_id": "p13",
+      "extra_photo_ids": [
+       "p14",
+       "p15",
+       "p16"
       ],
       "note_id": "n1",
       "note": "Pastéis de nata at Manteigaria, still warm, three each.",
@@ -379,15 +416,35 @@
       "last_day": null,
       "date": "2026-09-01",
       "end_date": null,
-      "photo_count": 14,
+      "photo_count": 5,
       "headline": null,
-      "part": null,
+      "part": "morning",
       "hero_photo_id": "p00",
       "extra_photo_ids": [
        "p01",
-       "p04",
-       "p07",
-       "p10"
+       "p02",
+       "p03",
+       "p04"
+      ],
+      "note_id": null,
+      "note": null,
+      "excerpts": [],
+      "sky_line": null
+     },
+     {
+      "first_day": 1,
+      "last_day": null,
+      "date": "2026-09-01",
+      "end_date": null,
+      "photo_count": 9,
+      "headline": null,
+      "part": "afternoon",
+      "hero_photo_id": "p05",
+      "extra_photo_ids": [
+       "p06",
+       "p08",
+       "p10",
+       "p12"
       ],
       "note_id": "n0",
       "note": "Tram 28 up to the castle, the whole city below us.",
@@ -404,15 +461,35 @@
       "last_day": null,
       "date": "2026-09-02",
       "end_date": null,
-      "photo_count": 13,
-      "headline": "At Manteigaria",
-      "part": null,
+      "photo_count": 5,
+      "headline": null,
+      "part": "morning",
       "hero_photo_id": "p14",
       "extra_photo_ids": [
        "p15",
-       "p18",
+       "p16",
+       "p17",
+       "p18"
+      ],
+      "note_id": null,
+      "note": null,
+      "excerpts": [],
+      "sky_line": null
+     },
+     {
+      "first_day": 2,
+      "last_day": null,
+      "date": "2026-09-02",
+      "end_date": null,
+      "photo_count": 8,
+      "headline": "At Manteigaria",
+      "part": "afternoon",
+      "hero_photo_id": "p19",
+      "extra_photo_ids": [
+       "p20",
        "p21",
-       "p24"
+       "p23",
+       "p25"
       ],
       "note_id": "n1",
       "note": "Pastéis de nata at Manteigaria, still warm, three each.",
@@ -691,7 +768,14 @@
       ]
      }
     ],
-    "carousel": null,
+    "carousel": {
+     "title": "More of us",
+     "line": "Every little moment",
+     "photo_ids": [
+      "p13",
+      "p14"
+     ]
+    },
     "heart_photo_ids": [
      "p00",
      "p01",
@@ -788,15 +872,34 @@
       "last_day": null,
       "date": "2026-09-01",
       "end_date": null,
-      "photo_count": 9,
+      "photo_count": 4,
       "headline": null,
-      "part": null,
+      "part": "morning",
       "hero_photo_id": "p00",
       "extra_photo_ids": [
        "p01",
-       "p03",
+       "p02",
+       "p03"
+      ],
+      "note_id": null,
+      "note": null,
+      "excerpts": [],
+      "sky_line": null
+     },
+     {
+      "first_day": 1,
+      "last_day": null,
+      "date": "2026-09-01",
+      "end_date": null,
+      "photo_count": 5,
+      "headline": null,
+      "part": "afternoon",
+      "hero_photo_id": "p04",
+      "extra_photo_ids": [
        "p05",
-       "p07"
+       "p06",
+       "p07",
+       "p08"
       ],
       "note_id": "n0",
       "note": "Tram 28 up to the castle, the whole city below us.",
@@ -813,15 +916,33 @@
       "last_day": null,
       "date": "2026-09-02",
       "end_date": null,
-      "photo_count": 8,
-      "headline": "At Manteigaria",
-      "part": null,
+      "photo_count": 4,
+      "headline": null,
+      "part": "morning",
       "hero_photo_id": "p09",
       "extra_photo_ids": [
        "p10",
        "p11",
-       "p13",
-       "p15"
+       "p12"
+      ],
+      "note_id": null,
+      "note": null,
+      "excerpts": [],
+      "sky_line": null
+     },
+     {
+      "first_day": 2,
+      "last_day": null,
+      "date": "2026-09-02",
+      "end_date": null,
+      "photo_count": 4,
+      "headline": "At Manteigaria",
+      "part": "afternoon",
+      "hero_photo_id": "p13",
+      "extra_photo_ids": [
+       "p14",
+       "p15",
+       "p16"
       ],
       "note_id": "n1",
       "note": "Pastéis de nata at Manteigaria, still warm, three each.",
@@ -1166,15 +1287,35 @@
       "last_day": null,
       "date": "2026-09-01",
       "end_date": null,
-      "photo_count": 14,
+      "photo_count": 5,
       "headline": null,
-      "part": null,
+      "part": "morning",
       "hero_photo_id": "p00",
       "extra_photo_ids": [
        "p01",
-       "p04",
-       "p07",
-       "p10"
+       "p02",
+       "p03",
+       "p04"
+      ],
+      "note_id": null,
+      "note": null,
+      "excerpts": [],
+      "sky_line": null
+     },
+     {
+      "first_day": 1,
+      "last_day": null,
+      "date": "2026-09-01",
+      "end_date": null,
+      "photo_count": 9,
+      "headline": null,
+      "part": "afternoon",
+      "hero_photo_id": "p05",
+      "extra_photo_ids": [
+       "p06",
+       "p08",
+       "p10",
+       "p12"
       ],
       "note_id": "n0",
       "note": "Tram 28 up to the castle, the whole city below us.",
@@ -1191,15 +1332,35 @@
       "last_day": null,
       "date": "2026-09-02",
       "end_date": null,
-      "photo_count": 13,
-      "headline": "At Manteigaria",
-      "part": null,
+      "photo_count": 5,
+      "headline": null,
+      "part": "morning",
       "hero_photo_id": "p14",
       "extra_photo_ids": [
        "p15",
-       "p18",
+       "p16",
+       "p17",
+       "p18"
+      ],
+      "note_id": null,
+      "note": null,
+      "excerpts": [],
+      "sky_line": null
+     },
+     {
+      "first_day": 2,
+      "last_day": null,
+      "date": "2026-09-02",
+      "end_date": null,
+      "photo_count": 8,
+      "headline": "At Manteigaria",
+      "part": "afternoon",
+      "hero_photo_id": "p19",
+      "extra_photo_ids": [
+       "p20",
        "p21",
-       "p24"
+       "p23",
+       "p25"
       ],
       "note_id": "n1",
       "note": "Pastéis de nata at Manteigaria, still warm, three each.",
@@ -1912,15 +2073,34 @@
       "last_day": null,
       "date": "2026-09-01",
       "end_date": null,
-      "photo_count": 9,
+      "photo_count": 4,
       "headline": null,
-      "part": null,
+      "part": "morning",
       "hero_photo_id": "p00",
       "extra_photo_ids": [
        "p01",
-       "p03",
+       "p02",
+       "p03"
+      ],
+      "note_id": null,
+      "note": null,
+      "excerpts": [],
+      "sky_line": null
+     },
+     {
+      "first_day": 1,
+      "last_day": null,
+      "date": "2026-09-01",
+      "end_date": null,
+      "photo_count": 5,
+      "headline": null,
+      "part": "afternoon",
+      "hero_photo_id": "p04",
+      "extra_photo_ids": [
        "p05",
-       "p07"
+       "p06",
+       "p07",
+       "p08"
       ],
       "note_id": "n0",
       "note": "Tram 28 up to the castle, the whole city below us.",
@@ -1937,15 +2117,33 @@
       "last_day": null,
       "date": "2026-09-02",
       "end_date": null,
-      "photo_count": 8,
-      "headline": "At Manteigaria",
-      "part": null,
+      "photo_count": 4,
+      "headline": null,
+      "part": "morning",
       "hero_photo_id": "p09",
       "extra_photo_ids": [
        "p10",
        "p11",
-       "p13",
-       "p15"
+       "p12"
+      ],
+      "note_id": null,
+      "note": null,
+      "excerpts": [],
+      "sky_line": null
+     },
+     {
+      "first_day": 2,
+      "last_day": null,
+      "date": "2026-09-02",
+      "end_date": null,
+      "photo_count": 4,
+      "headline": "At Manteigaria",
+      "part": "afternoon",
+      "hero_photo_id": "p13",
+      "extra_photo_ids": [
+       "p14",
+       "p15",
+       "p16"
       ],
       "note_id": "n1",
       "note": "Pastéis de nata at Manteigaria, still warm, three each.",
@@ -2433,15 +2631,35 @@
       "last_day": null,
       "date": "2026-09-01",
       "end_date": null,
-      "photo_count": 14,
+      "photo_count": 5,
       "headline": null,
-      "part": null,
+      "part": "morning",
       "hero_photo_id": "p00",
       "extra_photo_ids": [
        "p01",
-       "p04",
-       "p07",
-       "p10"
+       "p02",
+       "p03",
+       "p04"
+      ],
+      "note_id": null,
+      "note": null,
+      "excerpts": [],
+      "sky_line": null
+     },
+     {
+      "first_day": 1,
+      "last_day": null,
+      "date": "2026-09-01",
+      "end_date": null,
+      "photo_count": 9,
+      "headline": null,
+      "part": "afternoon",
+      "hero_photo_id": "p05",
+      "extra_photo_ids": [
+       "p06",
+       "p08",
+       "p10",
+       "p12"
       ],
       "note_id": "n0",
       "note": "Tram 28 up to the castle, the whole city below us.",
@@ -2458,15 +2676,35 @@
       "last_day": null,
       "date": "2026-09-02",
       "end_date": null,
-      "photo_count": 13,
-      "headline": "At Manteigaria",
-      "part": null,
+      "photo_count": 5,
+      "headline": null,
+      "part": "morning",
       "hero_photo_id": "p14",
       "extra_photo_ids": [
        "p15",
-       "p18",
+       "p16",
+       "p17",
+       "p18"
+      ],
+      "note_id": null,
+      "note": null,
+      "excerpts": [],
+      "sky_line": null
+     },
+     {
+      "first_day": 2,
+      "last_day": null,
+      "date": "2026-09-02",
+      "end_date": null,
+      "photo_count": 8,
+      "headline": "At Manteigaria",
+      "part": "afternoon",
+      "hero_photo_id": "p19",
+      "extra_photo_ids": [
+       "p20",
        "p21",
-       "p24"
+       "p23",
+       "p25"
       ],
       "note_id": "n1",
       "note": "Pastéis de nata at Manteigaria, still warm, three each.",
