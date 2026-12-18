@@ -2774,6 +2774,14 @@
   "@timeline_photoGeneric": {
     "description": "Screen-reader name of a timeline photo with no caption (#577)."
   },
+  "timeline_filmEntry": "Film",
+  "@timeline_filmEntry": {
+    "description": "Capture bar action that opens the memory's film (#577)."
+  },
+  "timeline_filmWatchAgain": "Watch again",
+  "@timeline_filmWatchAgain": {
+    "description": "The Film action once the film is kept (#577)."
+  },
   "timeline_photoCount": "{count, plural, =1{1 photo} other{{count} photos}}",
   "@timeline_photoCount": {"description": "Journal day subtitle (#401).", "placeholders": {"count": {"type": "int"}}},
   "timeline_noteCount": "{count, plural, =1{1 note} other{{count} notes}}",

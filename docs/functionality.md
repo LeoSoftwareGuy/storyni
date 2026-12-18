@@ -249,7 +249,7 @@ set. Mockup copy showing other numbers is adjusted at implementation.
   day shows a notebook page with "Write the first note ✦1". The Journal
   opens on the logical today (after midnight, the evening before).
   photos strip ("TODAY'S PHOTOS · N", **add tile awards ✦2** on successful photo,
-  tiles → the photo view; no time label or badge on a tile; a photo set to
+  tiles → the photo view (the floating bar's third action, **Film** / **Watch again** once kept, opens the film for any past memory, #577); no time label or badge on a tile; a photo set to
   "Don't show" is dimmed with an eye-slash mark (#577); long-press a timeline
   photo (450 ms) → a sheet with its preview and Delete photo → "Delete this photo?" confirm, then it folds
   away like a note (#424). The **photo view** (#577,

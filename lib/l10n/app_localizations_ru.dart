@@ -3040,6 +3040,12 @@ class AppLocalizationsRu extends AppLocalizations {
   String get timeline_photoGeneric => 'Фото';
 
   @override
+  String get timeline_filmEntry => 'Фильм';
+
+  @override
+  String get timeline_filmWatchAgain => 'Смотреть ещё';
+
+  @override
   String timeline_photoCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

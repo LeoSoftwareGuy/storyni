@@ -105,6 +105,77 @@ Future<void> _pump(
 }
 
 void main() {
+  group('film entry in the capture bar (#577)', () {
+    setUp(() => SharedPreferences.setMockInitialValues({}));
+
+    Future<void> pumpWith(
+      WidgetTester tester, {
+      required DateTime end,
+      DateTime? keptAt,
+      int photos = 15,
+    }) async {
+      final trip = buildTripCard(
+        id: 't1',
+        startDate: _today.subtract(const Duration(days: 1)),
+        endDate: end,
+        wrapUpPublishedAt: keptAt,
+      );
+      await _pump(
+        tester,
+        tripRepo: FakeTripRepository()
+          ..tripCardResult = Right(trip)
+          ..tripsResult = Right([trip]),
+        photoRepo: FakePhotoRepository()
+          ..photosResult = Right([
+            for (var i = 0; i < photos; i++)
+              buildPhotoEntity(
+                id: 'p$i',
+                dayDate: end.isAfter(_today) ? _today : end,
+              ),
+          ]),
+        noteRepo: FakeJournalNoteRepository()
+          ..notesForTripResult = Right([
+            buildJournalNoteEntity(id: 'n1', dayDate: _today),
+          ]),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('a planned memory has no Film action', (tester) async {
+      await pumpWith(tester, end: _today.add(const Duration(days: 3)));
+
+      expect(find.byKey(const Key('capture-photo')), findsOneWidget);
+      expect(find.byKey(const Key('capture-film')), findsNothing);
+    });
+
+    testWidgets('a past memory opens its film', (tester) async {
+      await pumpWith(tester, end: _today);
+
+      expect(find.text('Film'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('capture-film')));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Wrap-up'), findsOneWidget);
+    });
+
+    testWidgets('a kept film says Watch again', (tester) async {
+      await pumpWith(tester, end: _today, keptAt: DateTime(2026, 6, 1));
+
+      expect(find.text('Watch again'), findsOneWidget);
+    });
+
+    testWidgets('under the content minimum, Film explains instead of '
+        'opening', (tester) async {
+      await pumpWith(tester, end: _today, photos: 3);
+
+      await tester.tap(find.byKey(const Key('capture-film')));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Wrap-up'), findsNothing);
+      expect(find.byType(SnackBar), findsOneWidget);
+    });
+  });
+
   group('edit memory icon (#575)', () {
     setUp(() => SharedPreferences.setMockInitialValues({}));
 

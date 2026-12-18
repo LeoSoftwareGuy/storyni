@@ -19,6 +19,7 @@ import '../../../../core/theme/app_motion.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/async_error_retry_scaffold.dart';
+import '../../../../core/widgets/app_snackbar.dart';
 import '../../../../core/widgets/show_error_snackbar.dart';
 import '../../../../core/widgets/sky_time_picker/sky_time_picker.dart';
 import '../../../../core/widgets/star_award_toast.dart';
@@ -36,6 +37,7 @@ import '../mutations/journal_mutations.dart';
 import '../widgets/day_strip.dart';
 import '../widgets/journal_action_buttons.dart';
 import '../widgets/journal_header.dart';
+import '../widgets/wrap_up_ask_line.dart';
 import '../widgets/timeline/day_timeline_view.dart';
 import '../widgets/timeline/empty_day_notebook.dart';
 import '../widgets/timeline/fold_away.dart';
@@ -289,9 +291,26 @@ class _JournalContentState extends ConsumerState<_JournalContent> {
             child: JournalCaptureBar(
               onPhotoTap: () => _addPhoto(currentDay),
               onNoteTap: () => _newNote(currentDay),
+              onFilmTap: state.showsFilmEntry ? () => _openFilm(state) : null,
+              isFilmKept: state.trip.isKeptForever,
             ),
           ),
       ],
+    );
+  }
+
+  /// The capture bar's Film action (#577): the existing wrap-up player.
+  /// A memory still under the content minimum gets the same ask line as the
+  /// locked "View wrap-up" button.
+  void _openFilm(JournalState state) {
+    if (!state.trip.isKeptForever && !state.wrapReady) {
+      final askLine = wrapUpAskLine(context.l10n, state);
+      if (askLine != null) showAppSnackbar(context, askLine);
+      return;
+    }
+    context.pushNamed(
+      RouteNames.tripWrapUp,
+      pathParameters: {'tripId': _tripId},
     );
   }
 
