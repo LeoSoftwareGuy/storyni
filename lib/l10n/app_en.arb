@@ -599,6 +599,10 @@
   "@journal_eyebrow": {
     "description": "Mono eyebrow, uppercased in code."
   },
+  "journal_editMemory": "Edit memory",
+  "@journal_editMemory": {
+    "description": "Semantics label of the Journal header's ⋯ button (a past memory whose film isn't kept)."
+  },
   "journal_dayTitle": "Day {day} — {name}",
   "@journal_dayTitle": {
     "description": "{name} is the memory's own title (user content).",

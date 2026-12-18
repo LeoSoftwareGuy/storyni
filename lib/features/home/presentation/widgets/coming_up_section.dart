@@ -22,14 +22,11 @@ class ComingUpSection extends StatelessWidget {
   const ComingUpSection({
     required this.trips,
     required this.onTripTap,
-    required this.onTripLongPress,
     super.key,
   });
 
   final List<TripCardEntity> trips;
   final ValueChanged<TripCardEntity> onTripTap;
-  // Opens the Manage-memory sheet for that trip (issue #115).
-  final ValueChanged<TripCardEntity> onTripLongPress;
 
   @override
   Widget build(BuildContext context) {
@@ -60,7 +57,6 @@ class ComingUpSection extends StatelessWidget {
                       width: tileWidth,
                       trip: trip,
                       onTap: () => onTripTap(trip),
-                      onLongPress: () => onTripLongPress(trip),
                     ),
                   );
                 },
@@ -78,13 +74,11 @@ class _UpcomingListCard extends StatelessWidget {
     required this.width,
     required this.trip,
     required this.onTap,
-    required this.onLongPress,
   });
 
   final double width;
   final TripCardEntity trip;
   final VoidCallback onTap;
-  final VoidCallback onLongPress;
 
   @override
   Widget build(BuildContext context) {
@@ -92,7 +86,6 @@ class _UpcomingListCard extends StatelessWidget {
 
     return InkWell(
       onTap: onTap,
-      onLongPress: onLongPress,
       borderRadius: AppRadius.mediaRadius,
       child: Container(
         width: width,

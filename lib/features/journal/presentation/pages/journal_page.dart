@@ -7,6 +7,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/config/router/route_constants.dart';
+import '../../../expense/presentation/expense_sheet/expense_sheet.dart';
+import '../../../expense/presentation/providers/expense_providers.dart';
+import '../../../quest/presentation/widgets/manage_memory_sheet.dart';
+import '../../../trip/domain/entities/trip_card_entity.dart';
 import '../../../../core/errors/failure_message.dart';
 import '../../../../core/l10n/context_l10n.dart';
 import '../../../../core/l10n/l10n_dates.dart';
@@ -142,6 +146,35 @@ class _JournalContentState extends ConsumerState<_JournalContent> {
     super.dispose();
   }
 
+  /// The same edit sheet the Home long-press used to open (#484, #486):
+  /// name, cover, vibes and dates (guarded), plus Add expense.
+  Future<void> _openEditSheet() async {
+    final deleted = await ManageMemorySheet.show(
+      context,
+      tripId: _tripId,
+      onAddExpense: _addExpense,
+    );
+    if (!mounted) return;
+    if (deleted == true) {
+      context.goNamed(RouteNames.home);
+      return;
+    }
+    ref.invalidate(journalControllerProvider(_tripId));
+  }
+
+  Future<void> _addExpense() async {
+    final result = await ref.read(expenseRepositoryProvider).getSummaries();
+    if (!mounted) return;
+    result.fold(
+      (failure) => showErrorSnackbar(
+        context,
+        message: presentationFailureMessage(failure, context.l10n),
+      ),
+      (summaries) =>
+          ExpenseSheet.show(context, trips: summaries, initialTripId: _tripId),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final state = _state;
@@ -176,6 +209,12 @@ class _JournalContentState extends ConsumerState<_JournalContent> {
                   RouteNames.tripBonusTasks,
                   pathParameters: {'tripId': _tripId},
                 ),
+                // A past memory whose film isn't kept: edit lives here (#575).
+                onEdit:
+                    state.trip.status == TripStatus.finished &&
+                        !state.trip.isKeptForever
+                    ? _openEditSheet
+                    : null,
               ),
               const SizedBox(height: AppSpacing.lg),
               if (!state.hasDateRange || currentDay == null)

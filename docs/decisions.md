@@ -5,6 +5,7 @@ If an issue, spec or design disagrees with a line here, **this file wins**: ask 
 
 ## 2026-12
 
+- 2026-12-18 · edit memory · Home cards have no long-press (reverses #115's and #484's Home entry). A past memory whose film isn't kept edits from a ⋯ in the Journal header, in the stars badge's place (Add expense included); planned memories edit from Plan's ⋯, kept ones from the Kept Memory page's ⋯. Stars for those memories stay on Home's header and the Profile (proposed by Claude, #575).
 - 2026-12-18 · home · Home has one memory card size (half the page wide, the grid tile's shape; Coming up scrolls sideways at that size). Finished memories split by film: "Ready to keep" (film not kept yet, newest first; the name is Claude's proposal, to confirm) and "Kept forever" (kept films only). No card carries a badge: "Recap" is gone and so is "✦ Kept forever" (the section says it). "Ready to keep" and its Russian "Можно сохранить" are confirmed by Leo. No earlier decision covered these (#573).
 - 2026-12-18 · journal · The balloon covers and date pills are one row, each day a balloon over its date, not two lists kept in sync: their items have different widths, so offsets can't be matched. The selected day is centred (#576).
 - 2026-12-18 · profile · Profile drops the "Joined …" line; Edit moves into the top bar, centred on the PROFILE eyebrow's line. The edit sheet lifts above the keyboard and scrolls the bio into view; Done, Save or a tap outside closes the keyboard (#574).

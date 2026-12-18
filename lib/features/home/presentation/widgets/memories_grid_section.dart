@@ -27,7 +27,6 @@ class MemoriesGridSection extends StatelessWidget {
     required this.title,
     required this.trips,
     required this.onTripTap,
-    required this.onTripLongPress,
     this.emptyText,
     super.key,
   });
@@ -39,8 +38,6 @@ class MemoriesGridSection extends StatelessWidget {
   final String? emptyText;
   final List<TripCardEntity> trips;
   final ValueChanged<TripCardEntity> onTripTap;
-  // Opens the delete-only sheet for that trip (issue #115).
-  final ValueChanged<TripCardEntity> onTripLongPress;
 
   @override
   Widget build(BuildContext context) {
@@ -80,8 +77,6 @@ class MemoriesGridSection extends StatelessWidget {
                                   child: _MemoryGridCard(
                                     trip: trips[j],
                                     onTap: () => onTripTap(trips[j]),
-                                    onLongPress: () =>
-                                        onTripLongPress(trips[j]),
                                   ),
                                 )
                               : const SizedBox.shrink(),
@@ -102,18 +97,15 @@ class _MemoryGridCard extends StatelessWidget {
   const _MemoryGridCard({
     required this.trip,
     required this.onTap,
-    required this.onLongPress,
   });
 
   final TripCardEntity trip;
   final VoidCallback onTap;
-  final VoidCallback onLongPress;
 
   @override
   Widget build(BuildContext context) {
     return InkWell(
       onTap: onTap,
-      onLongPress: onLongPress,
       borderRadius: AppRadius.mediaRadius,
       child: Container(
         clipBehavior: Clip.antiAlias,

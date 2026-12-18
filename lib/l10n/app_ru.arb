@@ -833,6 +833,10 @@
   "@journal_eyebrow": {
     "x-review": "pending"
   },
+  "journal_editMemory": "Изменить событие",
+  "@journal_editMemory": {
+    "x-review": "pending"
+  },
   "journal_dayTitle": "День {day} — {name}",
   "@journal_dayTitle": {
     "x-review": "pending"

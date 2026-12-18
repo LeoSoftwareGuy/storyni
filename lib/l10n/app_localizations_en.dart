@@ -798,6 +798,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get journal_eyebrow => 'Journal';
 
   @override
+  String get journal_editMemory => 'Edit memory';
+
+  @override
   String journal_dayTitle(int day, String name) {
     return 'Day $day — $name';
   }

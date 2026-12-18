@@ -842,178 +842,101 @@ void main() {
     expect(scaffold.backgroundColor, AppColors.background);
   });
 
-  group('long-press to manage/delete (#115)', () {
-    testWidgets(
-      'long-press on the Happening-now hero card opens the full Manage '
-      'sheet',
-      (tester) async {
-        final trip = buildTripCard(
-          id: 't1',
-          name: 'Mountain cabin retreat',
-          startDate: DateTime.now().add(const Duration(days: 5)),
-          status: TripStatus.upcoming,
-        );
-        final tripRepo = FakeTripRepository()..tripsResult = Right([trip]);
-        await _pump(tester, tripRepo: tripRepo);
-        await tester.pumpAndSettle();
-
-        await tester.longPress(find.text('Mountain cabin retreat'));
-        await tester.pumpAndSettle();
-
-        expect(find.text('Edit this memory'), findsOneWidget);
-      },
-    );
-
-    testWidgets('long-press on a Coming-up card opens the full Manage sheet', (
-      tester,
+  group('no long-press edit on home cards (#575)', () {
+    Future<void> expectLongPressDoesNothing(
+      WidgetTester tester,
+      List<TripCardEntity> trips,
+      String name,
     ) async {
-      final hero = buildTripCard(
-        id: 't1',
-        name: 'Mountain cabin retreat',
-        startDate: DateTime.now().add(const Duration(days: 1)),
-        status: TripStatus.upcoming,
+      final tripRepo = FakeTripRepository()..tripsResult = Right(trips);
+      Widget page(String t) => Scaffold(body: Text(t));
+      // A long-press ends like a tap on a card (the platform default), so
+      // the destinations exist; what matters is that no edit sheet opens.
+      final router = GoRouter(
+        initialLocation: '/home',
+        routes: [
+          GoRoute(path: '/home', builder: (context, state) => const HomePage()),
+          GoRoute(
+            path: '/memory/:tripId/plan',
+            name: RouteNames.tripPlan,
+            builder: (context, state) => page('plan'),
+          ),
+          GoRoute(
+            path: '/memory/:tripId/journal',
+            name: RouteNames.tripJournal,
+            builder: (context, state) => page('journal'),
+          ),
+          GoRoute(
+            path: '/memory/:tripId',
+            name: RouteNames.keptMemory,
+            builder: (context, state) => page('memory'),
+          ),
+        ],
       );
-      final comingUp = buildTripCard(
-        id: 't2',
-        name: 'Lisbon winter',
-        startDate: DateTime.now().add(const Duration(days: 20)),
-        status: TripStatus.upcoming,
-      );
-      final tripRepo = FakeTripRepository()
-        ..tripsResult = Right([hero, comingUp]);
-      await _pump(tester, tripRepo: tripRepo);
-      await tester.pumpAndSettle();
-
-      await tester.ensureVisible(find.text('Lisbon winter'));
-      await tester.pumpAndSettle();
-      await tester.longPress(find.text('Lisbon winter'));
-      await tester.pumpAndSettle();
-
-      expect(find.text('Edit this memory'), findsOneWidget);
-    });
-
-    testWidgets(
-      'long-press on a past memory opens the edit sheet, with its vibes and '
-      'dates editable (#484)',
-      (tester) async {
-        final finished = buildTripCard(
-          id: 't1',
-          name: 'Atlas high road',
-          startDate: DateTime(2025, 1, 1),
-          endDate: DateTime(2025, 1, 9),
-          status: TripStatus.finished,
-        );
-        final tripRepo = FakeTripRepository()
-          ..tripsResult = Right([finished])
-          ..tripCardResult = Right(finished);
-        await _pump(tester, tripRepo: tripRepo);
-        await tester.pumpAndSettle();
-
-        await tester.longPress(find.text('Atlas high road'));
-        await tester.pumpAndSettle();
-
-        expect(find.text('Edit this memory'), findsOneWidget);
-        expect(find.text('Rename'), findsOneWidget);
-        expect(find.text('Romantic'), findsOneWidget); // the vibe chips
-        expect(find.byKey(const Key('manage-kept-locked')), findsNothing);
-        expect(find.text('Delete this memory'), findsOneWidget); // button
-      },
-    );
-
-    testWidgets(
-      'long-press on a memory whose film was kept: name and cover only, '
-      'vibes and dates locked (#484)',
-      (tester) async {
-        final kept = buildTripCard(
-          id: 't1',
-          name: 'Atlas high road',
-          startDate: DateTime(2025, 1, 1),
-          endDate: DateTime(2025, 1, 9),
-          status: TripStatus.finished,
-          vibes: const ['Romantic'],
-          wrapUpPublishedAt: DateTime(2025, 1, 12),
-        );
-        final tripRepo = FakeTripRepository()
-          ..tripsResult = Right([kept])
-          ..tripCardResult = Right(kept);
-        await _pump(tester, tripRepo: tripRepo);
-        await tester.pumpAndSettle();
-
-        await tester.longPress(find.text('Atlas high road'));
-        await tester.pumpAndSettle();
-
-        expect(find.text('Rename'), findsOneWidget);
-        expect(find.byKey(const Key('manage-kept-locked')), findsOneWidget);
-        expect(
-          find.textContaining('The film style is part of the kept film'),
-          findsOneWidget,
-        );
-        expect(find.text('Nightlife'), findsNothing); // no vibe chips
-      },
-    );
-
-    testWidgets(
-      'long-press on a past memory → Add expense opens the sheet with that '
-      'memory chosen and its first day (#486)',
-      (tester) async {
-        final finished = buildTripCard(
-          id: 't1',
-          name: 'Atlas high road',
-          startDate: DateTime(2025, 1, 1),
-          endDate: DateTime(2025, 1, 9),
-          status: TripStatus.finished,
-        );
-        final tripRepo = FakeTripRepository()..tripsResult = Right([finished]);
-        final expenseRepo = FakeExpenseRepository()
-          ..summariesResult = Right([
-            buildExpenseSummaryEntity(tripId: 't0', tripName: 'Other trip'),
-            buildExpenseSummaryEntity(
-              tripId: 't1',
-              tripName: 'Atlas high road',
-              startDate: DateTime(2025, 1, 1),
-              durationDays: 9,
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            authRepositoryProvider.overrideWithValue(FakeAuthRepository()),
+            tripRepositoryProvider.overrideWithValue(tripRepo),
+            questRepositoryProvider.overrideWithValue(FakeQuestRepository()),
+            checklistRepositoryProvider.overrideWithValue(
+              FakeChecklistRepository(),
             ),
-          ]);
-        // The add-expense sheet is built for 375 × 667 and taller.
-        tester.view.physicalSize = const Size(375, 800);
-        tester.view.devicePixelRatio = 1;
-        addTearDown(tester.view.reset);
-        await _pump(tester, tripRepo: tripRepo, expenseRepo: expenseRepo);
-        await tester.pumpAndSettle();
-
-        await tester.longPress(find.text('Atlas high road'));
-        await tester.pumpAndSettle();
-        await tester.tap(find.byKey(const Key('memory-sheet-add-expense')));
-        await tester.pumpAndSettle();
-
-        expect(find.byKey(const Key('expense-save')), findsOneWidget);
-        expect(find.text('Delete this memory'), findsNothing);
-        // Pre-selected in the dropdown (and on the card behind the sheet).
-        expect(find.text('Atlas high road'), findsWidgets);
-        expect(find.text('Other trip'), findsNothing);
-      },
-    );
-
-    testWidgets('a scroll gesture over the hero card does not open a sheet', (
-      tester,
-    ) async {
-      final trip = buildTripCard(
-        id: 't1',
-        name: 'Mountain cabin retreat',
-        startDate: DateTime.now().add(const Duration(days: 5)),
-        status: TripStatus.upcoming,
+          ],
+          child: MaterialApp.router(theme: AppTheme.dark, routerConfig: router),
+        ),
       );
-      final tripRepo = FakeTripRepository()..tripsResult = Right([trip]);
-      await _pump(tester, tripRepo: tripRepo);
       await tester.pumpAndSettle();
 
-      await tester.drag(
-        find.text('Mountain cabin retreat'),
-        const Offset(0, -200),
-      );
+      await tester.ensureVisible(find.text(name));
+      await tester.pumpAndSettle();
+      await tester.longPress(find.text(name));
       await tester.pumpAndSettle();
 
       expect(find.text('Edit this memory'), findsNothing);
+    }
+
+    final hero = buildTripCard(
+      id: 't1',
+      name: 'Mountain cabin retreat',
+      startDate: DateTime.now().add(const Duration(days: 1)),
+      status: TripStatus.upcoming,
+    );
+    final later = buildTripCard(
+      id: 't2',
+      name: 'Lisbon winter',
+      startDate: DateTime.now().add(const Duration(days: 20)),
+      status: TripStatus.upcoming,
+    );
+    TripCardEntity past({DateTime? keptAt}) => buildTripCard(
+      id: 't3',
+      name: 'Atlas high road',
+      startDate: DateTime(2025, 1, 1),
+      endDate: DateTime(2025, 1, 9),
+      status: TripStatus.finished,
+      wrapUpPublishedAt: keptAt,
+    );
+
+    testWidgets('on the Happening-now hero card', (tester) async {
+      await expectLongPressDoesNothing(tester, [
+        hero,
+      ], 'Mountain cabin retreat');
+    });
+
+    testWidgets('on a Coming-up card', (tester) async {
+      await expectLongPressDoesNothing(tester, [hero, later], 'Lisbon winter');
+    });
+
+    testWidgets('on a Ready-to-keep card', (tester) async {
+      await expectLongPressDoesNothing(tester, [past()], 'Atlas high road');
+    });
+
+    testWidgets('on a Kept-forever card', (tester) async {
+      await expectLongPressDoesNothing(
+        tester,
+        [past(keptAt: DateTime(2025, 1, 12))],
+        'Atlas high road',
+      );
     });
   });
 }

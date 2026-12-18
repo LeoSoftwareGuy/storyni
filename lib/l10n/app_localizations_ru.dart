@@ -825,6 +825,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get journal_eyebrow => 'Дневник';
 
   @override
+  String get journal_editMemory => 'Изменить событие';
+
+  @override
   String journal_dayTitle(int day, String name) {
     return 'День $day — $name';
   }

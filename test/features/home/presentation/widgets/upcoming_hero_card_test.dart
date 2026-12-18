@@ -42,7 +42,6 @@ Future<List<String>> _pump(WidgetTester tester, TripStatus status) async {
               onChecklistTap: () {},
               onJournalTap: () => taps.add('Journal'),
               onAddExpenseTap: () => taps.add('Expenses'),
-              onLongPress: () {},
             ),
           ),
         ),
