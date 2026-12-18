@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../../../../../core/l10n/context_l10n.dart';
 import '../../../../../core/theme/app_colors.dart';
 import '../../../../../core/theme/app_spacing.dart';
+import '../../../../../core/theme/app_typography.dart';
 import '../../../../../core/widgets/app_bottom_nav_bar.dart';
 
 /// The Journal day's floating Photo · Note bar — the Journal's only bottom
@@ -17,11 +18,24 @@ class JournalCaptureBar extends StatelessWidget {
   const JournalCaptureBar({
     required this.onPhotoTap,
     required this.onNoteTap,
+    this.onFilmTap,
+    this.isFilmKept = false,
+    this.isFilmDimmed = false,
     super.key,
   });
 
   final VoidCallback onPhotoTap;
   final VoidCallback onNoteTap;
+
+  /// The Film action (#577); null hides it (a planned memory).
+  final VoidCallback? onFilmTap;
+
+  /// A kept film reads "Watch again" in a quiet pill.
+  final bool isFilmKept;
+
+  /// Not enough content yet: the pill stays, slightly dimmed, and a tap
+  /// explains what to add (Leo, #577).
+  final bool isFilmDimmed;
 
   /// Roughly the bar's height, for the list's bottom padding.
   static const double height = 76;
@@ -30,13 +44,28 @@ class JournalCaptureBar extends StatelessWidget {
   /// for "Фото" / "Заметка", narrower than the Home nav.
   static const double maxWidth = 252;
 
+  /// With the Film action (#577, spec §4 option A): 316, 300 on a small
+  /// phone.
+  static const double maxWidthWithFilm = 316;
+  static const double smallMaxWidthWithFilm = 300;
+  static const _smallWidth = 380.0;
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final small = MediaQuery.sizeOf(context).width < _smallWidth;
+    final width = onFilmTap == null
+        ? maxWidth
+        : (small ? smallMaxWidthWithFilm : maxWidthWithFilm);
     return Center(
       heightFactor: 1,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: maxWidth),
+      // The bar widens over 200 ms as the entry appears (#577).
+      child: AnimatedContainer(
+        duration: MediaQuery.disableAnimationsOf(context)
+            ? Duration.zero
+            : const Duration(milliseconds: 200),
+        curve: Curves.easeOut,
+        constraints: BoxConstraints(maxWidth: width),
         child: _capsule(l10n),
       ),
     );
@@ -55,6 +84,7 @@ class JournalCaptureBar extends StatelessWidget {
         child: Row(
           children: [
             Expanded(
+              flex: 100,
               child: AppBottomBarTab(
                 key: const Key('capture-photo'),
                 icon: Icons.photo_camera_outlined,
@@ -73,6 +103,7 @@ class JournalCaptureBar extends StatelessWidget {
               child: ColoredBox(color: AppColors.surfaceBorder),
             ),
             Expanded(
+              flex: 100,
               child: AppBottomBarTab(
                 key: const Key('capture-note'),
                 icon: Icons.edit_note_rounded,
@@ -85,7 +116,88 @@ class JournalCaptureBar extends StatelessWidget {
                 },
               ),
             ),
+            if (onFilmTap != null) ...[
+              const SizedBox(
+                width: 1,
+                height: 30,
+                child: ColoredBox(color: AppColors.surfaceBorder),
+              ),
+              Expanded(
+                flex: 115,
+                child: _FilmPill(
+                  isKept: isFilmKept,
+                  isDimmed: isFilmDimmed,
+                  label: isFilmKept
+                      ? l10n.timeline_filmWatchAgain
+                      : l10n.timeline_filmEntry,
+                  onTap: () {
+                    HapticFeedback.mediumImpact();
+                    onFilmTap!();
+                  },
+                ),
+              ),
+            ],
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The Film pill (#577): a primary-filled 52 px pill with a play icon, or,
+/// once the film is kept, `primary @ .14` with primary text.
+class _FilmPill extends StatelessWidget {
+  const _FilmPill({
+    required this.isKept,
+    required this.isDimmed,
+    required this.label,
+    required this.onTap,
+  });
+
+  final bool isKept;
+  final bool isDimmed;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final foreground = isKept ? AppColors.primary : AppColors.background;
+    return Opacity(
+      key: const Key('capture-film-opacity'),
+      opacity: isDimmed ? .55 : 1,
+      child: Padding(
+        padding: const EdgeInsets.only(left: AppSpacing.xs),
+        child: Material(
+          color: isKept
+              ? AppColors.tint(AppColors.primary, .14)
+              : AppColors.primary,
+          borderRadius: BorderRadius.circular(26),
+          child: InkWell(
+            key: const Key('capture-film'),
+            borderRadius: BorderRadius.circular(26),
+            onTap: onTap,
+            child: SizedBox(
+              height: 52,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(Icons.play_arrow_rounded, size: 18, color: foreground),
+                  const SizedBox(width: 4),
+                  Flexible(
+                    child: Text(
+                      label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTypography.buttonLabel.copyWith(
+                        fontSize: 13,
+                        color: foreground,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
         ),
       ),
     );

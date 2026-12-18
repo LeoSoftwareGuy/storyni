@@ -144,6 +144,10 @@ class JournalState extends Equatable {
     return dayDate.isAfter(todayDate);
   }
 
+  /// The film entry in the capture bar (#577): any past memory, kept or
+  /// not; never a planned one (its end still ahead).
+  bool get showsFilmEntry => _hasTripEnded;
+
   bool get _hasTripEnded {
     if (!hasDateRange) return false;
     final today = DateTime.now();

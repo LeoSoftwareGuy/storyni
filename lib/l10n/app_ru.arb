@@ -2993,6 +2993,14 @@
   "@timeline_photoGeneric": {
     "x-review": "pending"
   },
+  "timeline_filmEntry": "Фильм",
+  "@timeline_filmEntry": {
+    "x-review": "pending"
+  },
+  "timeline_filmWatchAgain": "Смотреть ещё",
+  "@timeline_filmWatchAgain": {
+    "x-review": "pending"
+  },
   "timeline_photoCount": "{count, plural, one{{count} фото} few{{count} фото} many{{count} фото} other{{count} фото}}",
   "@timeline_photoCount": {
     "x-review": "pending"

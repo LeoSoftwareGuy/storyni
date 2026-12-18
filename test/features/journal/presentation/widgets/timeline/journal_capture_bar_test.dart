@@ -9,6 +9,9 @@ Future<void> _pump(
   WidgetTester tester, {
   VoidCallback? onPhotoTap,
   VoidCallback? onNoteTap,
+  VoidCallback? onFilmTap,
+  bool isFilmKept = false,
+  bool isFilmDimmed = false,
   Locale locale = const Locale('en'),
 }) {
   return tester.pumpWidget(
@@ -22,6 +25,9 @@ Future<void> _pump(
             child: JournalCaptureBar(
               onPhotoTap: onPhotoTap ?? () {},
               onNoteTap: onNoteTap ?? () {},
+              onFilmTap: onFilmTap,
+              isFilmKept: isFilmKept,
+              isFilmDimmed: isFilmDimmed,
             ),
           ),
         ),
@@ -31,6 +37,67 @@ Future<void> _pump(
 }
 
 void main() {
+  group('Film entry (#577)', () {
+    testWidgets('no Film action without a callback (a planned memory)', (
+      tester,
+    ) async {
+      await _pump(tester);
+
+      expect(find.byKey(const Key('capture-film')), findsNothing);
+      expect(find.text('Film'), findsNothing);
+    });
+
+    testWidgets('Film opens the film and the bar widens to 316', (
+      tester,
+    ) async {
+      var taps = 0;
+      await _pump(tester, onFilmTap: () => taps++);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Film'), findsOneWidget);
+      expect(
+        tester.getSize(find.byKey(const Key('capture-capsule'))).width,
+        closeTo(JournalCaptureBar.maxWidthWithFilm, 1),
+      );
+      await tester.tap(find.byKey(const Key('capture-film')));
+      expect(taps, 1);
+    });
+
+    testWidgets('a film that is not ready stays, dimmed', (tester) async {
+      await _pump(tester, onFilmTap: () {}, isFilmDimmed: true);
+
+      expect(find.byKey(const Key('capture-film')), findsOneWidget);
+      expect(
+        tester
+            .widget<Opacity>(find.byKey(const Key('capture-film-opacity')))
+            .opacity,
+        lessThan(1),
+      );
+    });
+
+    testWidgets('a kept film reads "Watch again"', (tester) async {
+      await _pump(tester, onFilmTap: () {}, isFilmKept: true);
+
+      expect(find.text('Watch again'), findsOneWidget);
+      expect(find.text('Film'), findsNothing);
+    });
+
+    testWidgets('Photo and Note still work beside it', (tester) async {
+      var photo = 0;
+      var note = 0;
+      await _pump(
+        tester,
+        onPhotoTap: () => photo++,
+        onNoteTap: () => note++,
+        onFilmTap: () {},
+      );
+
+      await tester.tap(find.byKey(const Key('capture-photo')));
+      await tester.tap(find.byKey(const Key('capture-note')));
+      expect((photo, note), (1, 1));
+    });
+  });
+
   testWidgets('shows the Photo and Note labels with no star count', (
     tester,
   ) async {

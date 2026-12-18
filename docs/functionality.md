@@ -250,7 +250,7 @@ set. Mockup copy showing other numbers is adjusted at implementation.
   day shows a notebook page with "Write the first note ✦1". The Journal
   opens on the logical today (after midnight, the evening before).
   photos strip ("TODAY'S PHOTOS · N", **add tile awards ✦2** on successful photo,
-  tiles → the photo view; no time label or badge on a tile; a photo set to
+  tiles → the photo view (the floating bar's third action, **Film** / **Watch again** once kept, opens the film for any past memory, #577); no time label or badge on a tile; a photo set to
   "Don't show" is dimmed with an eye-slash mark (#577); long-press a timeline
   photo (450 ms) → a sheet with its preview and Delete photo → "Delete this photo?" confirm, then it folds
   away like a note (#424). The **photo view** (#577,
@@ -260,10 +260,11 @@ set. Mockup copy showing other numbers is adjusted at implementation.
   picker; the re-sorted day keeps the same photo open), the film choice and
   the notes. Delete asks "Keep it / Delete", then shows the next photo
   (previous if last, closes if it was the only one);
-  "To Do · N left" → Plan; **"View wrap-up ▸"** gradient button — it
-  unlocks at **15 photos and 1 note** for the whole memory (#432, no
-  per-day rules; the guide line says what's missing; kept films are never
-  locked);
+  "To Do · N left" → Plan; the film opens from the capture bar's **Film**
+  action (#577; the old "View wrap-up ▸" button is gone) — it unlocks at
+  **15 photos and 1 note** for the whole memory (#432, no per-day rules;
+  until then Film stays dimmed and a tap says what's missing; kept films
+  are never locked);
   achievement-nudge card with progress ring.
 - **In the film** (#294, #577; `docs/design/photo-pick/` is the old
   three-way design): each photo is either **shown in the film** (the
@@ -453,7 +454,7 @@ set. Mockup copy showing other numbers is adjusted at implementation.
   read the stored route; the vibes only before the film is first built
   or when they change. Code decides it before
   the director runs, and the director only fills that film's plan — never
-  another film. Under View wrap-up: "Film style: Neon Night". The chosen
+  another film. Under the timeline: "Film style: Neon Night". The chosen
   film always plays: what the director gets wrong is repaired (banned
   phrases out of AI lines, lines cut at a word, a day with one photo joins
   the next), and when

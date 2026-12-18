@@ -2976,6 +2976,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get timeline_photoGeneric => 'Photo';
 
   @override
+  String get timeline_filmEntry => 'Film';
+
+  @override
+  String get timeline_filmWatchAgain => 'Watch again';
+
+  @override
   String timeline_photoCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

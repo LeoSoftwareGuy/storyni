@@ -4471,6 +4471,18 @@ abstract class AppLocalizations {
   /// **'Photo'**
   String get timeline_photoGeneric;
 
+  /// Capture bar action that opens the memory's film (#577).
+  ///
+  /// In en, this message translates to:
+  /// **'Film'**
+  String get timeline_filmEntry;
+
+  /// The Film action once the film is kept (#577).
+  ///
+  /// In en, this message translates to:
+  /// **'Watch again'**
+  String get timeline_filmWatchAgain;
+
   /// Journal day subtitle (#401).
   ///
   /// In en, this message translates to:
