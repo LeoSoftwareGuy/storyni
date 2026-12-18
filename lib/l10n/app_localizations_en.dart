@@ -378,7 +378,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get home_keptForever => 'Kept forever';
 
   @override
-  String get home_recap => 'Recap';
+  String get home_readyToKeep => 'Ready to keep';
 
   @override
   String get home_emptyTitle => 'No memories yet';

@@ -722,11 +722,11 @@ abstract class AppLocalizations {
   /// **'Kept forever'**
   String get home_keptForever;
 
-  /// Badge on a finished memory without a kept wrap-up.
+  /// Mono eyebrow, uppercased in code: finished memories whose film isn't kept yet.
   ///
   /// In en, this message translates to:
-  /// **'Recap'**
-  String get home_recap;
+  /// **'Ready to keep'**
+  String get home_readyToKeep;
 
   /// No description provided for @home_emptyTitle.
   ///

@@ -87,9 +87,14 @@ set. Mockup copy showing other numbers is adjusted at implementation.
   full-width **Checklist** row with packed count.
 - **Coming up**: cards with countdown badge, planning state ("6 quests planned" /
   "Nothing planned yet"), **whole card taps into Plan** (plan months ahead).
-- **Kept forever**: finished-memory grid, ▸ Recap badge, days + photo count.
-  Tap: a memory not kept yet → Journal (#101); a kept one → the **Kept
-  Memory page** (§17, #279, #281).
+- **Ready to keep** (#573): finished memories whose film isn't kept yet,
+  newest first, in the same grid; only shown when there are some. Tap →
+  Journal (#101). No badge.
+- **Kept forever**: only memories whose film is kept; grid, days + photo
+  count, no badge. Tap → the **Kept Memory page** (§17, #279,
+  #281).
+- **One card size** (#573): every memory card (Coming up included, which
+  scrolls sideways) is half the page wide with the grid tile's aspect.
 - Bottom nav: Home · **balloon ＋** · Expenses — 28 pt tab icons; the centre is
   the Journal's hot-air balloon in the CTA gradient with a "+" on its
   envelope, rising above the bar; tap creates a memory (#424).

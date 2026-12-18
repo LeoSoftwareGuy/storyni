@@ -416,10 +416,7 @@
   "@home_keptForever": {
     "x-review": "pending"
   },
-  "home_recap": "Итоги",
-  "@home_recap": {
-    "x-review": "pending"
-  },
+  "home_readyToKeep": "Можно сохранить",
   "home_emptyTitle": "Пока нет событий",
   "@home_emptyTitle": {
     "x-review": "pending"

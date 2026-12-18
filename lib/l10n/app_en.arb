@@ -248,9 +248,9 @@
   "@home_keptForever": {
     "description": "Mono eyebrow and badge."
   },
-  "home_recap": "Recap",
-  "@home_recap": {
-    "description": "Badge on a finished memory without a kept wrap-up."
+  "home_readyToKeep": "Ready to keep",
+  "@home_readyToKeep": {
+    "description": "Mono eyebrow, uppercased in code: finished memories whose film isn't kept yet."
   },
   "home_emptyTitle": "No memories yet",
   "home_emptyBody": "Start your first memory and watch it become a journal you keep forever.",

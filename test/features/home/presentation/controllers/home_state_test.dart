@@ -11,7 +11,8 @@ void main() {
       expect(state.isEmpty, isTrue);
       expect(state.heroTrip, isNull);
       expect(state.upcomingTrips, isEmpty);
-      expect(state.finishedTrips, isEmpty);
+      expect(state.readyToKeepTrips, isEmpty);
+      expect(state.keptTrips, isEmpty);
     });
 
     test('heroTrip is the soonest current/upcoming trip', () {
@@ -46,7 +47,32 @@ void main() {
       );
       final state = HomeState(trips: [older, newer]);
 
-      expect(state.finishedTrips.map((t) => t.id), ['newer', 'older']);
+      expect(state.readyToKeepTrips.map((t) => t.id), ['newer', 'older']);
+    });
+
+    test('each state lands in its own section (#573)', () {
+      TripCardEntity trip(String id, TripStatus status, {DateTime? keptAt}) =>
+          buildTripCard(
+            id: id,
+            status: status,
+            startDate: DateTime(2026, 1, 1),
+            endDate: DateTime(2026, 1, 5),
+            wrapUpPublishedAt: keptAt,
+          );
+      final state = HomeState(
+        trips: [
+          trip('ongoing', TripStatus.current),
+          trip('future', TripStatus.upcoming),
+          trip('past-unkept', TripStatus.finished),
+          trip('past-kept', TripStatus.finished, keptAt: DateTime(2026, 2, 1)),
+          trip('no-dates', TripStatus.undated),
+        ],
+      );
+
+      expect(state.heroTrip?.id, 'ongoing');
+      expect(state.upcomingTrips.map((t) => t.id), ['future']);
+      expect(state.readyToKeepTrips.map((t) => t.id), ['past-unkept']);
+      expect(state.keptTrips.map((t) => t.id), ['past-kept']);
     });
 
     test('undated trips are excluded from hero, upcoming and finished', () {
@@ -56,7 +82,8 @@ void main() {
 
       expect(withUndated.heroTrip, isNull);
       expect(withUndated.upcomingTrips, isEmpty);
-      expect(withUndated.finishedTrips, isEmpty);
+      expect(withUndated.readyToKeepTrips, isEmpty);
+      expect(withUndated.keptTrips, isEmpty);
       expect(withUndated.isEmpty, isFalse);
     });
   });
