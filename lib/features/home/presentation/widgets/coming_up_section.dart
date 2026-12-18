@@ -1,5 +1,7 @@
-import 'new_card_landing.dart';
 import 'package:flutter/material.dart';
+
+import 'memories_grid_section.dart';
+import 'new_card_landing.dart';
 
 import '../../../../core/l10n/context_l10n.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -39,25 +41,32 @@ class ComingUpSection extends StatelessWidget {
           style: AppTypography.mono.copyWith(color: AppColors.textTertiary),
         ),
         const SizedBox(height: AppSpacing.base),
-        SizedBox(
-          height: 150,
-          child: ListView.separated(
-            scrollDirection: Axis.horizontal,
-            itemCount: trips.length,
-            separatorBuilder: (context, index) =>
-                const SizedBox(width: AppSpacing.sm),
-            itemBuilder: (context, index) {
-              final trip = trips[index];
-              return NewCardLanding(
-                tripId: trip.id,
-                child: _UpcomingListCard(
-                  trip: trip,
-                  onTap: () => onTripTap(trip),
-                  onLongPress: () => onTripLongPress(trip),
-                ),
-              );
-            },
-          ),
+        // The same tile as the grids' (#573): half the page wide.
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final tileWidth = (constraints.maxWidth - memoryGridGap) / 2;
+            return SizedBox(
+              height: tileWidth / memoryTileAspectRatio,
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                itemCount: trips.length,
+                separatorBuilder: (context, index) =>
+                    const SizedBox(width: memoryGridGap),
+                itemBuilder: (context, index) {
+                  final trip = trips[index];
+                  return NewCardLanding(
+                    tripId: trip.id,
+                    child: _UpcomingListCard(
+                      width: tileWidth,
+                      trip: trip,
+                      onTap: () => onTripTap(trip),
+                      onLongPress: () => onTripLongPress(trip),
+                    ),
+                  );
+                },
+              ),
+            );
+          },
         ),
       ],
     );
@@ -66,11 +75,13 @@ class ComingUpSection extends StatelessWidget {
 
 class _UpcomingListCard extends StatelessWidget {
   const _UpcomingListCard({
+    required this.width,
     required this.trip,
     required this.onTap,
     required this.onLongPress,
   });
 
+  final double width;
   final TripCardEntity trip;
   final VoidCallback onTap;
   final VoidCallback onLongPress;
@@ -84,7 +95,7 @@ class _UpcomingListCard extends StatelessWidget {
       onLongPress: onLongPress,
       borderRadius: AppRadius.mediaRadius,
       child: Container(
-        width: 150,
+        width: width,
         clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
           borderRadius: AppRadius.mediaRadius,

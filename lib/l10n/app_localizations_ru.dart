@@ -387,7 +387,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get home_keptForever => 'Сохранено навсегда';
 
   @override
-  String get home_recap => 'Итоги';
+  String get home_readyToKeep => 'Можно сохранить';
 
   @override
   String get home_emptyTitle => 'Пока нет событий';

@@ -459,6 +459,99 @@ void main() {
     },
   );
 
+  testWidgets(
+    'three sections, one card size, no Recap badge (#573)',
+    (tester) async {
+      TripCardEntity trip(
+        String name,
+        TripStatus status,
+        DateTime start,
+        DateTime end, {
+        DateTime? keptAt,
+      }) => buildTripCard(
+        id: name,
+        name: name,
+        startDate: start,
+        endDate: end,
+        status: status,
+        wrapUpPublishedAt: keptAt,
+      );
+      final tripRepo = FakeTripRepository()
+        ..tripsResult = Right([
+          trip(
+            'Hero trip',
+            TripStatus.current,
+            DateTime(2026, 12, 15),
+            DateTime(2026, 12, 25),
+          ),
+          trip(
+            'Later trip',
+            TripStatus.upcoming,
+            DateTime(2027, 3, 1),
+            DateTime(2027, 3, 5),
+          ),
+          trip(
+            'Not kept',
+            TripStatus.finished,
+            DateTime(2026, 5, 1),
+            DateTime(2026, 5, 5),
+          ),
+          trip(
+            'Kept one',
+            TripStatus.finished,
+            DateTime(2025, 5, 1),
+            DateTime(2025, 5, 5),
+            keptAt: DateTime(2025, 6, 1),
+          ),
+        ]);
+      tester.view
+        ..physicalSize = const Size(390, 3000)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final router = GoRouter(
+        initialLocation: '/home',
+        routes: [
+          GoRoute(
+            path: '/home',
+            builder: (context, state) => const HomePage(),
+          ),
+        ],
+      );
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            authRepositoryProvider.overrideWithValue(FakeAuthRepository()),
+            tripRepositoryProvider.overrideWithValue(tripRepo),
+            questRepositoryProvider.overrideWithValue(FakeQuestRepository()),
+            checklistRepositoryProvider.overrideWithValue(
+              FakeChecklistRepository(),
+            ),
+          ],
+          child: MaterialApp.router(theme: AppTheme.dark, routerConfig: router),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      double y(String text) => tester.getTopLeft(find.text(text)).dy;
+      // Each memory sits under its own heading, in this order.
+      expect(y('COMING UP'), lessThan(y('Later trip')));
+      expect(y('Later trip'), lessThan(y('READY TO KEEP')));
+      expect(y('READY TO KEEP'), lessThan(y('Not kept')));
+      expect(y('Not kept'), lessThan(y('KEPT FOREVER')));
+      expect(y('KEPT FOREVER'), lessThan(y('Kept one')));
+      expect(find.textContaining('Recap'), findsNothing);
+      expect(find.text('✦ Kept forever'), findsOneWidget);
+
+      Size card(String name) => tester.getSize(
+        find
+            .ancestor(of: find.text(name), matching: find.byType(InkWell))
+            .first,
+      );
+      expect(card('Later trip'), card('Not kept'));
+      expect(card('Not kept'), card('Kept one'));
+    },
+  );
+
   testWidgets('the stars badge navigates to the Bonus tasks placeholder', (
     tester,
   ) async {

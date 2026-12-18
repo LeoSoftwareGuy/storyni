@@ -33,16 +33,21 @@ class HomeState extends Equatable {
     return active.length <= 1 ? const [] : active.sublist(1);
   }
 
-  /// Finished trips, most recently ended first, for the "Memories" grid.
-  List<TripCardEntity> get finishedTrips {
-    final finished =
-        trips.where((t) => t.status == TripStatus.finished).toList()..sort(
-          (a, b) => (b.endDate ?? b.createdAt).compareTo(
-            a.endDate ?? a.createdAt,
-          ),
-        );
-    return finished;
-  }
+  /// Finished trips, most recently ended first.
+  List<TripCardEntity> get _finishedNewestFirst =>
+      trips.where((t) => t.status == TripStatus.finished).toList()..sort(
+        (a, b) =>
+            (b.endDate ?? b.createdAt).compareTo(a.endDate ?? a.createdAt),
+      );
+
+  /// Finished memories whose film isn't kept yet, newest first: the "Ready
+  /// to keep" section (#573).
+  List<TripCardEntity> get readyToKeepTrips =>
+      _finishedNewestFirst.where((t) => !t.isKeptForever).toList();
+
+  /// Finished memories whose film is kept, newest first: "Kept forever".
+  List<TripCardEntity> get keptTrips =>
+      _finishedNewestFirst.where((t) => t.isKeptForever).toList();
 
   HomeState copyWith({List<TripCardEntity>? trips}) =>
       HomeState(trips: trips ?? this.trips);

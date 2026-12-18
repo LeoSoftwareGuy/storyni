@@ -14,21 +14,30 @@ import 'trip_card_pill.dart';
 /// Gap between the grid's two columns (and its rows).
 const double memoryGridGap = AppSpacing.md;
 
-/// The tiles' width ÷ height (the original 161.5 × 160 tile).
-const double _tileAspectRatio = 161.5 / 160;
+/// The tiles' width ÷ height (the original 161.5 × 160 tile). Every memory
+/// card on Home has this shape and a width of half the page (#573).
+const double memoryTileAspectRatio = 161.5 / 160;
 
-/// "Kept forever" grid: finished trips. Where a tap goes is the page's
-/// call — Journal for a memory not kept yet (#101), the Kept Memory page
-/// for a kept one (#279).
+/// A two-column grid of finished memories: "Ready to keep" (film not kept
+/// yet, #573) or "Kept forever". Where a tap goes is the page's call —
+/// Journal for a memory not kept yet (#101), the Kept Memory page for a
+/// kept one (#279).
 /// `docs/design/README.md` § 3.
 class MemoriesGridSection extends StatelessWidget {
   const MemoriesGridSection({
+    required this.title,
     required this.trips,
     required this.onTripTap,
     required this.onTripLongPress,
+    this.emptyText,
     super.key,
   });
 
+  final String title;
+
+  /// Shown instead of the grid when [trips] is empty; null hides the whole
+  /// section then.
+  final String? emptyText;
   final List<TripCardEntity> trips;
   final ValueChanged<TripCardEntity> onTripTap;
   // Opens the delete-only sheet for that trip (issue #115).
@@ -36,17 +45,18 @@ class MemoriesGridSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (trips.isEmpty && emptyText == null) return const SizedBox.shrink();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          context.l10n.home_keptForever.toUpperCase(),
+          title.toUpperCase(),
           style: AppTypography.mono.copyWith(color: AppColors.textTertiary),
         ),
         const SizedBox(height: AppSpacing.base),
         if (trips.isEmpty)
           Text(
-            context.l10n.home_keptForeverEmpty,
+            emptyText!,
             style: AppTypography.chipLabel.copyWith(
               color: AppColors.textMuted,
             ),
@@ -64,7 +74,7 @@ class MemoriesGridSection extends StatelessWidget {
                       if (j > i) const SizedBox(width: memoryGridGap),
                       Expanded(
                         child: AspectRatio(
-                          aspectRatio: _tileAspectRatio,
+                          aspectRatio: memoryTileAspectRatio,
                           child: j < trips.length
                               ? NewCardLanding(
                                   tripId: trips[j].id,
@@ -116,24 +126,21 @@ class _MemoryGridCard extends StatelessWidget {
           image: TripCoverImage(imagePath: trip.coverImagePath),
           child: Stack(
             children: [
-              Positioned(
-                top: AppSpacing.sm,
-                left: AppSpacing.sm,
-                child: TripCardPill(
-                  color: trip.isKeptForever
-                      ? AppColors.tint(AppColors.primary, .62)
-                      : AppColors.tint(AppColors.background, .62),
-                  child: Text(
-                    trip.isKeptForever
-                        ? '✦ ${context.l10n.home_keptForever}'
-                        : '▸ ${context.l10n.home_recap}',
-                    style: AppTypography.caption.copyWith(
-                      color: AppColors.textOnPhoto,
-                      letterSpacing: 0,
+              if (trip.isKeptForever)
+                Positioned(
+                  top: AppSpacing.sm,
+                  left: AppSpacing.sm,
+                  child: TripCardPill(
+                    color: AppColors.tint(AppColors.primary, .62),
+                    child: Text(
+                      '✦ ${context.l10n.home_keptForever}',
+                      style: AppTypography.caption.copyWith(
+                        color: AppColors.textOnPhoto,
+                        letterSpacing: 0,
+                      ),
                     ),
                   ),
                 ),
-              ),
               Positioned(
                 left: 0,
                 right: 0,

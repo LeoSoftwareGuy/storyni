@@ -235,8 +235,22 @@ class _HomeContent extends ConsumerWidget {
             ),
           ],
           const SizedBox(height: AppSpacing.xl),
+          if (state.readyToKeepTrips.isNotEmpty) ...[
+            MemoriesGridSection(
+              title: context.l10n.home_readyToKeep,
+              trips: state.readyToKeepTrips,
+              onTripTap: (trip) => _openMemory(context, trip),
+              onTripLongPress: (trip) =>
+                  _openPastMemorySheet(context, ref, trip),
+            ),
+            const SizedBox(height: AppSpacing.xl),
+          ],
           MemoriesGridSection(
-            trips: state.finishedTrips,
+            title: context.l10n.home_keptForever,
+            emptyText: state.readyToKeepTrips.isEmpty
+                ? context.l10n.home_keptForeverEmpty
+                : null,
+            trips: state.keptTrips,
             onTripTap: (trip) => _openMemory(context, trip),
             onTripLongPress: (trip) => _openPastMemorySheet(context, ref, trip),
           ),

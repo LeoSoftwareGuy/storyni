@@ -23,6 +23,7 @@ Future<void> _pump(WidgetTester tester, {required double screenWidth}) async {
           body: SingleChildScrollView(
             padding: const EdgeInsets.symmetric(horizontal: _side),
             child: MemoriesGridSection(
+              title: 'Kept forever',
               trips: [
                 for (var i = 1; i <= 3; i++)
                   buildTripCard(id: 't$i', name: 'Memory $i'),
