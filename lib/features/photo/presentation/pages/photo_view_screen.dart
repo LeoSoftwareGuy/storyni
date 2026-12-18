@@ -92,6 +92,9 @@ class _PhotoViewScreenState extends ConsumerState<PhotoViewScreen> {
   PageController? _pager;
   bool _isEditingNote = false;
 
+  /// The note the editor is on; null while it writes a new one.
+  String? _editingNoteId;
+
   /// The day's photos as last built, for the pager's callbacks.
   List<PhotoEntity> _dayPhotos = const [];
 
@@ -163,18 +166,27 @@ class _PhotoViewScreenState extends ConsumerState<PhotoViewScreen> {
     }
   }
 
-  JournalNoteEntity? _noteOf(JournalState state, PhotoEntity photo) {
-    final notes = state.notes.where((n) => n.photoId == photo.id).toList()
+  /// Every note on the photo, by time: all of them show and each edits on
+  /// its own (Leo, #577: never hide a user's notes).
+  List<JournalNoteEntity> _notesOf(JournalState state, PhotoEntity photo) {
+    return state.notes.where((n) => n.photoId == photo.id).toList()
       ..sort((a, b) => a.takenAt.compareTo(b.takenAt));
-    return notes.isEmpty ? null : notes.first;
   }
+
+  void _editNote(String? noteId) => setState(() {
+    _editingNoteId = noteId;
+    _isEditingNote = true;
+  });
 
   /// Saves the editor's text; false when the save failed (the editor stays
   /// open with its draft). An empty text deletes the note, or just closes.
   Future<bool> _saveNote(PhotoEntity photo, String text) async {
     final state = _state;
     if (state == null) return false;
-    final existing = _noteOf(state, photo);
+    final existing = _notesOf(
+      state,
+      photo,
+    ).where((n) => n.id == _editingNoteId).firstOrNull;
     try {
       if (text.isEmpty) {
         if (existing != null) {
@@ -224,7 +236,7 @@ class _PhotoViewScreenState extends ConsumerState<PhotoViewScreen> {
       context,
       photo: photo,
       dayNumber: dayNumber,
-      hasNote: _noteOf(state, photo) != null,
+      hasNote: _notesOf(state, photo).isNotEmpty,
     );
     if (!confirmed || !mounted) return;
     final index = _dayPhotos.indexWhere((p) => p.id == photo.id);
@@ -286,7 +298,8 @@ class _PhotoViewScreenState extends ConsumerState<PhotoViewScreen> {
     });
     final use24h = MediaQuery.alwaysUse24HourFormatOf(context);
     final isSmall = MediaQuery.sizeOf(context).height < _smallScreenHeight;
-    final note = _noteOf(state, photo);
+    final notes = _notesOf(state, photo);
+    final editing = notes.where((n) => n.id == _editingNoteId).firstOrNull;
     return Scaffold(
       backgroundColor: AppColors.filmBackground,
       resizeToAvoidBottomInset: true,
@@ -296,7 +309,7 @@ class _PhotoViewScreenState extends ConsumerState<PhotoViewScreen> {
             ? PhotoNoteEditor(
                 key: const Key('photo-note-editor'),
                 photo: photo,
-                initialText: note?.content ?? '',
+                initialText: editing?.content ?? '',
                 dayStamp: noteDayStamp(
                   context,
                   state,
@@ -356,11 +369,29 @@ class _PhotoViewScreenState extends ConsumerState<PhotoViewScreen> {
                             ),
                             SizedBox(height: isSmall ? 8 : 10),
                             Expanded(
-                              child: PhotoNoteCard(
-                                note: note?.content,
-                                maxLines: isSmall ? 2 : 3,
-                                onTap: () =>
-                                    setState(() => _isEditingNote = true),
+                              child: ListView(
+                                key: const Key('photo-notes-list'),
+                                padding: EdgeInsets.zero,
+                                children: [
+                                  for (final n in notes)
+                                    Padding(
+                                      padding: const EdgeInsets.only(
+                                        bottom: 8,
+                                      ),
+                                      child: PhotoNoteCard(
+                                        key: Key('photo-note-${n.id}'),
+                                        note: n.content,
+                                        maxLines: isSmall ? 2 : 3,
+                                        onTap: () => _editNote(n.id),
+                                      ),
+                                    ),
+                                  // Always a way to write another.
+                                  PhotoNoteCard(
+                                    note: null,
+                                    maxLines: isSmall ? 2 : 3,
+                                    onTap: () => _editNote(null),
+                                  ),
+                                ],
                               ),
                             ),
                           ],

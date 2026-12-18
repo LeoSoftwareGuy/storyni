@@ -3097,8 +3097,6 @@
   "@timeline_deletePhoto": {"x-review": "pending"},
   "timeline_deletePhotoTitle": "Удалить это фото?",
   "@timeline_deletePhotoTitle": {"x-review": "pending"},
-  "timeline_deletePhotoBody": "Оно исчезнет из этого дня и не попадёт в фильм. Это нельзя отменить.",
-  "@timeline_deletePhotoBody": {"x-review": "pending"},
   "timeline_photoDeleted": "Фото удалено",
   "@timeline_photoDeleted": {"x-review": "pending"},
   "photo_movePromptTitle": "Это фото снято {date}",

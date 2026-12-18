@@ -3097,10 +3097,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get timeline_deletePhotoTitle => 'Delete this photo?';
 
   @override
-  String get timeline_deletePhotoBody =>
-      'It\'s removed from this day and won\'t appear in your film. This can\'t be undone.';
-
-  @override
   String get timeline_photoDeleted => 'Photo deleted';
 
   @override

@@ -1538,6 +1538,19 @@ void main() {
       expect(find.byKey(const Key('photo-view-close')), findsNothing);
     });
 
+    testWidgets('Delete photo asks with the photo view\'s confirmation sheet '
+        '(#577)', (tester) async {
+      await pumpDay(tester);
+
+      await longPressP1(tester);
+      await tester.tap(find.byKey(const Key('photo-sheet-delete')));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('photo-delete-sheet')), findsOneWidget);
+      expect(find.byKey(const Key('photo-delete-body')), findsOneWidget);
+      expect(find.byKey(const Key('photo-delete-keep')), findsOneWidget);
+    });
+
     testWidgets('Delete photo → confirm folds it away, updates the count '
         'and shows a toast', (tester) async {
       final photoRepo = await pumpDay(tester);

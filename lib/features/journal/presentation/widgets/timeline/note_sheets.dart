@@ -210,20 +210,6 @@ abstract final class PhotoActionsSheet {
   static const double _thumbSize = 56;
 }
 
-/// "Delete this photo?" (#424): Keep / Delete. True to delete. Asked by
-/// the timeline's photo sheet and by the photo viewer's trash button.
-abstract final class DeletePhotoSheet {
-  static Future<bool> confirm(BuildContext context) {
-    final l10n = context.l10n;
-    return _confirmDelete(
-      context,
-      keyPrefix: 'photo-delete',
-      title: l10n.timeline_deletePhotoTitle,
-      body: l10n.timeline_deletePhotoBody,
-    );
-  }
-}
-
 /// The shared Keep / Delete confirm sheet; keys `<keyPrefix>-keep` and
 /// `<keyPrefix>-confirm`.
 Future<bool> _confirmDelete(

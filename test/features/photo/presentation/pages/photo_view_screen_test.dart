@@ -219,6 +219,58 @@ void main() {
     });
   });
 
+  group('several notes on one photo (#577)', () {
+    FakeJournalNoteRepository twoNotes() =>
+        FakeJournalNoteRepository()
+          ..notesForTripResult = Right([
+            buildJournalNoteEntity(
+              id: 'n1',
+              tripId: _tripId,
+              dayDate: DateTime(2026, 6, 1),
+              content: 'First note.',
+              photoId: 'p0',
+              createdAt: DateTime.utc(2026, 6, 1, 9),
+            ),
+            buildJournalNoteEntity(
+              id: 'n2',
+              tripId: _tripId,
+              dayDate: DateTime(2026, 6, 1),
+              content: 'Second note.',
+              photoId: 'p0',
+              createdAt: DateTime.utc(2026, 6, 1, 10),
+            ),
+          ]);
+
+    testWidgets('every note shows, stacked, with a card to add another', (
+      tester,
+    ) async {
+      await _open(tester, photoRepo: _repo(), noteRepo: twoNotes());
+
+      expect(find.byKey(const Key('photo-note-n1')), findsOneWidget);
+      expect(find.byKey(const Key('photo-note-n2')), findsOneWidget);
+      expect(find.byKey(const Key('photo-notes-list')), findsOneWidget);
+    });
+
+    testWidgets('each note edits on its own', (tester) async {
+      final noteRepo = twoNotes();
+      await _open(tester, photoRepo: _repo(), noteRepo: noteRepo);
+
+      await tester.ensureVisible(find.byKey(const Key('photo-note-n2')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('photo-note-n2')));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const Key('photo-note-field')),
+        'Second, edited.',
+      );
+      await tester.tap(find.byKey(const Key('photo-note-done')));
+      await tester.pumpAndSettle();
+
+      expect(noteRepo.lastUpdatedNoteId, 'n2');
+      expect(noteRepo.lastUpsertedContent, 'Second, edited.');
+    });
+  });
+
   group('delete (#577)', () {
     testWidgets('Keep it closes the sheet and deletes nothing', (tester) async {
       final repo = _repo();

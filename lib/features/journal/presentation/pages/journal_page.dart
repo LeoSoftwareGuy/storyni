@@ -34,6 +34,7 @@ import '../../domain/note_time.dart';
 import '../controllers/journal_controller.dart';
 import '../controllers/journal_state.dart';
 import '../mutations/journal_mutations.dart';
+import '../../../photo/presentation/widgets/delete_photo_confirm_sheet.dart';
 import '../widgets/day_strip.dart';
 import '../widgets/journal_action_buttons.dart';
 import '../widgets/journal_header.dart';
@@ -336,12 +337,24 @@ class _JournalContentState extends ConsumerState<_JournalContent> {
     if (!mounted) return;
     switch (action) {
       case PhotoAction.delete:
-        if (await DeletePhotoSheet.confirm(context) && mounted) {
-          _deletePhoto(photo);
-        }
+        // The photo view's own confirmation sheet (Leo, #577).
+        final confirmed = await DeletePhotoConfirmSheet.confirm(
+          context,
+          photo: photo,
+          dayNumber: _dayNumberOf(photo),
+          hasNote: _state.notes.any((n) => n.photoId == photo.id),
+        );
+        if (confirmed && mounted) _deletePhoto(photo);
       case null:
         break;
     }
+  }
+
+  int _dayNumberOf(PhotoEntity photo) {
+    final start = _state.trip.startDate;
+    final day = photo.dayDate;
+    if (start == null || day == null) return 1;
+    return day.difference(start).inDays + 1;
   }
 
   /// The tile folds away first, as a deleted note does (#407); then the

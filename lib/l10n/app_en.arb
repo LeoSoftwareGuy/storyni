@@ -2838,8 +2838,6 @@
   "@timeline_deletePhoto": {"description": "Photo actions sheet (#424), from a long-press on a timeline photo."},
   "timeline_deletePhotoTitle": "Delete this photo?",
   "@timeline_deletePhotoTitle": {"description": "Delete-photo confirm sheet (#424)."},
-  "timeline_deletePhotoBody": "It's removed from this day and won't appear in your film. This can't be undone.",
-  "@timeline_deletePhotoBody": {"description": "Delete-photo confirm sheet (#424)."},
   "timeline_photoDeleted": "Photo deleted",
   "@timeline_photoDeleted": {"description": "Toast after deleting a photo from the timeline (#424)."},
   "photo_movePromptTitle": "This photo was taken on {date}",
