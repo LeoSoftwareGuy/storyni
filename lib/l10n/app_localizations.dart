@@ -4219,18 +4219,6 @@ abstract class AppLocalizations {
   /// **'Keep it'**
   String get photoView_keepIt;
 
-  /// Pill over a left-out photo in the photo viewer (#294).
-  ///
-  /// In en, this message translates to:
-  /// **'Left out of the film'**
-  String get film_leftOutPill;
-
-  /// Journal thumbnail badge for a left-out photo (#294).
-  ///
-  /// In en, this message translates to:
-  /// **'Left out'**
-  String get film_badgeLeftOut;
-
   /// Chip on a kept film after its photos or picks changed; tapping rebuilds it (#294).
   ///
   /// In en, this message translates to:
@@ -4470,6 +4458,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'On photo · {time}'**
   String timeline_onPhoto(String time);
+
+  /// Screen-reader label of a timeline photo set to Don't show (#577).
+  ///
+  /// In en, this message translates to:
+  /// **'{label}, not in the film'**
+  String timeline_photoNotInFilm(String label);
+
+  /// Screen-reader name of a timeline photo with no caption (#577).
+  ///
+  /// In en, this message translates to:
+  /// **'Photo'**
+  String get timeline_photoGeneric;
 
   /// Journal day subtitle (#401).
   ///

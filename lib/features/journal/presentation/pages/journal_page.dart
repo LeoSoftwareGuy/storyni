@@ -27,7 +27,6 @@ import '../../../home/presentation/controllers/profile_stats_controller.dart';
 import '../../../photo/domain/entities/photo_entity.dart';
 import '../../../photo/presentation/mutations/photo_mutations.dart';
 import '../../../photo/presentation/pages/photo_view_screen.dart';
-import '../../../photo/presentation/photo_time_editor.dart';
 import '../../../photo/presentation/widgets/add_photo_sheet.dart';
 import '../../domain/entities/journal_note_entity.dart';
 import '../../domain/note_time.dart';
@@ -317,8 +316,6 @@ class _JournalContentState extends ConsumerState<_JournalContent> {
     );
     if (!mounted) return;
     switch (action) {
-      case PhotoAction.editTime:
-        await _editPhotoTime(photo);
       case PhotoAction.delete:
         if (await DeletePhotoSheet.confirm(context) && mounted) {
           _deletePhoto(photo);
@@ -327,17 +324,6 @@ class _JournalContentState extends ConsumerState<_JournalContent> {
         break;
     }
   }
-
-  /// "Edit time" on a photo (#483), as on a note (#468); see
-  /// [editPhotoTime]. A failure surfaces via the setPhotoTimeMutation
-  /// listener.
-  Future<void> _editPhotoTime(PhotoEntity photo) => editPhotoTime(
-    context,
-    ref,
-    tripId: _tripId,
-    photo: photo,
-    state: _state,
-  ).then((_) {}, onError: (Object _) {});
 
   /// The tile folds away first, as a deleted note does (#407); then the
   /// photo goes and the toast shows.

@@ -180,7 +180,7 @@ set. Mockup copy showing other numbers is adjusted at implementation.
 
 - One shared picker replaces the system time dialog in three places: a
   quest's time (add/edit sheet), a note's **Edit time** and a photo's
-  **Edit time** (the last two from the Journal's long-press sheets).
+  **Edit time** (a note's from the Journal's long-press sheet; a photo's from the photo view's time row, #577).
 - A bottom sheet with a big time field (type it, or − / + with hold-to-repeat),
   a 24-hour **sky dial** (sun and moon, drag to set, 5-minute snap, keys and
   screen-reader slider), **quick picks** (Now · Morning · Noon · Evening ·
@@ -249,15 +249,16 @@ set. Mockup copy showing other numbers is adjusted at implementation.
   day shows a notebook page with "Write the first note ✦1". The Journal
   opens on the logical today (after midnight, the evening before).
   photos strip ("TODAY'S PHOTOS · N", **add tile awards ✦2** on successful photo,
-  tiles → Photo detail; long-press a timeline photo (450 ms) → a sheet with
-  its preview and Delete photo → "Delete this photo?" confirm, then it folds
+  tiles → the photo view; no time label or badge on a tile; a photo set to
+  "Don't show" is dimmed with an eye-slash mark (#577); long-press a timeline
+  photo (450 ms) → a sheet with its preview and Delete photo → "Delete this photo?" confirm, then it folds
   away like a note (#424). The **photo view** (#577,
   `docs/design/journal-photo-view/`) is a full screen with Close, a ‹ n / N ›
   cluster and Delete in the top bar and nothing over the photo; swipe or ‹ ›
   moves through the day's photos. Below it: the time row (opens the sky time
   picker; the re-sorted day keeps the same photo open), the film choice and
   the note. Delete asks "Keep it / Delete", then shows the next photo
-  (previous if last, closes if it was the only one); "▸ N IN THE FILM" + per-thumb film badges, #294);
+  (previous if last, closes if it was the only one); 
   "To Do · N left" → Plan; **"View wrap-up ▸"** gradient button — it
   unlocks at **15 photos and 1 note** for the whole memory (#432, no
   per-day rules; the guide line says what's missing; kept films are never
@@ -290,7 +291,7 @@ set. Mockup copy showing other numbers is adjusted at implementation.
   logical-day rule — Keep here, a friend's photo, a scan — it shows
   "added later" instead of a date or time (timeline row, its sheet, the
   viewer, a note's "On photo" chip), at the end of its day after LATER.
-  Long-press → **Edit time** (as on notes) sets when it happened on its
+  Its time row in the photo view (#577; no longer a long-press) sets when it happened on its
   day or that night before 08:00, at the offset of that day's photos; then
   it takes its place and the films read it as a real time. Order always
   follows time — no drag-to-reorder. The timeline compares the times it

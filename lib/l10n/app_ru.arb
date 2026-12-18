@@ -2818,14 +2818,6 @@
   "@photoView_keepIt": {
     "x-review": "pending"
   },
-  "film_leftOutPill": "Не войдёт в фильм",
-  "@film_leftOutPill": {
-    "x-review": "pending"
-  },
-  "film_badgeLeftOut": "Убрано",
-  "@film_badgeLeftOut": {
-    "x-review": "pending"
-  },
   "film_outOfDate": "Фото изменились · Пересобрать фильм",
   "@film_outOfDate": {
     "x-review": "pending"
@@ -2991,6 +2983,14 @@
   },
   "timeline_onPhoto": "К фото · {time}",
   "@timeline_onPhoto": {
+    "x-review": "pending"
+  },
+  "timeline_photoNotInFilm": "{label}, не в фильме",
+  "@timeline_photoNotInFilm": {
+    "x-review": "pending"
+  },
+  "timeline_photoGeneric": "Фото",
+  "@timeline_photoGeneric": {
     "x-review": "pending"
   },
   "timeline_photoCount": "{count, plural, one{{count} фото} few{{count} фото} many{{count} фото} other{{count} фото}}",

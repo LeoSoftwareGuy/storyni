@@ -2566,14 +2566,6 @@
   "@photoView_keepIt": {
     "description": "Photo view (#577): the delete sheet's cancel button."
   },
-  "film_leftOutPill": "Left out of the film",
-  "@film_leftOutPill": {
-    "description": "Pill over a left-out photo in the photo viewer (#294)."
-  },
-  "film_badgeLeftOut": "Left out",
-  "@film_badgeLeftOut": {
-    "description": "Journal thumbnail badge for a left-out photo (#294)."
-  },
   "film_outOfDate": "Photos changed · Rebuild film",
   "@film_outOfDate": {
     "description": "Chip on a kept film after its photos or picks changed; tapping rebuilds it (#294)."
@@ -2773,6 +2765,15 @@
   "@timeline_less": {"description": "Journal timeline (#401): collapses an expanded note."},
   "timeline_onPhoto": "On photo · {time}",
   "@timeline_onPhoto": {"description": "Journal timeline (#401): chip linking a note to its photo; the caption follows after ' · '.", "placeholders": {"time": {"type": "String"}}},
+  "timeline_photoNotInFilm": "{label}, not in the film",
+  "@timeline_photoNotInFilm": {
+    "description": "Screen-reader label of a timeline photo set to Don't show (#577).",
+    "placeholders": { "label": { "type": "String" } }
+  },
+  "timeline_photoGeneric": "Photo",
+  "@timeline_photoGeneric": {
+    "description": "Screen-reader name of a timeline photo with no caption (#577)."
+  },
   "timeline_photoCount": "{count, plural, =1{1 photo} other{{count} photos}}",
   "@timeline_photoCount": {"description": "Journal day subtitle (#401).", "placeholders": {"count": {"type": "int"}}},
   "timeline_noteCount": "{count, plural, =1{1 note} other{{count} notes}}",

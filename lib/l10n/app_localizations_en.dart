@@ -2745,12 +2745,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get photoView_keepIt => 'Keep it';
 
   @override
-  String get film_leftOutPill => 'Left out of the film';
-
-  @override
-  String get film_badgeLeftOut => 'Left out';
-
-  @override
   String get film_outOfDate => 'Photos changed · Rebuild film';
 
   @override
@@ -2972,6 +2966,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String timeline_onPhoto(String time) {
     return 'On photo · $time';
   }
+
+  @override
+  String timeline_photoNotInFilm(String label) {
+    return '$label, not in the film';
+  }
+
+  @override
+  String get timeline_photoGeneric => 'Photo';
 
   @override
   String timeline_photoCount(int count) {

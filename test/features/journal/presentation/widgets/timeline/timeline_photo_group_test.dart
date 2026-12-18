@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:traviato/features/journal/presentation/widgets/photo_tile_badges.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:traviato/features/journal/presentation/widgets/timeline/timeline_photo_group.dart';
 import 'package:traviato/features/photo/domain/entities/photo_entity.dart';
@@ -20,7 +21,6 @@ Future<void> _pump(
           width: 320,
           child: TimelinePhotoGroup(
             photos: photos,
-            use24h: true,
             onPhotoTap: onPhotoTap ?? (_) {},
             notedPhotoIds: notedPhotoIds,
           ),
@@ -30,9 +30,9 @@ Future<void> _pump(
   );
 }
 
-Finder _badge(String photoId, String kind) => find.descendant(
+Finder _marker(String photoId) => find.descendant(
   of: find.byKey(Key('timeline-photo-$photoId')),
-  matching: find.byKey(Key('journal-photo-film-badge-$kind')),
+  matching: find.byKey(const Key('journal-photo-excluded-marker')),
 );
 
 void main() {
@@ -115,16 +115,8 @@ void main() {
     expect(tapped?.id, 'p2');
   });
 
-  testWidgets('a single photo has no time pill; a group has one each', (
-    tester,
-  ) async {
+  testWidgets('a tile has no time label (#577)', (tester) async {
     final at = DateTime(2026, 10, 23, 21, 5);
-    await _pump(
-      tester,
-      photos: [buildPhotoEntity(id: 'p1', takenAt: at)],
-    );
-    expect(find.byKey(const Key('journal-photo-time-pill')), findsNothing);
-
     await _pump(
       tester,
       photos: [
@@ -132,30 +124,32 @@ void main() {
         buildPhotoEntity(id: 'p2', takenAt: at),
       ],
     );
-    expect(find.byKey(const Key('journal-photo-time-pill')), findsNWidgets(2));
-    expect(find.text('21:05'), findsNWidgets(2));
+    expect(find.text('21:05'), findsNothing);
   });
 
-  testWidgets('only a photo left out of the film has a badge (#577)', (
+  testWidgets('only a photo left out of the film has the marker (#577)', (
     tester,
   ) async {
     await _pump(
       tester,
       photos: [
-        buildPhotoEntity(id: 'in'),
-        buildPhotoEntity(id: 'out', inFilm: false),
+        buildPhotoEntity(id: 'in', caption: 'Canal'),
+        buildPhotoEntity(id: 'out', inFilm: false, caption: 'Canal'),
       ],
     );
 
-    expect(_badge('in', 'leftOut'), findsNothing);
-    expect(_badge('out', 'leftOut'), findsOneWidget);
+    expect(_marker('in'), findsNothing);
+    expect(_marker('out'), findsOneWidget);
     expect(
-      find.byKey(const Key('journal-photo-film-badge-yourPick')),
-      findsNothing,
+      find.descendant(
+        of: find.byKey(const Key('timeline-photo-out')),
+        matching: find.byType(ExcludedPhotoFilter),
+      ),
+      findsOneWidget,
     );
     expect(
-      find.byKey(const Key('journal-photo-film-badge-autoPicked')),
-      findsNothing,
+      find.bySemanticsLabel(RegExp('Canal, not in the film')),
+      findsOneWidget,
     );
   });
 

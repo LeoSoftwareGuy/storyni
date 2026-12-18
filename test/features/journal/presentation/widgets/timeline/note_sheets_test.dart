@@ -82,9 +82,8 @@ void main() {
     expect(find.byKey(const Key('note-sheet-edit-time')), findsNothing);
   });
 
-  testWidgets('a photo added to another day: "добавлено позже" and Edit '
-      'time, in Russian (#483)', (tester) async {
-    PhotoAction? result;
+  testWidgets('a photo added to another day: "добавлено позже", and no Edit '
+      'time since #577, in Russian', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
         theme: AppTheme.dark,
@@ -94,7 +93,7 @@ void main() {
         home: Builder(
           builder: (context) => Scaffold(
             body: ElevatedButton(
-              onPressed: () async => result = await PhotoActionsSheet.show(
+              onPressed: () => PhotoActionsSheet.show(
                 context,
                 photo: buildPhotoEntity(
                   dayDate: DateTime(2026, 7, 13),
@@ -114,8 +113,7 @@ void main() {
 
     expect(find.text('добавлено позже'), findsOneWidget);
     expect(find.text('12:00'), findsNothing);
-    await tester.tap(find.text('Изменить время'));
-    await tester.pumpAndSettle();
-    expect(result, PhotoAction.editTime);
+    expect(find.text('Изменить время'), findsNothing);
+    expect(find.byKey(const Key('photo-sheet-edit-time')), findsNothing);
   });
 }
