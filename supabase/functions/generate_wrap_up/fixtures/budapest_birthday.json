@@ -124,7 +124,7 @@
         "created_at": "2026-11-22T18:07:34.312395+00:00",
         "storage_path": "p/3001aefd-4cfb-4ebb-8b51-07f1ba6a73d0.jpg",
         "caption": null,
-        "use_in_wrap_up": null,
+        "use_in_wrap_up": false,
         "place_text": null,
         "people_tags": []
       },
@@ -157,7 +157,7 @@
         "created_at": "2026-11-22T19:07:52.293724+00:00",
         "storage_path": "p/876cbe54-549e-442e-bc22-74b831752c2c.jpg",
         "caption": null,
-        "use_in_wrap_up": null,
+        "use_in_wrap_up": false,
         "place_text": null,
         "people_tags": []
       },
@@ -168,7 +168,7 @@
         "created_at": "2026-11-22T19:07:53.301203+00:00",
         "storage_path": "p/d9d0995e-43fe-4cd8-a03c-7cdd8f2591e5.jpg",
         "caption": null,
-        "use_in_wrap_up": null,
+        "use_in_wrap_up": false,
         "place_text": null,
         "people_tags": []
       },
@@ -190,7 +190,7 @@
         "created_at": "2026-11-22T19:07:54.766549+00:00",
         "storage_path": "p/b776e84f-0242-4797-90b9-470beb656236.jpg",
         "caption": null,
-        "use_in_wrap_up": null,
+        "use_in_wrap_up": false,
         "place_text": null,
         "people_tags": []
       },

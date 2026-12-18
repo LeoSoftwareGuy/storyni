@@ -6,12 +6,7 @@ import {
 } from "https://deno.land/std@0.224.0/assert/mod.ts";
 import type { TripData } from "./gather.ts";
 import { directorTripData } from "./director_fixtures.ts";
-import {
-  alwaysWithoutPage,
-  dayNumberOf,
-  firstNameOf,
-  MAX_SKY_PAGES,
-} from "./sky_story.ts";
+import { dayNumberOf, firstNameOf, MAX_SKY_PAGES } from "./sky_story.ts";
 import {
   buildSkySkeleton,
   groupDaysEvenly,
@@ -62,7 +57,7 @@ function memory(perDay: number[], overrides: Partial<TripData> = {}): TripData {
         created_at: `${date}T23:00:00Z`,
         storage_path: `u/t/d${d + 1}p${k}.jpg`,
         caption: null,
-        use_in_wrap_up: null,
+        use_in_wrap_up: true,
         place_text: null,
         people_tags: [],
       });
@@ -199,7 +194,7 @@ Deno.test("pages to spare: a long day in parts at its 2 h break", () => {
   assertEquals(buildSkySkeleton(short).pages.length, 1);
 });
 
-Deno.test("the hero: Always, then captioned, then a note's photo, then the score", () => {
+Deno.test("the hero: captioned, then a note's photo, then the score", () => {
   const data = memory([5]);
   const hero = (d: TripData, scores: Record<string, number> = {}) =>
     buildSkySkeleton(d, scores).pages[0].hero.id;
@@ -208,34 +203,25 @@ Deno.test("the hero: Always, then captioned, then a note's photo, then the score
   assertEquals(hero(data, { d1p3: 5 }), "d1p2");
   data.photos[1].caption = "The bridge";
   assertEquals(hero(data, { d1p3: 5 }), "d1p1");
-  data.photos[4].use_in_wrap_up = true;
-  assertEquals(hero(data, { d1p3: 5 }), "d1p4");
 });
 
-Deno.test("extras: up to 4, Always first, in time order; left-out never", () => {
+Deno.test("extras: up to 4, in time order; left-out never", () => {
   const data = memory([7]);
-  data.photos[6].use_in_wrap_up = true;
   data.photos[0].use_in_wrap_up = false;
   const [page] = buildSkySkeleton(data).pages;
   const ids = [page.hero, ...page.extras].map((p) => p.id);
   assertEquals(page.extras.length, 4);
-  assert(ids.includes("d1p6"));
   assertEquals(ids.includes("d1p0"), false);
   const times = page.extras.map((p) => p.taken_at!);
   assertEquals(times, [...times].sort());
 });
 
-Deno.test("the mosaic leaves out Always picks that have a page", () => {
+Deno.test("the mosaic holds the photos too, left-out ones never (#577)", () => {
   const data = memory([20]);
-  data.photos[3].use_in_wrap_up = true;
-  const { mosaic, pages } = buildSkySkeleton(data);
-  assert(
-    pages[0].hero.id === "d1p3" || pages[0].extras.some((p) => p.id === "d1p3"),
-  );
+  data.photos[3].use_in_wrap_up = false;
+  const { mosaic } = buildSkySkeleton(data);
   assertEquals(mosaic.includes("d1p3"), false);
-  const film = skyStoryFilm(data, null);
-  assertEquals(alwaysWithoutPage(data, film.content!), []);
-  assertEquals(film.shown, { pages: 18, photos: 20 });
+  assertEquals(mosaic.length, 19);
 });
 
 Deno.test("photos outside the dates are on no page", () => {

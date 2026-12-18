@@ -636,14 +636,7 @@ export function skyStoryFilm(
       };
     })
     : [];
-  const shownIds = new Set(
-    pages.flatMap((p) => [p.hero_photo_id, ...p.extra_photo_ids]),
-  );
-  const mosaic = decorativePhotos(
-    skeleton.photos,
-    shownIds,
-    MAX_SKY_MOSAIC_PHOTOS,
-  );
+  const mosaic = decorativePhotos(skeleton.photos, MAX_SKY_MOSAIC_PHOTOS);
   const content: SkyContent | null = pages.length === 0 ? null : {
     sky_version: SKY_VERSION,
     source: picks ? "director" : "code",
@@ -686,7 +679,12 @@ export function skyStoryFilm(
       };
     }),
     trims,
-    shown: { pages: shownIds.size, photos: skeleton.photos.length },
+    shown: {
+      pages: new Set(
+        pages.flatMap((p) => [p.hero_photo_id, ...p.extra_photo_ids]),
+      ).size,
+      photos: skeleton.photos.length,
+    },
     unlisted: skyUnlistedNotes(tripData, skeleton, slots),
     seconds: Math.round(seconds() * 10) / 10,
     limit_seconds: limit,

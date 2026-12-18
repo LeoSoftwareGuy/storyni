@@ -45,7 +45,7 @@ function tables() {
       created_at: local(day, hour, minute),
       storage_path: `u/a/${id}.jpg`,
       caption: null,
-      use_in_wrap_up: photos.length % 9 === 0 ? true : null,
+      use_in_wrap_up: true,
       place_text: hour >= 23 || hour < 5 ? "Shelter" : null,
       people_tags: [],
     });

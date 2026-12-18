@@ -20,7 +20,7 @@ function photo(id: string, at: string, extra: Partial<Photo> = {}): Photo {
     created_at: at,
     storage_path: `u/t/${id}.jpg`,
     caption: null,
-    use_in_wrap_up: null,
+    use_in_wrap_up: true,
     place_text: null,
     ...extra,
   } as Photo;

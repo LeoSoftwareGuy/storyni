@@ -198,10 +198,7 @@ export function buildNeonSkeleton(
   joined: ReadonlySet<number> = new Set(),
 ): NnSkeletonChapter[] {
   const all = nnPhotos(tripData);
-  const film = filmPhotos(
-    all,
-    new Set(all.filter((p) => p.use_in_wrap_up === true).map((p) => p.id)),
-  );
+  const film = filmPhotos(all, new Set());
   const shown = new Set(film.map((p) => p.id));
   const context = nnCheckContext(tripData);
   const required = nnChapterStarts(context);
@@ -505,8 +502,7 @@ export function buildNeonSlots(
           text: caption,
           note_id: null,
           photo_id: p.id,
-          score: CAPTION_BONUS + Math.max(0, excerptScore(caption, THEME)) +
-            (p.use_in_wrap_up === true ? 10 : 0),
+          score: CAPTION_BONUS + Math.max(0, excerptScore(caption, THEME)),
         });
       }
       slots.push({
@@ -728,7 +724,7 @@ export interface ResolveOptions {
   shortCards?: boolean;
   // Still over (#456): the moments (slot names) that show no note line.
   quietMoments?: ReadonlySet<string>;
-  // How good a photo's caption is to keep (#456): Always picks, then the
+  // How good a photo's caption is to keep (#456): the
   // hero score. Higher is better.
   captionRank?: (photoId: string) => number;
 }

@@ -184,14 +184,14 @@ Deno.test("over 200 photos: never more than the cap, every day kept", () => {
   assertEquals(content.totals.photos, 312);
 });
 
-Deno.test("the heart leaves out Always picks that have their moment", () => {
+Deno.test("the heart holds every photo that plays, left-out ones never (#577)", () => {
   const data = directorTripData();
   data.photos = Array.from({ length: 40 }, (_, i) => ({
     ...data.photos[i % 12],
     id: `h${String(i).padStart(2, "0")}`,
     taken_at: `2026-09-01T22:${String(i).padStart(2, "0")}:00Z`,
     day_date: "2026-09-01",
-    use_in_wrap_up: i === 1 || i === 3 ? true : null,
+    use_in_wrap_up: i !== 1 && i !== 3,
   }));
   const content = buildNeonNightContent(data);
   assertEquals(
@@ -199,13 +199,13 @@ Deno.test("the heart leaves out Always picks that have their moment", () => {
     [],
   );
   assertEquals(content.heart_photo_ids.length, 38);
-  // Every photo still plays in its chapter.
-  assertEquals(content.chapters.flatMap((c) => c.photos).length, 40);
+  // Every photo that plays does so in its chapter.
+  assertEquals(content.chapters.flatMap((c) => c.photos).length, 38);
 });
 
-Deno.test("a big chapter: a 4-photo card, alternating moments, the Always picks shown (#561)", () => {
+Deno.test("a big chapter: a 4-photo card, alternating moments, the card and moments show most of it (#561)", () => {
   const data = fullNight();
-  // 10 more photos on day 2, the last two marked Always.
+  // 10 more photos on day 2.
   for (let k = 0; k < 10; k++) {
     data.photos.push({
       ...data.photos[4],
@@ -214,7 +214,7 @@ Deno.test("a big chapter: a 4-photo card, alternating moments, the Always picks 
         String(19 + Math.floor(k / 6)).padStart(2, "0")
       }:${String(k * 5).padStart(2, "0")}:00Z`,
       storage_path: `u/t/x${k}.jpg`,
-      use_in_wrap_up: k >= 8 ? true : null,
+      use_in_wrap_up: true,
     });
   }
   const chapter = buildNeonNightContent(data).chapters[1];
@@ -229,9 +229,8 @@ Deno.test("a big chapter: a 4-photo card, alternating moments, the Always picks 
     ...chapter.moments.flatMap((m) => m.photo_ids),
   ];
   // 19 photos in a film of 40: at least 70 % of the chapter shows; the
-  // ones left over go to the heart, never an Always pick.
+  // ones left over go to the heart.
   assert(new Set(shown).size >= 0.7 * chapter.photos.length, `${shown}`);
-  assert(shown.includes("x8") && shown.includes("x9"));
   assertStrictlyAfterCard(chapter);
 });
 

@@ -94,11 +94,18 @@ same id** (ledger rows, director plans and kept films keep pointing at it),
 lat?, lng?, country_code? (#487: the GPS's country — nearest listed city
 within 100 km, decided by the app at upload), place_text?, people_tags text[] default {}, taken_at?, created_at`.
 Photo detail's tagging edits `place_text` / `people_tags` / `caption` — no new
-columns. **Film pick** (#294): `use_in_wrap_up bool?` — null = Auto (the
-generator decides), true = Always (a main moment first), false = Leave out
-(never in the film) — plus `use_in_wrap_up_set_at timestamptz?`, stamped by a
-trigger when the pick changes; newer than a kept film's `generated_at` means
-"Photos changed · Rebuild film".
+columns. **In the film** (#294, one boolean since #577):
+`use_in_wrap_up bool not null default true` — true = shown in the film (the
+film's own pacing decides which shots become main moments), false = never in
+the film — plus `use_in_wrap_up_set_at timestamptz?`, stamped by a trigger
+when the choice changes; newer than a kept film's `generated_at` means
+"Photos changed · Rebuild film". Migration `20261218120000` mapped Leave out
+→ false and Auto / Always → true (trigger off for the backfill, so no kept
+film turned stale). Before #577 it was nullable: null = Auto, true = Always
+(a main moment first; 15+ Always photos were exactly the film's).
+**Every "Always pick" mentioned further down this file (film plans, mosaics,
+hearts, directors) is history: since #577 no photo has a priority, and no film
+reads one.**
 
 ### `checklist_items` / `checklist_suggestions`
 As v2: category check over `travel_essentials, clothing_shoes, toiletries_health,

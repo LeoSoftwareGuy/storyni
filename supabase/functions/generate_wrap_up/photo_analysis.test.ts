@@ -62,17 +62,18 @@ Deno.test("plannablePhotos drops Leave out photos and keeps chronological order"
   assertEquals(ids.includes("p03"), false);
 });
 
-Deno.test("plannablePhotos caps a big memory, keeping every Always photo", () => {
+Deno.test("plannablePhotos caps a big memory, spread over it", () => {
   const base = directorTripData().photos[0];
   const photos = Array.from({ length: 300 }, (_, i) => ({
     ...base,
     id: `x${String(i).padStart(3, "0")}`,
     taken_at: new Date(Date.UTC(2026, 8, 1, 0, i)).toISOString(),
-    use_in_wrap_up: i === 7 ? true : null,
+    use_in_wrap_up: true,
   }));
   const picked = plannablePhotos(directorTripData({ photos }));
   assertEquals(picked.length, MAX_ANALYSED_PHOTOS);
-  assertEquals(picked.some((p) => p.id === "x007"), true);
+  assertEquals(picked[0].id < "x100", true);
+  assertEquals(picked[picked.length - 1].id > "x200", true);
 });
 
 Deno.test("photosNeedingAnalysis skips photos cached from the same file", () => {

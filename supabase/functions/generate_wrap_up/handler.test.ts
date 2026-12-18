@@ -1201,7 +1201,7 @@ function eligibilityClient(photoCount: number, noteCount: number) {
       created_at: `2026-06-01T10:${String(i).padStart(2, "0")}:00Z`,
       storage_path: `u/t/p${i}.jpg`,
       caption: null,
-      use_in_wrap_up: null,
+      use_in_wrap_up: true,
     })),
     bonus_task_assignments: [],
     points_ledger: [],

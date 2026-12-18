@@ -182,7 +182,7 @@ Deno.test("five card-alone days: the film varies its chapters, in time order", (
         created_at: "2026-09-06T00:00:00Z",
         storage_path: `u/t/p${d}-${h}.jpg`,
         caption: null,
-        use_in_wrap_up: null,
+        use_in_wrap_up: true,
         place_text: null,
         people_tags: [],
       }))

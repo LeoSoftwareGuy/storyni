@@ -1,13 +1,12 @@
 // The film's photos (#432, #433): at most WRAP_UP_LIMITS.maxFilmPhotos.
 //
-// - With minPhotos or more Always picks, the Always picks ARE the film's
-//   photos: the director only decides where each one goes.
-// - Otherwise the Always picks plus the best Auto photos (hero_score, then
-//   spread over the memory), up to the cap.
+// - Every photo not set to "Don't show" is a candidate (#577: one boolean;
+//   before it, minPhotos or more Always picks WERE the film's photos). The
+//   best ones (hero_score, then spread over the memory) fill the cap.
 //
 // - Every Journal day with photos keeps at least one (#468): a day none
 //   of whose photos made it gets its best one (hero_score, then the
-//   earliest), past the cap — never in place of an Always pick.
+//   earliest), past the cap.
 //
 // The photos that don't make it are marked left out in a copy of the
 // memory, so every template, check and the director see only the film's.
@@ -52,26 +51,13 @@ function pickWithinCap(
   heroScores: Readonly<Record<string, number>>,
   max: number,
 ): Set<string> {
-  const always = shown.filter((p) => p.use_in_wrap_up === true);
-  const pool = always.length >= WRAP_UP_LIMITS.minPhotos ? always : shown;
-  if (pool.length <= max) return new Set(pool.map((p) => p.id));
+  if (shown.length <= max) return new Set(shown.map((p) => p.id));
 
-  const index = new Map(pool.map((p, i) => [p.id, i]));
   const score = (p: Photo) => heroScores[p.id] ?? UNKNOWN_SCORE;
   const picked = new Set<string>();
-  // Always picks first (only more than the cap when the pool is them all).
-  const rank = (photos: Photo[]) =>
-    [...photos].sort((a, b) =>
-      score(b) - score(a) || index.get(a.id)! - index.get(b.id)!
-    );
-  for (const p of rank(always)) {
-    if (picked.size >= max) break;
-    picked.add(p.id);
-  }
-  // Then the best Auto photos; among equals, spread over the memory.
-  const auto = pool.filter((p) => !picked.has(p.id));
+  // The best photos; among equals, spread over the memory.
   const byScore = new Map<number, Photo[]>();
-  for (const p of auto) {
+  for (const p of shown) {
     const s = score(p);
     byScore.set(s, [...(byScore.get(s) ?? []), p]);
   }

@@ -29,7 +29,7 @@ function daysMemory(days: number, perDay: number): TripData {
         created_at: at,
         storage_path: `p/d${d}p${k}.jpg`,
         caption: null,
-        use_in_wrap_up: null,
+        use_in_wrap_up: true,
       } as Photo);
     }
   }
@@ -70,11 +70,8 @@ Deno.test("every page's photos: mains, 2–6 prints, the carousel, no repeats", 
     }
   }
   assert(s.mains.length >= MIN_GV_HEROES && s.mains.length <= MAX_GV_HEROES);
-  // Each chapter has a main page; the Always picks are mains.
+  // Each chapter has a main page.
   assertEquals(new Set(s.mains.map((m) => m.chapter)).size, s.chapters.length);
-  for (const id of ["g04", "g16"]) {
-    assert(s.mains.some((m) => m.photo_id === id), id);
-  }
   assert(s.carousel.length === 0 || s.carousel.length >= MIN_GV_CAROUSEL);
 });
 

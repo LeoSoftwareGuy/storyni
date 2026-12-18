@@ -236,7 +236,7 @@
         "created_at": "2026-10-23T13:10:54.946772+00:00",
         "storage_path": "p/b884095d-4672-48cf-9da9-493aac62c69d.jpg",
         "caption": "ждем автобус",
-        "use_in_wrap_up": null,
+        "use_in_wrap_up": false,
         "place_text": "холодно",
         "people_tags": []
       },

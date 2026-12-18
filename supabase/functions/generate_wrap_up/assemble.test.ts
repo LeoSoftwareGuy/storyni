@@ -103,7 +103,7 @@ function photos(
     created_at: `2026-06-01T00:00:00Z`,
     storage_path: `u/t/${prefix}${i}.jpg`,
     caption: null,
-    use_in_wrap_up: null,
+    use_in_wrap_up: true,
   }));
 }
 
@@ -375,7 +375,7 @@ function photo(
   day_date: string | null,
   taken_at: string | null,
   created_at = "2026-06-10T00:00:00Z",
-  use_in_wrap_up: boolean | null = null,
+  use_in_wrap_up = true,
 ): TripData["photos"][number] {
   return {
     id,
@@ -482,16 +482,17 @@ Deno.test("moments play in day order even when bonus photos come late", () => {
   );
 });
 
-// --- #294: the user's per-photo picks ------------------------------------
+// --- #294, #577: the user's per-photo choice -----------------------------
 
-// 20 photos over 5 days, c0..c19 in time order; [picks] maps index → pick.
+// 20 photos over 5 days, c0..c19 in time order; [picks] maps index → shown
+// (every photo not listed is shown).
 function pickedPhotos(
   picks: Record<number, boolean>,
 ): TripData["photos"] {
   return photos(20).map((p, i) => ({
     ...p,
     taken_at: `${p.day_date}T${String(8 + (i % 4)).padStart(2, "0")}:00:00Z`,
-    use_in_wrap_up: picks[i] ?? null,
+    use_in_wrap_up: picks[i] ?? true,
   }));
 }
 
@@ -513,7 +514,7 @@ function shownIds(content: WrapUpContent) {
   ];
 }
 
-Deno.test("picks: all on Auto spreads the moments over the trip", () => {
+Deno.test("picks: all shown spreads the moments over the trip", () => {
   assertEquals(momentIds(pickedPhotos({})), [
     "c1",
     "c3",
@@ -526,35 +527,7 @@ Deno.test("picks: all on Auto spreads the moments over the trip", () => {
   ]);
 });
 
-Deno.test("picks: 3 Always photos all get moments, Auto fills the rest", () => {
-  const ids = momentIds(pickedPhotos({ 0: true, 9: true, 19: true }));
-  assertEquals(ids.length, 8);
-  for (const id of ["c0", "c9", "c19"]) {
-    assertEquals(ids.includes(id), true, `${id} missing`);
-  }
-});
-
-Deno.test("picks: 10 Always photos fill all 8 moments, the 2 extra go to the Flurries", () => {
-  const always: Record<number, boolean> = Object.fromEntries(
-    Array.from({ length: 10 }, (_, i) => [i * 2, true]),
-  );
-  const list = pickedPhotos(always);
-  const ids = momentIds(list);
-  assertEquals(ids.length, 8);
-  assertEquals(ids.every((id) => always[Number(id.slice(1))] === true), true);
-
-  const content = assembleWrapUpContent(
-    tripData({ photos: list, completedBonusTasks: [] }),
-    validAiFields,
-  );
-  const shown = new Set(shownIds(content));
-  // Never dropped: every Always photo is somewhere in the film.
-  for (const index of Object.keys(always)) {
-    assertEquals(shown.has(`c${index}`), true, `c${index} dropped`);
-  }
-});
-
-Deno.test("picks: Leave out photos appear nowhere, moments or Flurries", () => {
+Deno.test("picks: Don't show photos appear nowhere, moments or Flurries", () => {
   // All but 4 left out.
   const leftOut: Record<number, boolean> = Object.fromEntries(
     Array.from({ length: 16 }, (_, i) => [i + 2, false]),
@@ -593,24 +566,12 @@ Deno.test("picks: a left-out bonus photo loses its badge slot", () => {
   assertEquals(shownIds(content).includes("c5"), false);
 });
 
-Deno.test("picks: bonus slots fall back to Auto picks, and an Always bonus photo keeps its badge", () => {
-  // No Always photos: a bonus photo still takes a moment ahead of Auto ones.
+Deno.test("picks: a bonus photo takes a moment ahead of the others and keeps its badge", () => {
   assertEquals(momentIds(pickedPhotos({}), ["c4"]).includes("c4"), true);
-
-  // 7 Always + 2 bonus: only one moment is left, the first bonus gets it.
-  const always: Record<number, boolean> = Object.fromEntries(
-    [0, 3, 6, 9, 12, 15, 18].map((i) => [i, true]),
-  );
-  assertEquals(
-    momentIds(pickedPhotos(always), ["c10", "c11"]).filter((id) =>
-      !always[Number(id.slice(1))]
-    ),
-    ["c10"],
-  );
 
   const content = assembleWrapUpContent(
     tripData({
-      photos: pickedPhotos({ 7: true }),
+      photos: pickedPhotos({}),
       completedBonusTasks: [{
         completed_at: "2026-06-02T12:00:00Z",
         photo_id: "c7",
@@ -625,10 +586,10 @@ Deno.test("picks: bonus slots fall back to Auto picks, and an Always bonus photo
   assertEquals(moment?.layout, null);
 });
 
-Deno.test("picks: moments stay in time order with Always photos late in the trip", () => {
+Deno.test("picks: moments stay in time order whatever the input order", () => {
   const content = assembleWrapUpContent(
     tripData({
-      photos: pickedPhotos({ 19: true, 18: true, 0: true }).reverse(),
+      photos: pickedPhotos({}).reverse(),
       completedBonusTasks: [],
     }),
     validAiFields,
@@ -883,17 +844,6 @@ Deno.test("16 slots: 16 moments in time order, marked moment_slots 16", () => {
     content.moments.flatMap((m, i) => m.layout === null ? [] : [i]),
     [3, 9, 13, 15],
   );
-});
-
-Deno.test("16 slots: 10 Always photos all get a main moment", () => {
-  const list = photos(30, "c", 6).map((p, i) => ({
-    ...p,
-    use_in_wrap_up: i % 3 === 0 ? true : null,
-  }));
-  const ids = new Set(plan16(list).moments.map((m) => m.photo_id));
-  for (const p of list.filter((p) => p.use_in_wrap_up === true)) {
-    assertEquals(ids.has(p.id), true, `${p.id} missing`);
-  }
 });
 
 Deno.test("16 slots never repeat a photo or mix days in a collage", () => {
