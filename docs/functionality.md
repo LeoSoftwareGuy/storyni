@@ -201,7 +201,9 @@ set. Mockup copy showing other numbers is adjusted at implementation.
 
 ## 8. Journal ✅ — redesigned
 
-- Day tabs as photo tiles (active = primary border); day title + sub-line; note
+- Day strip (#576): one horizontal row, each day a balloon cover over its
+  date pill, so they scroll together; the selected day is centred (active =
+  primary border); day title + sub-line; note
   card (italic serif body, "EDITED · N WORDS" footer, ✦1 via RPC; the whole note is editable in the note page, and
   clearing it + confirming deletes it — #276; since #397 the ✦1 stays);
 - **Many timed notes per day** (#397, Option B, `docs/design/journal-notes/`):
