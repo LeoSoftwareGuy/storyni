@@ -13,16 +13,19 @@ prototype, how the engine is organised, the Flutter-port notes).
   Claude Design export; they are 79 MB and would stay in git history for good.
   `tools/prep_plates.py` rebuilds the 720 Ã— 1290 plates and cut-outs from them.
 - **Not here: the MP4** (`Sunkissed 18 photos v2.mp4`, 38 MB).
-- The assets the app uses are in `assets/film/sunkissed/`: the 13 plates
-  (1440 × 2580 WebP, q82), the 5 cut-outs (WebP with alpha, 2× the export's)
-  and the sprites (leaf, glow, cloud, caustic, fog, 4 grain tiles), about
-  2.9 MB in all. They are built by `tools/rebuild_plates_hires.py` from the
-  originals and the export's cut-out alphas: each prop's footprint is
-  re-inpainted at full size, with matching grain. (`tools/prep_plates.py`
+- The assets the app uses are in `assets/film/sunkissed/`: the 12 plates
+  (1440 Ã— 2580 WebP, q82) and the sprites (leaf, glow, cloud, caustic, fog,
+  4 grain tiles), about 2.6 MB in all. Plates 01, 06, 08 and 11 carry their
+  props as drawn: `tools/bake_props_plates.py` builds them from the
+  originals with no inpainting (#594: at depth 1.0 since #569 the cut-outs
+  added nothing, and the coffee's showed over its inpainting). The other
+  plates come from `tools/rebuild_plates_hires.py`, which also made the old
+  inpainted plates and cut-outs (history only). (`tools/prep_plates.py`
   makes the export's 720 px plates, which the app does not use.)
   `prototype/standalone.html` expects the export's own `assets/` next to `src/`.
 - `verify/`: the plates at the camera's worst parallax poses (opening start,
-  pair, montage, night start) composited with their cut-outs: no smear, no seam.
+  pair, montage, night start) composited with their cut-outs, from #551 (the
+  cut-outs are gone since #594).
 - Fonts: the app reuses Field Notes' bundled Caveat (`FNHand`, `FNHandBold`),
   which carry Cyrillic; the export's Latin-only `woff2` subset is not bundled.
 
