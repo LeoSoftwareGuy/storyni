@@ -5,6 +5,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:traviato/features/trip/domain/entities/trip_card_entity.dart';
 import 'package:traviato/features/wrap_up/domain/film_template.dart';
 import 'package:traviato/features/wrap_up/domain/entities/stored_film_route.dart';
 import 'package:traviato/features/wrap_up/presentation/providers/wrap_up_providers.dart';
@@ -24,6 +26,9 @@ import 'package:traviato/features/quest/presentation/providers/quest_providers.d
 import 'package:traviato/features/subscription/presentation/providers/subscription_providers.dart';
 import 'package:traviato/features/trip/presentation/providers/trip_providers.dart';
 
+import 'package:traviato/features/expense/presentation/providers/expense_providers.dart';
+
+import '../../../expense/fakes/fake_expense_repository.dart';
 import '../../../wrap_up/fakes/fake_wrap_up_repository.dart';
 import '../../../home/fakes/fake_profile_stats_repository.dart';
 import '../../../photo/fakes/fake_photo_repository.dart';
@@ -45,6 +50,7 @@ Future<void> _pump(
   FakeQuestRepository? questRepo,
   FakeProfileStatsRepository? profileStatsRepo,
   FakeSubscriptionRepository? subscriptionRepo,
+  FakeExpenseRepository? expenseRepo,
   StoredFilmRoute? filmRoute,
 }) async {
   // A tall phone, so a whole day's timeline is laid out (#401).
@@ -88,6 +94,9 @@ Future<void> _pump(
         wrapUpRepositoryProvider.overrideWithValue(
           FakeWrapUpRepository()..filmRoute = filmRoute,
         ),
+        expenseRepositoryProvider.overrideWithValue(
+          expenseRepo ?? FakeExpenseRepository(),
+        ),
       ],
       child: MaterialApp.router(theme: AppTheme.dark, routerConfig: router),
     ),
@@ -95,6 +104,103 @@ Future<void> _pump(
 }
 
 void main() {
+  group('edit memory icon (#575)', () {
+    setUp(() => SharedPreferences.setMockInitialValues({}));
+
+    Future<void> pumpTrip(
+      WidgetTester tester, {
+      required TripStatus status,
+      DateTime? keptAt,
+      FakeExpenseRepository? expenseRepo,
+    }) async {
+      final trip = buildTripCard(
+        id: 't1',
+        name: 'Atlas high road',
+        startDate: _today.subtract(const Duration(days: 12)),
+        endDate: _today.subtract(const Duration(days: 4)),
+        status: status,
+        wrapUpPublishedAt: keptAt,
+      );
+      final tripRepo = FakeTripRepository()
+        ..tripCardResult = Right(trip)
+        ..tripsResult = Right([trip]);
+      await _pump(
+        tester,
+        tripRepo: tripRepo,
+        photoRepo: FakePhotoRepository(),
+        noteRepo: FakeJournalNoteRepository(),
+        expenseRepo: expenseRepo,
+      );
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets(
+      'a past memory whose film isn\'t kept: ⋯ in the stars\' place opens '
+      'the edit sheet with vibes and dates editable',
+      (tester) async {
+        await pumpTrip(tester, status: TripStatus.finished);
+
+        expect(find.byKey(const Key('journal-stars-badge')), findsNothing);
+        await tester.tap(find.byKey(const Key('journal-edit-memory')));
+        await tester.pumpAndSettle();
+
+        expect(find.text('Edit this memory'), findsOneWidget);
+        expect(find.text('Rename'), findsOneWidget);
+        expect(find.text('Romantic'), findsOneWidget); // the vibe chips
+        expect(find.byKey(const Key('manage-kept-locked')), findsNothing);
+        expect(
+          find.byKey(const Key('memory-sheet-add-expense')),
+          findsOneWidget,
+        );
+      },
+    );
+
+    testWidgets('Add expense in that sheet opens the expense sheet', (
+      tester,
+    ) async {
+      final expenseRepo = FakeExpenseRepository()
+        ..summariesResult = Right([
+          buildExpenseSummaryEntity(tripId: 't1', tripName: 'Atlas high road'),
+        ]);
+      await pumpTrip(
+        tester,
+        status: TripStatus.finished,
+        expenseRepo: expenseRepo,
+      );
+      tester.view.physicalSize = const Size(375, 800);
+      tester.view.devicePixelRatio = 1;
+
+      await tester.tap(find.byKey(const Key('journal-edit-memory')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('memory-sheet-add-expense')));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('expense-save')), findsOneWidget);
+    });
+
+    testWidgets('an ongoing memory keeps the stars badge, no edit icon', (
+      tester,
+    ) async {
+      await pumpTrip(tester, status: TripStatus.current);
+
+      expect(find.byKey(const Key('journal-stars-badge')), findsOneWidget);
+      expect(find.byKey(const Key('journal-edit-memory')), findsNothing);
+    });
+
+    testWidgets('a kept memory is unchanged: stars badge, no edit icon', (
+      tester,
+    ) async {
+      await pumpTrip(
+        tester,
+        status: TripStatus.finished,
+        keptAt: _today.subtract(const Duration(days: 1)),
+      );
+
+      expect(find.byKey(const Key('journal-stars-badge')), findsOneWidget);
+      expect(find.byKey(const Key('journal-edit-memory')), findsNothing);
+    });
+  });
+
   testWidgets('renders day tabs and the current note', (tester) async {
     final tripRepo = FakeTripRepository()
       ..tripCardResult = Right(

@@ -29,7 +29,6 @@ Future<void> _pump(WidgetTester tester, {required double screenWidth}) async {
                   buildTripCard(id: 't$i', name: 'Memory $i'),
               ],
               onTripTap: (_) {},
-              onTripLongPress: (_) {},
             ),
           ),
         ),

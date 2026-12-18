@@ -144,11 +144,12 @@ set. Mockup copy showing other numbers is adjusted at implementation.
   thumbnail strip); **two-step delete** (armed state shows consequences:
   photos and notes are removed and **the memory's earned stars are lost**,
   can't be undone — #247; unlocked badges stay).
-- **Every memory, one sheet (#484):** from Plan's ⋯, a long-press on any
-  Home card, and the Kept Memory page's ⋯. It also edits **vibes** (at most
+- **Every memory, one sheet (#484):** from Plan's ⋯, the Journal's ⋯ (a
+  past memory whose film isn't kept, #575) and the Kept Memory page's ⋯; Home
+  cards have no long-press. It also edits **vibes** (at most
   3; when the change switches the film it says "Film style: Sky Story →
   Neon Night"). The cover is a bundled one or an upload — the "From this
-  memory" photo row was removed (#499). From Home and the Kept Memory page
+  memory" photo row was removed (#499). From the Journal and the Kept Memory page
   it offers **Add expense** (#486). Every app sheet that grows tall stops
   below the status bar / Dynamic Island plus a 32 pt gap (#499).
   - **Past memory, film not kept:** name, cover, vibes and dates. New dates
@@ -206,6 +207,10 @@ set. Mockup copy showing other numbers is adjusted at implementation.
 
 ## 8. Journal ✅ — redesigned
 
+- **Edit icon (#575):** for a past memory whose film isn't kept, the header's
+  top-right is a ⋯ (as the Kept Memory page's) opening the edit sheet, in
+  place of the stars badge; its stars stay on Home's header and the Profile.
+  Ongoing and kept memories keep the stars badge.
 - Day strip (#576): one horizontal row, each day a balloon cover over its
   date pill, so they scroll together; the selected day is centred (active =
   primary border); day title + sub-line; note
@@ -326,9 +331,9 @@ set. Mockup copy showing other numbers is adjusted at implementation.
   inline, the sheet closes and an Undo snackbar (4 s) re-inserts the row from
   memory. **Food and Drinks** are separate since #486.
 - **Add expense is secondary (#486):** a small "+ Expense" pill in the
-  Expenses header; the nav's balloon always creates a memory. On Home,
-  long-press a past memory → **Add expense** (in its edit sheet, §5) opens
-  the sheet with that memory chosen.
+  Expenses header; the nav's balloon always creates a memory. On a past
+  memory's Journal or Kept Memory page, ⋯ → **Add expense** (in its edit
+  sheet, §5) opens the sheet with that memory chosen.
 - EUR only in MVP.
 
 ## 11. Expenses · Compare ✅ — NEW, in MVP

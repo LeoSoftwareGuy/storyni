@@ -1352,6 +1352,12 @@ abstract class AppLocalizations {
   /// **'Journal'**
   String get journal_eyebrow;
 
+  /// Semantics label of the Journal header's ⋯ button (a past memory whose film isn't kept).
+  ///
+  /// In en, this message translates to:
+  /// **'Edit memory'**
+  String get journal_editMemory;
+
   /// {name} is the memory's own title (user content).
   ///
   /// In en, this message translates to:
