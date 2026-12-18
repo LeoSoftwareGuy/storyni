@@ -28,7 +28,7 @@ import {
 const KNOWN: Record<ContractTemplate, Record<string, string>> = {
   sky_story: {
     "featured":
-      "#565: with the floor at min(n, 15) (5 pages × 5 photos plus openings and transitions don't fit 20 in 75 s), 15 of 223 memories stay short: mostly 15–18 photos, where ~4 s a photo (#463) allows 3 pages; Leo decides",
+      "#565: small films: pacing rule wins over the featured floor (15 of 223 memories)",
   },
   golden_vows: {
     "featured":
