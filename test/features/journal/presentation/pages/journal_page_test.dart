@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+import 'package:traviato/features/journal/presentation/pages/note_page.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:traviato/features/trip/domain/entities/trip_card_entity.dart';
 import 'package:traviato/features/wrap_up/domain/film_template.dart';
@@ -317,7 +318,21 @@ void main() {
 
       final field = find.byKey(const Key('note-page-field'));
       expect(tester.widget<TextField>(field).controller!.text, isEmpty);
-      expect(find.textContaining('· NEW NOTE ·'), findsOneWidget);
+      // Nothing repeats what the user just saw (#579), and the keyboard is up.
+      expect(tester.widget<TextField>(field).focusNode!.hasFocus, isTrue);
+      expect(find.byKey(const Key('note-title-page')), findsNothing);
+      // (The Journal stays laid out behind the page, so look inside it.)
+      Finder onPage(Finder f) =>
+          find.descendant(of: find.byType(NotePage), matching: f);
+      expect(onPage(find.textContaining('NEW NOTE')), findsNothing);
+      expect(onPage(find.textContaining('DAY')), findsNothing);
+      expect(onPage(find.text('Cabin 2026')), findsNothing);
+      expect(
+        onPage(find.textContaining(RegExp(r'\d{1,2}:\d{2}'))),
+        findsNothing,
+      );
+      expect(find.byKey(const Key('note-page-cancel')), findsOneWidget);
+      expect(find.byKey(const Key('note-page-done')), findsOneWidget);
     });
 
     testWidgets('every Done saves a separate note, with the star toast '
@@ -328,11 +343,11 @@ void main() {
       await openNewAndType(tester, '  What a trip.  ');
       await tester.tap(find.byKey(const Key('note-page-done')));
       await tester.pump(); // the close starts ticking
-      await tester.pump(const Duration(milliseconds: 400)); // mid-close
+      await tester.pump(const Duration(milliseconds: 100)); // mid-fade
       expect(noteRepo.createNoteCallCount, 0);
       expect(find.text('+1 ✦ · note saved'), findsNothing);
 
-      await tester.pump(const Duration(milliseconds: 600)); // route popped
+      await tester.pump(const Duration(milliseconds: 300)); // route popped
       await tester.pump();
       expect(noteRepo.createNoteCallCount, 1);
       expect(noteRepo.updateNoteCallCount, 0);
@@ -627,7 +642,7 @@ void main() {
       await tester.tap(find.byKey(const Key('photo-notes-add')));
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('note-page-attached-photo')), findsOneWidget);
-      expect(find.textContaining('· PHOTO NOTE ·'), findsOneWidget);
+      expect(find.textContaining('PHOTO NOTE'), findsNothing);
       expect(
         find.text('What was happening here? Type, or tap the mic.'),
         findsOneWidget,

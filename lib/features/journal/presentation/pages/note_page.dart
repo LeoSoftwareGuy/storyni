@@ -30,6 +30,7 @@ class NotePageRoute extends PageRouteBuilder<String> {
     required String title,
     required String existingText,
     required int photoCount,
+    bool isNew = false,
     PhotoEntity? photo,
     ValueNotifier<bool>? dictated,
     NotePhotoAttachment? onPhoto,
@@ -42,6 +43,7 @@ class NotePageRoute extends PageRouteBuilder<String> {
            title: title,
            existingText: existingText,
            photoCount: photoCount,
+           isNew: isNew,
            photo: photo,
            dictated: dictated,
            onPhoto: onPhoto,
@@ -61,6 +63,7 @@ class NotePage extends ConsumerStatefulWidget {
     required this.title,
     required this.existingText,
     required this.photoCount,
+    this.isNew = false,
     this.photo,
     this.dictated,
     this.onPhoto,
@@ -72,6 +75,11 @@ class NotePage extends ConsumerStatefulWidget {
   final String title;
   final String existingText;
   final int photoCount;
+
+  /// A new note (#579): just the writing area, with the keyboard up. No
+  /// title page (day, date, "New note", time), no stamp or title, and no
+  /// book turn: the page fades in.
+  final bool isNew;
 
   /// The day's first photo, shown in the title page's polaroid.
   final PhotoEntity? photo;
@@ -138,7 +146,9 @@ class _NotePageState extends ConsumerState<NotePage>
     super.didChangeDependencies();
     if (_started) return;
     _started = true;
-    _reducedMotion = MediaQuery.disableAnimationsOf(context);
+    // A new note has no title page to turn away, so it fades like Reduce
+    // Motion does (#579).
+    _reducedMotion = MediaQuery.disableAnimationsOf(context) || widget.isNew;
     if (_reducedMotion) {
       _turn.duration = AppMotion.pageTurnReducedMotionFade;
       _turn.forward().whenComplete(_onOpened);
@@ -171,6 +181,7 @@ class _NotePageState extends ConsumerState<NotePage>
   void _onOpened() {
     if (!mounted || _phase != _Phase.opening) return;
     setState(() => _phase = _Phase.open);
+    if (widget.isNew) _focus.requestFocus();
   }
 
   Future<void> _close(String? result) async {
@@ -304,8 +315,8 @@ class _NotePageState extends ConsumerState<NotePage>
     final writingPage = IgnorePointer(
       ignoring: _phase != _Phase.open,
       child: NoteWritingPage(
-        stamp: widget.stamp,
-        title: widget.title,
+        stamp: widget.isNew ? null : widget.stamp,
+        title: widget.isNew ? null : widget.title,
         controller: _text,
         focusNode: _focus,
         draftWordCount: _draftWords,

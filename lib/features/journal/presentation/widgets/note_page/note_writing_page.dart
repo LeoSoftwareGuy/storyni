@@ -15,8 +15,6 @@ import 'ruled_lines_painter.dart';
 /// entry, editable — #276), and the dock with voice dictation.
 class NoteWritingPage extends StatelessWidget {
   const NoteWritingPage({
-    required this.stamp,
-    required this.title,
     required this.controller,
     required this.focusNode,
     required this.draftWordCount,
@@ -30,12 +28,16 @@ class NoteWritingPage extends StatelessWidget {
     required this.languageCode,
     required this.isLanguageAvailable,
     required this.onLanguageTap,
+    this.stamp,
+    this.title,
     this.onPhoto,
     super.key,
   });
 
-  final String stamp;
-  final String title;
+  /// The day / date line and the title. Both null on a new note (#579): the
+  /// page is only the writing area.
+  final String? stamp;
+  final String? title;
   final TextEditingController controller;
   final FocusNode focusNode;
   final int draftWordCount;
@@ -72,15 +74,16 @@ class NoteWritingPage extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 _Header(stamp: stamp, onCancel: onCancel, onDone: onDone),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(30, 12, 22, 8),
-                  child: Text(
-                    title,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppTypography.noteTitle,
+                if (title != null)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(30, 12, 22, 8),
+                    child: Text(
+                      title!,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTypography.noteTitle,
+                    ),
                   ),
-                ),
                 Expanded(
                   child: _RuledScroll(
                     hintText: !isLanguageAvailable
@@ -121,7 +124,7 @@ class _Header extends StatelessWidget {
     required this.onDone,
   });
 
-  final String stamp;
+  final String? stamp;
   final VoidCallback onCancel;
   final VoidCallback onDone;
 
@@ -143,11 +146,13 @@ class _Header extends StatelessWidget {
             ),
           ),
           Expanded(
-            child: Text(
-              stamp.toUpperCase(),
-              textAlign: TextAlign.center,
-              style: AppTypography.noteStamp,
-            ),
+            child: stamp == null
+                ? const SizedBox.shrink()
+                : Text(
+                    stamp!.toUpperCase(),
+                    textAlign: TextAlign.center,
+                    style: AppTypography.noteStamp,
+                  ),
           ),
           TextButton(
             key: const Key('note-page-done'),
