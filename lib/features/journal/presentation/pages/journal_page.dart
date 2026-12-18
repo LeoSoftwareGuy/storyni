@@ -26,7 +26,8 @@ import '../../../home/domain/entities/profile_stats_entity.dart';
 import '../../../home/presentation/controllers/profile_stats_controller.dart';
 import '../../../photo/domain/entities/photo_entity.dart';
 import '../../../photo/presentation/mutations/photo_mutations.dart';
-import '../../../photo/presentation/pages/photo_viewer_page.dart';
+import '../../../photo/presentation/pages/photo_view_screen.dart';
+import '../../../photo/presentation/photo_time_editor.dart';
 import '../../../photo/presentation/widgets/add_photo_sheet.dart';
 import '../../domain/entities/journal_note_entity.dart';
 import '../../domain/note_time.dart';
@@ -303,18 +304,8 @@ class _JournalContentState extends ConsumerState<_JournalContent> {
     memoryEnd: _state.trip.endDate,
   );
 
-  void _openPhoto(PhotoEntity photo) {
-    final dayPhotos = _state.photosForCurrentDay;
-    final index = dayPhotos.indexWhere((p) => p.id == photo.id);
-    PhotoViewerPage.show(
-      context,
-      photos: index == -1 ? [photo] : dayPhotos,
-      initialIndex: index == -1 ? 0 : index,
-      onDelete: (photo) =>
-          runDeletePhoto(ref: ref, tripId: _tripId, photo: photo),
-      filmTripId: _tripId,
-    );
-  }
+  void _openPhoto(PhotoEntity photo) =>
+      PhotoViewScreen.show(context, tripId: _tripId, photoId: photo.id);
 
   /// Long-press on a timeline photo (#424): the photo sheet, then the
   /// confirm sheet.
@@ -337,48 +328,16 @@ class _JournalContentState extends ConsumerState<_JournalContent> {
     }
   }
 
-  /// "Edit time" on a photo (#483), as on a note (#468): when it happened
-  /// on its own Journal day, at the offset of that day's other photos. An
-  /// "added later" photo then takes its place in the day.
-  Future<void> _editPhotoTime(PhotoEntity photo) async {
-    final day = photo.dayDate;
-    if (day == null) return;
-    final local = photo.localTime;
-    final result = await showSkyTimePicker(
-      context,
-      use: TimePickerUse.photo,
-      initial: photo.isAddedLater
-          ? const TimeOfDay(hour: 12, minute: 0)
-          : TimeOfDay(hour: local.hour, minute: local.minute),
-      itemTitle: photo.caption,
-    );
-    final picked = result?.time;
-    if (picked == null || !mounted) return;
-    final offset = noteOffsetForDay(
-      day: day,
-      photos: [
-        for (final p in _state.photos)
-          if (p.id != photo.id && !p.isAddedLater) p,
-      ],
-      zone: _state.trip.timeZone,
-      fallbackMinutes: DateTime.now().timeZoneOffset.inMinutes,
-    );
-    unawaited(
-      // Failures surface via the setPhotoTimeMutation listener.
-      runSetPhotoTime(
-        ref: ref,
-        tripId: _tripId,
-        photoId: photo.id,
-        takenAt: noteInstantOn(
-          day: day,
-          hour: picked.hour,
-          minute: picked.minute,
-          offsetMinutes: offset,
-        ),
-        utcOffsetMinutes: offset,
-      ).then((_) {}, onError: (Object _) {}),
-    );
-  }
+  /// "Edit time" on a photo (#483), as on a note (#468); see
+  /// [editPhotoTime]. A failure surfaces via the setPhotoTimeMutation
+  /// listener.
+  Future<void> _editPhotoTime(PhotoEntity photo) => editPhotoTime(
+    context,
+    ref,
+    tripId: _tripId,
+    photo: photo,
+    state: _state,
+  ).then((_) {}, onError: (Object _) {});
 
   /// The tile folds away first, as a deleted note does (#407); then the
   /// photo goes and the toast shows.

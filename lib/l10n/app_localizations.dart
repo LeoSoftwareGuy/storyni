@@ -4135,6 +4135,90 @@ abstract class AppLocalizations {
   /// **'This photo stays in your journal, just not in the film.'**
   String get film_choiceHiddenHint;
 
+  /// Photo view (#577): the Close button's label.
+  ///
+  /// In en, this message translates to:
+  /// **'Close photo'**
+  String get photoView_close;
+
+  /// Photo view (#577): the ‹ button's label.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous photo'**
+  String get photoView_previous;
+
+  /// Photo view (#577): the › button's label.
+  ///
+  /// In en, this message translates to:
+  /// **'Next photo'**
+  String get photoView_next;
+
+  /// Photo view (#577): the count's spoken label.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo {index} of {total}'**
+  String photoView_position(int index, int total);
+
+  /// Photo view (#577): the time row's spoken label. period is Morning, Afternoon…
+  ///
+  /// In en, this message translates to:
+  /// **'Photo time, {time}, {period}. Change time'**
+  String photoView_timeLabel(String time, String period);
+
+  /// Photo view (#577): the film choice's group label.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrap-up film'**
+  String get photoView_filmGroup;
+
+  /// Photo view (#577): the empty note card.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a note about this moment…'**
+  String get photoView_notePlaceholder;
+
+  /// Photo view (#577): the filled note card's link (shown with a ✎).
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get photoView_noteEdit;
+
+  /// Photo view (#577): the note editor's title; shown uppercase.
+  ///
+  /// In en, this message translates to:
+  /// **'Note'**
+  String get photoView_noteTitle;
+
+  /// Photo view (#577): the note counter over the limit.
+  ///
+  /// In en, this message translates to:
+  /// **'Too long · {count} / {max}'**
+  String photoView_noteTooLong(int count, int max);
+
+  /// Photo view (#577): shown under the note editor when saving failed, before Retry.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save'**
+  String get photoView_noteSaveFailed;
+
+  /// Photo view (#577): the delete sheet's body.
+  ///
+  /// In en, this message translates to:
+  /// **'It\'s removed from Day {day} and from the film. You can\'t undo this.'**
+  String photoView_deleteBody(int day);
+
+  /// Photo view (#577): the delete sheet's body when the photo has a note.
+  ///
+  /// In en, this message translates to:
+  /// **'It\'s removed from Day {day} and from the film, with its note. You can\'t undo this.'**
+  String photoView_deleteBodyWithNote(int day);
+
+  /// Photo view (#577): the delete sheet's cancel button.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep it'**
+  String get photoView_keepIt;
+
   /// Pill over a left-out photo in the photo viewer (#294).
   ///
   /// In en, this message translates to:

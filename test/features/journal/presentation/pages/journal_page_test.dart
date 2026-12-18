@@ -620,65 +620,43 @@ void main() {
       return noteRepo;
     }
 
-    testWidgets('a photo without notes shows only the add button (#438)', (
+    testWidgets('a photo without a note shows the empty note card (#577)', (
       tester,
     ) async {
       await openPhoto(tester);
 
-      expect(find.byKey(const Key('photo-notes-panel')), findsOneWidget);
-      expect(find.byKey(const Key('photo-notes-add')), findsOneWidget);
-      expect(find.text('No notes on this photo yet.'), findsNothing);
+      expect(find.byKey(const Key('photo-note-placeholder')), findsOneWidget);
     });
 
-    testWidgets("the viewer lists the photo's notes", (tester) async {
-      await openPhoto(tester, notesOnPhoto: ['Ducks.', 'More ducks.']);
+    testWidgets("the photo view shows the photo's note", (tester) async {
+      await openPhoto(tester, notesOnPhoto: ['Ducks.']);
 
-      expect(find.text('NOTES ON THIS PHOTO · 2'), findsOneWidget);
-      final panel = find.byKey(const Key('photo-notes-panel'));
       expect(
-        find.descendant(of: panel, matching: find.text('Ducks.')),
-        findsOneWidget,
-      );
-      expect(
-        find.descendant(of: panel, matching: find.text('More ducks.')),
-        findsOneWidget,
+        tester.widget<Text>(find.byKey(const Key('photo-note-text'))).data,
+        'Ducks.',
       );
     });
 
-    testWidgets('Add a note writes it on the photo; it shows under the '
-        'photo and on the timeline', (tester) async {
+    testWidgets('writing a note on the photo saves it there and it shows on '
+        'the timeline', (tester) async {
       final noteRepo = await openPhoto(tester);
 
-      await tester.tap(find.byKey(const Key('photo-notes-add')));
+      await tester.tap(find.byKey(const Key('photo-note-card')));
       await tester.pumpAndSettle();
-      expect(find.byKey(const Key('note-page-attached-photo')), findsOneWidget);
-      expect(find.textContaining('PHOTO NOTE'), findsNothing);
-      expect(
-        find.text('What was happening here? Type, or tap the mic.'),
-        findsOneWidget,
-      );
-      expect(find.text('Canal'), findsWidgets);
-
       await tester.enterText(
-        find.byKey(const Key('note-page-field')),
+        find.byKey(const Key('photo-note-field')),
         'Boats everywhere.',
       );
-      await tester.tap(find.byKey(const Key('note-page-done')));
+      await tester.tap(find.byKey(const Key('photo-note-done')));
       await tester.pumpAndSettle();
 
       expect(noteRepo.lastCreatedPhotoId, 'p1');
-      final panel = find.byKey(const Key('photo-notes-panel'));
-      expect(
-        find.descendant(of: panel, matching: find.text('Boats everywhere.')),
-        findsOneWidget,
-      );
-      expect(find.text('NOTES ON THIS PHOTO · 1'), findsOneWidget);
+      expect(find.byKey(const Key('photo-note-text')), findsOneWidget);
 
-      await tester.tap(find.byKey(const Key('photo-viewer-close')));
+      await tester.tap(find.byKey(const Key('photo-view-close')));
       await tester.pumpAndSettle();
       expect(find.text('Boats everywhere.'), findsOneWidget);
       expect(find.byKey(const Key('timeline-note-on-photo')), findsOneWidget);
-      expect(find.byKey(const Key('timeline-photo-noted')), findsOneWidget);
     });
   });
 
@@ -1334,14 +1312,14 @@ void main() {
     }
 
     Future<void> deleteFromViewer(WidgetTester tester) async {
-      await tester.tap(find.byKey(const Key('photo-viewer-delete')));
+      await tester.tap(find.byKey(const Key('photo-view-delete')));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('photo-delete-confirm')));
       await tester.pumpAndSettle();
     }
 
     Future<void> closeViewer(WidgetTester tester) async {
-      await tester.tap(find.byKey(const Key('photo-viewer-close')));
+      await tester.tap(find.byKey(const Key('photo-view-close')));
       await tester.pumpAndSettle();
     }
 
@@ -1528,7 +1506,7 @@ void main() {
         findsOneWidget,
       );
       // The release didn't also open the viewer.
-      expect(find.byKey(const Key('photo-viewer-close')), findsNothing);
+      expect(find.byKey(const Key('photo-view-close')), findsNothing);
     });
 
     testWidgets('Delete photo → confirm folds it away, updates the count '
@@ -1600,7 +1578,7 @@ void main() {
       await tester.tap(find.byKey(const Key('timeline-photo-p1')));
       await tester.pumpAndSettle();
 
-      expect(find.byKey(const Key('photo-viewer-close')), findsOneWidget);
+      expect(find.byKey(const Key('photo-view-close')), findsOneWidget);
     });
   });
 

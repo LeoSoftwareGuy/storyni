@@ -227,10 +227,11 @@ set. Mockup copy showing other numbers is adjusted at implementation.
   after midnight stay on the evening's day (logical-day rule: until 08:00,
   a new day only after a 4-hour break). Storyteller counts days with notes.
   Data landed in #400. Old day notes became one "earlier note" each.
-- **Photo notes** (#402): the photo viewer has "✎ Add a note to this
-  photo" and lists NOTES ON THIS PHOTO · N. The note page shows the photo's
-  polaroid with its time and caption (else its place). A photo note keeps
-  its own time on the timeline, with an "On photo" chip; the photo gets ✎.
+- **Photo notes** (#402, #577): the photo view has one inline note card
+  (dashed "Add a note" when empty); tapping it opens an editor above the
+  keyboard (500 characters, Cancel / Done; Done on an empty text deletes the
+  note). A photo note keeps its own time on the timeline, with an "On photo"
+  chip; the photo gets ✎.
 - **One timeline** (#401): the day is one rail of photos and notes by time
   (photos ≤ 20 min apart share a row), an AFTER MIDNIGHT divider, and things
   added after the day was over at the end — no LATER divider since #533,
@@ -250,8 +251,13 @@ set. Mockup copy showing other numbers is adjusted at implementation.
   photos strip ("TODAY'S PHOTOS · N", **add tile awards ✦2** on successful photo,
   tiles → Photo detail; long-press a timeline photo (450 ms) → a sheet with
   its preview and Delete photo → "Delete this photo?" confirm, then it folds
-  away like a note (#424). The photo viewer has close top-left, delete
-  top-right, and asks the same confirm before deleting (#424); "▸ N IN THE FILM" + per-thumb film badges, #294);
+  away like a note (#424). The **photo view** (#577,
+  `docs/design/journal-photo-view/`) is a full screen with Close, a ‹ n / N ›
+  cluster and Delete in the top bar and nothing over the photo; swipe or ‹ ›
+  moves through the day's photos. Below it: the time row (opens the sky time
+  picker; the re-sorted day keeps the same photo open), the film choice and
+  the note. Delete asks "Keep it / Delete", then shows the next photo
+  (previous if last, closes if it was the only one); "▸ N IN THE FILM" + per-thumb film badges, #294);
   "To Do · N left" → Plan; **"View wrap-up ▸"** gradient button — it
   unlocks at **15 photos and 1 note** for the whole memory (#432, no
   per-day rules; the guide line says what's missing; kept films are never

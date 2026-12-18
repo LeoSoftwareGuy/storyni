@@ -161,6 +161,41 @@ Future<JournalNoteEntity?> composeNewNote(
   }
 }
 
+/// A new note saved from outside the note page, as the photo view's inline
+/// editor does (#577): timed at Done on the logical day, written on
+/// [photoId]'s photo. Returns the note and whether the day still had a star
+/// for it; throws what [runCreateNote] throws when the save fails.
+Future<({JournalNoteEntity note, bool earnsStar})> saveNewNoteOnPhoto(
+  WidgetRef ref, {
+  required String tripId,
+  required DateTime selectedDay,
+  required String content,
+  required String photoId,
+}) async {
+  final state = ref.read(journalControllerProvider(tripId)).value!;
+  final now = DateTime.now();
+  final latest = state.latestItemBefore(now);
+  final day = _clampToTrip(
+    state,
+    dayForNewItem(
+      selectedDay: selectedDay,
+      now: now,
+      previousAt: latest?.at,
+      previousDay: latest?.day,
+    ),
+  );
+  final earnsStar = state.notesForDay(day).length < maxStarredNotesPerDay;
+  final note = await runCreateNote(
+    ref: ref,
+    tripId: tripId,
+    dayDate: day,
+    takenAt: now,
+    content: content,
+    photoId: photoId,
+  );
+  return (note: note, earnsStar: earnsStar);
+}
+
 /// The memory's days, so a new note never lands outside them.
 DateTime _clampToTrip(JournalState state, DateTime day) {
   final dates = state.dayDates;
