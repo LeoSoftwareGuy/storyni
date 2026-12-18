@@ -47,16 +47,6 @@ void main() {
     expect(deep.cx, closeTo(0.5 + (0.4 - 0.5) * 1.1, 1e-12));
   });
 
-  test('at rest every cut-out lines up with the plate exactly', () {
-    const rest = SkCamera.rest;
-    for (final cut in SkCutout.values) {
-      final d = rest.atDepth(cut.depth);
-      expect(d.s, 1);
-      expect(d.cx, closeTo(0.5, 1e-12));
-      expect(d.cy, closeTo(0.5, 1e-12));
-    }
-  });
-
   test('the matrix agrees with toScreen', () {
     const c = SkCamera(s: 1.3, cx: 0.45, cy: 0.55, dx: 3, dy: -2);
     final m = c.matrix();
@@ -64,14 +54,5 @@ void main() {
     const y = 400.0;
     expect(m[0] * x + m[12], closeTo(c.toScreen(x, y).dx, 1e-9));
     expect(m[5] * y + m[13], closeTo(c.toScreen(x, y).dy, 1e-9));
-  });
-
-  test('every cut-out sits inside its plate', () {
-    for (final cut in SkCutout.values) {
-      expect(cut.rect.left, greaterThanOrEqualTo(0));
-      expect(cut.rect.top, greaterThanOrEqualTo(0));
-      expect(cut.rect.right, lessThanOrEqualTo(1.0001));
-      expect(cut.rect.bottom, lessThanOrEqualTo(1.0001));
-    }
   });
 }

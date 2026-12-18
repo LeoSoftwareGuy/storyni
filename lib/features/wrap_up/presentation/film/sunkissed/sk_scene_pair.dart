@@ -19,21 +19,35 @@ const _h = SkFrame.height;
 class SkPairScene extends SkSceneDef {
   const SkPairScene();
 
+  /// The plate's ice cubes (fractions of the frame), where their glints
+  /// sit.
+  static const _ice = [(0.444, 0.021), (0.486, 0.017), (0.466, 0.042)];
+
+  /// Where the condensation drop starts and ends (fractions of the frame).
+  static const _drop = (x0: 0.634, y0: 0.04, x1: 0.618, y1: 0.13);
+
   /// The plate's two print windows (fractions of the frame).
   static const windows = [
     ui.Rect.fromLTWH(0.114, 0.39, 0.333, 0.199),
     ui.Rect.fromLTWH(0.553, 0.39, 0.334, 0.199),
   ];
 
+  /// The camera's zoom, from [zoomFrom] to [zoomFrom] + [zoomBy].
+  static const zoomFrom = 1.06;
+  static const zoomBy = 0.06;
+
+  /// A slow push-in and pan across the table (#594): the plate's top edge
+  /// stays at the screen's top (cy = 0.5 / s), so the iced coffee, which
+  /// runs off the top of the art, is never cropped further, and the zoom
+  /// (1.06–1.12, was 1.16–1.19) leaves room under the prints for their
+  /// captions and the note line. No vertical sway: either way it would
+  /// crop the glass or show past the plate.
   @override
   SkCamera cam(SkSceneSpec spec, double time) {
     final u = spec.still ? 0.0 : time;
     final p = skSat(u / spec.dur);
-    return SkCamera(
-      s: 1.16 + p * 0.03,
-      cx: skLerp(0.4, 0.6, p),
-      cy: 0.47 + math.sin(u * 0.5) * 0.008,
-    ).clamped;
+    final s = zoomFrom + SkEase.sine(p) * zoomBy;
+    return SkCamera(s: s, cx: skLerp(0.42, 0.58, p), cy: 0.5 / s).clamped;
   }
 
   @override
@@ -131,47 +145,49 @@ class SkPairScene extends SkSceneDef {
       }
     }
 
-    // The glass in front: ice clinks and a condensation drop runs.
-    SkDraw.cutout(canvas, c.images, SkCutout.coffee, cam);
-    canvas.save();
-    canvas.transform(cam.matrix(depth: SkCutout.coffee.depth));
+    // The glass baked into the plate (#594): ice clinks and a condensation
+    // drop runs. Under the scene's camera, already applied: the cut-out
+    // and these were drawn through it a second time, which put the glass
+    // off its baked shadow and ring on the phone.
+    // A soft glint on each of the three ice cubes of plate 06 (#594; the
+    // design's cream squares sat over the coffee once the whole glass was
+    // in frame), flashing and jiggling at each clink.
     final clink = (u / 1.6).floor();
     final ck = (u % 1.6) / 1.6;
-    for (var i = 0; i < 3; i++) {
-      final jx = (skH2(clink, i) - 0.5) * 8 * (1 - SkEase.out(skSat(ck * 3)));
-      final x = _w * (0.43 + i * 0.06) + jx;
-      final y = _h * (0.035 + (i % 2) * 0.03);
-      canvas.drawRRect(
-        ui.RRect.fromRectAndRadius(
-          ui.Rect.fromLTWH(x, y, 22, 18),
-          const ui.Radius.circular(5),
-        ),
-        ui.Paint()
-          ..blendMode = ui.BlendMode.screen
-          ..color = ui.Color.fromRGBO(
-            255,
-            250,
-            240,
-            0.35 + 0.35 * (1 - skSat(ck * 4)),
-          ),
+    for (var i = 0; i < _ice.length; i++) {
+      final (ix, iy) = _ice[i];
+      final jx = (skH2(clink, i) - 0.5) * 6 * (1 - SkEase.out(skSat(ck * 3)));
+      SkDraw.glowAt(
+        canvas,
+        c.images,
+        _w * ix + jx,
+        _h * iy,
+        14,
+        0.55 + 0.45 * (1 - skSat(ck * 4)),
       );
     }
+    // The drop runs down just inside the glass's right wall, which leans in
+    // towards the base (#594: the design's straight run at x 0.636 left the
+    // glass for the table).
     final dp = (u * 0.35) % 1;
-    const dx = _w * 0.636;
-    final dy = _h * skLerp(0.03, 0.16, SkEase.inn(dp));
+    final q = SkEase.inn(dp);
+    final top = ui.Offset(_w * _drop.x0, _h * _drop.y0);
+    final drop = ui.Offset(
+      _w * skLerp(_drop.x0, _drop.x1, q),
+      _h * skLerp(_drop.y0, _drop.y1, q),
+    );
     canvas.drawLine(
-      const ui.Offset(dx, _h * 0.03),
-      ui.Offset(dx, dy),
+      top,
+      drop,
       ui.Paint()
         ..color = const ui.Color.fromRGBO(255, 255, 255, 0.5 * 0.6)
         ..strokeWidth = 2,
     );
     canvas.drawCircle(
-      ui.Offset(dx, dy),
+      drop,
       3.2,
       ui.Paint()..color = const ui.Color.fromRGBO(255, 255, 255, 0.85 * 0.6),
     );
-    canvas.restore();
     // Under the windows and the third print, on the table.
     c.noteLine(_w * 0.5, _h * 0.83, from: d * 0.3);
     canvas.restore();

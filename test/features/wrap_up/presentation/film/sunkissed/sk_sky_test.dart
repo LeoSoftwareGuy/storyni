@@ -133,10 +133,8 @@ void main() {
     });
   });
 
-  test('every prop moves with its plate: f = 1.0 (#569)', () {
-    for (final c in SkCutout.values) {
-      expect(c.depth, 1.0, reason: c.name);
-    }
+  test('the props are baked into their plates: no cut-out files (#594)', () {
+    expect(Directory('assets/film/sunkissed/cutouts').existsSync(), isFalse);
   });
 
   // ── 3× crops of the four grades ─────────────────────────────────────────

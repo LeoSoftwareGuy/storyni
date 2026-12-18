@@ -178,8 +178,5 @@ class _Detailed implements SkImageSource {
   ui.Image? plate(SkPlate plate) => _base.plate(plate);
 
   @override
-  ui.Image? cutout(SkCutout cutout) => _base.cutout(cutout);
-
-  @override
   ui.Image? sprite(SkSprite sprite) => _base.sprite(sprite);
 }

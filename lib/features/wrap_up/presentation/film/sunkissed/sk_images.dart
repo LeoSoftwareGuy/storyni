@@ -7,18 +7,15 @@ import 'package:flutter/painting.dart';
 import '../sky_story/sky_photo_images.dart';
 import 'sk_tokens.dart';
 
-/// What Sunkissed's scenes draw from: decoded photos, plates, cut-outs and
-/// sprites.
+/// What Sunkissed's scenes draw from: decoded photos, plates and sprites.
 abstract interface class SkImageSource {
   ui.Image? photo(String id);
   ui.Image? plate(SkPlate plate);
-  ui.Image? cutout(SkCutout cutout);
   ui.Image? sprite(SkSprite sprite);
 }
 
 /// Everything a Sunkissed film draws, decoded before its first frame
-/// (#551): the plates, cut-outs and sprites (about 2.7 MB of files in
-/// all) and every photo once, at [photoSide] px on its long side (sized to
+/// (#551): the plates and sprites (about 2.8 MB of files in all) and every photo once, at [photoSide] px on its long side (sized to
 /// the largest print on this screen, see [photoSideFor]). Nothing loads
 /// mid-film.
 class SkImages implements SkImageSource {
@@ -45,7 +42,6 @@ class SkImages implements SkImageSource {
     images._photos.load(photoIds);
     images._assets.load([
       for (final p in plates) 'plate:${p.name}',
-      for (final c in SkCutout.values) 'cutout:${c.name}',
       for (final s in SkSprite.values) 'sprite:${s.name}',
     ]);
     return images;
@@ -90,7 +86,6 @@ class SkImages implements SkImageSource {
     final name = key.substring(i + 1);
     return switch (key.substring(0, i)) {
       'plate' => SkPlate.values.byName(name).asset,
-      'cutout' => SkCutout.values.byName(name).asset,
       _ => SkSprite.values.byName(name).asset,
     };
   }
@@ -100,9 +95,6 @@ class SkImages implements SkImageSource {
 
   @override
   ui.Image? plate(SkPlate plate) => _assets['plate:${plate.name}'];
-
-  @override
-  ui.Image? cutout(SkCutout cutout) => _assets['cutout:${cutout.name}'];
 
   @override
   ui.Image? sprite(SkSprite sprite) => _assets['sprite:${sprite.name}'];

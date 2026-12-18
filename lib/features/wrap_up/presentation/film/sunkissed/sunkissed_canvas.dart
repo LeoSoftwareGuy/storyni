@@ -15,7 +15,7 @@ import 'sk_tokens.dart';
 /// composition on one looping clock, every frame a pure function of film
 /// time ([SkFilm.paint]). It plays the scenes, beats, photos and words the
 /// server cut (`content.sunkissed`) as sent, on the track's clock (100 bpm).
-/// No frame is drawn before its plates, cut-outs, sprites and photos are
+/// No frame is drawn before its plates, sprites and photos are
 /// decoded (at most a few seconds). The particle tier is picked once when
 /// the film starts ([SkQualityProbe]) unless [lowTier] is given.
 ///

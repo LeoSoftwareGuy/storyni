@@ -11,11 +11,10 @@ import 'package:traviato/features/wrap_up/presentation/film/sunkissed/sk_scenes.
 import 'package:traviato/features/wrap_up/presentation/film/sunkissed/sk_story.dart';
 import 'package:traviato/features/wrap_up/presentation/film/sunkissed/sk_tokens.dart';
 
-/// The real bundled plates, cut-outs and sprites, and generated photos, for
+/// The real bundled plates and sprites, and generated photos, for
 /// drawing Sunkissed scenes in tests. Call [load] inside `runAsync`.
 class SkTestImages implements SkImageSource {
   final _plates = <SkPlate, ui.Image>{};
-  final _cutouts = <SkCutout, ui.Image>{};
   final _sprites = <SkSprite, ui.Image>{};
   final _photos = <String, ui.Image>{};
 
@@ -28,9 +27,6 @@ class SkTestImages implements SkImageSource {
   Future<void> load(Iterable<SkPhoto> photos) async {
     for (final p in SkPlate.values) {
       _plates[p] = await _decode(p.asset);
-    }
-    for (final c in SkCutout.values) {
-      _cutouts[c] = await _decode(c.asset);
     }
     for (final s in SkSprite.values) {
       _sprites[s] = await _decode(s.asset);
@@ -84,15 +80,11 @@ class SkTestImages implements SkImageSource {
   ui.Image? plate(SkPlate plate) => _plates[plate];
 
   @override
-  ui.Image? cutout(SkCutout cutout) => _cutouts[cutout];
-
-  @override
   ui.Image? sprite(SkSprite sprite) => _sprites[sprite];
 
   void dispose() {
     for (final i in [
       ..._plates.values,
-      ..._cutouts.values,
       ..._sprites.values,
       ..._photos.values,
     ]) {
