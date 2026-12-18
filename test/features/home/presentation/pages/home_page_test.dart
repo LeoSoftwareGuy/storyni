@@ -419,7 +419,7 @@ void main() {
   });
 
   testWidgets(
-    'a kept-forever card shows the "Kept forever" badge, not "Recap" (#95)',
+    'a kept card carries no badge, and no "Recap" (#95, #573)',
     (tester) async {
       final finished = buildTripCard(
         id: 't1',
@@ -454,7 +454,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('✦ Kept forever'), findsOneWidget);
+      expect(find.text('✦ Kept forever'), findsNothing);
       expect(find.text('▸ Recap'), findsNothing);
     },
   );
@@ -540,7 +540,8 @@ void main() {
       expect(y('Not kept'), lessThan(y('KEPT FOREVER')));
       expect(y('KEPT FOREVER'), lessThan(y('Kept one')));
       expect(find.textContaining('Recap'), findsNothing);
-      expect(find.text('✦ Kept forever'), findsOneWidget);
+      // The section says it; no badge on a card (#573).
+      expect(find.text('✦ Kept forever'), findsNothing);
 
       Size card(String name) => tester.getSize(
         find

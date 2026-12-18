@@ -90,8 +90,8 @@ set. Mockup copy showing other numbers is adjusted at implementation.
 - **Ready to keep** (#573): finished memories whose film isn't kept yet,
   newest first, in the same grid; only shown when there are some. Tap →
   Journal (#101). No badge.
-- **Kept forever**: only memories whose film is kept; grid, ✦ Kept forever
-  badge, days + photo count. Tap → the **Kept Memory page** (§17, #279,
+- **Kept forever**: only memories whose film is kept; grid, days + photo
+  count, no badge. Tap → the **Kept Memory page** (§17, #279,
   #281).
 - **One card size** (#573): every memory card (Coming up included, which
   scrolls sideways) is half the page wide with the grid tile's aspect.

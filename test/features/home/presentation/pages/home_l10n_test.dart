@@ -119,7 +119,7 @@ void main() {
     expect(find.text('через 4 дн.'), findsOneWidget);
     expect(find.text('5 дел в плане'), findsOneWidget);
     expect(find.text('СОХРАНЕНО НАВСЕГДА'), findsOneWidget);
-    expect(find.text('✦ Сохранено навсегда'), findsOneWidget);
+    expect(find.text('✦ Сохранено навсегда'), findsNothing); // no badge (#573)
     expect(find.text('1 ДЕНЬ · 21 ФОТО'), findsOneWidget);
   });
 

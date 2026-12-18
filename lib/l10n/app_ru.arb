@@ -417,9 +417,6 @@
     "x-review": "pending"
   },
   "home_readyToKeep": "Можно сохранить",
-  "@home_readyToKeep": {
-    "x-review": "pending"
-  },
   "home_emptyTitle": "Пока нет событий",
   "@home_emptyTitle": {
     "x-review": "pending"

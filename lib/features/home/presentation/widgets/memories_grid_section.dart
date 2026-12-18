@@ -9,7 +9,6 @@ import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/photo_scrim.dart';
 import '../../../trip/domain/entities/trip_card_entity.dart';
 import '../../../trip/presentation/widgets/trip_cover_image.dart';
-import 'trip_card_pill.dart';
 
 /// Gap between the grid's two columns (and its rows).
 const double memoryGridGap = AppSpacing.md;
@@ -126,21 +125,6 @@ class _MemoryGridCard extends StatelessWidget {
           image: TripCoverImage(imagePath: trip.coverImagePath),
           child: Stack(
             children: [
-              if (trip.isKeptForever)
-                Positioned(
-                  top: AppSpacing.sm,
-                  left: AppSpacing.sm,
-                  child: TripCardPill(
-                    color: AppColors.tint(AppColors.primary, .62),
-                    child: Text(
-                      '✦ ${context.l10n.home_keptForever}',
-                      style: AppTypography.caption.copyWith(
-                        color: AppColors.textOnPhoto,
-                        letterSpacing: 0,
-                      ),
-                    ),
-                  ),
-                ),
               Positioned(
                 left: 0,
                 right: 0,
