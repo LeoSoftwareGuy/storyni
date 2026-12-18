@@ -4639,12 +4639,6 @@ abstract class AppLocalizations {
   /// **'Delete this photo?'**
   String get timeline_deletePhotoTitle;
 
-  /// Delete-photo confirm sheet (#424).
-  ///
-  /// In en, this message translates to:
-  /// **'It\'s removed from this day and won\'t appear in your film. This can\'t be undone.'**
-  String get timeline_deletePhotoBody;
-
   /// Toast after deleting a photo from the timeline (#424).
   ///
   /// In en, this message translates to:

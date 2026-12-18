@@ -3160,10 +3160,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get timeline_deletePhotoTitle => 'Удалить это фото?';
 
   @override
-  String get timeline_deletePhotoBody =>
-      'Оно исчезнет из этого дня и не попадёт в фильм. Это нельзя отменить.';
-
-  @override
   String get timeline_photoDeleted => 'Фото удалено';
 
   @override
