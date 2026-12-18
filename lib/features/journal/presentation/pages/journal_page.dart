@@ -27,13 +27,13 @@ import '../../../home/presentation/controllers/profile_stats_controller.dart';
 import '../../../photo/domain/entities/photo_entity.dart';
 import '../../../photo/presentation/mutations/photo_mutations.dart';
 import '../../../photo/presentation/pages/photo_view_screen.dart';
-import '../../../photo/presentation/photo_time_editor.dart';
 import '../../../photo/presentation/widgets/add_photo_sheet.dart';
 import '../../domain/entities/journal_note_entity.dart';
 import '../../domain/note_time.dart';
 import '../controllers/journal_controller.dart';
 import '../controllers/journal_state.dart';
 import '../mutations/journal_mutations.dart';
+import '../../../photo/presentation/widgets/delete_photo_confirm_sheet.dart';
 import '../widgets/day_strip.dart';
 import '../widgets/journal_action_buttons.dart';
 import '../widgets/journal_header.dart';
@@ -317,27 +317,26 @@ class _JournalContentState extends ConsumerState<_JournalContent> {
     );
     if (!mounted) return;
     switch (action) {
-      case PhotoAction.editTime:
-        await _editPhotoTime(photo);
       case PhotoAction.delete:
-        if (await DeletePhotoSheet.confirm(context) && mounted) {
-          _deletePhoto(photo);
-        }
+        // The photo view's own confirmation sheet (Leo, #577).
+        final confirmed = await DeletePhotoConfirmSheet.confirm(
+          context,
+          photo: photo,
+          dayNumber: _dayNumberOf(photo),
+          hasNote: _state.notes.any((n) => n.photoId == photo.id),
+        );
+        if (confirmed && mounted) _deletePhoto(photo);
       case null:
         break;
     }
   }
 
-  /// "Edit time" on a photo (#483), as on a note (#468); see
-  /// [editPhotoTime]. A failure surfaces via the setPhotoTimeMutation
-  /// listener.
-  Future<void> _editPhotoTime(PhotoEntity photo) => editPhotoTime(
-    context,
-    ref,
-    tripId: _tripId,
-    photo: photo,
-    state: _state,
-  ).then((_) {}, onError: (Object _) {});
+  int _dayNumberOf(PhotoEntity photo) {
+    final start = _state.trip.startDate;
+    final day = photo.dayDate;
+    if (start == null || day == null) return 1;
+    return day.difference(start).inDays + 1;
+  }
 
   /// The tile folds away first, as a deleted note does (#407); then the
   /// photo goes and the toast shows.

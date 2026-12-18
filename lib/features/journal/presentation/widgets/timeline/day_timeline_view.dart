@@ -89,7 +89,6 @@ class DayTimelineView extends StatelessWidget {
         isNote: false,
         child: TimelinePhotoGroup(
           photos: photos,
-          use24h: use24h,
           onPhotoTap: onPhotoTap,
           onPhotoLongPress: onPhotoLongPress,
           leavingPhotoIds: leavingPhotoIds,

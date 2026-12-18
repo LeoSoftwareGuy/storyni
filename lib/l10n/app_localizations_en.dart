@@ -2745,12 +2745,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get photoView_keepIt => 'Keep it';
 
   @override
-  String get film_leftOutPill => 'Left out of the film';
-
-  @override
-  String get film_badgeLeftOut => 'Left out';
-
-  @override
   String get film_outOfDate => 'Photos changed · Rebuild film';
 
   @override
@@ -2974,6 +2968,14 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String timeline_photoNotInFilm(String label) {
+    return '$label, not in the film';
+  }
+
+  @override
+  String get timeline_photoGeneric => 'Photo';
+
+  @override
   String timeline_photoCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -3087,10 +3089,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get timeline_deletePhotoTitle => 'Delete this photo?';
-
-  @override
-  String get timeline_deletePhotoBody =>
-      'It\'s removed from this day and won\'t appear in your film. This can\'t be undone.';
 
   @override
   String get timeline_photoDeleted => 'Photo deleted';

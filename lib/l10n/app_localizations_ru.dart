@@ -2800,12 +2800,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get photoView_keepIt => 'Оставить';
 
   @override
-  String get film_leftOutPill => 'Не войдёт в фильм';
-
-  @override
-  String get film_badgeLeftOut => 'Убрано';
-
-  @override
   String get film_outOfDate => 'Фото изменились · Пересобрать фильм';
 
   @override
@@ -3038,6 +3032,14 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String timeline_photoNotInFilm(String label) {
+    return '$label, не в фильме';
+  }
+
+  @override
+  String get timeline_photoGeneric => 'Фото';
+
+  @override
   String timeline_photoCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -3156,10 +3158,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get timeline_deletePhotoTitle => 'Удалить это фото?';
-
-  @override
-  String get timeline_deletePhotoBody =>
-      'Оно исчезнет из этого дня и не попадёт в фильм. Это нельзя отменить.';
 
   @override
   String get timeline_photoDeleted => 'Фото удалено';

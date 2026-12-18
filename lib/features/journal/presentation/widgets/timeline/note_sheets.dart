@@ -12,7 +12,7 @@ import '../../../domain/entities/journal_note_entity.dart';
 
 enum NoteAction { edit, editTime, delete }
 
-enum PhotoAction { editTime, delete }
+enum PhotoAction { delete }
 
 const _sheetDuration = Duration(milliseconds: 280);
 
@@ -122,7 +122,8 @@ abstract final class DeleteNoteSheet {
 }
 
 /// Long-press on a timeline photo (#424, like a note's): a preview
-/// (thumbnail, time, caption) and Delete photo / Cancel. Null when
+/// (thumbnail, time, caption) and Delete photo / Cancel. No Edit time since
+/// #577: a photo's time is edited in the photo view. Null when
 /// dismissed.
 abstract final class PhotoActionsSheet {
   static Future<PhotoAction?> show(
@@ -188,12 +189,6 @@ abstract final class PhotoActionsSheet {
                 ],
               ),
               const SizedBox(height: AppSpacing.base),
-              if (photo.dayDate != null)
-                _SheetButton(
-                  key: const Key('photo-sheet-edit-time'),
-                  label: l10n.timeline_editTime,
-                  onTap: () => Navigator.of(context).pop(PhotoAction.editTime),
-                ),
               _SheetButton(
                 key: const Key('photo-sheet-delete'),
                 label: l10n.timeline_deletePhoto,
@@ -213,20 +208,6 @@ abstract final class PhotoActionsSheet {
   }
 
   static const double _thumbSize = 56;
-}
-
-/// "Delete this photo?" (#424): Keep / Delete. True to delete. Asked by
-/// the timeline's photo sheet and by the photo viewer's trash button.
-abstract final class DeletePhotoSheet {
-  static Future<bool> confirm(BuildContext context) {
-    final l10n = context.l10n;
-    return _confirmDelete(
-      context,
-      keyPrefix: 'photo-delete',
-      title: l10n.timeline_deletePhotoTitle,
-      body: l10n.timeline_deletePhotoBody,
-    );
-  }
 }
 
 /// The shared Keep / Delete confirm sheet; keys `<keyPrefix>-keep` and

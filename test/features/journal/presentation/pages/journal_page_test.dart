@@ -1410,48 +1410,6 @@ void main() {
       final morning = tester.getTopLeft(find.text('9:00 AM')).dy;
       expect(later, greaterThan(morning));
     });
-
-    testWidgets('long-press → Edit time sets when it happened on its day', (
-      tester,
-    ) async {
-      final photoRepo = await pumpDay(tester);
-
-      await tester.longPress(find.byKey(const Key('timeline-photo-old')));
-      await tester.pumpAndSettle();
-      expect(
-        find.descendant(
-          of: find.byKey(const Key('photo-sheet-preview')),
-          matching: find.text('added later'),
-        ),
-        findsOneWidget,
-      );
-      await tester.tap(find.byKey(const Key('photo-sheet-edit-time')));
-      // The dial's sky loops forever, so step time instead of settling.
-      await tester.pump(const Duration(milliseconds: 600));
-      expect(find.text('PHOTO TIME'), findsOneWidget);
-      // The picker starts at noon for a photo with no time on its day.
-      await tester.tap(find.text('Done'));
-      await tester.pump(const Duration(milliseconds: 600));
-      await tester.pumpAndSettle();
-
-      final offset = DateTime.now().timeZoneOffset.inMinutes;
-      expect(photoRepo.photoTimeCalls, [
-        (
-          'old',
-          DateTime.utc(
-            _today.year,
-            _today.month,
-            _today.day,
-            12,
-          ).subtract(Duration(minutes: offset)),
-          offset,
-        ),
-      ]);
-      // Now a real time on its day, in its place.
-      expect(find.text('ADDED LATER'), findsNothing);
-      expect(find.text('LATER'), findsNothing);
-      expect(find.text('12:00 PM'), findsOneWidget);
-    });
   });
 
   group('long-press on a timeline photo (#424)', () {
@@ -1507,6 +1465,19 @@ void main() {
       );
       // The release didn't also open the viewer.
       expect(find.byKey(const Key('photo-view-close')), findsNothing);
+    });
+
+    testWidgets('Delete photo asks with the photo view\'s confirmation sheet '
+        '(#577)', (tester) async {
+      await pumpDay(tester);
+
+      await longPressP1(tester);
+      await tester.tap(find.byKey(const Key('photo-sheet-delete')));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('photo-delete-sheet')), findsOneWidget);
+      expect(find.byKey(const Key('photo-delete-body')), findsOneWidget);
+      expect(find.byKey(const Key('photo-delete-keep')), findsOneWidget);
     });
 
     testWidgets('Delete photo → confirm folds it away, updates the count '
