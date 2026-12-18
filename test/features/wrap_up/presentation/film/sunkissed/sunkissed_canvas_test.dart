@@ -22,7 +22,7 @@ Future<void> _pump(
       home: SunkissedCanvas(plan: plan, photo: (_) => null, reduced: reduced),
     ),
   );
-  // Plates, cut-outs and sprites decode off the fake clock.
+  // Plates and sprites decode off the fake clock.
   await tester.runAsync(
     () => Future<void>.delayed(const Duration(milliseconds: 2000)),
   );
@@ -106,9 +106,6 @@ class _None implements SkImageSource {
 
   @override
   ui.Image? plate(SkPlate plate) => null;
-
-  @override
-  ui.Image? cutout(SkCutout cutout) => null;
 
   @override
   ui.Image? sprite(SkSprite sprite) => null;

@@ -25,9 +25,6 @@ class _Swap implements SkImageSource {
   ui.Image? plate(SkPlate p) => base.plate(p);
 
   @override
-  ui.Image? cutout(SkCutout c) => base.cutout(c);
-
-  @override
   ui.Image? sprite(SkSprite s) => base.sprite(s);
 }
 

@@ -906,7 +906,7 @@ set. Mockup copy showing other numbers is adjusted at implementation.
   inspector's checks list every rule.
   **Plays** (`SunkissedCanvas`, the design's `engine.js` ported): the
   server's cut as sent on one 540 x 960 clock at 100 bpm; every frame a
-  pure function of film time; no frame before the plates, cut-outs, sprites
+  pure function of film time; no frame before the plates, sprites
   and photos are decoded (at most a few seconds); it plays before Sky
   Story, which takes over if it fails. Music: "Afrobeat" by kiravale
   (Pixabay, #571; was a placeholder plucked bed), 106 bpm at its natural
@@ -1063,6 +1063,21 @@ set. Mockup copy showing other numbers is adjusted at implementation.
   trip somewhere none of them shows ("…go visit body shop." under a
   canyon; a name such as "Wadi Shab" stays). Drafts re-ask the director
   once (`DIRECTOR_VERSION` 18).
+- **Sunkissed: props baked in, the pair camera, the Storyni mark (#594,
+  after the phone showed a doubled iced coffee):** plates 01, 06, 08 and 11
+  are the originals **with their props in** (sunglasses and lemon, iced
+  coffee, camera, candle): no cut-out layers. Their own motion is drawn over
+  them through the plate's camera: a glint across each lens, soft glints on
+  the three ice cubes at each clink, the condensation drop running down just
+  inside the glass's wall, the camera's film wheel, the candle's flame and
+  light pool. **The pair scene's camera** keeps plate 06's top edge at the
+  screen's top (the glass runs off the art's top), pushing in 1.06 → 1.12
+  while it pans across the table, so the glass, both prints, their
+  captions and the note line stay in frame. **The ending** hands off: the
+  Sunkissed balloon rises into the dusk and dissolves, the shared Storyni
+  balloon mark (`film/marks/balloon_mark.dart`, Golden Vows' end mark, in
+  Sunkissed's coral and gold) rises into its place with a soft glow, and
+  "made with Storyni" writes on under it.
 - **Golden Vows: code cuts, the director picks (#458, as Neon's #454):**
   code makes the album — one chapter per day (a long day in parts at its
   2 h breaks), at most 4, never dropped (a day too small for 3 prints

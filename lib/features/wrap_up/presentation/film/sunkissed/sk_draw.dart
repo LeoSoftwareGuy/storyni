@@ -1,13 +1,12 @@
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
-import 'sk_camera.dart';
 import 'sk_images.dart';
 import 'sk_math.dart';
 import 'sk_tokens.dart';
 
 /// The drawing helpers every Sunkissed scene shares (#551, the engine's
-/// "drawing helpers"): the plate, its cut-outs at their own depth, leaf
+/// "drawing helpers"): the plate (its props baked in, #594), leaf
 /// shadows, dapples and dust. All motion is a function of film time `T`.
 abstract final class SkDraw {
   static const _plateFallback = ui.Color(0xFFF3DFC0);
@@ -35,89 +34,6 @@ abstract final class SkDraw {
       dst,
       p ?? _smooth,
     );
-  }
-
-  /// A cut-out at its plate rect, seen through [camera] at the cut-out's
-  /// parallax depth (the engine's `fg`). [extra] may transform first.
-  static void cutout(
-    ui.Canvas canvas,
-    SkImageSource images,
-    SkCutout cutout,
-    SkCamera camera, {
-    void Function(ui.Canvas canvas)? extra,
-  }) {
-    final img = images.cutout(cutout);
-    if (img == null) return;
-    canvas.save();
-    canvas.transform(camera.matrix(depth: cutout.depth));
-    extra?.call(canvas);
-    _fill(
-      canvas,
-      img,
-      ui.Rect.fromLTWH(
-        cutout.rect.left * SkFrame.width,
-        cutout.rect.top * SkFrame.height,
-        cutout.rect.width * SkFrame.width,
-        cutout.rect.height * SkFrame.height,
-      ),
-    );
-    _overscan(canvas, img, cutout.rect);
-    canvas.restore();
-  }
-
-  /// How far (fraction of the frame) a cut-out that touches the frame's edge
-  /// is extended past it, so the parallax shift never shows the plate's edge
-  /// beside it (the lemon's right edge in the opening's first frames).
-  static const overscanFraction = 0.06;
-
-  static void _strip(
-    ui.Canvas canvas,
-    ui.Image img,
-    ui.Rect dst,
-    ui.Rect src,
-  ) => canvas.drawImageRect(img, src, dst, _smooth);
-
-  /// Extends [img] past every frame edge its [rect] touches by repeating its
-  /// outermost pixel row or column.
-  static void _overscan(ui.Canvas canvas, ui.Image img, ui.Rect rect) {
-    const eps = 0.001;
-    final w = img.width.toDouble(), h = img.height.toDouble();
-    final fw = SkFrame.width, fh = SkFrame.height;
-    final x0 = rect.left * fw, x1 = rect.right * fw;
-    final y0 = rect.top * fh, y1 = rect.bottom * fh;
-    final ox = overscanFraction * fw, oy = overscanFraction * fh;
-    if (rect.right >= 1 - eps) {
-      _strip(
-        canvas,
-        img,
-        ui.Rect.fromLTWH(x1, y0, ox, y1 - y0),
-        ui.Rect.fromLTWH(w - 1, 0, 1, h),
-      );
-    }
-    if (rect.left <= eps) {
-      _strip(
-        canvas,
-        img,
-        ui.Rect.fromLTWH(x0 - ox, y0, ox, y1 - y0),
-        ui.Rect.fromLTWH(0, 0, 1, h),
-      );
-    }
-    if (rect.bottom >= 1 - eps) {
-      _strip(
-        canvas,
-        img,
-        ui.Rect.fromLTWH(x0, y1, x1 - x0, oy),
-        ui.Rect.fromLTWH(0, h - 1, w, 1),
-      );
-    }
-    if (rect.top <= eps) {
-      _strip(
-        canvas,
-        img,
-        ui.Rect.fromLTWH(x0, y0 - oy, x1 - x0, oy),
-        ui.Rect.fromLTWH(0, 0, w, 1),
-      );
-    }
   }
 
   /// A swaying leaf shadow (multiply): the engine's `leafShadow`.

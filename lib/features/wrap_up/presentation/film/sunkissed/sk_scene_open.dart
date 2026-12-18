@@ -106,16 +106,10 @@ class SkOpeningScene extends SkSceneDef {
     c.balloon(SkBalloonScene.opening);
     canvas.restore();
 
-    // Parallax props, with a glint crossing each lens.
-    SkDraw.cutout(
-      canvas,
-      c.images,
-      SkCutout.glasses,
-      cam,
-      extra: (x) => x.translate(math.sin(t * 0.5) * 2, 0),
-    );
+    // A glint crossing each lens of the sunglasses baked into the plate
+    // (#594).
     canvas.save();
-    canvas.transform(cam.matrix(depth: SkCutout.glasses.depth));
+    canvas.transform(cam.matrix());
     for (final (lx, ly, r) in _lenses) {
       final rx = r * _w;
       final ry = r * _w * 1.05;
@@ -154,6 +148,5 @@ class SkOpeningScene extends SkSceneDef {
       canvas.restore();
     }
     canvas.restore();
-    SkDraw.cutout(canvas, c.images, SkCutout.lemon, cam);
   }
 }

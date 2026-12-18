@@ -375,7 +375,7 @@ class _FirstSnowFilmState extends State<_FirstSnowFilm> {
 }
 
 /// The Sunkissed film over the memory's photos (#551). Its clock waits for
-/// the plates, cut-outs and photos (at most a few seconds); it plays on its
+/// the plates, sprites and photos (at most a few seconds); it plays on its
 /// track's clock (100 bpm). The phone's Reduce Motion holds its cameras,
 /// parks the balloon and turns every cut into a half-beat crossfade.
 class _SunkissedFilm extends StatefulWidget {

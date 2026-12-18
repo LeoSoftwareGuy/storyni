@@ -98,12 +98,12 @@ class SkMontageScene extends SkSceneDef {
       );
     }
     canvas.restore();
-    SkDraw.cutout(canvas, c.images, SkCutout.camera, cam);
 
-    // The film wheel ticks once per shot.
+    // The film wheel of the camera baked into the plate (#594) ticks once
+    // per shot.
     final fired = ts.where((x) => u >= x).length;
     canvas.save();
-    canvas.transform(cam.matrix(depth: SkCutout.camera.depth));
+    canvas.transform(cam.matrix());
     canvas.translate(_w * _wheel.$1, _h * _wheel.$2);
     canvas.rotate(fired * 0.7);
     final tick = ui.Paint()

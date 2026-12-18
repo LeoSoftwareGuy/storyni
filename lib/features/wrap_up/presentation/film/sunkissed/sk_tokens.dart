@@ -1,8 +1,8 @@
 import 'dart:ui';
 
 /// Sunkissed's design tokens (#551, `docs/design/sunkissed/SUNKISSED.md`
-/// §0 and `src/engine.js`): the frame, the palette and the plates,
-/// cut-outs and sprites. The engine's logical frame is 540 × 960; every
+/// §0 and `src/engine.js`): the frame, the palette, the plates and the
+/// sprites. The engine's logical frame is 540 × 960; every
 /// position in the spec is a fraction of it, and the painter scales the
 /// frame to the screen. Where the spec and the engine disagree the engine
 /// wins (the design README).
@@ -31,9 +31,12 @@ abstract final class SkColors {
 }
 
 /// The plates, one per scene type (§2) but the day page, whose sky is
-/// drawn (#569), at 720 × 1290. Plates 01, 06,
-/// 08 and 11 have their props removed and the gap inpainted: the props
-/// are [SkCutout]s, drawn at their own parallax depth.
+/// drawn (#569), at 1440 × 2580. Plates 01, 06, 08 and 11 carry their
+/// props (sunglasses and lemon, iced coffee, camera, candle) baked in, as
+/// drawn (#594): at depth 1.0 since #569 a separate cut-out added nothing,
+/// and the coffee's showed over its inpainting. Their own motion (lens
+/// glints, ice, the condensation drop, the film wheel, the flame) is drawn
+/// over them, through the plate's camera.
 enum SkPlate {
   p01,
   p02,
@@ -50,32 +53,6 @@ enum SkPlate {
   p13;
 
   String get asset => 'assets/film/sunkissed/plates/$name.webp';
-}
-
-/// A foreground prop (Rule 4): its plate rect (fractions of the frame)
-/// and its parallax depth `f`.
-enum SkCutout {
-  // Every prop sits on its plate's surface, its shadow and ring baked into
-  // the plate: f = 1.0, so it moves exactly with the plate (#569; the
-  // design's 1.06–1.12 slid them off their shadows). Their motion is their
-  // own: ice glints, the condensation drop, the candle's flicker.
-  glasses(SkPlate.p01, Rect.fromLTWH(0.0, 0.0667, 0.4319, 0.2566), 1.0),
-  lemon(SkPlate.p01, Rect.fromLTWH(0.7986, 0.6930, 0.2014, 0.1574), 1.0),
-  coffee(SkPlate.p06, Rect.fromLTWH(0.3208, 0.0, 0.3583, 0.1946), 1.0),
-  camera(SkPlate.p08, Rect.fromLTWH(0.1375, 0.6891, 0.7292, 0.2574), 1.0),
-  candle(SkPlate.p11, Rect.fromLTWH(0.3778, 0.8341, 0.2444, 0.1419), 1.0);
-
-  const SkCutout(this.plate, this.rect, this.depth);
-
-  final SkPlate plate;
-
-  /// Where the prop sits on its plate, as fractions of the frame.
-  final Rect rect;
-
-  /// The parallax depth `f`: 1 = the plate's own.
-  final double depth;
-
-  String get asset => 'assets/film/sunkissed/cutouts/$name.webp';
 }
 
 /// The procedural textures the engine builds at start-up, exported 1:1 by

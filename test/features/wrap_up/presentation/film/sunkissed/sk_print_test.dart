@@ -138,8 +138,15 @@ void main() {
       expect(n0.x, lessThan(0));
       expect(n0.y, greaterThan(SkFrame.height * 0.95));
       expect(SkBalloon.pose(SkBalloonScene.night, 9, 9)!.alpha, 0);
-      // Ending: shrinks to a speck.
-      expect(SkBalloon.pose(SkBalloonScene.ending, 7, 7)!.s, closeTo(4, 1e-9));
+      // Ending: rises and shrinks, then dissolves into the Storyni mark
+      // (#594).
+      final rest = SkBalloon.pose(SkBalloonScene.ending, 7, 7)!;
+      expect(rest.s, closeTo(10, 1e-9));
+      expect(rest.alpha, 0);
+      expect(
+        SkBalloon.pose(SkBalloonScene.ending, 0, 7)!.s,
+        greaterThan(rest.s),
+      );
       // The 2+ places page has only the shadow.
       expect(SkBalloon.pose(SkBalloonScene.route, 5, 10)!.shadow, isTrue);
     });
@@ -170,10 +177,9 @@ void main() {
     });
   });
 
-  test('every plate, cut-out and sprite is bundled', () {
+  test('every plate and sprite is bundled', () {
     final files = [
       for (final p in SkPlate.values) p.asset,
-      for (final c in SkCutout.values) c.asset,
       for (final s in SkSprite.values) s.asset,
     ];
     for (final f in files) {

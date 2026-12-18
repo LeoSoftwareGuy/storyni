@@ -163,10 +163,10 @@ class SkNightScene extends SkSceneDef {
       );
     }
     canvas.restore();
-    // The candle: breathing flame and a light pool (foreground parallax).
-    SkDraw.cutout(canvas, c.images, SkCutout.candle, cam);
+    // The candle baked into the plate (#594): its breathing flame and light
+    // pool move with it.
     canvas.save();
-    canvas.transform(cam.matrix(depth: 1.1));
+    canvas.transform(cam.matrix());
     final br = 1 + 0.12 * math.sin(t * 5) + 0.08 * skWob(t, 3, 7);
     SkDraw.glowAt(
       canvas,

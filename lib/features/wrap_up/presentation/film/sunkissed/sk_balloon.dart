@@ -49,6 +49,11 @@ abstract final class SkBalloon {
   static const _w = SkFrame.width;
   static const _h = SkFrame.height;
 
+  /// In the ending, the share of the scene the balloon rises over, and where
+  /// in it it starts to dissolve into the Storyni mark.
+  static const endingRise = 0.72;
+  static const endingFade = 0.55;
+
   /// The balloon's pose [u] seconds into a scene of [d] seconds, or null
   /// when that scene has none (the engine's `balloonPath`).
   static SkBalloonPose? pose(SkBalloonScene scene, double u, double d) {
@@ -112,12 +117,15 @@ abstract final class SkBalloon {
           alpha: skSeg(p, 0.22, 0.3),
         );
       case SkBalloonScene.ending:
-        final e = (SkEase.out(p) + p) / 2;
+        // It rises into the dusk and dissolves, handing off to the Storyni
+        // mark (`SkEndingScene.markIn`).
+        final q = skSat(p / SkBalloon.endingRise);
+        final e = (SkEase.out(q) + q) / 2;
         return SkBalloonPose(
           x: _w * 0.62 + math.sin(u * 0.9) * 16,
-          y: _h * skLerp(0.3, 0.04, e),
-          s: skLerp(48, 4, e),
-          alpha: 1 - skSeg(p, 0.92, 1),
+          y: _h * skLerp(0.3, 0.07, e),
+          s: skLerp(48, 10, e),
+          alpha: 1 - skSeg(p, SkBalloon.endingFade, SkBalloon.endingRise),
         );
     }
   }
