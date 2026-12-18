@@ -5,6 +5,7 @@ If an issue, spec or design disagrees with a line here, **this file wins**: ask 
 
 ## 2026-12
 
+- 2026-12-18 · films · First Snow's music is "Acoustic Folk" by thesilentthunder (Pixabay, id 597954, Pixabay Content License; `assets/audio/first_snow_acoustic_folk.m4a`, the first 80 s), replacing #508's placeholder (Leo, #592). It plays at its natural speed (~120 bpm measured); the film keeps its 86–92 bpm clock, so cuts aren't tied to the music's beats (as Sunkissed, #571). This reverses #557's "played at film bpm / 92, pitch kept". Proposed by Claude: the other option was a 0.72–0.77× slowdown, too far for a folk track. To confirm on a phone.
 - 2026-12-18 · journal · The "View wrap-up ▸" button under the timeline is gone; the capture bar's Film action replaces it (Leo, #577). Under the content minimum (and not kept) Film stays in the bar, slightly dimmed, and a tap shows what to add; it is never hidden. The film-style line and the explainer card stay under the timeline.
 - 2026-12-18 · journal · Long-press → Delete photo on a timeline tile stays, and asks with the photo view's own "Delete this photo?" sheet (thumbnail, day, "with its note"), not a second one (Leo, #577; the old `DeletePhotoSheet` is gone).
 - 2026-12-18 · photos · The photo view shows every note on a photo, stacked in a scrollable note area, each editable on its own, with a card to add another; user notes are never hidden (Leo, #577; reverses the one-note card).

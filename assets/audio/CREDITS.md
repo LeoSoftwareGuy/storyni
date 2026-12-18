@@ -38,15 +38,17 @@
   (33 bars, longer than the 75 s longest film), 3 s fade out, re-encoded
   to AAC 128 kbps, 44.1 kHz. It opens with 4 quiet bars; the band comes
   in at bar 5 (about 9.7 s).
-- `first_snow_music_box.m4a` — the First Snow film's music (#508), a
-  PLACEHOLDER until a licensed winter track replaces it before release.
-  Made for this project, no third-party material: a synthesized music
-  box, pad and bells (`docs/design/first-snow/tools/music.py`, run as
-  `python music.py out.wav 92 30`). 92 bpm, 4/4, 30 bars (78.26 s,
-  longer than the 75 s longest film), beat 0 the first downbeat, 3 s fade
-  out, encoded to AAC 128 kbps, 44.1 kHz. Since #557 a film plays at
-  86–92 bpm and the track at film bpm / 92 with its pitch kept (down to
-  ~7 % slower, 83.7 s at 86 bpm); its replacement must tolerate that.
+- `first_snow_acoustic_folk.m4a` — the First Snow film's music (#592,
+  replacing #508's synthesized placeholder). "Acoustic Folk" by
+  thesilentthunder, from Pixabay (track id 597954; downloaded 2026-12-17 as
+  `thesilentthunder-acoustic-folk-597954.mp3`, 166 s). Pixabay Content
+  License (https://pixabay.com/service/license-summary/): free use, no
+  attribution required, modifying allowed; used here inside the generated
+  film rather than distributed on its own. About 120 bpm (measured, not
+  the page's), played at its natural speed: the film keeps its own
+  86–92 bpm clock (#557), so cuts aren't tied to the music's beats. The
+  first 80 s (longer than the 75 s longest film), 3 s fade out, re-encoded
+  to AAC 128 kbps, 44.1 kHz.
 - `sunkissed_afrobeat.m4a` — the Sunkissed film's music (#571,
   replacing #551's synthesized placeholder). "Afrobeat" by kiravale, from
   Pixabay (track id 593655; downloaded 2026-12-16 as
