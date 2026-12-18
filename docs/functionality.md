@@ -1183,7 +1183,9 @@ set. Mockup copy showing other numbers is adjusted at implementation.
 
 ## 16. Profile ("You") ✅ — redesigned
 
-- Avatar with stars pill, name, @handle, bio, joined date; stats row (Memories ·
+- Avatar with stars pill, name, @handle, bio (no joined date, #574); Edit sits in the top bar on the PROFILE
+  eyebrow's line; the edit sheet lifts above the keyboard, and Done, Save or
+  a tap outside closes it; stats row (Memories ·
   Countries · Days · Stars); achievements 2-col grid — earned vs locked with
   progress bar + mono progress line ("9 OF 14 DAYS", RU "9 ИЗ 14 ДНЕЙ" —
   localized since #479). Canonical badge set: our seeded 8 (design's sample

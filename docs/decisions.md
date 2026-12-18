@@ -5,6 +5,7 @@ If an issue, spec or design disagrees with a line here, **this file wins**: ask 
 
 ## 2026-12
 
+- 2026-12-18 · profile · Profile drops the "Joined …" line; Edit moves into the top bar, centred on the PROFILE eyebrow's line. The edit sheet lifts above the keyboard and scrolls the bio into view; Done, Save or a tap outside closes the keyboard (#574).
 - 2026-12-18 · plan · The Plan page has one edit entry, the ⋯ icon (the "Edit" text link is gone), and no bottom navbar, like other full-screen detail pages (#578).
 - 2026-12-16 · films · Sunkissed's music is "Afrobeat" by kiravale (Pixabay, id 593655, Pixabay Content License; `assets/audio/sunkissed_afrobeat.m4a`), replacing #551's placeholder (Leo, #571). It plays at its natural 106 bpm; the film keeps its 86 bpm clock (#557), so cuts aren't tied to the music's beats. Not stretched: matching it would mean ~19 % slower music or a faster film.
 - 2026-12-16 · films · Noon's day sky is its own (Leo, PR #570): clear blue overhead (#4FA8E2) through the spec's pale noon blue to Sunkissed cream (#FBF1DE) and gold at the horizon; never grey (#569).
