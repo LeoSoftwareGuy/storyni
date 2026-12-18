@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+import 'package:traviato/features/journal/presentation/pages/note_page.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:traviato/features/trip/domain/entities/trip_card_entity.dart';
 import 'package:traviato/features/wrap_up/domain/film_template.dart';
@@ -313,11 +314,35 @@ void main() {
 
       expect(find.byType(TextField), findsNothing);
       await tester.tap(find.byKey(const Key('capture-note')));
-      await tester.pumpAndSettle();
+      // (The Journal stays laid out behind the page, so look inside it.)
+      Finder onPage(Finder f) =>
+          find.descendant(of: find.byType(NotePage), matching: f);
+      final stampLike = [
+        find.textContaining('NEW NOTE'),
+        find.textContaining('DAY'),
+        find.textContaining(RegExp(r'\d{1,2}:\d{2}')),
+      ];
 
+      // The book's cover keeps the trip name, but no day / date / time line.
+      await tester.pump(const Duration(milliseconds: 150));
+      expect(find.byKey(const Key('note-title-page')), findsOneWidget);
+      expect(onPage(find.text('Weekend in the woods')), findsWidgets);
+      for (final f in stampLike) {
+        expect(onPage(f), findsNothing);
+      }
+
+      await tester.pumpAndSettle();
       final field = find.byKey(const Key('note-page-field'));
       expect(tester.widget<TextField>(field).controller!.text, isEmpty);
-      expect(find.textContaining('· NEW NOTE ·'), findsOneWidget);
+      // The writing page: the title stays, the stamp is gone, keyboard up.
+      expect(tester.widget<TextField>(field).focusNode!.hasFocus, isTrue);
+      expect(find.byKey(const Key('note-title-page')), findsNothing);
+      expect(onPage(find.text('Weekend in the woods')), findsOneWidget);
+      for (final f in stampLike) {
+        expect(onPage(f), findsNothing);
+      }
+      expect(find.byKey(const Key('note-page-cancel')), findsOneWidget);
+      expect(find.byKey(const Key('note-page-done')), findsOneWidget);
     });
 
     testWidgets('every Done saves a separate note, with the star toast '
@@ -627,7 +652,7 @@ void main() {
       await tester.tap(find.byKey(const Key('photo-notes-add')));
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('note-page-attached-photo')), findsOneWidget);
-      expect(find.textContaining('· PHOTO NOTE ·'), findsOneWidget);
+      expect(find.textContaining('PHOTO NOTE'), findsNothing);
       expect(
         find.text('What was happening here? Type, or tap the mic.'),
         findsOneWidget,

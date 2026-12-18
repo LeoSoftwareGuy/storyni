@@ -216,6 +216,11 @@ set. Mockup copy showing other numbers is adjusted at implementation.
   primary border); day title + sub-line; note
   card (italic serif body, "EDITED · N WORDS" footer, ✦1 via RPC; the whole note is editable in the note page, and
   clearing it + confirming deletes it — #276; since #397 the ✦1 stays);
+- **New note screen (#579):** the book turn stays (trip name, polaroid,
+  word and photo count), but the "DAY · DATE · NEW NOTE · TIME" line is
+  gone, on the cover and on the writing page; the keyboard comes up when the
+  book has opened. The note is still timed at Done and placed on the logical
+  day as before. Editing an existing note keeps its stamp.
 - **Many timed notes per day** (#397, Option B, `docs/design/journal-notes/`):
   every Done saves a separate note with its own time; ✦1 per new note, at
   most 3 per day; edits and deletes never change stars. Notes and photos

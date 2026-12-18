@@ -37,6 +37,7 @@ Future<String?> pushNotePage(
   required String stamp,
   required String existingText,
   required ValueNotifier<bool> dictated,
+  bool isNew = false,
   NotePhotoAttachment? onPhoto,
 }) async {
   final photos = state.photosForDay(day);
@@ -63,6 +64,7 @@ Future<String?> pushNotePage(
       title: state.trip.name,
       existingText: existingText,
       photoCount: photos.length,
+      isNew: isNew,
       photo: polaroid,
       dictated: dictated,
       onPhoto: onPhoto,
@@ -106,22 +108,17 @@ Future<JournalNoteEntity?> composeNewNote(
   final state = ref.read(journalControllerProvider(tripId)).value;
   if (state == null) return null;
   final l10n = context.l10n;
-  final clock = L10nDates.clock(
-    l10n.localeName,
-    use24h: MediaQuery.alwaysUse24HourFormatOf(context),
-  );
-  final dayStamp = noteDayStamp(context, state, selectedDay);
-  final nowLabel = clock.format(DateTime.now());
   final dictated = ValueNotifier(false);
   final draft = await pushNotePage(
     context,
     state: state,
     day: selectedDay,
-    stamp:
-        '$dayStamp · '
-        '${photo == null ? l10n.note_stampNew(nowLabel) : l10n.note_stampPhoto(nowLabel)}',
+    // No day / date / "New note" / time line (#579): the user opened the
+    // page from that day. The note is still timed at Done, as before.
+    stamp: '',
     existingText: '',
     dictated: dictated,
+    isNew: true,
     onPhoto: photo == null ? null : notePhotoAttachment(context, photo),
   );
   final wasDictated = dictated.value;

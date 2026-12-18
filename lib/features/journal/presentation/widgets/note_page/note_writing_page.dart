@@ -15,8 +15,6 @@ import 'ruled_lines_painter.dart';
 /// entry, editable — #276), and the dock with voice dictation.
 class NoteWritingPage extends StatelessWidget {
   const NoteWritingPage({
-    required this.stamp,
-    required this.title,
     required this.controller,
     required this.focusNode,
     required this.draftWordCount,
@@ -30,11 +28,14 @@ class NoteWritingPage extends StatelessWidget {
     required this.languageCode,
     required this.isLanguageAvailable,
     required this.onLanguageTap,
+    required this.title,
+    this.stamp,
     this.onPhoto,
     super.key,
   });
 
-  final String stamp;
+  /// The day / date / "New note" / time line: null on a new note (#579).
+  final String? stamp;
   final String title;
   final TextEditingController controller;
   final FocusNode focusNode;
@@ -121,7 +122,7 @@ class _Header extends StatelessWidget {
     required this.onDone,
   });
 
-  final String stamp;
+  final String? stamp;
   final VoidCallback onCancel;
   final VoidCallback onDone;
 
@@ -143,11 +144,13 @@ class _Header extends StatelessWidget {
             ),
           ),
           Expanded(
-            child: Text(
-              stamp.toUpperCase(),
-              textAlign: TextAlign.center,
-              style: AppTypography.noteStamp,
-            ),
+            child: stamp == null
+                ? const SizedBox.shrink()
+                : Text(
+                    stamp!.toUpperCase(),
+                    textAlign: TextAlign.center,
+                    style: AppTypography.noteStamp,
+                  ),
           ),
           TextButton(
             key: const Key('note-page-done'),

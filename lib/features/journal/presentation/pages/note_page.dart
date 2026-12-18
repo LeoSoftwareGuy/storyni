@@ -30,6 +30,7 @@ class NotePageRoute extends PageRouteBuilder<String> {
     required String title,
     required String existingText,
     required int photoCount,
+    bool isNew = false,
     PhotoEntity? photo,
     ValueNotifier<bool>? dictated,
     NotePhotoAttachment? onPhoto,
@@ -42,6 +43,7 @@ class NotePageRoute extends PageRouteBuilder<String> {
            title: title,
            existingText: existingText,
            photoCount: photoCount,
+           isNew: isNew,
            photo: photo,
            dictated: dictated,
            onPhoto: onPhoto,
@@ -61,6 +63,7 @@ class NotePage extends ConsumerStatefulWidget {
     required this.title,
     required this.existingText,
     required this.photoCount,
+    this.isNew = false,
     this.photo,
     this.dictated,
     this.onPhoto,
@@ -72,6 +75,10 @@ class NotePage extends ConsumerStatefulWidget {
   final String title;
   final String existingText;
   final int photoCount;
+
+  /// A new note (#579): no day / date / "New note" / time line, on the
+  /// cover or the page; the keyboard comes up when the book has opened.
+  final bool isNew;
 
   /// The day's first photo, shown in the title page's polaroid.
   final PhotoEntity? photo;
@@ -171,6 +178,7 @@ class _NotePageState extends ConsumerState<NotePage>
   void _onOpened() {
     if (!mounted || _phase != _Phase.opening) return;
     setState(() => _phase = _Phase.open);
+    if (widget.isNew) _focus.requestFocus();
   }
 
   Future<void> _close(String? result) async {
@@ -304,7 +312,7 @@ class _NotePageState extends ConsumerState<NotePage>
     final writingPage = IgnorePointer(
       ignoring: _phase != _Phase.open,
       child: NoteWritingPage(
-        stamp: widget.stamp,
+        stamp: widget.isNew ? null : widget.stamp,
         title: widget.title,
         controller: _text,
         focusNode: _focus,
@@ -330,7 +338,7 @@ class _NotePageState extends ConsumerState<NotePage>
     // Built once per page build, not per animation frame.
     final titlePage = RepaintBoundary(
       child: NoteTitlePage(
-        stamp: widget.stamp,
+        stamp: widget.isNew ? null : widget.stamp,
         title: widget.title,
         meta: _meta,
         photo: widget.onPhoto?.photo ?? widget.photo,
