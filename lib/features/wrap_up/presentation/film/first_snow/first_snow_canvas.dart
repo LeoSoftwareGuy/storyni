@@ -179,7 +179,7 @@ class _FirstSnowCanvasState extends State<FirstSnowCanvas>
             player,
             filmLength: _timeline.total,
             // The track plays at the film's tempo (#557).
-            speed: _timeline.beat.bpm / FsTrack.bpm,
+            speed: FsTrack.speedFor(_timeline.beat.bpm),
           )..muted = widget.muted);
     _clock.total = _timeline.total;
     _text.dispose();

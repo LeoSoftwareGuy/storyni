@@ -17,10 +17,14 @@ void main() {
     expect(FsTrack.bpm, inInclusiveRange(80, 100));
   });
 
-  test('the cut is whole bars, longer than the longest film', () {
-    final bars = FsTrack.length / (4 * FsTrack.beat.beat);
-    expect(bars, closeTo(30, 1e-3));
+  test('the cut is longer than the longest film', () {
     expect(FsTrack.length, greaterThan(WrapUpLimits.longestFilmSeconds));
+  });
+
+  test('the music plays at its natural speed at every film tempo', () {
+    for (final bpm in [86.0, 88.0, 90.0, 92.0]) {
+      expect(FsTrack.speedFor(bpm), 1);
+    }
   });
 
   test('every example on the track ends before it', () {
@@ -33,11 +37,11 @@ void main() {
     }
   });
 
-  test('one asset: bundled and credited as a placeholder', () {
+  test('one asset: bundled and credited', () {
     expect(File(FsTrack.asset).existsSync(), isTrue);
     final credits = File('assets/audio/CREDITS.md').readAsStringSync();
-    expect(credits, contains('first_snow_music_box.m4a'));
-    expect(credits, contains('PLACEHOLDER'));
+    expect(credits, contains('first_snow_acoustic_folk.m4a'));
+    expect(credits, contains('597954'));
   });
 
   test('the player plays that one asset', () {

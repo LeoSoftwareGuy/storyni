@@ -807,9 +807,9 @@ set. Mockup copy showing other numbers is adjusted at implementation.
   the notes' language, on bundled fonts with Cyrillic; words get smaller
   or more lines, never "…". Reduce motion (the phone's) holds pushes,
   drift and turning still, ice only fades and snow falls at half speed.
-  Music: a placeholder music-box bed at 92 bpm (made for the film,
-  `docs/design/first-snow/tools/music.py`; a licensed track replaces it
-  before release), the film on the track's beat, speaker button in the
+  Music: "Acoustic Folk" (Pixabay, #592) at its natural speed, on the
+  film's own 86–92 bpm clock (cuts aren't tied to its beats), speaker
+  button in the
   controls; held to its limit on the player's clock (`FsFit`). It plays before Sky Story, which takes over if it
   fails. The Plan inspector previews the spec's examples and shows a
   First Snow card (footprints or snowfall and why, reveals, photos in
@@ -861,9 +861,8 @@ set. Mockup copy showing other numbers is adjusted at implementation.
   once when a film starts (`FsQualityProbe`: the median UI-thread time to
   record a dozen of the film's heaviest frames; over 7 ms the light tier;
   debug builds always full; MP4 export always full), never per frame.
-  **Music:** the placeholder bed now has a soft low pulse on every beat
-  (stronger on 1 and 3), off-beat ticks and a small bell on each
-  downbeat, on the film's beat grid. **The list's calm tail:** once the
+  **Music:** (the placeholder bed of #544 is replaced by #592's
+  track.) **The list's calm tail:** once the
   last quest is written, a draught of slate mist bands crosses the glass
   for 1.5 beats (not in Reduce Motion), so no stretch of the film stands
   still for more than 1.5 s.
