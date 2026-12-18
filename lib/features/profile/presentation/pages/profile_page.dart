@@ -62,7 +62,12 @@ class ProfilePage extends ConsumerWidget {
                   AppSpacing.xl,
                   0,
                 ),
-                child: ProfileTopBar(onBack: () => _goBack(context)),
+                child: ProfileTopBar(
+                  onBack: () => _goBack(context),
+                  onEdit: profileAsync.hasValue
+                      ? () => ProfileEditSheet.show(context)
+                      : null,
+                ),
               ),
               Expanded(
                 child: profileAsync.when(
@@ -119,7 +124,6 @@ class _ProfileContent extends ConsumerWidget {
         ProfileHeader(
           profile: state.profile,
           stars: state.stats.stars,
-          onEdit: () => ProfileEditSheet.show(context),
           onAvatarPicked: (bytes) => _uploadAvatar(context, ref, bytes),
           entitlement: state.entitlement,
           periodLabel: periodLabel,

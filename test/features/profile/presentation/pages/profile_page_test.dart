@@ -201,6 +201,102 @@ void main() {
     expect(find.widgetWithText(TextFormField, 'ada'), findsOneWidget);
   });
 
+  testWidgets('Edit sits on the PROFILE eyebrow line; no Joined line (#574)', (
+    tester,
+  ) async {
+    final profileRepo = FakeProfileRepository()
+      ..profileResult = Right(buildProfile(username: 'ada'));
+    await _pump(tester, profileRepo: profileRepo);
+
+    final edit = tester.getCenter(find.byKey(const Key('profile-edit-button')));
+    final eyebrow = tester.getCenter(find.text('PROFILE'));
+    expect(edit.dy, closeTo(eyebrow.dy, 0.5));
+    expect(find.textContaining('JOINED'), findsNothing);
+    expect(find.textContaining('Joined'), findsNothing);
+  });
+
+  group('bio keyboard (#574)', () {
+    const keyboard = 300.0;
+
+    Future<void> openSheetWithKeyboard(
+      WidgetTester tester,
+      FakeProfileRepository repo,
+    ) async {
+      // An iPhone SE-sized screen, where the keyboard covers the most.
+      await _pump(tester, profileRepo: repo, size: const Size(375, 667));
+      await tester.tap(find.text('Edit'));
+      await tester.pumpAndSettle();
+      // As on a phone: focus the field, then the keyboard rises.
+      await tester.tap(find.byType(TextFormField).last);
+      tester.view.viewInsets = const FakeViewPadding(bottom: keyboard);
+      addTearDown(tester.view.resetViewInsets);
+      await tester.pumpAndSettle();
+    }
+
+    FakeProfileRepository repoWithBio() =>
+        FakeProfileRepository()
+          ..profileResult = Right(buildProfile(username: 'ada', bio: 'Hello'));
+
+    testWidgets('the field stays above the keyboard', (tester) async {
+      await openSheetWithKeyboard(tester, repoWithBio());
+
+      final bio = tester.getRect(find.byType(TextFormField).last);
+      expect(bio.bottom, lessThanOrEqualTo(667 - keyboard));
+      expect(bio.top, greaterThanOrEqualTo(0));
+    });
+
+    testWidgets('Done on the keyboard closes it', (tester) async {
+      await openSheetWithKeyboard(tester, repoWithBio());
+      expect(FocusManager.instance.primaryFocus?.hasFocus, isTrue);
+
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pumpAndSettle();
+
+      expect(find.byType(EditableText), findsWidgets);
+      expect(
+        tester
+            .widget<EditableText>(find.byType(EditableText).last)
+            .focusNode
+            .hasFocus,
+        isFalse,
+      );
+    });
+
+    testWidgets('a tap outside the field closes it', (tester) async {
+      await openSheetWithKeyboard(tester, repoWithBio());
+
+      // The sheet's empty margin, inside what the keyboard leaves visible.
+      await tester.tapAt(const Offset(8, 200));
+      await tester.pumpAndSettle();
+
+      expect(
+        tester
+            .widget<EditableText>(find.byType(EditableText).last)
+            .focusNode
+            .hasFocus,
+        isFalse,
+      );
+    });
+
+    testWidgets('Save closes it and saves the bio', (tester) async {
+      final repo = repoWithBio();
+      await openSheetWithKeyboard(tester, repo);
+
+      await tester.enterText(find.byType(TextFormField).last, 'New bio');
+      await tester.tap(find.widgetWithText(TextButton, 'Save').last);
+      await tester.pumpAndSettle();
+
+      expect(repo.lastUpdateArgs?['bio'], 'New bio');
+      expect(
+        tester
+            .widget<EditableText>(find.byType(EditableText).last)
+            .focusNode
+            .hasFocus,
+        isFalse,
+      );
+    });
+  });
+
   testWidgets('tapping the avatar opens the photo picker directly (#286)', (
     tester,
   ) async {
@@ -664,7 +760,7 @@ void main() {
       expect(find.text('Выйти'), findsOneWidget);
       expect(find.text('НАСТРОЙКИ'), findsOneWidget);
       expect(find.text('Язык'), findsOneWidget);
-      expect(find.textContaining('С НАМИ С '), findsOneWidget);
+      expect(find.textContaining('С НАМИ С '), findsNothing);
     });
 
     for (final locale in const [Locale('en'), Locale('ru')]) {

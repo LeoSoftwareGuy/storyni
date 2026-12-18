@@ -1,7 +1,6 @@
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 
 import '../../../../core/l10n/context_l10n.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -13,8 +12,8 @@ import '../../domain/entities/profile_entity.dart';
 import 'avatar_upload_tile.dart';
 import 'tier_pill.dart';
 
-/// Centred avatar + stars pill, name/@handle, bio, joined date, and the Edit
-/// entry point. Tapping the avatar replaces it straight away (#286) (`docs/design/README.md` § 11). `username` is the app's only
+/// Centred avatar + stars pill, name/@handle and bio. The Edit entry
+/// point is in the page's top bar (#574). Tapping the avatar replaces it straight away (#286) (`docs/design/README.md` § 11). `username` is the app's only
 /// identity field — rendered once plain as the name, once `@`-prefixed as
 /// the handle (issue #96's plan comment; the mockup's separate name/handle
 /// fields don't exist in the schema).
@@ -22,7 +21,6 @@ class ProfileHeader extends StatelessWidget {
   const ProfileHeader({
     required this.profile,
     required this.stars,
-    required this.onEdit,
     required this.onAvatarPicked,
     required this.entitlement,
     this.periodLabel,
@@ -31,7 +29,6 @@ class ProfileHeader extends StatelessWidget {
 
   final ProfileEntity profile;
   final int stars;
-  final VoidCallback onEdit;
   final Future<void> Function(Uint8List bytes) onAvatarPicked;
   final EntitlementEntity entitlement;
 
@@ -46,13 +43,6 @@ class ProfileHeader extends StatelessWidget {
 
     return Column(
       children: [
-        Align(
-          alignment: Alignment.centerRight,
-          child: TextButton(
-            onPressed: onEdit,
-            child: Text(context.l10n.common_edit),
-          ),
-        ),
         Stack(
           clipBehavior: Clip.none,
           children: [
@@ -95,18 +85,6 @@ class ProfileHeader extends StatelessWidget {
             ),
           ),
         ],
-        const SizedBox(height: AppSpacing.sm),
-        Text(
-          context.l10n
-              .profile_joined(
-                DateFormat(
-                  'MMMM y',
-                  context.l10n.localeName,
-                ).format(profile.createdAt),
-              )
-              .toUpperCase(),
-          style: AppTypography.mono,
-        ),
       ],
     );
   }

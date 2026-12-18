@@ -35,6 +35,8 @@ class ProfileEditSheet extends ConsumerStatefulWidget {
 class _ProfileEditSheetState extends ConsumerState<ProfileEditSheet> {
   late final TextEditingController _username;
   late final TextEditingController _bio;
+  final _bioFocus = FocusNode();
+  final _bioKey = GlobalKey();
 
   @override
   void initState() {
@@ -42,16 +44,36 @@ class _ProfileEditSheetState extends ConsumerState<ProfileEditSheet> {
     final profile = ref.read(profileControllerProvider).value?.profile;
     _username = TextEditingController(text: profile?.username ?? '');
     _bio = TextEditingController(text: profile?.bio ?? '');
+    _bioFocus.addListener(_keepBioVisible);
   }
 
   @override
   void dispose() {
     _username.dispose();
     _bio.dispose();
+    _bioFocus.dispose();
     super.dispose();
   }
 
+  /// Scrolls the bio field above the keyboard once the sheet has laid out
+  /// for it (#574); runs on focus and again whenever the keyboard resizes.
+  void _keepBioVisible() {
+    if (!_bioFocus.hasFocus) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final context = _bioKey.currentContext;
+      if (!mounted || context == null || !_bioFocus.hasFocus) return;
+      Scrollable.ensureVisible(
+        context,
+        duration: const Duration(milliseconds: 150),
+        alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+      );
+    });
+  }
+
+  void _dismissKeyboard() => FocusManager.instance.primaryFocus?.unfocus();
+
   Future<void> _saveUsername() async {
+    _dismissKeyboard();
     final value = _username.text.trim();
     if (value.isEmpty) return;
     try {
@@ -62,6 +84,7 @@ class _ProfileEditSheetState extends ConsumerState<ProfileEditSheet> {
   }
 
   Future<void> _saveBio() async {
+    _dismissKeyboard();
     try {
       await runUpdateProfile(ref: ref, bio: _bio.text.trim());
     } catch (_) {
@@ -91,61 +114,76 @@ class _ProfileEditSheetState extends ConsumerState<ProfileEditSheet> {
     }
 
     final profile = ref.watch(profileControllerProvider).value?.profile;
+    _keepBioVisible();
 
+    // The sheet lifts its fields above the keyboard and scrolls the focused
+    // one into view (#574); a tap outside a field, Done, or Save closes it.
     return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        AppSpacing.xl,
-        AppSpacing.sm,
-        AppSpacing.xl,
-        AppSpacing.xl,
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
+      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: _dismissKeyboard,
+        child: SingleChildScrollView(
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.xl,
+            AppSpacing.sm,
+            AppSpacing.xl,
+            AppSpacing.xl,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Expanded(
-                child: Text(
-                  context.l10n.profile_editTitle,
-                  style: AppTypography.screenTitle.copyWith(fontSize: 21),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      context.l10n.profile_editTitle,
+                      style: AppTypography.screenTitle.copyWith(fontSize: 21),
+                    ),
+                  ),
+                  TextButton(
+                    onPressed: () => Navigator.of(context).pop(),
+                    child: Text(context.l10n.common_done),
+                  ),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.lg),
+              Center(
+                child: AvatarUploadTile(
+                  avatarUrl: profile?.avatarUrl,
+                  username: profile?.username,
+                  onPicked: _uploadAvatar,
                 ),
               ),
-              TextButton(
-                onPressed: () => Navigator.of(context).pop(),
-                child: Text(context.l10n.common_done),
+              const SizedBox(height: AppSpacing.lg),
+              CreateMemoryField(
+                label: context.l10n.profile_nameLabel,
+                controller: _username,
+                trailing: TextButton(
+                  onPressed: _saveUsername,
+                  child: Text(context.l10n.common_save),
+                ),
+              ),
+              const SizedBox(height: AppSpacing.md),
+              CreateMemoryField(
+                key: _bioKey,
+                focusNode: _bioFocus,
+                label: context.l10n.profile_bioLabel,
+                controller: _bio,
+                maxLines: 3,
+                keyboardType: TextInputType.text,
+                textInputAction: TextInputAction.done,
+                hintText: context.l10n.profile_bioHint,
+                trailing: TextButton(
+                  onPressed: _saveBio,
+                  child: Text(context.l10n.common_save),
+                ),
               ),
             ],
           ),
-          const SizedBox(height: AppSpacing.lg),
-          Center(
-            child: AvatarUploadTile(
-              avatarUrl: profile?.avatarUrl,
-              username: profile?.username,
-              onPicked: _uploadAvatar,
-            ),
-          ),
-          const SizedBox(height: AppSpacing.lg),
-          CreateMemoryField(
-            label: context.l10n.profile_nameLabel,
-            controller: _username,
-            trailing: TextButton(
-              onPressed: _saveUsername,
-              child: Text(context.l10n.common_save),
-            ),
-          ),
-          const SizedBox(height: AppSpacing.md),
-          CreateMemoryField(
-            label: context.l10n.profile_bioLabel,
-            controller: _bio,
-            maxLines: 3,
-            hintText: context.l10n.profile_bioHint,
-            trailing: TextButton(
-              onPressed: _saveBio,
-              child: Text(context.l10n.common_save),
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }
