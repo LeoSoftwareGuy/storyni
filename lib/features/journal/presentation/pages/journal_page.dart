@@ -268,10 +268,6 @@ class _JournalContentState extends ConsumerState<_JournalContent> {
                     tripId: _tripId,
                     dayDate: currentDay,
                   ),
-                  onViewWrapUpTap: () => context.pushNamed(
-                    RouteNames.tripWrapUp,
-                    pathParameters: {'tripId': _tripId},
-                  ),
                   state: state,
                 ),
               ],
@@ -294,6 +290,7 @@ class _JournalContentState extends ConsumerState<_JournalContent> {
               onNoteTap: () => _newNote(currentDay),
               onFilmTap: state.showsFilmEntry ? () => _openFilm(state) : null,
               isFilmKept: state.trip.isKeptForever,
+              isFilmDimmed: !state.trip.isKeptForever && !state.wrapReady,
             ),
           ),
       ],

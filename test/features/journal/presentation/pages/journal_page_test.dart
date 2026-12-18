@@ -889,7 +889,7 @@ void main() {
   });
 
   testWidgets(
-    'the View wrap-up button navigates to Wrap-up once unlocked (#94, #103)',
+    'the Film action navigates to Wrap-up once unlocked (#94, #103, #577)',
     (tester) async {
       // Trip has ended and meets the wrap-up content minimum (>=15 photos,
       // >=1 note, docs/design/M6_MONETIZATION_SPEC.md §3) — see
@@ -915,18 +915,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await tester.dragUntilVisible(
-        find.byKey(const Key('journal-view-wrap-up-action')),
-        find.byKey(const Key('journal-content-list')),
-        const Offset(0, -200),
-      );
-      // Clear of the floating capture capsule.
-      await tester.drag(
-        find.byKey(const Key('journal-content-list')),
-        const Offset(0, -400),
-      );
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('journal-view-wrap-up-action')));
+      await tester.tap(find.byKey(const Key('capture-film')));
       await tester.pumpAndSettle();
 
       expect(find.text('Wrap-up'), findsOneWidget);
@@ -934,7 +923,7 @@ void main() {
   );
 
   testWidgets(
-    'View wrap-up is hidden while the trip has not ended yet (#103)',
+    'Film is hidden while the trip has not ended yet (#103, #577)',
     (tester) async {
       final tripRepo = FakeTripRepository()
         ..tripCardResult = Right(
@@ -954,20 +943,17 @@ void main() {
       );
       await tester.pumpAndSettle();
 
+      expect(find.byKey(const Key('capture-film')), findsNothing);
       expect(
         find.byKey(const Key('journal-view-wrap-up-action')),
-        findsNothing,
-      );
-      expect(
-        find.byKey(const Key('journal-view-wrap-up-locked')),
         findsNothing,
       );
     },
   );
 
   testWidgets(
-    'View wrap-up shows disabled with helper copy once ended but under '
-    'the content minimum (#103)',
+    'Film stays dimmed with helper copy once ended but under the content '
+    'minimum (#103, #577)',
     (tester) async {
       final tripRepo = FakeTripRepository()
         ..tripCardResult = Right(
@@ -988,11 +974,13 @@ void main() {
       await tester.pumpAndSettle();
 
       await tester.dragUntilVisible(
-        find.byKey(const Key('journal-view-wrap-up-locked')),
+        find.byKey(const Key('wrap-up-explainer-card')),
         find.byKey(const Key('journal-content-list')),
         const Offset(0, -200),
       );
 
+      // Film stays in the bar, dimmed (Leo, #577).
+      expect(find.byKey(const Key('capture-film')), findsOneWidget);
       expect(
         find.byKey(const Key('journal-view-wrap-up-action')),
         findsNothing,
@@ -1143,7 +1131,7 @@ void main() {
       await tester.pumpAndSettle();
 
       await tester.dragUntilVisible(
-        find.byKey(const Key('journal-view-wrap-up-locked')),
+        find.byKey(const Key('wrap-up-explainer-card')),
         find.byKey(const Key('journal-content-list')),
         const Offset(0, -200),
       );

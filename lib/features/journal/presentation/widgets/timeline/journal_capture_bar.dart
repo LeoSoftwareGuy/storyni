@@ -20,6 +20,7 @@ class JournalCaptureBar extends StatelessWidget {
     required this.onNoteTap,
     this.onFilmTap,
     this.isFilmKept = false,
+    this.isFilmDimmed = false,
     super.key,
   });
 
@@ -31,6 +32,10 @@ class JournalCaptureBar extends StatelessWidget {
 
   /// A kept film reads "Watch again" in a quiet pill.
   final bool isFilmKept;
+
+  /// Not enough content yet: the pill stays, slightly dimmed, and a tap
+  /// explains what to add (Leo, #577).
+  final bool isFilmDimmed;
 
   /// Roughly the bar's height, for the list's bottom padding.
   static const double height = 76;
@@ -121,6 +126,7 @@ class JournalCaptureBar extends StatelessWidget {
                 flex: 115,
                 child: _FilmPill(
                   isKept: isFilmKept,
+                  isDimmed: isFilmDimmed,
                   label: isFilmKept
                       ? l10n.timeline_filmWatchAgain
                       : l10n.timeline_filmEntry,
@@ -143,47 +149,53 @@ class JournalCaptureBar extends StatelessWidget {
 class _FilmPill extends StatelessWidget {
   const _FilmPill({
     required this.isKept,
+    required this.isDimmed,
     required this.label,
     required this.onTap,
   });
 
   final bool isKept;
+  final bool isDimmed;
   final String label;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final foreground = isKept ? AppColors.primary : AppColors.background;
-    return Padding(
-      padding: const EdgeInsets.only(left: AppSpacing.xs),
-      child: Material(
-        color: isKept
-            ? AppColors.tint(AppColors.primary, .14)
-            : AppColors.primary,
-        borderRadius: BorderRadius.circular(26),
-        child: InkWell(
-          key: const Key('capture-film'),
+    return Opacity(
+      key: const Key('capture-film-opacity'),
+      opacity: isDimmed ? .55 : 1,
+      child: Padding(
+        padding: const EdgeInsets.only(left: AppSpacing.xs),
+        child: Material(
+          color: isKept
+              ? AppColors.tint(AppColors.primary, .14)
+              : AppColors.primary,
           borderRadius: BorderRadius.circular(26),
-          onTap: onTap,
-          child: SizedBox(
-            height: 52,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(Icons.play_arrow_rounded, size: 18, color: foreground),
-                const SizedBox(width: 4),
-                Flexible(
-                  child: Text(
-                    label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppTypography.buttonLabel.copyWith(
-                      fontSize: 13,
-                      color: foreground,
+          child: InkWell(
+            key: const Key('capture-film'),
+            borderRadius: BorderRadius.circular(26),
+            onTap: onTap,
+            child: SizedBox(
+              height: 52,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(Icons.play_arrow_rounded, size: 18, color: foreground),
+                  const SizedBox(width: 4),
+                  Flexible(
+                    child: Text(
+                      label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTypography.buttonLabel.copyWith(
+                        fontSize: 13,
+                        color: foreground,
+                      ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

@@ -5,6 +5,7 @@ If an issue, spec or design disagrees with a line here, **this file wins**: ask 
 
 ## 2026-12
 
+- 2026-12-18 · journal · The "View wrap-up ▸" button under the timeline is gone; the capture bar's Film action replaces it (Leo, #577). Under the content minimum (and not kept) Film stays in the bar, slightly dimmed, and a tap shows what to add; it is never hidden. The film-style line and the explainer card stay under the timeline.
 - 2026-12-18 · journal · Long-press → Delete photo on a timeline tile stays, and asks with the photo view's own "Delete this photo?" sheet (thumbnail, day, "with its note"), not a second one (Leo, #577; the old `DeletePhotoSheet` is gone).
 - 2026-12-18 · photos · The photo view shows every note on a photo, stacked in a scrollable note area, each editable on its own, with a card to add another; user notes are never hidden (Leo, #577; reverses the one-note card).
 - 2026-12-18 · journal · The film entry is option A (Leo, #577, PR 4 of 4): the floating bar grows from Photo · Note to Photo · Note · Film (252 → 316 wide, 300 under 380 px, 200 ms). Film is a primary pill with a play icon; once the film is kept it reads "Watch again" in a primary @ .14 pill. Shown for every past memory (end ≤ today), never a planned one. It opens the existing wrap-up player; under the content minimum and not kept it shows the same ask line as the locked "View wrap-up" button. The "View wrap-up ▸" button under the timeline stays for now (to confirm).

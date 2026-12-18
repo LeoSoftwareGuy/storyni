@@ -11,6 +11,7 @@ Future<void> _pump(
   VoidCallback? onNoteTap,
   VoidCallback? onFilmTap,
   bool isFilmKept = false,
+  bool isFilmDimmed = false,
   Locale locale = const Locale('en'),
 }) {
   return tester.pumpWidget(
@@ -26,6 +27,7 @@ Future<void> _pump(
               onNoteTap: onNoteTap ?? () {},
               onFilmTap: onFilmTap,
               isFilmKept: isFilmKept,
+              isFilmDimmed: isFilmDimmed,
             ),
           ),
         ),
@@ -59,6 +61,18 @@ void main() {
       );
       await tester.tap(find.byKey(const Key('capture-film')));
       expect(taps, 1);
+    });
+
+    testWidgets('a film that is not ready stays, dimmed', (tester) async {
+      await _pump(tester, onFilmTap: () {}, isFilmDimmed: true);
+
+      expect(find.byKey(const Key('capture-film')), findsOneWidget);
+      expect(
+        tester
+            .widget<Opacity>(find.byKey(const Key('capture-film-opacity')))
+            .opacity,
+        lessThan(1),
+      );
     });
 
     testWidgets('a kept film reads "Watch again"', (tester) async {
