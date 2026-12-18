@@ -81,14 +81,17 @@ void main() {
     await _pump(tester, const Locale('ru'));
 
     expect(find.text('ПЛАН'), findsOneWidget);
-    expect(find.text('Изменить'), findsOneWidget);
+    // One edit entry, the ⋯ icon; no "Изменить" text link (#578).
+    expect(find.text('Изменить'), findsNothing);
+    expect(find.byKey(const Key('plan-manage-action')), findsOneWidget);
     expect(find.text('День 2 из 5'), findsOneWidget);
     expect(find.text('2 дела в плане · всего 5 дней'), findsOneWidget);
     expect(find.text('День 2'), findsOneWidget);
     expect(find.textContaining('готово 0 из 2'), findsOneWidget);
     expect(find.text('+ Добавить дело на день 2'), findsOneWidget);
     expect(find.text('Old Town'), findsOneWidget);
-    expect(find.text('Главная'), findsOneWidget);
+    // No bottom navbar on the Plan page (#578).
+    expect(find.text('Главная'), findsNothing);
 
     await tester.tap(find.byKey(const Key('quest-check-q1')));
     await tester.pump();
@@ -100,7 +103,7 @@ void main() {
     setScreenSize(tester, height: 1600);
     await _pump(tester, const Locale('ru'));
 
-    await tester.tap(find.text('Изменить'));
+    await tester.tap(find.byKey(const Key('plan-manage-action')));
     await tester.pumpAndSettle();
 
     expect(find.text('Изменить событие'), findsOneWidget);
