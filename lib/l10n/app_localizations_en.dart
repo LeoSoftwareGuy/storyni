@@ -2693,6 +2693,58 @@ class AppLocalizationsEn extends AppLocalizations {
       'This photo stays in your journal, just not in the film.';
 
   @override
+  String get photoView_close => 'Close photo';
+
+  @override
+  String get photoView_previous => 'Previous photo';
+
+  @override
+  String get photoView_next => 'Next photo';
+
+  @override
+  String photoView_position(int index, int total) {
+    return 'Photo $index of $total';
+  }
+
+  @override
+  String photoView_timeLabel(String time, String period) {
+    return 'Photo time, $time, $period. Change time';
+  }
+
+  @override
+  String get photoView_filmGroup => 'Wrap-up film';
+
+  @override
+  String get photoView_notePlaceholder => 'Add a note about this moment…';
+
+  @override
+  String get photoView_noteEdit => 'Edit';
+
+  @override
+  String get photoView_noteTitle => 'Note';
+
+  @override
+  String photoView_noteTooLong(int count, int max) {
+    return 'Too long · $count / $max';
+  }
+
+  @override
+  String get photoView_noteSaveFailed => 'Couldn\'t save';
+
+  @override
+  String photoView_deleteBody(int day) {
+    return 'It\'s removed from Day $day and from the film. You can\'t undo this.';
+  }
+
+  @override
+  String photoView_deleteBodyWithNote(int day) {
+    return 'It\'s removed from Day $day and from the film, with its note. You can\'t undo this.';
+  }
+
+  @override
+  String get photoView_keepIt => 'Keep it';
+
+  @override
   String get film_leftOutPill => 'Left out of the film';
 
   @override

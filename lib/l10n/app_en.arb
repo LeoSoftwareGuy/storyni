@@ -2476,6 +2476,96 @@
   "@film_choiceHiddenHint": {
     "description": "Helper line under the film choice while Don't show is selected (#577)."
   },
+  "photoView_close": "Close photo",
+  "@photoView_close": {
+    "description": "Photo view (#577): the Close button's label."
+  },
+  "photoView_previous": "Previous photo",
+  "@photoView_previous": {
+    "description": "Photo view (#577): the ‹ button's label."
+  },
+  "photoView_next": "Next photo",
+  "@photoView_next": {
+    "description": "Photo view (#577): the › button's label."
+  },
+  "photoView_position": "Photo {index} of {total}",
+  "@photoView_position": {
+    "description": "Photo view (#577): the count's spoken label.",
+    "placeholders": {
+      "index": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "photoView_timeLabel": "Photo time, {time}, {period}. Change time",
+  "@photoView_timeLabel": {
+    "description": "Photo view (#577): the time row's spoken label. period is Morning, Afternoon…",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "photoView_filmGroup": "Wrap-up film",
+  "@photoView_filmGroup": {
+    "description": "Photo view (#577): the film choice's group label."
+  },
+  "photoView_notePlaceholder": "Add a note about this moment…",
+  "@photoView_notePlaceholder": {
+    "description": "Photo view (#577): the empty note card."
+  },
+  "photoView_noteEdit": "Edit",
+  "@photoView_noteEdit": {
+    "description": "Photo view (#577): the filled note card's link (shown with a ✎)."
+  },
+  "photoView_noteTitle": "Note",
+  "@photoView_noteTitle": {
+    "description": "Photo view (#577): the note editor's title; shown uppercase."
+  },
+  "photoView_noteTooLong": "Too long · {count} / {max}",
+  "@photoView_noteTooLong": {
+    "description": "Photo view (#577): the note counter over the limit.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "photoView_noteSaveFailed": "Couldn't save",
+  "@photoView_noteSaveFailed": {
+    "description": "Photo view (#577): shown under the note editor when saving failed, before Retry."
+  },
+  "photoView_deleteBody": "It's removed from Day {day} and from the film. You can't undo this.",
+  "@photoView_deleteBody": {
+    "description": "Photo view (#577): the delete sheet's body.",
+    "placeholders": {
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "photoView_deleteBodyWithNote": "It's removed from Day {day} and from the film, with its note. You can't undo this.",
+  "@photoView_deleteBodyWithNote": {
+    "description": "Photo view (#577): the delete sheet's body when the photo has a note.",
+    "placeholders": {
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "photoView_keepIt": "Keep it",
+  "@photoView_keepIt": {
+    "description": "Photo view (#577): the delete sheet's cancel button."
+  },
   "film_leftOutPill": "Left out of the film",
   "@film_leftOutPill": {
     "description": "Pill over a left-out photo in the photo viewer (#294)."

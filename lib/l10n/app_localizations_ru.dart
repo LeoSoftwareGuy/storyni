@@ -2748,6 +2748,58 @@ class AppLocalizationsRu extends AppLocalizations {
       'Фото остаётся в дневнике, но не попадёт в фильм.';
 
   @override
+  String get photoView_close => 'Закрыть фото';
+
+  @override
+  String get photoView_previous => 'Предыдущее фото';
+
+  @override
+  String get photoView_next => 'Следующее фото';
+
+  @override
+  String photoView_position(int index, int total) {
+    return 'Фото $index из $total';
+  }
+
+  @override
+  String photoView_timeLabel(String time, String period) {
+    return 'Время фото, $time, $period. Изменить время';
+  }
+
+  @override
+  String get photoView_filmGroup => 'Фильм воспоминания';
+
+  @override
+  String get photoView_notePlaceholder => 'Добавьте заметку об этом моменте…';
+
+  @override
+  String get photoView_noteEdit => 'Править';
+
+  @override
+  String get photoView_noteTitle => 'Заметка';
+
+  @override
+  String photoView_noteTooLong(int count, int max) {
+    return 'Слишком длинно · $count / $max';
+  }
+
+  @override
+  String get photoView_noteSaveFailed => 'Не удалось сохранить';
+
+  @override
+  String photoView_deleteBody(int day) {
+    return 'Оно исчезнет из дня $day и из фильма. Это нельзя отменить.';
+  }
+
+  @override
+  String photoView_deleteBodyWithNote(int day) {
+    return 'Оно исчезнет из дня $day и из фильма вместе с заметкой. Это нельзя отменить.';
+  }
+
+  @override
+  String get photoView_keepIt => 'Оставить';
+
+  @override
   String get film_leftOutPill => 'Не войдёт в фильм';
 
   @override
