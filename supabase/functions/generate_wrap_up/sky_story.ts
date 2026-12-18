@@ -105,20 +105,3 @@ export function firstNameOf(
   const first = (username ?? "").trim().split(/\s+/)[0];
   return first ? first : null;
 }
-
-function shownOnPages(pages: SkyPageContent[]): Set<string> {
-  return new Set(pages.flatMap((p) => [p.hero_photo_id, ...p.extra_photo_ids]));
-}
-
-// Always picks a Sky Story can't give a page: more than its
-// MAX_SKY_PAGES pages hold. The film's known limit (#378) — they're in the
-// mosaic instead, and the handler logs them.
-export function alwaysWithoutPage(
-  tripData: TripData,
-  sky: SkyContent,
-): string[] {
-  const shown = shownOnPages(sky.pages);
-  return skyPhotos(tripData)
-    .filter((p) => p.use_in_wrap_up === true && !shown.has(p.id))
-    .map((p) => p.id);
-}

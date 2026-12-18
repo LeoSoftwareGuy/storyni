@@ -2,7 +2,6 @@ import 'dart:typed_data';
 
 import 'package:fpdart/fpdart.dart';
 import 'package:traviato/core/errors/failures.dart';
-import 'package:traviato/features/photo/domain/entities/film_pick.dart';
 import 'package:traviato/features/photo/domain/entities/photo_entity.dart';
 import 'package:traviato/features/photo/domain/repositories/photo_repository.dart';
 
@@ -28,8 +27,8 @@ class FakePhotoRepository implements PhotoRepository {
   Either<Failure, void>? deletePhotoResult;
   final deletedPhotoIds = <String>[];
 
-  Either<Failure, DateTime?>? setFilmPickResult;
-  final filmPickCalls = <(String, FilmPick)>[];
+  Either<Failure, DateTime?>? setInFilmResult;
+  final inFilmCalls = <(String, bool)>[];
 
   @override
   Future<Either<Failure, List<PhotoEntity>>> getPhotosForTrip(
@@ -83,12 +82,12 @@ class FakePhotoRepository implements PhotoRepository {
   }
 
   @override
-  Future<Either<Failure, DateTime?>> setFilmPick(
-    String photoId,
-    FilmPick pick,
-  ) async {
-    filmPickCalls.add((photoId, pick));
-    return setFilmPickResult ?? Right(DateTime.utc(2026, 7, 1));
+  Future<Either<Failure, DateTime?>> setInFilm(
+    String photoId, {
+    required bool inFilm,
+  }) async {
+    inFilmCalls.add((photoId, inFilm));
+    return setInFilmResult ?? Right(DateTime.utc(2026, 7, 1));
   }
 
   Either<Failure, Unit>? setPhotoTimeResult;
@@ -117,7 +116,7 @@ PhotoEntity buildPhotoEntity({
   double? lng,
   DateTime? takenAt,
   DateTime? createdAt,
-  FilmPick filmPick = FilmPick.auto,
+  bool inFilm = true,
   DateTime? filmPickSetAt,
   int? utcOffsetMinutes,
 }) {
@@ -133,7 +132,7 @@ PhotoEntity buildPhotoEntity({
     takenAt: takenAt,
     createdAt: createdAt ?? DateTime(2026, 1, 1),
     imageUrl: imageUrl,
-    filmPick: filmPick,
+    inFilm: inFilm,
     filmPickSetAt: filmPickSetAt,
     utcOffsetMinutes: utcOffsetMinutes,
   );

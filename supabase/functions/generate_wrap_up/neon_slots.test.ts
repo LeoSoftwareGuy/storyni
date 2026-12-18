@@ -217,7 +217,7 @@ function twoParts(): TripData {
     storage_path: `u/t/t${k}.jpg`,
     caption: null,
     place_text: null,
-    use_in_wrap_up: null,
+    use_in_wrap_up: true,
   }));
   const day1 = [10, 11, 12, 13, 14].map((h, k) => ({
     ...base,
@@ -227,7 +227,7 @@ function twoParts(): TripData {
     storage_path: `u/t/y${k}.jpg`,
     caption: null,
     place_text: null,
-    use_in_wrap_up: null,
+    use_in_wrap_up: true,
   }));
   return directorTripData({
     trip: {

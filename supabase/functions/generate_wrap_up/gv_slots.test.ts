@@ -68,15 +68,10 @@ Deno.test("a main page lists only its own notes' lines", () => {
       assert(ch.days.includes(n.day_date), `${id} on main${k + 1}`);
     }
   });
-  // The morning note on the morning prints (no main page there), the
-  // sunset note on day 2's second page of prints (#460).
-  assertEquals(notesOf(0), new Set());
-  const pageNotes = (i: number, k: number) =>
-    new Set(
-      slotOf(slots, `ch${i}.p${k}.note`).candidates.map((c) => c.note_id),
-    );
-  assert(pageNotes(1, 1).has("n1"));
-  assert(pageNotes(3, 2).has("n5"));
+  // The morning and sunset notes are on the captioned photos' main pages
+  // (#577: no Always picks, so captioned photos are the mains).
+  assertEquals(notesOf(0), new Set(["n1"]));
+  assertEquals(notesOf(2), new Set(["n5"]));
 });
 
 Deno.test("no wedding words when it isn't a wedding", () => {

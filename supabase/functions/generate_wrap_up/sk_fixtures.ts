@@ -33,7 +33,7 @@ export function memory(
         String(i % 60).padStart(2, "0")
       }:00Z`,
       created_at: `${d}T${String(hour).padStart(2, "0")}:00:00Z`,
-      use_in_wrap_up: null,
+      use_in_wrap_up: true,
       summary: i < water ? "people swimming in the sea" : "a street",
     };
   });
@@ -102,7 +102,7 @@ export function randomWarmMemory(seed: number): TripData {
       place_text: place,
       taken_at: at,
       created_at: at,
-      use_in_wrap_up: null,
+      use_in_wrap_up: true,
       utc_offset_minutes: 0,
       summary: r() < 0.25 ? "people swimming in the sea" : "a street",
     };

@@ -4,7 +4,6 @@ import 'package:flutter/services.dart';
 
 import '../../../../../core/theme/app_colors.dart';
 import '../../../../../core/theme/app_typography.dart';
-import '../../../../photo/domain/entities/film_pick.dart';
 import '../../../../photo/domain/entities/photo_entity.dart';
 import '../../../../photo/presentation/widgets/storage_photo_image.dart';
 import '../photo_tile_badges.dart';
@@ -30,7 +29,6 @@ class TimelinePhotoGroup extends StatelessWidget {
     this.onPhotoLongPress,
     this.leavingPhotoIds = const {},
     this.notedPhotoIds = const {},
-    this.filmMomentIds = const {},
     super.key,
   });
 
@@ -48,7 +46,6 @@ class TimelinePhotoGroup extends StatelessWidget {
   final Set<String> notedPhotoIds;
 
   /// Photos the film gives a main moment to on Auto (#294).
-  final Set<String> filmMomentIds;
 
   @override
   Widget build(BuildContext context) {
@@ -76,7 +73,6 @@ class TimelinePhotoGroup extends StatelessWidget {
                       showTime: photos.length > 1,
                       use24h: use24h,
                       hasNotes: notedPhotoIds.contains(photo.id),
-                      isAutoPicked: filmMomentIds.contains(photo.id),
                       onTap: () => onPhotoTap(photo),
                       onLongPress: onPhotoLongPress == null
                           ? null
@@ -110,7 +106,6 @@ class _PhotoTile extends StatelessWidget {
     required this.showTime,
     required this.use24h,
     required this.hasNotes,
-    required this.isAutoPicked,
     required this.onTap,
     this.onLongPress,
   });
@@ -121,20 +116,13 @@ class _PhotoTile extends StatelessWidget {
   final bool showTime;
   final bool use24h;
   final bool hasNotes;
-  final bool isAutoPicked;
   final VoidCallback onTap;
   final VoidCallback? onLongPress;
 
   @override
   Widget build(BuildContext context) {
     final caption = photo.caption?.trim();
-    final pick = photo.filmPick;
-    final badge = switch (pick) {
-      FilmPick.always => const FilmBadge.yourPick(),
-      FilmPick.never => const FilmBadge.leftOut(),
-      FilmPick.auto when isAutoPicked => const FilmBadge.autoPicked(),
-      FilmPick.auto => null,
-    };
+    final badge = photo.inFilm ? null : const FilmBadge.leftOut();
     // One detector for both, so a long press wins the arena and its
     // release never also opens the photo (#424).
     return RawGestureDetector(
@@ -168,7 +156,7 @@ class _PhotoTile extends StatelessWidget {
                 fit: StackFit.expand,
                 children: [
                   Opacity(
-                    opacity: pick == FilmPick.never ? .45 : 1,
+                    opacity: photo.inFilm ? 1 : .45,
                     child: photo.imageUrl == null
                         ? const ColoredBox(color: AppColors.surface)
                         : StoragePhotoImage(

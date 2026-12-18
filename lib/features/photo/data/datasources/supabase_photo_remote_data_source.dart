@@ -5,7 +5,6 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../../core/constants/supabase_constants.dart';
 import '../../../../core/errors/exceptions.dart';
-import '../../domain/entities/film_pick.dart';
 import '../models/photo_model.dart';
 import 'photo_remote_data_source.dart';
 
@@ -147,12 +146,15 @@ class SupabasePhotoRemoteDataSource implements PhotoRemoteDataSource {
   }
 
   @override
-  Future<DateTime?> setFilmPick(String photoId, FilmPick pick) async {
+  Future<DateTime?> setInFilm(
+    String photoId, {
+    required bool inFilm,
+  }) async {
     _guardAuthenticated();
     try {
       final row = await _client
           .from(Tables.photos)
-          .update({'use_in_wrap_up': pick.columnValue})
+          .update({'use_in_wrap_up': inFilm})
           .eq('id', photoId)
           .select('use_in_wrap_up_set_at')
           .single();

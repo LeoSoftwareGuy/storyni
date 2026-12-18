@@ -7,8 +7,10 @@
 // rows (#363) — the film has no route chapter (no Mapbox, ever; see the
 // #94 memory note).
 //
-// photos.use_in_wrap_up is the user's per-photo pick (#294): null = Auto,
-// true = Always, false = Leave out. assemble.ts applies it.
+// photos.use_in_wrap_up is the user's per-photo choice (#294, #577): one
+// boolean, true = shown in the film (the default; the film's own pacing
+// decides which shots become main moments), false = never in the film.
+// The column is not null, and a missing one reads as true below.
 
 import type { OffsetSource, TripZone } from "./time_zones.ts";
 
@@ -68,7 +70,7 @@ export interface TripData {
     created_at: string;
     storage_path: string;
     caption: string | null;
-    use_in_wrap_up: boolean | null;
+    use_in_wrap_up: boolean;
     // Tagged on Photo detail; given to the director (#328) as facts.
     place_text?: string | null;
     people_tags?: string[];
@@ -257,7 +259,7 @@ export async function gatherTripData(
       created_at: p.created_at as string,
       storage_path: p.storage_path as string,
       caption: (p.caption as string | null) ?? null,
-      use_in_wrap_up: (p.use_in_wrap_up as boolean | null) ?? null,
+      use_in_wrap_up: p.use_in_wrap_up !== false,
       place_text: (p.place_text as string | null) ?? null,
       people_tags: (p.people_tags as string[] | null) ?? [],
       lat: (p.lat as number | null) ?? null,

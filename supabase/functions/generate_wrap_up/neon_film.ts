@@ -112,10 +112,8 @@ function cut(
     quietMoments: new Set(
       [...moments.keys()].reverse().slice(0, shape.quietMoments),
     ),
-    // Always picks first, then the best shot (#456).
-    captionRank: (id) =>
-      (byId.get(id)?.use_in_wrap_up === true ? 100 : 0) +
-      (heroScores[id] ?? 0),
+    // The best shot (#456).
+    captionRank: (id) => heroScores[id] ?? 0,
   });
   const text = (slot: string) => resolved.get(slot)?.chosen[0]?.text ?? null;
   const beats = nnFilmBeats(
@@ -343,18 +341,8 @@ export function neonNightFilm(
       moments: all.length,
     },
     // The heart is decoration: the photos without a scene of their own
-    // (#378), Always picks only to top it up.
-    heart_photo_ids: decorativePhotos(
-      film_,
-      new Set([
-        ...chapters.flatMap((c) => [
-          ...c.card,
-          ...c.moments.flatMap((m) => m.photo_ids),
-        ]),
-        ...(note?.photo_id ? [note.photo_id] : []),
-      ]),
-      MAX_NN_PHOTOS,
-    ).map((p) => p.id),
+    // (#378).
+    heart_photo_ids: decorativePhotos(film_, MAX_NN_PHOTOS).map((p) => p.id),
   };
 
   const report: NnSlotReport[] = slots.map((s) => {

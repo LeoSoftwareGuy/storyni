@@ -43,7 +43,7 @@ function memory(
       created_at: "2026-02-26T12:00:00Z",
       storage_path: `p${i}.jpg`,
       caption: null,
-      use_in_wrap_up: null,
+      use_in_wrap_up: true,
       ...p,
     })),
     completedBonusTasks: [],

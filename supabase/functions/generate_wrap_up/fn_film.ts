@@ -1028,6 +1028,16 @@ function unstick(
       other.beats = durOf(other);
       continue;
     }
+    // A chapter or specimen page already at its fewest photos holds the note
+    // page's photo, and the day group has nowhere else for the note (#577:
+    // with no Always picks restricting the photos, a short day group can be
+    // just that chapter and the note). The rule wins: the note page gives way.
+    if (other.photos.length <= (FEWEST[other.type] ?? Infinity)) {
+      drop(note, "its photo is the only one its neighbour has");
+      trims.push(`the note page gave way: its photo is the ${other.type}'s`);
+      list.splice(list.indexOf(note), 1);
+      continue;
+    }
     return;
   }
 }

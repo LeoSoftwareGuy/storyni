@@ -2683,41 +2683,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get film_inTheFilm => 'In the film';
 
   @override
-  String get film_pickAuto => 'Auto';
+  String get film_choiceShow => 'Show in the film';
 
   @override
-  String get film_pickAlways => 'Always';
+  String get film_choiceHide => 'Don\'t show';
 
   @override
-  String get film_pickNever => 'Leave out';
-
-  @override
-  String get film_hintAutoPicked => 'Film chose this one';
-
-  @override
-  String get film_hintAutoNot => 'Not picked right now';
-
-  @override
-  String get film_hintAlways => 'Your pick · gets a main moment';
-
-  @override
-  String get film_hintNever => 'Won\'t appear anywhere';
-
-  @override
-  String film_alwaysCount(int count, int max) {
-    return '$count / $max';
-  }
-
-  @override
-  String film_hintAlwaysFull(int max) {
-    return 'Up to $max Always photos';
-  }
+  String get film_choiceHiddenHint =>
+      'This photo stays in your journal, just not in the film.';
 
   @override
   String get film_leftOutPill => 'Left out of the film';
-
-  @override
-  String get film_badgeYourPick => 'Your pick';
 
   @override
   String get film_badgeLeftOut => 'Left out';

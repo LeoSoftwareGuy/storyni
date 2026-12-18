@@ -1,5 +1,4 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:traviato/features/photo/domain/entities/film_pick.dart';
 import 'package:traviato/features/wrap_up/domain/entities/wrap_up_film_cut.dart';
 import 'package:traviato/features/wrap_up/domain/entities/wrap_up_flurry_leftovers.dart';
 import 'package:traviato/features/wrap_up/domain/entities/wrap_up_moment.dart';
@@ -29,7 +28,7 @@ void main() {
         buildPhotoEntity(id: 'p1'),
         buildPhotoEntity(
           id: 'p2',
-          filmPick: FilmPick.always,
+          inFilm: true,
           filmPickSetAt: _builtAt.subtract(const Duration(hours: 1)),
         ),
       ];
@@ -41,7 +40,7 @@ void main() {
         buildPhotoEntity(id: 'p1'),
         buildPhotoEntity(
           id: 'p2',
-          filmPick: FilmPick.never,
+          inFilm: false,
           filmPickSetAt: _builtAt.add(const Duration(minutes: 1)),
         ),
       ];

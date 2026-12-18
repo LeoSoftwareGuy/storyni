@@ -53,37 +53,50 @@ Deno.test("content: the memory's facts, the user's words, code's album", () => {
       h.taken_at !== null,
     ]),
     [
-      ["g04", "", null, true],
+      [
+        "g01",
+        "Наш первый круассан",
+        "Утро в Париже, кофе и круассаны у окна.",
+        false,
+      ],
       [
         "g07",
         "Эйфелева башня",
         "Я держала его за руку и не хотела уходить.",
         false,
       ],
-      // "Было хорошо." is empty praise: never a line (#569).
-      ["g16", "", null, true],
+      // A captioned photo is a main page (#577: no Always picks).
+      [
+        "g18",
+        "Последний закат",
+        "Последний закат над Сеной, пообещали вернуться сюда через год.",
+        false,
+      ],
     ],
   );
   assertEquals(content.chapters.map((c) => [c.title, c.line]), [
-    ["Наш первый круассан", "Глава первая · Утро"],
+    // The captions are main pages' labels now, so a chapter never repeats
+    // them (#561); the second chapter's own caption is still free.
+    ["День 1 · утро", "Глава первая · Утро"],
     ["Ужин на Монмартре", "Глава вторая · Вечер"],
-    ["Последний закат", "Глава третья · День"],
+    ["Над Сеной", "Глава третья · День"],
   ]);
   // Up to 6 prints on 2 pages; the notes without a main page play as
-  // their page's line (#460), a second page never the eyebrow.
+  // their page's line (#460), a second page never the eyebrow; the morning
+  // and sunset notes are main pages' lines (#577).
   assertEquals(
     content.chapters.map((c) =>
       c.pages!.map((p) => [p.photo_ids.length, p.note])
     ),
     [
-      [[3, "Утро в Париже, кофе и круассаны у окна."], [
+      [[3, null], [
         2,
         "Мы так долго этого ждали!",
       ]],
       [[3, null], [2, "Гуляли по ночному Монмартру до полуночи."]],
       [[3, null], [
         3,
-        "Последний закат над Сеной, пообещали вернуться сюда через год.",
+        "пообещали вернуться сюда через год.",
       ]],
     ],
   );
@@ -99,10 +112,12 @@ Deno.test("the director's picks play when they hold", () => {
   const data = gvMemory();
   const cut = goldenVowsFilm(data, null, { heroScores: gvHeroScores() });
   const finale = cut.slots.find((s) => s.slot === "finale")!;
-  // Its last candidate of words nothing else shows (no chapter's title).
+  // Its last candidate of words nothing else shows (no chapter's title, no
+  // main page's line).
   const titles = cut.content.chapters.map((c) => c.title ?? "");
   const pick = [...finale.candidates].reverse().find((c) =>
-    !titles.some((t) => t && c.text.includes(t))
+    !titles.some((t) => t && c.text.includes(t)) &&
+    !cut.content.heroes.some((h) => h.note?.includes(c.text))
   )!;
   const film = goldenVowsFilm(data, {
     finale: { ids: [scopedId("finale", pick.id)] },
@@ -192,7 +207,7 @@ function longMemory() {
       taken_at: new Date(Date.parse(`${at}:00+02:00`)).toISOString(),
       created_at: new Date(Date.parse(`${at}:00+02:00`)).toISOString(),
       caption: null,
-      use_in_wrap_up: null,
+      use_in_wrap_up: true,
     };
   });
   data.photos[0].caption = "Наш первый круассан у окна";

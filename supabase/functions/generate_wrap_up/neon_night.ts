@@ -132,8 +132,8 @@ export interface NeonNightContent {
   headline: string | null;
   first_name: string | null;
   totals: { photos: number; notes: number; ticks: number; moments: number };
-  // The Finale's heart (#378): the photos without a moment of their own,
-  // Always picks only to top it up. Older content has none — the app then
+  // The Finale's heart (#378): the photos without a moment of their own.
+  // Older content has none — the app then
   // uses every chapter photo.
   heart_photo_ids: string[];
 }
@@ -144,7 +144,8 @@ export interface NnCheckContext {
   // Chronological index of every photo the section may use.
   photoOrder: ReadonlyMap<string, number>;
   excludedIds: ReadonlySet<string>;
-  // "Always" picks (#294): each in a moment (#378).
+  // Photos each moment must hold (#378). Empty since #577: no photo is
+  // required, only "Don't show" ones are excluded.
   mustIncludeIds: ReadonlySet<string>;
   notes: ReadonlyMap<string, string>;
   // Each photo's logical day (#398 R1), 'YYYY-MM-DD'; absent = unknown.
@@ -277,10 +278,7 @@ export function nnPhotos(tripData: TripData): Photo[] {
   );
 }
 
-export function nnCheckContext(
-  tripData: TripData,
-  notRequiredIds: ReadonlySet<string> = new Set(),
-): NnCheckContext {
+export function nnCheckContext(tripData: TripData): NnCheckContext {
   const photos = nnPhotos(tripData);
   return {
     photoOrder: new Map(photos.map((p, i) => [p.id, i])),
@@ -289,11 +287,7 @@ export function nnCheckContext(
         p.id
       ),
     ),
-    mustIncludeIds: new Set(
-      photos.filter((p) =>
-        p.use_in_wrap_up === true && !notRequiredIds.has(p.id)
-      ).map((p) => p.id),
-    ),
+    mustIncludeIds: new Set(),
     notes: new Map(
       tripData.notes.filter((n) => n.id).map((n) => [n.id!, n.content]),
     ),
@@ -462,7 +456,7 @@ export function timeOf(p: Photo): number {
 }
 
 // The moment [photos] (time order, 3 or more) play as (#444). Past a
-// timeline's 8, the best photos stay (#446) — Always picks, then captioned
+// timeline's 8, the best photos stay (#446) — captioned
 // ones (the user's own words, as the zooms rank them), then the highest
 // [heroScores], an even spread breaking ties — so the heart gets the
 // lowest-rated, never just the last in time.
@@ -483,7 +477,6 @@ export function momentFor(
     );
     const spread = new Set(spreadEvenly(photos, room).map((p) => p.id));
     const rank = (p: Photo) =>
-      (p.use_in_wrap_up === true ? 1000 : 0) +
       (p.caption?.trim() ? 100 : 0) +
       (heroScores[p.id] ?? 0) * 10 +
       (spread.has(p.id) ? 1 : 0);
@@ -560,9 +553,8 @@ export function dealChapter(
   const rest = pool.slice(card);
   const room = sizes.reduce((a, b) => a + b, 0);
   // The photos past the moments' room: the lowest-rated go to the heart
-  // (Always picks, then captioned, then hero score stay).
+  // (captioned, then hero score stay).
   const rank = (p: Photo) =>
-    (p.use_in_wrap_up === true ? 1000 : 0) +
     (p.caption?.trim() ? 100 : 0) +
     (heroScores[p.id] ?? 0) * 10;
   const kept = new Set(

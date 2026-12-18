@@ -59,7 +59,7 @@ function memory(
       created_at: `${date}T12:00:00Z`,
       storage_path: `u/t/p${i}.jpg`,
       caption: null,
-      use_in_wrap_up: null,
+      use_in_wrap_up: true,
       lat: options.lat === undefined ? 50 : options.lat,
       lng: options.lat === null ? null : 10,
       summary: i >= count - (options.undescribed ?? 0)

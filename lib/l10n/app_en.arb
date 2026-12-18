@@ -2464,62 +2464,21 @@
   "@film_inTheFilm": {
     "description": "Eyebrow over the photo viewer's film-pick panel (#294); shown uppercase."
   },
-  "film_pickAuto": "Auto",
-  "@film_pickAuto": {
-    "description": "Film-pick segment: the generator decides whether the photo is in the film (#294)."
+  "film_choiceShow": "Show in the film",
+  "@film_choiceShow": {
+    "description": "Film choice segment: the film may use this photo (#577)."
   },
-  "film_pickAlways": "Always",
-  "@film_pickAlways": {
-    "description": "Film-pick segment: the photo always gets a main moment (#294)."
+  "film_choiceHide": "Don't show",
+  "@film_choiceHide": {
+    "description": "Film choice segment: the photo never appears in the film (#577)."
   },
-  "film_pickNever": "Leave out",
-  "@film_pickNever": {
-    "description": "Film-pick segment: the photo never appears in the film (#294)."
-  },
-  "film_hintAutoPicked": "Film chose this one",
-  "@film_hintAutoPicked": {
-    "description": "Film-pick hint: on Auto, and the film gives it a main moment (#294)."
-  },
-  "film_hintAutoNot": "Not picked right now",
-  "@film_hintAutoNot": {
-    "description": "Film-pick hint: on Auto, but not one of the film's main moments (#294)."
-  },
-  "film_hintAlways": "Your pick · gets a main moment",
-  "@film_hintAlways": {
-    "description": "Film-pick hint for Always (#294)."
-  },
-  "film_hintNever": "Won't appear anywhere",
-  "@film_hintNever": {
-    "description": "Film-pick hint for Leave out (#294)."
-  },
-  "film_alwaysCount": "{count} / {max}",
-  "@film_alwaysCount": {
-    "description": "Always picks so far / the most a film shows, next to IN THE FILM (#432).",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "max": {
-        "type": "int"
-      }
-    }
-  },
-  "film_hintAlwaysFull": "Up to {max} Always photos",
-  "@film_hintAlwaysFull": {
-    "description": "Film-pick hint when Always is tapped with the film already full (#432).",
-    "placeholders": {
-      "max": {
-        "type": "int"
-      }
-    }
+  "film_choiceHiddenHint": "This photo stays in your journal, just not in the film.",
+  "@film_choiceHiddenHint": {
+    "description": "Helper line under the film choice while Don't show is selected (#577)."
   },
   "film_leftOutPill": "Left out of the film",
   "@film_leftOutPill": {
     "description": "Pill over a left-out photo in the photo viewer (#294)."
-  },
-  "film_badgeYourPick": "Your pick",
-  "@film_badgeYourPick": {
-    "description": "Journal thumbnail badge for an Always photo (#294)."
   },
   "film_badgeLeftOut": "Left out",
   "@film_badgeLeftOut": {

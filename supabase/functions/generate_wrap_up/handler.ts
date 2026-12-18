@@ -66,7 +66,7 @@ import {
 } from "./classic_lines.ts";
 import { codeAiFields } from "./code_lines.ts";
 import { parseWrapUpLanguage, type WrapUpLanguage } from "./language.ts";
-import { logEvent, type LogLike } from "./anthropic.ts";
+import type { LogLike } from "./anthropic.ts";
 import {
   currentFieldNotes,
   currentFirstSnow,
@@ -78,7 +78,6 @@ import {
   type DirectorRecord,
   isDirectorRecord,
 } from "./director.ts";
-import { alwaysWithoutPage } from "./sky_story.ts";
 import { type SkyFilm, skyStoryFilm } from "./sky_film.ts";
 import { type GoldenVowsFilm, goldenVowsFilm } from "./gv_film.ts";
 import { neonNightFilm } from "./neon_film.ts";
@@ -305,17 +304,6 @@ export async function handleRequest(
     : { picks: null, source: "code" as const };
   const skyFilm = skyStoryFilm(film, skyPicks.picks, { heroScores, language });
   const sky = skyFilm.content;
-  if (sky) {
-    // More Always picks than Sky Story's pages hold: they're in the
-    // mosaic instead (#378's known limit).
-    const withoutPage = alwaysWithoutPage(film, sky);
-    if (withoutPage.length > 0) {
-      logEvent(deps.log ?? console.error, "sky_always_without_page", {
-        trip_id: tripId,
-        count: withoutPage.length,
-      });
-    }
-  }
   // The chosen film always plays (#433): the director's section, repaired,
   // else code's plan for the same film — also with the director off.
   const section = isSkyMemory

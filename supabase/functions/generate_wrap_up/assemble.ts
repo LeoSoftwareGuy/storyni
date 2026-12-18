@@ -53,8 +53,8 @@ const NUMBER_WORDS = [
 
 // The film has 16 moment frames (#304; 8 for app builds that predate it —
 // WRAP_UP_FILM_FLUTTER_SPEC.md §4), filled in this order of priority
-// (#294): the user's "Always" photos, then up to 3 badged bonus-task
-// photos, then automatic picks spread across the whole trip. All play in
+// (#294, #577): up to 3 badged bonus-task photos, then the other photos
+// spread across the whole trip. All play in
 // chronological order (#292) — badges land wherever their photo falls in
 // time, not on fixed slots. "Leave out" photos appear nowhere.
 export type MomentSlots = 8 | 16;
@@ -408,41 +408,34 @@ interface FilmPlan {
 
 type Photo = TripData["photos"][number];
 
-// Which photos get the 8 moments (#294), in priority order: "Always"
-// photos (more than 8 → spread over the trip, the rest go to the Flurries,
-// never dropped), then up to 3 bonus-task photos on Auto, then Auto photos
-// spread over the whole trip so every day gets a share and the bridges
-// (written from the notes in thirds) line up. [photos] must already be
-// chronological and free of "Leave out" photos; [bonusPhotoIds] are the
-// badged bonus photos in completion order. lib/features/wrap_up/domain/
-// film_moment_picks.dart mirrors this for the app's "Film chose this" hint
-// — keep the two in step.
+// Which photos get the 8 moments (#294, #577), in priority order: up to 3
+// bonus-task photos, then the other photos spread over the whole trip so
+// every day gets a share and the bridges (written from the notes in
+// thirds) line up. [photos] must already be chronological and free of
+// "Don't show" photos; [bonusPhotoIds] are the badged bonus photos in
+// completion order.
 export function pickMomentPhotos(
   photos: Photo[],
   bonusPhotoIds: string[],
   slots: MomentSlots = 8,
 ): Photo[] {
-  const always = spreadEvenly(
-    photos.filter((p) => p.use_in_wrap_up === true),
-    slots,
-  );
   const bonusIds = new Set(bonusPhotoIds);
   const bonus = bonusPhotoIds
     .map((id) => photos.find((p) => p.id === id))
-    .filter((p): p is Photo => p !== undefined && p.use_in_wrap_up === null)
-    .slice(0, slots - always.length);
+    .filter((p): p is Photo => p !== undefined)
+    .slice(0, slots);
   const auto = spreadEvenly(
-    photos.filter((p) => p.use_in_wrap_up === null && !bonusIds.has(p.id)),
-    slots - always.length - bonus.length,
+    photos.filter((p) => !bonusIds.has(p.id)),
+    slots - bonus.length,
   );
-  return [...always, ...bonus, ...auto];
+  return [...bonus, ...auto];
 }
 
 // Resolves the whole film (#151): which photo each moment shows, which
 // moments become collages and with which extra tiles, and what each Flurry
 // shows. Every photo is used at most once across all of it.
 function planFilm(tripData: TripData, slots: MomentSlots): FilmPlan {
-  // "Leave out" photos (#294) are dropped from every pool up front.
+  // "Don't show" photos (#294, #577) are dropped from every pool up front.
   const photos = sortPhotosChronologically(tripData.photos)
     .filter((p) => p.use_in_wrap_up !== false);
   const photosById = new Map(photos.map((p) => [p.id, p]));

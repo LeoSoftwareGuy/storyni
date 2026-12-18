@@ -1780,7 +1780,7 @@ export function wordsProblem(
   return null;
 }
 
-// How a photo ranks for a main page (#458): Always, then captioned, then
+// How a photo ranks for a main page (#458): captioned, then
 // one a note was written on or among ([withNote], #460: a main page shows
 // a note), then its hero score. Higher is better.
 export function photoRank(
@@ -1795,8 +1795,7 @@ export function photoRank(
     : withNote.has(p.id)
     ? 1
     : 0;
-  return (p.use_in_wrap_up === true ? 100 : 0) +
-    (p.caption?.trim() ? 20 : 0) + 10 * notes + (heroScores[p.id] ?? 0);
+  return (p.caption?.trim() ? 20 : 0) + 10 * notes + (heroScores[p.id] ?? 0);
 }
 
 // The photos the notes belong to (#460): a note's own photo, else the
@@ -1833,9 +1832,8 @@ export function noteAnchors(
   return anchors;
 }
 
-// [count] of [photos] (time order) for a page of prints: Always picks
-// first, then the best shot of each equal stretch of the rest; in time
-// order.
+// [count] of [photos] (time order) for a page of prints: the best shot of
+// each equal stretch; in time order.
 export function spreadPicks(
   photos: readonly Photo[],
   count: number,
@@ -1851,18 +1849,7 @@ export function spreadPicks(
       if (best) picked.push(best);
     }
   };
-  const always = photos.filter((p) => p.use_in_wrap_up === true);
   const picked: Photo[] = [];
-  // More Always picks than room (#460): spread over the chapter too, not
-  // its first ones.
-  if (always.length >= count) spread(always, count, picked);
-  else {
-    picked.push(...always);
-    spread(
-      photos.filter((p) => !always.includes(p)),
-      count - always.length,
-      picked,
-    );
-  }
+  spread(photos, count, picked);
   return photos.filter((p) => picked.includes(p));
 }

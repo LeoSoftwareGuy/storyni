@@ -9,13 +9,12 @@
 //   9-day memory is 2 + 2 + 2 + 2 + 1), the arrangement with the fewest
 //   photos on its fullest page. A day is never dropped.
 // - Pages to spare: a long day in parts at its 2 h breaks while each part
-//   keeps SKY_MIN_PART_PHOTOS (the longest break first); then a page with
-//   more Always picks than it shows splits in two at its middle (#378's
-//   continuation page).
-// - Each page: a hero — Always, then captioned, then a photo a note was
-//   written on or among, then the hero score — and up to MAX_SKY_EXTRAS
-//   more, Always first, then the best shot of each stretch of the page,
-//   in time order.
+//   keeps SKY_MIN_PART_PHOTOS (the longest break first). (#378's
+//   "more Always picks than the page shows" continuation page went with
+//   the Always pick, #577.)
+// - Each page: a hero — captioned first, then a photo a note was written
+//   on or among, then the hero score — and up to MAX_SKY_EXTRAS more, the
+//   best shot of each stretch of the page, in time order.
 // - The mosaic: every other film photo (decorative.ts), so every photo
 //   is on a page or in the closing mosaic.
 
@@ -258,30 +257,6 @@ export function buildSkySkeleton(
       { photos: whole.slice(at), part: true },
     );
   }
-  // Still pages to spare: a page with more Always picks than it shows
-  // gets a continuation page (#378), the most overflowing first.
-  while (groups.length < maxPages && splits < maxSplits) {
-    let worst = -1;
-    let over = 0;
-    groups.forEach((g, gi) => {
-      const always = g.photos.filter((p) => p.use_in_wrap_up === true).length;
-      if (always - SKY_PAGE_SLOTS > over && g.photos.length >= 2) {
-        worst = gi;
-        over = always - SKY_PAGE_SLOTS;
-      }
-    });
-    if (worst < 0) break;
-    splits++;
-    const whole = groups[worst].photos;
-    const half = Math.ceil(whole.length / 2);
-    groups.splice(
-      worst,
-      1,
-      { photos: whole.slice(0, half), part: true },
-      { photos: whole.slice(half), part: true },
-    );
-  }
-
   const anchors = noteAnchors(tripData, photos);
   const noteCount = new Map<string, number>();
   for (const [noteId, photoId] of anchors) {
@@ -312,12 +287,7 @@ export function buildSkySkeleton(
       is_part: part,
     };
   });
-  const shown = new Set(pages.flatMap((p) => [p.hero, ...p.extras]));
-  const mosaic = decorativePhotos(
-    photos,
-    new Set([...shown].map((p) => p.id)),
-    MAX_SKY_MOSAIC_PHOTOS,
-  )
+  const mosaic = decorativePhotos(photos, MAX_SKY_MOSAIC_PHOTOS)
     .map((p) => p.id);
   return { ...empty, pages, mosaic, splits };
 }

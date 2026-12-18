@@ -4,7 +4,6 @@ import 'package:fpdart/fpdart.dart';
 import 'package:traviato/core/errors/failures.dart';
 import 'package:traviato/core/events/global_event.dart';
 import 'package:traviato/core/events/global_event_bus.dart';
-import 'package:traviato/features/photo/domain/entities/film_pick.dart';
 import 'package:traviato/features/photo/domain/entities/photo_entity.dart';
 import 'package:traviato/features/wrap_up/domain/entities/wrap_up_entity.dart';
 import 'package:traviato/features/wrap_up/domain/entities/wrap_up_moment.dart';
@@ -195,7 +194,7 @@ void main() {
         photos: [
           buildPhotoEntity(
             id: 'p1',
-            filmPick: FilmPick.never,
+            inFilm: false,
             filmPickSetAt: builtAt.add(const Duration(hours: 1)),
           ),
         ],

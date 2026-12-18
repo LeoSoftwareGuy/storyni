@@ -15,7 +15,7 @@ Read only the section for the feature you're changing (search for its heading).
 - **5. Manage memory**: the one edit sheet (rename, where, dates, cover, vibes, delete); draft vs kept rules.
 - **6. Plan**: day quests timeline. **6b. Time picker**: the shared sky-dial picker.
 - **7. Checklist**: packing categories and progress.
-- **8. Journal**: timed notes and photos on one timeline, logical day, photo notes, In the film picks, added later.
+- **8. Journal**: timed notes and photos on one timeline, logical day, photo notes, In the film choice, added later.
 - **9. Photo detail + tagging**: place, people, caption.
 - **10. Expenses** / **11. Compare**: overview, breakdown, add-expense sheet v2, side-by-side compare.
 - **12. Bonus tasks**: the daily tray and local notifications.
@@ -257,18 +257,16 @@ set. Mockup copy showing other numbers is adjusted at implementation.
   per-day rules; the guide line says what's missing; kept films are never
   locked);
   achievement-nudge card with progress ring.
-- **In the film** (#294, `docs/design/photo-pick/`): the day's photo viewer
-  has an Auto · Always · Leave out control per photo, saved at once.
-  A film shows at most **60 photos**, so Always stops at 60 and the panel
-  counts the picks ("23 / 60", #432). Always
-  photos get a main moment first; Leave out photos appear nowhere in the
-  film. Never an AI call. **Always means you see it (#378):** in every film
-  an Always photo gets a real moment — a Sky Story page (a busy day spreads
-  over extra pages, up to 5 in all), a Golden Vows hero, chapter or
-  carousel photo, a Neon Night moment. The decorative endings (Sky Story's
-  balloon mosaic, the Golden Vows and Neon Night hearts) are made of the
-  other photos; Always photos only top them up below 12 photos, or appear
-  there when more than Sky Story's 5 pages × 5 photos are marked. A kept film whose photos changed offers "Photos
+- **In the film** (#294, #577; `docs/design/photo-pick/` is the old
+  three-way design): each photo is either **shown in the film** (the
+  default) or **not shown**, one boolean (`photos.use_in_wrap_up`, #577).
+  The day's photo viewer has a two-option control, "Show in the film" /
+  "Don't show", saved at once; a photo that isn't shown stays in the
+  journal and appears nowhere in the film. There is no "Always", no
+  "Your pick" badge and no count: the film's own pacing decides which
+  shots become main moments, and a film shows at most **60 photos** (the
+  best by hero score, spread over the memory). Never an AI call. A kept
+  film whose photos changed offers "Photos
   changed · Rebuild film" (film HUD + Kept Memory page) — rebuilt on tap,
   keeping its AI lines. The all-days "Choose photos" screen is #294 part 2.
 - **Added later (#468):** a note written more than 24 h away from its day
@@ -450,11 +448,10 @@ set. Mockup copy showing other numbers is adjusted at implementation.
   another film. Under View wrap-up: "Film style: Neon Night". The chosen
   film always plays: what the director gets wrong is repaired (banned
   phrases out of AI lines, lines cut at a word, a day with one photo joins
-  the next, Always photos without a moment go to the heart), and when
+  the next), and when
   nothing of it can be kept code builds the same film's plan. Golden Vows
   writes wedding words only when photos or notes show a wedding, else
-  neutral romantic lines. A film shows up to 60 photos (15+ Always photos
-  are exactly the film's), and at most 12 of the user's lines — feelings
+  neutral romantic lines. A film shows up to 60 photos, and at most 12 of the user's lines — feelings
   first, then lines matching the vibe, then details, generic ones last.
   The Plan inspector shows the film, who planned it and every repair.
   Kept films keep their film. The notes below describe each film; where
@@ -1130,8 +1127,8 @@ set. Mockup copy showing other numbers is adjusted at implementation.
   Golden Vows' #458):** code makes the pages — one per logical day; past
   5 pages neighbouring days share evenly, never a day dropped; pages to
   spare split a long day at its 2 h breaks — and holds the film to
-  75 s and 4 s a film photo at most. The hero is an Always photo, else
-  a captioned one, else one a note was written on, else the best shot.
+  75 s and 4 s a film photo at most. The hero is a captioned photo,
+  else else one a note was written on, else the best shot.
   A page plays only its own notes' lines (a grouped page one from each
   of its days); a page without one may show a sky line made only of the
   user's captions and places — else no line, never filler. Headlines
@@ -1158,7 +1155,7 @@ set. Mockup copy showing other numbers is adjusted at implementation.
   about when it was typed, so it stays on its day. A note written during
   the trip that says "вчера" still belongs to the day before (ADE's Kuko
   night). A Journal day with photos always gets one in the film
-  (its best, past the 60 cap, never pushing out an Always pick), so a
+  (its best, past the 60 cap), so a
   long memory groups its days evenly onto 5 pages and drops none; a note
   on a day without film photos plays on the nearest page of its group,
   else in the Note scene. Lines never start with a bullet, and a

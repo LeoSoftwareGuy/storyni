@@ -7,7 +7,7 @@
 // longest film (75 s) even at its quickest, the album gives way in this
 // order (#458): a main page's note line → a shorter clause of the same
 // note → no note; the carousel; the packing card; main pages down to 2
-// (uncaptioned, not Always, weakest first); then the app shortens the
+// (uncaptioned, weakest first); then the app shortens the
 // chapter pages, never below their title's reading time (GvFit). Second
 // pages of prints go first, before the user's words (#460).
 // Never a chapter, the title page, the heart or a caption. The album's
@@ -223,7 +223,7 @@ export function goldenVowsFilm(
       }
       : null,
     // Every photo of the film forms the heart, shown ones too (#434).
-    heart_photo_ids: decorativePhotos(photos, new Set(), MAX_GV_HEART)
+    heart_photo_ids: decorativePhotos(photos, MAX_GV_HEART)
       .map((p) => p.id),
     moment_count: photos.length,
     end_line: text("finale") ?? "",
@@ -417,12 +417,10 @@ function fitToLongest(
     content.packing = null;
     trims.push("no packing card");
   }
-  // 5. Main pages down to 2: uncaptioned, not Always, weakest first —
+  // 5. Main pages down to 2: uncaptioned, weakest first —
   // one with a note only past 75 s.
   const droppable = content.heroes.filter((h) => !captioned(h.photo_id))
     .sort((a, b) =>
-      Number(byId.get(a.photo_id)?.use_in_wrap_up === true) -
-        Number(byId.get(b.photo_id)?.use_in_wrap_up === true) ||
       (heroScores[a.photo_id] ?? 0) - (heroScores[b.photo_id] ?? 0)
     );
   for (const hero of droppable) {
@@ -461,14 +459,11 @@ function topUpFeatured(
   if (have.size >= want) return;
   const at = new Map(photos.map((p, k) => [p.id, k]));
   const byId = new Map(tripData.photos.map((p) => [p.id, p]));
-  const always = (id: string) => byId.get(id)?.use_in_wrap_up === true;
   const need = want - have.size;
   const current = content.carousel?.photo_ids ?? [];
   const room = MAX_GV_CAROUSEL - current.length;
   const add = photos.map((p) => p.id).filter((id) => !have.has(id))
-    .sort((a, b) =>
-      Number(always(b)) - Number(always(a)) || at.get(a)! - at.get(b)!
-    )
+    .sort((a, b) => at.get(a)! - at.get(b)!)
     .slice(0, Math.min(room, need));
   if (add.length < need) return;
   const carousel = carouselOf(
@@ -488,7 +483,6 @@ function topUpFeatured(
   const droppable = content.heroes
     .filter((h) => !byId.get(h.photo_id)?.caption?.trim())
     .sort((a, b) =>
-      Number(always(a.photo_id)) - Number(always(b.photo_id)) ||
       (heroScores[a.photo_id] ?? 0) - (heroScores[b.photo_id] ?? 0)
     );
   for (const hero of droppable) {

@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:traviato/features/journal/presentation/widgets/timeline/timeline_photo_group.dart';
-import 'package:traviato/features/photo/domain/entities/film_pick.dart';
 import 'package:traviato/features/photo/domain/entities/photo_entity.dart';
 
 import '../../../../../helpers/localized_app.dart';
@@ -12,7 +11,6 @@ Future<void> _pump(
   required List<PhotoEntity> photos,
   ValueChanged<PhotoEntity>? onPhotoTap,
   Set<String> notedPhotoIds = const {},
-  Set<String> filmMomentIds = const {},
 }) {
   return tester.pumpWidget(
     localizedApp(
@@ -25,7 +23,6 @@ Future<void> _pump(
             use24h: true,
             onPhotoTap: onPhotoTap ?? (_) {},
             notedPhotoIds: notedPhotoIds,
-            filmMomentIds: filmMomentIds,
           ),
         ),
       ),
@@ -139,25 +136,23 @@ void main() {
     expect(find.text('21:05'), findsNWidgets(2));
   });
 
-  testWidgets('each tile shows its film state (#294)', (tester) async {
+  testWidgets('only a photo left out of the film has a badge (#577)', (
+    tester,
+  ) async {
     await _pump(
       tester,
       photos: [
-        buildPhotoEntity(id: 'picked'),
-        buildPhotoEntity(id: 'mine', filmPick: FilmPick.always),
-        buildPhotoEntity(id: 'out', filmPick: FilmPick.never),
+        buildPhotoEntity(id: 'in'),
+        buildPhotoEntity(id: 'out', inFilm: false),
       ],
-      filmMomentIds: {'picked'},
     );
 
-    expect(_badge('picked', 'autoPicked'), findsOneWidget);
-    expect(_badge('mine', 'yourPick'), findsOneWidget);
+    expect(_badge('in', 'leftOut'), findsNothing);
     expect(_badge('out', 'leftOut'), findsOneWidget);
-  });
-
-  testWidgets('an Auto photo the film skips has no badge', (tester) async {
-    await _pump(tester, photos: [buildPhotoEntity(id: 'p1')]);
-
+    expect(
+      find.byKey(const Key('journal-photo-film-badge-yourPick')),
+      findsNothing,
+    );
     expect(
       find.byKey(const Key('journal-photo-film-badge-autoPicked')),
       findsNothing,

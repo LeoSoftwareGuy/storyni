@@ -108,7 +108,7 @@ function build(
           created_at: at,
           storage_path: `u/${id}/${pid}.jpg`,
           caption,
-          use_in_wrap_up: null,
+          use_in_wrap_up: true,
           place_text: d.place ?? null,
           lat,
           lng,

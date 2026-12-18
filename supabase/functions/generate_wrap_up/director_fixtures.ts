@@ -42,7 +42,7 @@ export function directorTripData(
       created_at: "2026-09-04T00:00:00Z",
       storage_path: `u/t/${id}.jpg`,
       caption: null,
-      use_in_wrap_up: null,
+      use_in_wrap_up: true,
       place_text: i === 0 ? "Centraal" : null,
       people_tags: [],
     })),

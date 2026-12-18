@@ -19,8 +19,8 @@
 // - Play order (#460): chapter after chapter; in each, its first page of
 //   prints (the heading), then its main pages and its second page of
 //   prints by time.
-// - The carousel: the photos left, Always first, shown with 6 or more.
-// - The heart: every photo (content). Every Always pick is on a page
+// - The carousel: the photos left, spread, shown with 6 or more.
+// - The heart: every photo (content). Every photo is on a page
 //   while there is room.
 // - The occasion: a wedding, engagement, anniversary or date night only
 //   when the notes, captions or photo summaries say so — the word that
@@ -246,7 +246,7 @@ export function buildGvSkeleton(
   orientations: Readonly<Record<string, string>> = {},
   summaries: ReadonlyMap<string, string> = new Map(),
 ): GvSkeleton {
-  // The film's photos (at most maxFilmPhotos, Always picks kept).
+  // The film's photos (at most maxFilmPhotos).
   const film = new Set(filmPhotoIds(tripData, heroScores));
   // By Journal day, then time (#468: the Journal is the truth).
   const photos = sortPhotosChronologically(
@@ -370,18 +370,10 @@ export function buildGvSkeleton(
     for (const r of rest.sort((a, b) => a.at - b.at)) sequence.push(r.page);
   });
 
-  // The carousel: the photos left, Always first, the rest spread.
+  // The carousel: the photos left, spread.
   const used = new Set([...main, ...chapters.flatMap((c) => c.prints)]);
   const left = photos.filter((p) => !used.has(p.id));
-  const always = left.filter((p) => p.use_in_wrap_up === true)
-    .slice(0, MAX_GV_CAROUSEL);
-  const picked = new Set([
-    ...always,
-    ...spreadEvenly(
-      left.filter((p) => p.use_in_wrap_up !== true),
-      MAX_GV_CAROUSEL - always.length,
-    ),
-  ]);
+  const picked = new Set(spreadEvenly(left, MAX_GV_CAROUSEL));
   const carousel = left.filter((p) => picked.has(p)).map((p) => p.id);
   return {
     occasion,

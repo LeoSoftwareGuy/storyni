@@ -9,15 +9,11 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 
 /// Markers on a photo tile of the day timeline (#401).
-enum _FilmBadgeKind { autoPicked, yourPick, leftOut }
+enum _FilmBadgeKind { leftOut }
 
-/// A thumb's film marker (#294): "▸" when the film chose it, "▸ Your pick"
-/// for Always, "Left out" for Leave out.
+/// A thumb's film marker: "Left out" for a photo set to Don't show (#294).
+/// #577's timeline pass replaces it with the excluded-photo marker.
 class FilmBadge extends StatelessWidget {
-  const FilmBadge.autoPicked({this.maxWidth = 66, super.key})
-    : _kind = _FilmBadgeKind.autoPicked;
-  const FilmBadge.yourPick({this.maxWidth = 66, super.key})
-    : _kind = _FilmBadgeKind.yourPick;
   const FilmBadge.leftOut({this.maxWidth = 66, super.key})
     : _kind = _FilmBadgeKind.leftOut;
 
@@ -30,18 +26,6 @@ class FilmBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final (label, foreground, background, border) = switch (_kind) {
-      _FilmBadgeKind.autoPicked => (
-        '▸',
-        AppColors.primaryLight,
-        AppColors.tint(AppColors.filmBackground, .6),
-        AppColors.tint(AppColors.primary, .45),
-      ),
-      _FilmBadgeKind.yourPick => (
-        '▸ ${l10n.film_badgeYourPick}',
-        AppColors.background,
-        AppColors.primary,
-        AppColors.primary,
-      ),
       _FilmBadgeKind.leftOut => (
         l10n.film_badgeLeftOut,
         AppColors.textSecondary,

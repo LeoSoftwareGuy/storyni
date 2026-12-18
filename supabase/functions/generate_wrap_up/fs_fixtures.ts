@@ -106,7 +106,7 @@ function build(
       created_at: at(p.t),
       storage_path: `u/${id}/${p.id}.jpg`,
       caption: p.caption ?? null,
-      use_in_wrap_up: null,
+      use_in_wrap_up: true,
       place_text: p.place ?? null,
       lat: null,
       lng: null,
@@ -576,7 +576,7 @@ export function randomWinterMemory(seed: number): FsExample {
       created_at: at,
       storage_path: `u/${id}.jpg`,
       caption: r() < 0.3 ? `Caption ${i}` : null,
-      use_in_wrap_up: null,
+      use_in_wrap_up: true,
       place_text: places.length
         ? places[Math.min(places.length - 1, Math.floor(day / 4))]
         : null,

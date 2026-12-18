@@ -2750,48 +2750,20 @@
   "@film_inTheFilm": {
     "x-review": "pending"
   },
-  "film_pickAuto": "Авто",
-  "@film_pickAuto": {
+  "film_choiceShow": "Показать в фильме",
+  "@film_choiceShow": {
     "x-review": "pending"
   },
-  "film_pickAlways": "Всегда",
-  "@film_pickAlways": {
+  "film_choiceHide": "Не показывать",
+  "@film_choiceHide": {
     "x-review": "pending"
   },
-  "film_pickNever": "Не брать",
-  "@film_pickNever": {
-    "x-review": "pending"
-  },
-  "film_hintAutoPicked": "Фильм выбрал это фото",
-  "@film_hintAutoPicked": {
-    "x-review": "pending"
-  },
-  "film_hintAutoNot": "Сейчас не выбрано",
-  "@film_hintAutoNot": {
-    "x-review": "pending"
-  },
-  "film_hintAlways": "Ваш выбор · главный момент",
-  "@film_hintAlways": {
-    "x-review": "pending"
-  },
-  "film_hintNever": "Не появится нигде",
-  "@film_hintNever": {
-    "x-review": "pending"
-  },
-  "film_alwaysCount": "{count} / {max}",
-  "@film_alwaysCount": {
-    "x-review": "pending"
-  },
-  "film_hintAlwaysFull": "Не больше {max} фото «Всегда»",
-  "@film_hintAlwaysFull": {
+  "film_choiceHiddenHint": "Фото остаётся в дневнике, но не попадёт в фильм.",
+  "@film_choiceHiddenHint": {
     "x-review": "pending"
   },
   "film_leftOutPill": "Не войдёт в фильм",
   "@film_leftOutPill": {
-    "x-review": "pending"
-  },
-  "film_badgeYourPick": "Ваш выбор",
-  "@film_badgeYourPick": {
     "x-review": "pending"
   },
   "film_badgeLeftOut": "Убрано",

@@ -1,5 +1,4 @@
 import '../../domain/photo_capture_time.dart';
-import '../../domain/entities/film_pick.dart';
 import '../../domain/entities/photo_entity.dart';
 
 class PhotoModel extends PhotoEntity {
@@ -16,7 +15,7 @@ class PhotoModel extends PhotoEntity {
     super.takenAt,
     required super.createdAt,
     super.imageUrl,
-    super.filmPick,
+    super.inFilm,
     super.filmPickSetAt,
     super.utcOffsetMinutes,
   });
@@ -38,7 +37,8 @@ class PhotoModel extends PhotoEntity {
         ? null
         : DateTime.parse(json['taken_at'] as String),
     createdAt: DateTime.parse(json['created_at'] as String),
-    filmPick: FilmPick.fromColumn(json['use_in_wrap_up']),
+    // One boolean since #577; a missing column reads as shown (the default).
+    inFilm: json['use_in_wrap_up'] != false,
     filmPickSetAt: json['use_in_wrap_up_set_at'] == null
         ? null
         : DateTime.parse(json['use_in_wrap_up_set_at'] as String),
@@ -66,7 +66,7 @@ class PhotoModel extends PhotoEntity {
     takenAt: takenAt,
     createdAt: createdAt,
     imageUrl: imageUrl,
-    filmPick: filmPick,
+    inFilm: inFilm,
     filmPickSetAt: filmPickSetAt,
     utcOffsetMinutes: utcOffsetMinutes,
   );

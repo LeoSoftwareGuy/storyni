@@ -168,7 +168,7 @@ function longDays(): TripData {
       storage_path: `u/t/${id}.jpg`,
       place_text: null,
       caption: null,
-      use_in_wrap_up: null,
+      use_in_wrap_up: true,
     });
   const d1 = "2026-10-23";
   [[8, 40], [8, 42], [8, 50]].forEach(([h, m], k) => add(`air${k}`, d1, h, m));

@@ -66,11 +66,9 @@ Deno.test("Arabic retreat: every Journal day with photos keeps a film photo, pas
       day!,
     );
   }
-  // All 60 Always picks stay; 04-16 and 04-18 (no Always pick) add theirs.
-  const always = fixture.trip_data.photos.filter((p) => p.use_in_wrap_up);
-  assertEquals(always.length, 60);
-  assert(always.every((p) => ids.has(p.id)));
-  assertEquals(ids.size, 62);
+  // Every photo is shown in the film (#577: one boolean, no Always picks),
+  // so the cap of 60 and each day's one photo decide.
+  assertEquals(ids.size, 60);
 });
 
 Deno.test("Arabic retreat: Sky Story — 8 Journal days on 5 pages, none dropped, photos on their Journal day", () => {

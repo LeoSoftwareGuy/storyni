@@ -214,20 +214,14 @@ export function parsePhotoAnalysis(
 }
 
 // The photos the director may plan with: every photo not left out (#294),
-// capped at MAX_ANALYSED_PHOTOS — Always photos first, the rest spread
-// evenly over the memory — in chronological order.
+// capped at MAX_ANALYSED_PHOTOS, spread evenly over the memory, in
+// chronological order.
 export function plannablePhotos(tripData: TripData): Photo[] {
   const sorted = sortPhotosChronologically(
     tripData.photos.filter((p) => p.use_in_wrap_up !== false),
   );
   if (sorted.length <= MAX_ANALYSED_PHOTOS) return sorted;
-  const always = sorted.filter((p) => p.use_in_wrap_up === true)
-    .slice(0, MAX_ANALYSED_PHOTOS);
-  const rest = sorted.filter((p) => p.use_in_wrap_up !== true);
-  const picked = new Set([
-    ...always,
-    ...spreadEvenly(rest, MAX_ANALYSED_PHOTOS - always.length),
-  ]);
+  const picked = new Set(spreadEvenly(sorted, MAX_ANALYSED_PHOTOS));
   return sorted.filter((p) => picked.has(p));
 }
 

@@ -75,7 +75,7 @@ function randomTrip(r: Rand): TripData {
       created_at: new Date(t).toISOString(),
       storage_path: `u/t/f${i}.jpg`,
       caption: r() < 0.3 ? pick(r, SENTENCES) : null,
-      use_in_wrap_up: r() < 0.15 ? true : r() < 0.05 ? false : null,
+      use_in_wrap_up: r() < 0.15 ? true : r() >= 0.05,
       place_text: r() < 0.3
         ? pick(r, [
           "Shelter",

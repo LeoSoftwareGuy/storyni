@@ -28,7 +28,6 @@ import '../../../photo/domain/entities/photo_entity.dart';
 import '../../../photo/presentation/mutations/photo_mutations.dart';
 import '../../../photo/presentation/pages/photo_viewer_page.dart';
 import '../../../photo/presentation/widgets/add_photo_sheet.dart';
-import '../../../wrap_up/presentation/providers/film_pick_providers.dart';
 import '../../domain/entities/journal_note_entity.dart';
 import '../../domain/note_time.dart';
 import '../controllers/journal_controller.dart';
@@ -249,7 +248,6 @@ class _JournalContentState extends ConsumerState<_JournalContent> {
                     photos: state.photosForCurrentDay,
                     notes: state.notesForCurrentDay,
                     allPhotos: state.photos,
-                    filmMomentIds: ref.watch(filmMomentIdsProvider(_tripId)),
                     onPhotoTap: _openPhoto,
                     onNoteLongPress: _noteActions,
                     onPhotoLongPress: _photoActions,

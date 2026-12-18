@@ -1,6 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:traviato/features/photo/data/models/photo_model.dart';
-import 'package:traviato/features/photo/domain/entities/film_pick.dart';
 
 Map<String, dynamic> _row({Object? useInWrapUp, String? setAt}) => {
   'id': 'p1',
@@ -13,34 +12,28 @@ Map<String, dynamic> _row({Object? useInWrapUp, String? setAt}) => {
 };
 
 void main() {
-  group('PhotoModel film pick (#294)', () {
-    test('null, true and false map to Auto, Always and Leave out', () {
-      expect(PhotoModel.fromJson(_row()).filmPick, FilmPick.auto);
-      expect(
-        PhotoModel.fromJson(_row(useInWrapUp: true)).filmPick,
-        FilmPick.always,
-      );
-      expect(
-        PhotoModel.fromJson(_row(useInWrapUp: false)).filmPick,
-        FilmPick.never,
-      );
+  group('PhotoModel in-film flag (#294, #577)', () {
+    test('only false leaves a photo out of the film', () {
+      expect(PhotoModel.fromJson(_row()).inFilm, isTrue);
+      expect(PhotoModel.fromJson(_row(useInWrapUp: true)).inFilm, isTrue);
+      expect(PhotoModel.fromJson(_row(useInWrapUp: false)).inFilm, isFalse);
     });
 
-    test('a row without the columns reads as Auto, never stamped', () {
+    test('a row without the columns reads as shown, never stamped', () {
       final photo = PhotoModel.fromJson(
         _row()
           ..remove('use_in_wrap_up')
           ..remove('use_in_wrap_up_set_at'),
       );
-      expect(photo.filmPick, FilmPick.auto);
+      expect(photo.inFilm, isTrue);
       expect(photo.filmPickSetAt, isNull);
     });
 
-    test('parses the stamp and keeps the pick through withImageUrl', () {
+    test('parses the stamp and keeps the flag through withImageUrl', () {
       final photo = PhotoModel.fromJson(
         _row(useInWrapUp: true, setAt: '2026-06-02T10:00:00Z'),
       ).withImageUrl('https://signed');
-      expect(photo.filmPick, FilmPick.always);
+      expect(photo.inFilm, isTrue);
       expect(photo.filmPickSetAt, DateTime.utc(2026, 6, 2, 10));
     });
   });

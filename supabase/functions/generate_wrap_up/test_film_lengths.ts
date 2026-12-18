@@ -68,7 +68,7 @@ export function lengthMemory(film: LengthFilm, photos: number): TripData {
         created_at: at,
         storage_path: `u/t/p${i}.jpg`,
         caption: null,
-        use_in_wrap_up: null,
+        use_in_wrap_up: true,
         place_text: null,
       };
     }),
