@@ -227,8 +227,9 @@ set. Mockup copy showing other numbers is adjusted at implementation.
   after midnight stay on the evening's day (logical-day rule: until 08:00,
   a new day only after a 4-hour break). Storyteller counts days with notes.
   Data landed in #400. Old day notes became one "earlier note" each.
-- **Photo notes** (#402, #577): the photo view has one inline note card
-  (dashed "Add a note" when empty); tapping it opens an editor above the
+- **Photo notes** (#402, #577): the photo view shows **every** note on the
+  photo, stacked and scrollable, each its own card, with a dashed "Add a
+  note" card last; tapping a card opens an editor above the
   keyboard (500 characters, Cancel / Done; Done on an empty text deletes the
   note). A photo note keeps its own time on the timeline, with an "On photo"
   chip; the photo gets ✎.
@@ -256,7 +257,7 @@ set. Mockup copy showing other numbers is adjusted at implementation.
   cluster and Delete in the top bar and nothing over the photo; swipe or ‹ ›
   moves through the day's photos. Below it: the time row (opens the sky time
   picker; the re-sorted day keeps the same photo open), the film choice and
-  the note. Delete asks "Keep it / Delete", then shows the next photo
+  the notes. Delete asks "Keep it / Delete", then shows the next photo
   (previous if last, closes if it was the only one); "▸ N IN THE FILM" + per-thumb film badges, #294);
   "To Do · N left" → Plan; **"View wrap-up ▸"** gradient button — it
   unlocks at **15 photos and 1 note** for the whole memory (#432, no
