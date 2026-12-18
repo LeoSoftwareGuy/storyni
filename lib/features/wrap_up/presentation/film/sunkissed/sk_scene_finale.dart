@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
+import '../marks/balloon_mark.dart';
 import 'sk_balloon.dart';
 import 'sk_camera.dart';
 import 'sk_draw.dart';
@@ -191,10 +192,39 @@ class SkFinaleScene extends SkSceneDef {
 }
 
 /// 13 · Ending (spec §2, plate 13, 6 / 7 / 8 beats, 0 photos): the trip's
-/// title, dates and "made with Storyni" write on under a dimming sky while
-/// the balloon, carried in from the finale, shrinks to a speck.
+/// title and dates write on under a dimming sky while the balloon, carried
+/// in from the finale, rises into the dusk and dissolves; the shared
+/// Storyni balloon mark ([BalloonMark], as Golden Vows ends) rises into
+/// its place and "made with Storyni" writes on under it.
 class SkEndingScene extends SkSceneDef {
   const SkEndingScene();
+
+  /// The Storyni mark in Sunkissed's colours: the balloon's coral to gold,
+  /// cream seams, ink band, ropes and basket.
+  static const markStyle = BalloonMarkStyle(
+    envelope: [SkColors.coral, ui.Color(0xFFF08A5D), SkColors.gold],
+    envelopeStops: [0, 0.5, 1],
+    gores: ui.Color(0x96FFF6E8),
+    band: SkColors.ink,
+    ropes: ui.Color(0xFFFFF1DC),
+    basket: ui.Color(0xFFFFF1DC),
+  );
+  static const mark = BalloonMark(style: markStyle);
+
+  /// The mark's height on screen (frame px) and where its centre rests.
+  static const markHeight = 66.0;
+  static const markY = 0.775;
+  static const brandY = 0.86;
+
+  /// When the mark rises in (fractions of the scene) and when the brand
+  /// line starts to write, as the Sunkissed balloon dissolves
+  /// ([SkBalloon.endingFade] to [SkBalloon.endingRise]).
+  static const markIn = (from: 0.6, to: 0.8);
+  static const brandAt = 0.72;
+
+  /// How far the mark is in, 0–1, at scene fraction [p].
+  static double markAt(double p) =>
+      SkEase.out(skSeg(p, markIn.from, markIn.to));
 
   @override
   SkCamera cam(SkSceneSpec spec, double time) {
@@ -285,6 +315,10 @@ class SkEndingScene extends SkSceneDef {
     c.balloon(
       SkBalloonScene.ending,
       skip: c.spec.balloonCarry && u < SkFrame.transition / 2,
+      // Parked by Reduce Motion, it still hands off to the mark.
+      alpha: c.reduced
+          ? 1 - skSeg(p, SkBalloon.endingFade, SkBalloon.endingRise)
+          : 1,
     );
     canvas.restore();
 
@@ -336,14 +370,33 @@ class SkEndingScene extends SkSceneDef {
       weight: 500,
       shadow: plum,
     );
+    // The hand-off: the shared Storyni balloon mark rises into place, with
+    // a soft glow behind it, and the brand line writes on beneath.
+    final m = markAt(p);
+    if (m > 0) {
+      final k = markHeight / mark.size.height;
+      final lift = c.reduced ? 0.0 : 18 * (1 - m);
+      final cy = _h * markY + lift;
+      SkDraw.glowAt(canvas, c.images, _w * 0.5, cy, 70, 0.35 * m, ry: 60);
+      mark.paint(
+        canvas,
+        topLeft: ui.Offset(
+          _w * 0.5 - mark.size.width / 2,
+          cy - mark.size.height / 2,
+        ),
+        scale: k,
+        rotationDeg: c.reduced ? 0 : math.sin(t * 1.3) * 2,
+        opacity: m,
+      );
+    }
     SkText.hand(
       canvas,
       c.trip.brand,
       _w * 0.5,
-      _h * 0.86,
+      _h * brandY,
       26,
-      SkEase.sine(skSeg(u, d * 0.5, d * 0.5 + 0.9)),
-      color: p > 0.6 ? const ui.Color(0xFFFFF4E2) : const ui.Color(0xFFFFF1DC),
+      SkEase.sine(skSeg(u, d * brandAt, d * brandAt + 0.9)),
+      color: const ui.Color(0xFFFFF4E2),
       weight: 500,
     );
   }

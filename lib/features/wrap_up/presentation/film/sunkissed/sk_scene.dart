@@ -135,18 +135,19 @@ class SkSceneContext {
 
   /// The balloon of this scene, if it has one, under the current
   /// transform.
-  void balloon(SkBalloonScene scene, {bool skip = false}) {
+  /// [alpha] scales its own (Reduce Motion's parked balloon still fades).
+  void balloon(SkBalloonScene scene, {bool skip = false, double alpha = 1}) {
     if (!spec.balloon || (skip && !reduced)) return;
     // Reduce Motion parks the balloon at the middle of its path.
     final b = SkBalloon.pose(scene, reduced ? d * 0.5 : u, d);
-    if (b == null) return;
+    if (b == null || alpha <= 0) return;
     SkBalloon.draw(
       canvas,
       b.x,
       b.y,
       b.s,
       t,
-      alpha: b.alpha,
+      alpha: b.alpha * alpha,
       shadow: b.shadow,
       dark: b.dark,
       reduceMotion: reduced,
