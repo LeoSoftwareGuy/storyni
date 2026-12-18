@@ -28,7 +28,7 @@ import {
 const KNOWN: Record<ContractTemplate, Record<string, string>> = {
   sky_story: {
     "featured":
-      "#565: 5 pages of up to 5 photos feature fewer than 20 (68 of 223 memories); the extras are already ≥ 15 % wide, so it is a count, not a size; Leo decides the floor",
+      "#565: with the floor at min(n, 15) (5 pages × 5 photos plus openings and transitions don't fit 20 in 75 s), 15 of 223 memories stay short: mostly 15–18 photos, where ~4 s a photo (#463) allows 3 pages; Leo decides",
   },
   golden_vows: {
     "featured":

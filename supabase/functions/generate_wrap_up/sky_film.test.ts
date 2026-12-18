@@ -185,8 +185,15 @@ Deno.test("pages to spare: a long day in parts at its 2 h break", () => {
   const { pages } = buildSkySkeleton(data);
   assertEquals(pages.length, 2);
   assert(pages.every((p) => p.is_part && p.photos.length === 4));
-  // Without a break, or with too few photos a part: one page.
-  assertEquals(buildSkySkeleton(memory([8])).pages.length, 1);
+  // Without a break the busy day still splits in two where it breaks most
+  // near the middle (#565), when each part keeps 4 photos; fewer photos
+  // than that, or too few a part: one page.
+  const even = buildSkySkeleton(memory([8])).pages;
+  assertEquals(even.map((p) => [p.is_part, p.photos.length]), [
+    [true, 4],
+    [true, 4],
+  ]);
+  assertEquals(buildSkySkeleton(memory([7])).pages.length, 1);
   const short = memory([6]);
   short.photos[5].taken_at = "2026-06-01T20:00:00Z";
   assertEquals(buildSkySkeleton(short).pages.length, 1);
@@ -206,13 +213,13 @@ Deno.test("the hero: Always, then captioned, then a note's photo, then the score
 });
 
 Deno.test("extras: up to 4, Always first, in time order; left-out never", () => {
-  const data = memory([9]);
-  data.photos[8].use_in_wrap_up = true;
+  const data = memory([7]);
+  data.photos[6].use_in_wrap_up = true;
   data.photos[0].use_in_wrap_up = false;
   const [page] = buildSkySkeleton(data).pages;
   const ids = [page.hero, ...page.extras].map((p) => p.id);
   assertEquals(page.extras.length, 4);
-  assert(ids.includes("d1p8"));
+  assert(ids.includes("d1p6"));
   assertEquals(ids.includes("d1p0"), false);
   const times = page.extras.map((p) => p.taken_at!);
   assertEquals(times, [...times].sort());
@@ -228,7 +235,7 @@ Deno.test("the mosaic leaves out Always picks that have a page", () => {
   assertEquals(mosaic.includes("d1p3"), false);
   const film = skyStoryFilm(data, null);
   assertEquals(alwaysWithoutPage(data, film.content!), []);
-  assertEquals(film.shown, { pages: 5, photos: 20 });
+  assertEquals(film.shown, { pages: 18, photos: 20 });
 });
 
 Deno.test("photos outside the dates are on no page", () => {
