@@ -21,11 +21,9 @@ import '../../../journal/presentation/controllers/journal_controller.dart';
 import '../../../journal/presentation/note_composer.dart';
 import '../../../journal/presentation/widgets/photo_notes_panel.dart';
 import '../../../journal/presentation/widgets/timeline/note_sheets.dart';
-import '../../../wrap_up/presentation/providers/film_pick_providers.dart';
-import '../../domain/entities/film_pick.dart';
 import '../../domain/entities/photo_entity.dart';
 import '../mutations/photo_mutations.dart';
-import '../widgets/film_pick_panel.dart';
+import '../widgets/film_choice_panel.dart';
 import '../widgets/storage_photo_image.dart';
 
 const _fadeInDuration = Duration(milliseconds: 350);
@@ -156,8 +154,7 @@ class _PhotoViewerPageState extends ConsumerState<PhotoViewerPage>
   /// Live film picks by photo id, and the photos the film gives a main
   /// moment to — read from the Journal each build, so a change shows at
   /// once (the viewer's own [_photos] copy keeps the picks it opened with).
-  Map<String, FilmPick> _filmPicks = const {};
-  Set<String> _filmMomentIds = const {};
+  Map<String, bool> _inFilm = const {};
 
   double _dragStartValue = 0;
   double _dragDx = 0;
@@ -266,14 +263,9 @@ class _PhotoViewerPageState extends ConsumerState<PhotoViewerPage>
     }
   }
 
-  /// The memory's Always picks (#432) — the panel counts them up to the cap.
-  int get _alwaysCount =>
-      _filmPicks.values.where((p) => p == FilmPick.always).length;
+  bool _inFilmOf(PhotoEntity photo) => _inFilm[photo.id] ?? photo.inFilm;
 
-  FilmPick _filmPickOf(PhotoEntity photo) =>
-      _filmPicks[photo.id] ?? photo.filmPick;
-
-  Future<void> _setFilmPick(FilmPick pick) async {
+  Future<void> _setInFilm(bool inFilm) async {
     final tripId = widget.filmTripId;
     if (tripId == null) return;
     final photo = _photos[_currentIndex];
@@ -282,7 +274,12 @@ class _PhotoViewerPageState extends ConsumerState<PhotoViewerPage>
     // pick; only a failed save speaks up.
     unawaited(HapticFeedback.lightImpact());
     try {
-      await runSetFilmPick(ref: ref, tripId: tripId, photo: photo, pick: pick);
+      await runSetInFilm(
+        ref: ref,
+        tripId: tripId,
+        photo: photo,
+        inFilm: inFilm,
+      );
     } catch (error) {
       if (!mounted) return;
       showErrorSnackbar(
@@ -321,8 +318,7 @@ class _PhotoViewerPageState extends ConsumerState<PhotoViewerPage>
       final journalPhotos =
           ref.watch(journalControllerProvider(filmTripId)).value?.photos ??
           const <PhotoEntity>[];
-      _filmPicks = {for (final p in journalPhotos) p.id: p.filmPick};
-      _filmMomentIds = ref.watch(filmMomentIdsProvider(filmTripId));
+      _inFilm = {for (final p in journalPhotos) p.id: p.inFilm};
       _tripNotes =
           ref.watch(journalControllerProvider(filmTripId)).value?.notes ??
           const [];
@@ -387,13 +383,9 @@ class _PhotoViewerPageState extends ConsumerState<PhotoViewerPage>
                     if (widget.filmTripId != null)
                       Padding(
                         padding: const EdgeInsets.only(top: 14),
-                        child: FilmPickPanel(
-                          pick: _filmPickOf(_photos[_currentIndex]),
-                          isAutoPicked: _filmMomentIds.contains(
-                            _photos[_currentIndex].id,
-                          ),
-                          onChanged: _setFilmPick,
-                          alwaysCount: _alwaysCount,
+                        child: FilmChoicePanel(
+                          inFilm: _inFilmOf(_photos[_currentIndex]),
+                          onChanged: _setInFilm,
                         ),
                       ),
                     if (widget.filmTripId != null &&
@@ -555,9 +547,7 @@ class _PhotoViewerPageState extends ConsumerState<PhotoViewerPage>
             child: _Slide(
               photo: _photos[wrappedPhotoIndex(page, _count)],
               maxImageHeight: maxImageHeight,
-              isLeftOut:
-                  _filmPickOf(_photos[wrappedPhotoIndex(page, _count)]) ==
-                  FilmPick.never,
+              isLeftOut: !_inFilmOf(_photos[wrappedPhotoIndex(page, _count)]),
             ),
           ),
       ],

@@ -12,7 +12,6 @@ import '../../../journal/presentation/controllers/journal_controller.dart';
 import '../../../subscription/domain/entities/entitlement_entity.dart';
 import '../../../subscription/presentation/controllers/entitlement_controller.dart';
 import '../../../subscription/presentation/providers/subscription_providers.dart';
-import '../../domain/entities/film_pick.dart';
 import '../../domain/entities/photo_entity.dart';
 import '../../domain/photo_capture_time.dart';
 import '../providers/photo_providers.dart';
@@ -21,7 +20,7 @@ const _freeTierPhotoLimit = 40;
 
 final addPhotoMutation = Mutation<PhotoEntity>();
 final deletePhotoMutation = Mutation<void>();
-final setFilmPickMutation = Mutation<void>();
+final setInFilmMutation = Mutation<void>();
 final setPhotoTimeMutation = Mutation<void>();
 
 /// Reads EXIF, compresses, uploads, inserts the row, and awards ✦2.
@@ -189,34 +188,34 @@ Future<void> runDeletePhoto({
   });
 }
 
-/// Saves a photo's Wrap-Up Film pick (#294) at once, no save button: the
-/// Journal's strip markers and the viewer's panel update optimistically,
-/// and the pick is put back — then this throws — if the write fails.
+/// Saves whether a photo is shown in the Wrap-Up Film (#294, #577) at once,
+/// no save button: the Journal's tile and the viewer's control update
+/// optimistically, and the choice is put back — then this throws — if the write fails.
 /// Never an AI call; a kept film only learns of it through the
 /// "Photos changed · Rebuild film" check.
-Future<void> runSetFilmPick({
+Future<void> runSetInFilm({
   required WidgetRef ref,
   required String tripId,
   required PhotoEntity photo,
-  required FilmPick pick,
+  required bool inFilm,
 }) {
-  return setFilmPickMutation.run(ref, (tsx) async {
+  return setInFilmMutation.run(ref, (tsx) async {
     final repo = tsx.get(photoRepositoryProvider);
     final controller = tsx.get(journalControllerProvider(tripId).notifier);
 
-    final previous = controller.applyPhotoFilmPick(photo.id, pick);
-    final result = await repo.setFilmPick(photo.id, pick);
+    final previous = controller.applyPhotoInFilm(photo.id, inFilm);
+    final result = await repo.setInFilm(photo.id, inFilm: inFilm);
     result.fold(
       (failure) {
-        controller.applyPhotoFilmPickSettled(
+        controller.applyPhotoInFilmSettled(
           photo.id,
-          pick,
+          inFilm,
           previous: previous,
         );
         throw PresentationFailureException(failure);
       },
       (setAt) {
-        controller.applyPhotoFilmPickSettled(photo.id, pick, setAt: setAt);
+        controller.applyPhotoInFilmSettled(photo.id, inFilm, setAt: setAt);
         tsx
             .get(globalEventBusProvider)
             .add(FilmPhotosChangedDispatched(tripId: tripId));

@@ -3,7 +3,6 @@ import 'dart:typed_data';
 import 'package:fpdart/fpdart.dart';
 
 import '../../../../core/errors/failures.dart';
-import '../entities/film_pick.dart';
 import '../entities/photo_entity.dart';
 
 abstract interface class PhotoRepository {
@@ -34,12 +33,12 @@ abstract interface class PhotoRepository {
   /// logged rather than surfaced.
   Future<Either<Failure, void>> deletePhoto(PhotoEntity photo);
 
-  /// Saves the photo's Wrap-Up Film pick (#294). Returns when the server
+  /// Saves whether the photo is shown in the Wrap-Up Film (#294, #577). Returns when the server
   /// stamped it, for telling a kept film that its photos changed.
-  Future<Either<Failure, DateTime?>> setFilmPick(
-    String photoId,
-    FilmPick pick,
-  );
+  Future<Either<Failure, DateTime?>> setInFilm(
+    String photoId, {
+    required bool inFilm,
+  });
 
   /// "Edit time" (#483): when the photo happened on its own Journal day
   /// (or that night before 08:00), at [utcOffsetMinutes]. From then on its

@@ -5,7 +5,6 @@ import 'package:fpdart/fpdart.dart';
 import 'package:traviato/features/bonus/presentation/providers/bonus_task_providers.dart';
 import 'package:traviato/features/journal/presentation/controllers/journal_controller.dart';
 import 'package:traviato/features/journal/presentation/providers/journal_note_providers.dart';
-import 'package:traviato/features/photo/domain/entities/film_pick.dart';
 import 'package:traviato/features/photo/domain/entities/photo_entity.dart';
 import 'package:traviato/features/photo/presentation/pages/photo_viewer_page.dart';
 import 'package:traviato/features/photo/presentation/providers/photo_providers.dart';
@@ -20,8 +19,7 @@ import '../../fakes/fake_photo_repository.dart';
 
 const _tripId = 't1';
 
-/// 20 Auto photos on one day: the film picks 16 of them (#304), so four
-/// are "Not picked right now".
+/// 20 photos on one day, all shown in the film.
 final _photos = [
   for (var i = 0; i < 20; i++)
     buildPhotoEntity(
@@ -91,45 +89,40 @@ Future<ProviderContainer> _open(
   return container;
 }
 
-String _hint(WidgetTester tester) =>
-    tester.widget<Text>(find.byKey(const Key('film-pick-hint'))).data!;
-
 void main() {
-  group('photo viewer film pick (#294)', () {
-    testWidgets('shows whether the film chose the current photo', (
-      tester,
-    ) async {
+  group('photo viewer film choice (#294, #577)', () {
+    testWidgets('starts on Show in the film, with no hint', (tester) async {
       final repo = FakePhotoRepository()..photosResult = Right(_photos);
-      // Spread over 20, the film skips p2, p7, p12 and p17.
       await _open(tester, photoRepo: repo);
-      expect(find.byKey(const Key('film-pick-panel')), findsOneWidget);
-      expect(_hint(tester), 'Film chose this one');
 
-      for (var i = 0; i < 2; i++) {
-        await tester.tap(find.byKey(const Key('photo-viewer-next')));
-        await tester.pumpAndSettle();
-      }
-      expect(_hint(tester), 'Not picked right now'); // p2
+      expect(find.byKey(const Key('film-choice-panel')), findsOneWidget);
+      expect(find.text('Show in the film'), findsOneWidget);
+      expect(find.text("Don't show"), findsOneWidget);
+      expect(find.byKey(const Key('film-choice-hint')), findsNothing);
+      expect(find.byKey(const Key('photo-viewer-left-out-pill')), findsNothing);
     });
 
-    testWidgets('Leave out saves at once and dims the photo, no snackbar', (
+    testWidgets("Don't show saves at once and dims the photo, no snackbar", (
       tester,
     ) async {
       final repo = FakePhotoRepository()..photosResult = Right(_photos);
       final container = await _open(tester, photoRepo: repo);
 
-      await tester.tap(find.byKey(const Key('film-pick-never')));
+      await tester.tap(find.byKey(const Key('film-choice-hide')));
       await tester.pump();
 
-      expect(repo.filmPickCalls, [('p0', FilmPick.never)]);
-      // Only the pill says it — no confirmation snackbar (#300).
+      expect(repo.inFilmCalls, [('p0', false)]);
+      // Only the pill and the helper line say it (#300: no snackbar).
       expect(find.text('Left out of the film'), findsOneWidget);
       expect(find.byType(SnackBar), findsNothing);
       expect(
         find.byKey(const Key('photo-viewer-left-out-pill')),
         findsOneWidget,
       );
-      expect(_hint(tester), "Won't appear anywhere");
+      expect(
+        find.text('This photo stays in your journal, just not in the film.'),
+        findsOneWidget,
+      );
       await tester.pumpAndSettle();
 
       final journalPhoto = container
@@ -137,20 +130,21 @@ void main() {
           .value!
           .photos
           .firstWhere((PhotoEntity p) => p.id == 'p0');
-      expect(journalPhoto.filmPick, FilmPick.never);
+      expect(journalPhoto.inFilm, isFalse);
     });
 
-    testWidgets('Always shows its own hint, no snackbar', (tester) async {
+    testWidgets('Show in the film puts a hidden photo back', (tester) async {
       final repo = FakePhotoRepository()..photosResult = Right(_photos);
-      await _open(tester, photoRepo: repo, initialIndex: 7);
+      await _open(tester, photoRepo: repo);
 
-      await tester.tap(find.byKey(const Key('film-pick-always')));
-      await tester.pump();
-
-      expect(find.byType(SnackBar), findsNothing);
-      expect(_hint(tester), 'Your pick · gets a main moment');
-      expect(find.byKey(const Key('photo-viewer-left-out-pill')), findsNothing);
+      await tester.tap(find.byKey(const Key('film-choice-hide')));
       await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('film-choice-show')));
+      await tester.pumpAndSettle();
+
+      expect(repo.inFilmCalls, [('p0', false), ('p0', true)]);
+      expect(find.byKey(const Key('film-choice-hint')), findsNothing);
+      expect(find.byKey(const Key('photo-viewer-left-out-pill')), findsNothing);
     });
   });
 }

@@ -2738,41 +2738,17 @@ class AppLocalizationsRu extends AppLocalizations {
   String get film_inTheFilm => 'В фильме';
 
   @override
-  String get film_pickAuto => 'Авто';
+  String get film_choiceShow => 'Показать в фильме';
 
   @override
-  String get film_pickAlways => 'Всегда';
+  String get film_choiceHide => 'Не показывать';
 
   @override
-  String get film_pickNever => 'Не брать';
-
-  @override
-  String get film_hintAutoPicked => 'Фильм выбрал это фото';
-
-  @override
-  String get film_hintAutoNot => 'Сейчас не выбрано';
-
-  @override
-  String get film_hintAlways => 'Ваш выбор · главный момент';
-
-  @override
-  String get film_hintNever => 'Не появится нигде';
-
-  @override
-  String film_alwaysCount(int count, int max) {
-    return '$count / $max';
-  }
-
-  @override
-  String film_hintAlwaysFull(int max) {
-    return 'Не больше $max фото «Всегда»';
-  }
+  String get film_choiceHiddenHint =>
+      'Фото остаётся в дневнике, но не попадёт в фильм.';
 
   @override
   String get film_leftOutPill => 'Не войдёт в фильм';
-
-  @override
-  String get film_badgeYourPick => 'Ваш выбор';
 
   @override
   String get film_badgeLeftOut => 'Убрано';

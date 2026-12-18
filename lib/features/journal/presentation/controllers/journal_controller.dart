@@ -2,7 +2,6 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../../core/errors/presentation_failure_exception.dart';
 import '../../../../core/utils/logical_day.dart';
-import '../../../photo/domain/entities/film_pick.dart';
 import '../../../photo/domain/entities/photo_entity.dart';
 import '../../../photo/presentation/providers/photo_providers.dart';
 import '../../../quest/presentation/providers/quest_providers.dart';
@@ -132,33 +131,33 @@ class JournalController extends _$JournalController {
     return index;
   }
 
-  /// Optimistically sets a photo's Wrap-Up Film pick (#294) and returns the
+  /// Optimistically sets whether a photo is shown in the film (#294, #577) and returns the
   /// photo as it was, for rolling back; `null` when it isn't loaded.
-  PhotoEntity? applyPhotoFilmPick(String photoId, FilmPick pick) {
+  PhotoEntity? applyPhotoInFilm(String photoId, bool inFilm) {
     final current = state.value;
     if (current == null) return null;
     final index = current.photos.indexWhere((p) => p.id == photoId);
     if (index == -1) return null;
     final previous = current.photos[index];
     final photos = [...current.photos]
-      ..[index] = previous.copyWith(filmPick: pick);
+      ..[index] = previous.copyWith(inFilm: inFilm);
     state = AsyncData(current.copyWith(photos: photos));
     return previous;
   }
 
-  /// After a pick saved: records the server's stamp, and — when the save
+  /// After a change saved: records the server's stamp, and — when the save
   /// failed — puts [previous] back. Either only while the photo still holds
-  /// [pick], so a newer tap made meanwhile is never overwritten.
-  void applyPhotoFilmPickSettled(
+  /// [inFilm], so a newer tap made meanwhile is never overwritten.
+  void applyPhotoInFilmSettled(
     String photoId,
-    FilmPick pick, {
+    bool inFilm, {
     DateTime? setAt,
     PhotoEntity? previous,
   }) {
     final current = state.value;
     if (current == null) return;
     final index = current.photos.indexWhere((p) => p.id == photoId);
-    if (index == -1 || current.photos[index].filmPick != pick) return;
+    if (index == -1 || current.photos[index].inFilm != inFilm) return;
     final settled =
         previous ??
         current.photos[index].copyWith(

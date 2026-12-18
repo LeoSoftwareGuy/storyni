@@ -4117,71 +4117,29 @@ abstract class AppLocalizations {
   /// **'In the film'**
   String get film_inTheFilm;
 
-  /// Film-pick segment: the generator decides whether the photo is in the film (#294).
+  /// Film choice segment: the film may use this photo (#577).
   ///
   /// In en, this message translates to:
-  /// **'Auto'**
-  String get film_pickAuto;
+  /// **'Show in the film'**
+  String get film_choiceShow;
 
-  /// Film-pick segment: the photo always gets a main moment (#294).
+  /// Film choice segment: the photo never appears in the film (#577).
   ///
   /// In en, this message translates to:
-  /// **'Always'**
-  String get film_pickAlways;
+  /// **'Don\'t show'**
+  String get film_choiceHide;
 
-  /// Film-pick segment: the photo never appears in the film (#294).
+  /// Helper line under the film choice while Don't show is selected (#577).
   ///
   /// In en, this message translates to:
-  /// **'Leave out'**
-  String get film_pickNever;
-
-  /// Film-pick hint: on Auto, and the film gives it a main moment (#294).
-  ///
-  /// In en, this message translates to:
-  /// **'Film chose this one'**
-  String get film_hintAutoPicked;
-
-  /// Film-pick hint: on Auto, but not one of the film's main moments (#294).
-  ///
-  /// In en, this message translates to:
-  /// **'Not picked right now'**
-  String get film_hintAutoNot;
-
-  /// Film-pick hint for Always (#294).
-  ///
-  /// In en, this message translates to:
-  /// **'Your pick · gets a main moment'**
-  String get film_hintAlways;
-
-  /// Film-pick hint for Leave out (#294).
-  ///
-  /// In en, this message translates to:
-  /// **'Won\'t appear anywhere'**
-  String get film_hintNever;
-
-  /// Always picks so far / the most a film shows, next to IN THE FILM (#432).
-  ///
-  /// In en, this message translates to:
-  /// **'{count} / {max}'**
-  String film_alwaysCount(int count, int max);
-
-  /// Film-pick hint when Always is tapped with the film already full (#432).
-  ///
-  /// In en, this message translates to:
-  /// **'Up to {max} Always photos'**
-  String film_hintAlwaysFull(int max);
+  /// **'This photo stays in your journal, just not in the film.'**
+  String get film_choiceHiddenHint;
 
   /// Pill over a left-out photo in the photo viewer (#294).
   ///
   /// In en, this message translates to:
   /// **'Left out of the film'**
   String get film_leftOutPill;
-
-  /// Journal thumbnail badge for an Always photo (#294).
-  ///
-  /// In en, this message translates to:
-  /// **'Your pick'**
-  String get film_badgeYourPick;
 
   /// Journal thumbnail badge for a left-out photo (#294).
   ///

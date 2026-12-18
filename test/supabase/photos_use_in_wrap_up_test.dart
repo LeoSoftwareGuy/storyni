@@ -3,8 +3,8 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Static checks on the photo film-pick columns (#294): `use_in_wrap_up`
-/// is three-state (nullable, no default — null is Auto), and the pick's
-/// stamp is set server-side by a trigger only when the pick changes.
+/// was three-state (nullable, no default; #577 made it one boolean), and the
+/// pick's stamp is set server-side by a trigger only when it changes.
 void main() {
   late String sql;
 
@@ -17,6 +17,7 @@ void main() {
     sql = file.readAsStringSync().replaceAll(RegExp(r'--.*'), '');
   });
 
+  // #577's migration tightens use_in_wrap_up afterwards.
   test('adds both columns nullable, with no default', () {
     expect(sql, contains('add column use_in_wrap_up boolean,'));
     expect(sql, contains('add column use_in_wrap_up_set_at timestamptz;'));

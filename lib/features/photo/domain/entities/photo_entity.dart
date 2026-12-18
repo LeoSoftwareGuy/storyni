@@ -2,7 +2,6 @@ import 'package:equatable/equatable.dart';
 
 import '../../../../core/utils/place_time.dart';
 import '../photo_day_check.dart';
-import 'film_pick.dart';
 
 /// A photo attached to a memory, optionally tagged to a day/place/people.
 /// [imageUrl] is a signed URL resolved at fetch time (the `trip-photos`
@@ -21,7 +20,7 @@ class PhotoEntity extends Equatable {
     this.takenAt,
     required this.createdAt,
     this.imageUrl,
-    this.filmPick = FilmPick.auto,
+    this.inFilm = true,
     this.filmPickSetAt,
     this.utcOffsetMinutes,
   });
@@ -39,10 +38,11 @@ class PhotoEntity extends Equatable {
   final DateTime createdAt;
   final String? imageUrl;
 
-  /// The user's Wrap-Up Film pick (#294).
-  final FilmPick filmPick;
+  /// Whether the Wrap-Up Film may use this photo (#294; one boolean since
+  /// #577). `false` = never anywhere in the film.
+  final bool inFilm;
 
-  /// When [filmPick] last changed (server time) — newer than a kept film's
+  /// When [inFilm] last changed (server time) — newer than a kept film's
   /// `generated_at` means the film is out of date.
   final DateTime? filmPickSetAt;
 
@@ -74,7 +74,7 @@ class PhotoEntity extends Equatable {
 
   PhotoEntity copyWith({
     DateTime? takenAt,
-    FilmPick? filmPick,
+    bool? inFilm,
     DateTime? filmPickSetAt,
     int? utcOffsetMinutes,
   }) => PhotoEntity(
@@ -90,7 +90,7 @@ class PhotoEntity extends Equatable {
     takenAt: takenAt ?? this.takenAt,
     createdAt: createdAt,
     imageUrl: imageUrl,
-    filmPick: filmPick ?? this.filmPick,
+    inFilm: inFilm ?? this.inFilm,
     filmPickSetAt: filmPickSetAt ?? this.filmPickSetAt,
     utcOffsetMinutes: utcOffsetMinutes ?? this.utcOffsetMinutes,
   );
@@ -109,7 +109,7 @@ class PhotoEntity extends Equatable {
     takenAt,
     createdAt,
     imageUrl,
-    filmPick,
+    inFilm,
     filmPickSetAt,
     utcOffsetMinutes,
   ];

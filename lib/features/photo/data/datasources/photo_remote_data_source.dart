@@ -1,6 +1,5 @@
 import 'dart:typed_data';
 
-import '../../domain/entities/film_pick.dart';
 import '../models/photo_model.dart';
 
 abstract interface class PhotoRemoteDataSource {
@@ -30,9 +29,9 @@ abstract interface class PhotoRemoteDataSource {
   /// Removes the photo's file from the `trip-photos` bucket.
   Future<void> removePhotoFile(String storagePath);
 
-  /// Writes the photo's Wrap-Up Film pick (#294) and returns when it was
-  /// stamped — `use_in_wrap_up_set_at` is set server-side by a trigger.
-  Future<DateTime?> setFilmPick(String photoId, FilmPick pick);
+  /// Writes whether the photo is shown in the Wrap-Up Film (#294, #577: one
+  /// boolean) and returns when it was stamped — `use_in_wrap_up_set_at` is set server-side by a trigger.
+  Future<DateTime?> setInFilm(String photoId, {required bool inFilm});
 
   /// "Edit time" (#483) via the `set_photo_time` RPC, which checks the time
   /// is on the photo's Journal day.

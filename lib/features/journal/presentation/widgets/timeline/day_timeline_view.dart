@@ -21,7 +21,6 @@ class DayTimelineView extends StatelessWidget {
     required this.photos,
     required this.notes,
     required this.allPhotos,
-    required this.filmMomentIds,
     required this.onPhotoTap,
     required this.onNoteLongPress,
     this.onPhotoLongPress,
@@ -41,7 +40,6 @@ class DayTimelineView extends StatelessWidget {
 
   /// Every photo of the memory — a note's "On photo" may point at any.
   final List<PhotoEntity> allPhotos;
-  final Set<String> filmMomentIds;
   final ValueChanged<PhotoEntity> onPhotoTap;
   final ValueChanged<JournalNoteEntity> onNoteLongPress;
 
@@ -96,7 +94,6 @@ class DayTimelineView extends StatelessWidget {
           onPhotoLongPress: onPhotoLongPress,
           leavingPhotoIds: leavingPhotoIds,
           notedPhotoIds: notedPhotoIds,
-          filmMomentIds: filmMomentIds,
         ),
       ),
       TimelineNoteRow(:final note, :final isLater) => FoldAway(
