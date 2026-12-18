@@ -9,7 +9,6 @@ import '../../../../core/l10n/context_l10n.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
-import '../../../../core/widgets/app_bottom_nav_bar.dart';
 import '../../../../core/widgets/async_error_retry_scaffold.dart';
 import '../../../../core/widgets/show_error_snackbar.dart';
 import '../../../../core/widgets/star_award_toast.dart';
@@ -52,7 +51,6 @@ class PlanPage extends ConsumerWidget {
     final planAsync = ref.watch(planControllerProvider(tripId));
 
     return Scaffold(
-      extendBody: true,
       body: DecoratedBox(
         decoration: const BoxDecoration(color: AppColors.background50),
         child: SafeArea(
@@ -69,24 +67,6 @@ class PlanPage extends ConsumerWidget {
             ),
           ),
         ),
-      ),
-      bottomNavigationBar: AppBottomNavBar(
-        onFabTap: () => context.pushNamed(RouteNames.createMemory),
-        fabSemanticLabel: context.l10n.nav_createMemory,
-        items: [
-          AppBottomNavBarItem(
-            icon: Icons.home_rounded,
-            label: context.l10n.nav_home,
-            selected: false,
-            onTap: () => context.goNamed(RouteNames.home),
-          ),
-          AppBottomNavBarItem(
-            icon: Icons.receipt_long_outlined,
-            label: context.l10n.nav_expenses,
-            selected: false,
-            onTap: () => context.goNamed(RouteNames.expenses),
-          ),
-        ],
       ),
     );
   }
@@ -113,7 +93,7 @@ class _PlanContent extends ConsumerWidget {
         AppSpacing.base,
         AppSpacing.sm,
         AppSpacing.base,
-        AppSpacing.xxl * 2,
+        AppSpacing.xxl,
       ),
       children: [
         PlanHeader(
