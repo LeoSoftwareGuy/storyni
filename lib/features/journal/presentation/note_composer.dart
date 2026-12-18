@@ -113,8 +113,8 @@ Future<JournalNoteEntity?> composeNewNote(
     context,
     state: state,
     day: selectedDay,
-    // The page shows no day, date, title or time (#579): the user opened it
-    // from that day. The note is still timed at Done, as before.
+    // No day / date / "New note" / time line (#579): the user opened the
+    // page from that day. The note is still timed at Done, as before.
     stamp: '',
     existingText: '',
     dictated: dictated,

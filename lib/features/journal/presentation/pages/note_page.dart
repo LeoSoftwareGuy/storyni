@@ -76,9 +76,8 @@ class NotePage extends ConsumerStatefulWidget {
   final String existingText;
   final int photoCount;
 
-  /// A new note (#579): just the writing area, with the keyboard up. No
-  /// title page (day, date, "New note", time), no stamp or title, and no
-  /// book turn: the page fades in.
+  /// A new note (#579): no day / date / "New note" / time line, on the
+  /// cover or the page; the keyboard comes up when the book has opened.
   final bool isNew;
 
   /// The day's first photo, shown in the title page's polaroid.
@@ -146,9 +145,7 @@ class _NotePageState extends ConsumerState<NotePage>
     super.didChangeDependencies();
     if (_started) return;
     _started = true;
-    // A new note has no title page to turn away, so it fades like Reduce
-    // Motion does (#579).
-    _reducedMotion = MediaQuery.disableAnimationsOf(context) || widget.isNew;
+    _reducedMotion = MediaQuery.disableAnimationsOf(context);
     if (_reducedMotion) {
       _turn.duration = AppMotion.pageTurnReducedMotionFade;
       _turn.forward().whenComplete(_onOpened);
@@ -316,7 +313,7 @@ class _NotePageState extends ConsumerState<NotePage>
       ignoring: _phase != _Phase.open,
       child: NoteWritingPage(
         stamp: widget.isNew ? null : widget.stamp,
-        title: widget.isNew ? null : widget.title,
+        title: widget.title,
         controller: _text,
         focusNode: _focus,
         draftWordCount: _draftWords,
@@ -341,7 +338,7 @@ class _NotePageState extends ConsumerState<NotePage>
     // Built once per page build, not per animation frame.
     final titlePage = RepaintBoundary(
       child: NoteTitlePage(
-        stamp: widget.stamp,
+        stamp: widget.isNew ? null : widget.stamp,
         title: widget.title,
         meta: _meta,
         photo: widget.onPhoto?.photo ?? widget.photo,

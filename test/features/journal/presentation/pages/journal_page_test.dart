@@ -314,23 +314,33 @@ void main() {
 
       expect(find.byType(TextField), findsNothing);
       await tester.tap(find.byKey(const Key('capture-note')));
-      await tester.pumpAndSettle();
-
-      final field = find.byKey(const Key('note-page-field'));
-      expect(tester.widget<TextField>(field).controller!.text, isEmpty);
-      // Nothing repeats what the user just saw (#579), and the keyboard is up.
-      expect(tester.widget<TextField>(field).focusNode!.hasFocus, isTrue);
-      expect(find.byKey(const Key('note-title-page')), findsNothing);
       // (The Journal stays laid out behind the page, so look inside it.)
       Finder onPage(Finder f) =>
           find.descendant(of: find.byType(NotePage), matching: f);
-      expect(onPage(find.textContaining('NEW NOTE')), findsNothing);
-      expect(onPage(find.textContaining('DAY')), findsNothing);
-      expect(onPage(find.text('Cabin 2026')), findsNothing);
-      expect(
-        onPage(find.textContaining(RegExp(r'\d{1,2}:\d{2}'))),
-        findsNothing,
-      );
+      final stampLike = [
+        find.textContaining('NEW NOTE'),
+        find.textContaining('DAY'),
+        find.textContaining(RegExp(r'\d{1,2}:\d{2}')),
+      ];
+
+      // The book's cover keeps the trip name, but no day / date / time line.
+      await tester.pump(const Duration(milliseconds: 150));
+      expect(find.byKey(const Key('note-title-page')), findsOneWidget);
+      expect(onPage(find.text('Weekend in the woods')), findsWidgets);
+      for (final f in stampLike) {
+        expect(onPage(f), findsNothing);
+      }
+
+      await tester.pumpAndSettle();
+      final field = find.byKey(const Key('note-page-field'));
+      expect(tester.widget<TextField>(field).controller!.text, isEmpty);
+      // The writing page: the title stays, the stamp is gone, keyboard up.
+      expect(tester.widget<TextField>(field).focusNode!.hasFocus, isTrue);
+      expect(find.byKey(const Key('note-title-page')), findsNothing);
+      expect(onPage(find.text('Weekend in the woods')), findsOneWidget);
+      for (final f in stampLike) {
+        expect(onPage(f), findsNothing);
+      }
       expect(find.byKey(const Key('note-page-cancel')), findsOneWidget);
       expect(find.byKey(const Key('note-page-done')), findsOneWidget);
     });
@@ -343,11 +353,11 @@ void main() {
       await openNewAndType(tester, '  What a trip.  ');
       await tester.tap(find.byKey(const Key('note-page-done')));
       await tester.pump(); // the close starts ticking
-      await tester.pump(const Duration(milliseconds: 100)); // mid-fade
+      await tester.pump(const Duration(milliseconds: 400)); // mid-close
       expect(noteRepo.createNoteCallCount, 0);
       expect(find.text('+1 ✦ · note saved'), findsNothing);
 
-      await tester.pump(const Duration(milliseconds: 300)); // route popped
+      await tester.pump(const Duration(milliseconds: 600)); // route popped
       await tester.pump();
       expect(noteRepo.createNoteCallCount, 1);
       expect(noteRepo.updateNoteCallCount, 0);

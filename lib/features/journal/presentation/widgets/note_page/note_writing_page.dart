@@ -28,16 +28,15 @@ class NoteWritingPage extends StatelessWidget {
     required this.languageCode,
     required this.isLanguageAvailable,
     required this.onLanguageTap,
+    required this.title,
     this.stamp,
-    this.title,
     this.onPhoto,
     super.key,
   });
 
-  /// The day / date line and the title. Both null on a new note (#579): the
-  /// page is only the writing area.
+  /// The day / date / "New note" / time line: null on a new note (#579).
   final String? stamp;
-  final String? title;
+  final String title;
   final TextEditingController controller;
   final FocusNode focusNode;
   final int draftWordCount;
@@ -74,16 +73,15 @@ class NoteWritingPage extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 _Header(stamp: stamp, onCancel: onCancel, onDone: onDone),
-                if (title != null)
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(30, 12, 22, 8),
-                    child: Text(
-                      title!,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppTypography.noteTitle,
-                    ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(30, 12, 22, 8),
+                  child: Text(
+                    title,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTypography.noteTitle,
                   ),
+                ),
                 Expanded(
                   child: _RuledScroll(
                     hintText: !isLanguageAvailable

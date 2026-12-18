@@ -25,14 +25,15 @@ const notePolaroidPhotoSize = Size(
 /// balloons (docs/design/JOURNAL_NOTE_PAGETURN_SPEC.md §3).
 class NoteTitlePage extends StatelessWidget {
   const NoteTitlePage({
-    required this.stamp,
     required this.title,
     required this.meta,
+    this.stamp,
     this.photo,
     super.key,
   });
 
-  final String stamp;
+  /// Null on a new note (#579): no day / date / "New note" / time line.
+  final String? stamp;
   final String title;
   final String meta;
   final PhotoEntity? photo;
@@ -97,11 +98,13 @@ class NoteTitlePage extends StatelessWidget {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(
-                      stamp.toUpperCase(),
-                      style: AppTypography.titlePageStamp,
-                    ),
-                    const SizedBox(height: 14),
+                    if (stamp != null) ...[
+                      Text(
+                        stamp!.toUpperCase(),
+                        style: AppTypography.titlePageStamp,
+                      ),
+                      const SizedBox(height: 14),
+                    ],
                     ConstrainedBox(
                       constraints: const BoxConstraints(maxWidth: 270),
                       child: Text(
