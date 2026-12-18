@@ -10,8 +10,8 @@ import '../../../trip/domain/entities/trip_card_entity.dart';
 import 'plan_images.dart';
 import 'trip_date_range_mono.dart';
 
-/// Back / mono `THE PLAN` / ☑ Checklist / ⋯ Manage, the trip name + Edit
-/// link, and the cover banner. `docs/design/README.md` § 5.
+/// Back / mono `THE PLAN` / ☑ Checklist / ⋯ Manage, the trip name, and
+/// the cover banner. `docs/design/README.md` § 5.
 class PlanHeader extends StatelessWidget {
   const PlanHeader({
     required this.trip,
@@ -63,31 +63,11 @@ class PlanHeader extends StatelessWidget {
           ],
         ),
         const SizedBox(height: AppSpacing.base),
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                trip.name,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: AppTypography.screenTitle.copyWith(fontSize: 27),
-              ),
-            ),
-            InkWell(
-              onTap: onManageTap,
-              borderRadius: AppRadius.badgeRadius,
-              child: Padding(
-                padding: const EdgeInsets.all(AppSpacing.xs),
-                child: Text(
-                  context.l10n.common_edit,
-                  style: AppTypography.chipLabel.copyWith(
-                    color: AppColors.primary,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-            ),
-          ],
+        Text(
+          trip.name,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: AppTypography.screenTitle.copyWith(fontSize: 27),
         ),
         const SizedBox(height: AppSpacing.base),
         Container(

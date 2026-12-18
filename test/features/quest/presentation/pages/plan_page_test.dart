@@ -8,6 +8,7 @@ import 'package:traviato/features/trip/presentation/widgets/create/edit_dates_sh
 import 'package:traviato/features/trip/presentation/widgets/create/range_calendar.dart';
 import 'package:traviato/core/config/router/route_constants.dart';
 import 'package:traviato/core/theme/app_theme.dart';
+import 'package:traviato/core/widgets/app_bottom_nav_bar.dart';
 import 'package:traviato/features/journal/presentation/providers/journal_note_providers.dart';
 import 'package:traviato/features/photo/presentation/providers/photo_providers.dart';
 import 'package:traviato/features/quest/presentation/pages/plan_page.dart';
@@ -101,6 +102,28 @@ void main() {
     expect(find.text('Cooler, blankets, hiking boots'), findsOneWidget);
     expect(find.text('08:00'), findsOneWidget);
     expect(find.text('1 quest planned · 61 days total'), findsOneWidget);
+  });
+
+  testWidgets('has one edit entry (the ⋯ icon) and no bottom navbar (#578)', (
+    tester,
+  ) async {
+    final tripRepo = FakeTripRepository()
+      ..tripCardResult = Right(
+        buildTripCard(
+          id: 't1',
+          startDate: _today.subtract(const Duration(days: 1)),
+          endDate: _today.add(const Duration(days: 1)),
+        ),
+      );
+    final questRepo = FakeQuestRepository()..questsResult = const Right([]);
+    await _pump(tester, tripRepo: tripRepo, questRepo: questRepo);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Edit'), findsNothing);
+    expect(find.byKey(const Key('plan-manage-action')), findsOneWidget);
+    expect(find.byType(AppBottomNavBar), findsNothing);
+    expect(find.text('Home'), findsNothing);
+    expect(find.text('Expenses'), findsNothing);
   });
 
   testWidgets('shows the empty-day state with no quests', (tester) async {
