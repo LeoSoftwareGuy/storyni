@@ -87,8 +87,9 @@ Deno.test("content: the memory's facts, the user's words, code's album", () => {
       ]],
     ],
   );
-  // One photo left over: too few for a carousel.
-  assertEquals(content.carousel, null);
+  // One photo left over: too few for a carousel of the skeleton, but
+  // every one of 20 photos is featured, so it tops the carousel up (#565).
+  assertEquals(content.carousel?.photo_ids, ["g19"]);
   assertEquals(content.heart_photo_ids.length, 20);
   assertEquals(content.moment_count, 20);
   assert(content.occasion_line && content.end_line);
@@ -119,8 +120,9 @@ Deno.test("the director's picks play when they hold", () => {
 
 Deno.test("photos shown on pages, and the heart holds them all", () => {
   const film = goldenVowsFilm(gvMemory(), null, { heroScores: gvHeroScores() });
-  // 3 main pages and 16 prints (#460: up to 6 a chapter).
-  assertEquals(film.shown, { pages: 19, photos: 20 });
+  // 3 main pages, 16 prints (#460: up to 6 a chapter) and the one photo
+  // no page featured, on the carousel (#565).
+  assertEquals(film.shown, { pages: 20, photos: 20 });
 });
 
 Deno.test("packing: checked items first, else planned quests, else none", () => {

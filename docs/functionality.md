@@ -1077,7 +1077,13 @@ set. Mockup copy showing other numbers is adjusted at implementation.
   no note; the carousel; the packing card; main pages down to 2; then
   shorter chapter pages (never below their title's reading time). Never
   a chapter, a note, the title page, the heart or a caption. (A short
-  album's "aim at the target" step was removed in #460.) The Plan inspector shows every slot, the word that made it a
+  album's "aim at the target" step was removed in #460.) Featured
+  coverage (#565): when fewer than min(photos, 20) photos sit on a main,
+  chapter or carousel page, the missing ones go on the carousel (Always
+  photos first, up to 12), the packing card and then the weakest
+  uncaptioned main pages (down to 2) giving way to the 75 s limit; if it
+  still can't be reached the film stays as it was. The heart is unchanged.
+  The Plan inspector shows every slot, the word that made it a
   wedding, "N / M photos shown", what was trimmed and the notes on no
   page.
 - **Golden Vows in time order (#460, after the first real run):** each
