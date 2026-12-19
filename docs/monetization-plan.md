@@ -1,3 +1,7 @@
+> **Superseded (2026-12-19): the pricing model is now [`docs/pricing-model.md`](pricing-model.md)** (Film passes,
+> a free first film, a chapter-1 preview, Unlimited yearly; #598). This file is history only: where it
+> disagrees with `pricing-model.md` or `decisions.md`, they win.
+
 > **Note (2026-12-11): this file is older than [`docs/decisions.md`](decisions.md), and that file wins.**
 > This is the Milestone 6 monetization plan (v1), from when the app was called "Trevy". Prices,
 > costs and free/Pro rules are as decided then. Where it disagrees with `decisions.md`, follow
