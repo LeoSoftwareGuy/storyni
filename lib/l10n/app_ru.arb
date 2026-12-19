@@ -2043,6 +2043,9 @@
     "x-review": "pending"
   },
   "wrapUp_refreshCappedHint": "Новые фото и заметки полностью появятся в фильме завтра.",
+  "@wrapUp_refreshCappedHint": {
+    "x-review": "pending"
+  },
   "wrapUp_keepConfirmTitle": "Сохранить фильм навсегда?",
   "@wrapUp_keepConfirmTitle": {
     "x-review": "pending"
