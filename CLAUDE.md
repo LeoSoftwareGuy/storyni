@@ -64,6 +64,7 @@ Read on demand (not auto-loaded, to keep startup context small; each has a table
 - `docs/data-model.md`: tables, RPCs and `wrap_ups.content`. Read the section for the table you're changing before you start.
 - `docs/issue-backlog.md`: the old v6 backlog, history only (`decisions.md` and GitHub win). Read only for background on a milestone.
 - `docs/monetization-plan.md`: only for paywall / limits / pricing work.
+- `docs/film-refresh-rules.md`: when the AI (director) refreshes a draft film, its daily limits and lock, and the film minimum (#596). Read before touching `generate_wrap_up`'s director runs.
 - `docs/guidelines.md`: architecture and folder structure; its table links `docs/00-…` to `docs/10-…` (Riverpod, errors, data layer, routing, naming). Read the relevant one before adding a layer, provider or route.
 
 ## Designs (and the legacy Figma file)

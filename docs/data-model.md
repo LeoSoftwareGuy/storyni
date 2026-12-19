@@ -190,8 +190,26 @@ Post-MVP: `video_path`, `video_status`.
   Since #345 the record also holds the Sky Story pages (`sky_story`,
   `sky_problems`), every analysed photo's `hero_scores`, and `photo_days` +
   `run_count`: the director re-runs on its own when a memory's photo days
-  change, up to 4 runs. It is on for everyone; `WRAP_UP_DIRECTOR_USER_IDS=off`
-  switches it off.
+  change, up to 4 runs (replaced by #596, below). It is on for everyone;
+  `WRAP_UP_DIRECTOR_USER_IDS=off` switches it off.
+- **Refresh rules** (#596, `docs/film-refresh-rules.md`; migration
+  `20261219120000`): `director.inputs` holds what the director could
+  choose from when it ran (each note's day + a hash of its text, each
+  photo's day + a hash of its caption). `directorIsStale` compares it with
+  the memory now (a note new, edited, deleted or moved; a photo new, moved
+  or with a new caption; another template; an older `director_version`); records without it keep the old photo-day
+  rule until their next run. `run_count` is for the inspector only: the
+  lifetime cap of 4 is gone. The budget is `director_refreshes` and the
+  lock `director_locks` (below), claimed with `claim_director_refresh`;
+  caps in `generate_wrap_up/film_refresh_limits.json` (3 a memory, 12 a
+  user, a day, on the user's local day from the app's UTC offset). Past a
+  cap the open is code-only with the stored picks and logs
+  `director_cap_reached`; a failed claim fails closed (code only, logged
+  `director_budget_unavailable`; a dev rerun gets 503); at the memory cap
+  the response carries
+  `refresh_capped: true` (not stored) for the player's hint. A fresh route
+  is routed again inside the run, after analysis and before picking
+  (`runDirector(…, { reroute })`), so it no longer spends a second run.
 - `content.sky` (#345, no schema change): Sky Story's pages on every draft
   with photos — per page its days, photo count, headline (null = the app
   shows the place or "Day N"), hero + up to 4 extra photo ids, the note's id
@@ -456,7 +474,9 @@ Post-MVP: `video_path`, `video_status`.
   (minPhotos 15, maxFilmPhotos 60, minNotes 1, maxNoteLines 12, maxVibes 3)
   is shared with the app's `WrapUpLimits` (a Dart test checks they agree).
   An unkept draft below the minimum gets `422 not_eligible` before any AI
-  call; kept films are returned as stored.
+  call; kept films are returned as stored. Only photos in the film count
+  (`use_in_wrap_up` true, #596); the 422 also returns `hidden`, the
+  "Don't show" count.
 
 - **Times where they happened** (#461): `photos.utc_offset_minutes
   smallint?` + `utc_offset_source` (`exif` | `device`) — the offset where
@@ -577,7 +597,7 @@ Post-MVP: `video_path`, `video_status`.
   route = routed again once. The director gets the route
   (`runDirector(…, route)`, `director.route`), and a record whose
   `template` isn't the route's runs again (`directorIsStale`, within the
-  run cap). Kept films keep theirs (`keptTemplateOf`: `film_style`, else
+  day's budget, #596). Kept films keep theirs (`keptTemplateOf`: `film_style`, else
   their section; a dev re-run picks for it). `themeTemplate` keeps
   Adventure / Road trip / Wildlife Sky Stories on outdoor lines. The app's
   `FilmTemplate` mirrors the vibe rules; `FilmTemplate.playedForRoute`
@@ -851,6 +871,19 @@ setting, people (0/1/2/small_group/crowd — a count, never identities),
 energy, quality, orientation, hero_score 1–5, dup_group?, model,
 analysed_at`. Cache of the director's vision call; owner select only,
 service-role writes.
+
+### `director_refreshes` / `director_locks` (#596)
+`director_refreshes`: `id PK, trip_id FK trips cascade, user_id FK
+auth.users cascade, day date (the user's local day), created_at`, one row
+per counted AI refresh of a draft. Owner select only (`user_id =
+auth.uid()`), service-role writes. `director_locks`: `trip_id PK/FK trips
+cascade, locked_until`, one row while a director run is under way; no
+client access. `claim_director_refresh(trip, user, day, memory_cap,
+user_cap, counted, lock_seconds)` takes the lock (or one past its
+`locked_until`) and, when counted, checks both caps and records the
+refresh: `ok` | `locked` | `memory_cap` | `user_cap`.
+`release_director_lock(trip)` frees it. Both execute for the service role
+only. Rules: `docs/film-refresh-rules.md`.
 
 ## Views — unchanged
 `trip_card_view` (+stars, +expense_total as later migrations land),

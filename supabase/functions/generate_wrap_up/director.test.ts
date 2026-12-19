@@ -11,10 +11,10 @@ import {
   currentSkyStory,
   currentSunkissed,
   DIRECTOR_VERSION,
+  directorInputsOf,
   directorIsStale,
   type DirectorRecord,
   localClock,
-  MAX_DIRECTOR_RUNS,
   photoDaysOf,
   runDirector,
 } from "./director.ts";
@@ -411,7 +411,7 @@ Deno.test("currentSkyStory: the stored picks, else none; older pages aren't read
   assertEquals(currentSkyStory(old), { picks: null, source: "code" });
 });
 
-Deno.test("directorIsStale when photo days change, until the run cap", () => {
+Deno.test("directorIsStale, before #596 (no inputs): photo days, unseen photos, older rules", () => {
   const data = directorTripData();
   assertEquals(photoDaysOf(data), ["2026-09-01", "2026-09-02", "2026-09-03"]);
   assertEquals(directorIsStale(skyRecord(), data), false);
@@ -419,21 +419,12 @@ Deno.test("directorIsStale when photo days change, until the run cap", () => {
   const fewer = directorTripData();
   fewer.photos = fewer.photos.slice(0, 8);
   assertEquals(directorIsStale(skyRecord(), fewer), true);
-  assertEquals(
-    directorIsStale(skyRecord({ run_count: MAX_DIRECTOR_RUNS }), fewer),
-    false,
-  );
-  // A record made under older rules runs again once (#398), within the cap.
+  // No lifetime cap any more (#596): the budget is per day.
+  assertEquals(directorIsStale(skyRecord({ run_count: 4 }), fewer), true);
+  // A record made under older rules runs again (#398).
   assertEquals(
     directorIsStale(skyRecord({ director_version: undefined }), data),
     true,
-  );
-  assertEquals(
-    directorIsStale(
-      skyRecord({ director_version: undefined, run_count: MAX_DIRECTOR_RUNS }),
-      data,
-    ),
-    false,
   );
   // A film photo the director never saw (#444): it runs again.
   const seenAll = Object.fromEntries(data.photos.map((p) => [p.id, "x"]));
@@ -458,6 +449,120 @@ Deno.test("directorIsStale when photo days change, until the run cap", () => {
   assertEquals(
     directorIsStale(skyRecord({ photo_days: undefined }), fewer),
     false,
+  );
+});
+
+// docs/film-refresh-rules.md, "What makes the AI look again" (#596).
+Deno.test("directorIsStale follows the refresh rules' table", () => {
+  const ran = directorTripData();
+  const record = skyRecord({ inputs: directorInputsOf(ran) });
+  const after = (change: (d: TripData) => void) => {
+    const d = directorTripData();
+    change(d);
+    return directorIsStale(record, d, "sky_story");
+  };
+
+  assertEquals(after(() => {}), false);
+  // New note, or note text edited: yes.
+  assertEquals(
+    after((d) => {
+      d.notes = [...d.notes, {
+        id: "n-new",
+        day_date: "2026-09-02",
+        content: "Another canal.",
+      }];
+    }),
+    true,
+  );
+  assertEquals(
+    after((d) => {
+      d.notes = d.notes.map((n, i) =>
+        i === 0 ? { ...n, content: `${n.content} Edited.` } : n
+      );
+    }),
+    true,
+  );
+  // New or edited photo caption: yes (Leo, #597).
+  assertEquals(
+    after((d) => {
+      d.photos = d.photos.map((p, i) =>
+        i === 0 ? { ...p, caption: `${p.caption ?? ""} by the canal` } : p
+      );
+    }),
+    true,
+  );
+  // Note deleted: yes.
+  assertEquals(after((d) => (d.notes = d.notes.slice(1))), true);
+  // Note or photo time changed on the same day: no.
+  assertEquals(
+    after((d) => {
+      d.notes = d.notes.map((n, i) =>
+        i === 0 ? { ...n, taken_at: "2026-09-01T21:00:00Z" } : n
+      );
+      d.photos = d.photos.map((p, i) =>
+        i === 0 ? { ...p, taken_at: "2026-09-01T22:00:00Z" } : p
+      );
+    }),
+    false,
+  );
+  // Note or photo moved to another day: yes.
+  assertEquals(
+    after((d) => {
+      d.notes = d.notes.map((n, i) =>
+        i === 0 ? { ...n, day_date: "2026-09-03" } : n
+      );
+    }),
+    true,
+  );
+  assertEquals(
+    after((d) => {
+      d.photos = d.photos.map((p, i) =>
+        i === 0 ? { ...p, day_date: "2026-09-03" } : p
+      );
+    }),
+    true,
+  );
+  // New photo: yes, also one set to "Don't show".
+  assertEquals(
+    after((d) => {
+      d.photos = [...d.photos, {
+        ...d.photos[0],
+        id: "p-new",
+        storage_path: "u/t/p-new.jpg",
+        use_in_wrap_up: false,
+      }];
+    }),
+    true,
+  );
+  // "Don't show" toggled, or a photo deleted: no.
+  assertEquals(
+    after((d) => {
+      d.photos = d.photos.map((p, i) =>
+        i === 0 ? { ...p, use_in_wrap_up: false } : p
+      );
+    }),
+    false,
+  );
+  assertEquals(after((d) => (d.photos = d.photos.slice(1))), false);
+  // Film template changed: yes.
+  assertEquals(
+    directorIsStale(
+      skyRecord({ inputs: directorInputsOf(ran), template: "sky_story" }),
+      directorTripData(),
+      "golden_vows",
+    ),
+    true,
+  );
+  // DIRECTOR_VERSION bump: yes.
+  assertEquals(
+    directorIsStale(
+      skyRecord({
+        inputs: directorInputsOf(ran),
+        director_version: DIRECTOR_VERSION - 1,
+      }),
+      directorTripData(),
+    ),
+    true,
   );
 });
 
@@ -1024,6 +1129,25 @@ Deno.test("First Snow's flag off: a winter route plays Sky Story (#508)", async 
     winterRoute,
   );
   assertEquals(record.template, "sky_story");
+  assertEquals(calledTools(anthropic), ["pick_sky_lines"]);
+});
+
+Deno.test("a fresh route is routed again after analysis, before picking (#596)", async () => {
+  // Routed as winter before its photos were analysed; the analysed memory
+  // (Amsterdam in September) routes to Sky Story, so the one pick call is
+  // Sky Story's and no second run is needed on the next open.
+  const data = directorTripData();
+  const anthropic = fakeAnthropic([skyPicksAnswer(data)]);
+  const record = await runDirector(
+    { ...deps(anthropic.fetchImpl).deps, firstSnow: true },
+    TRIP_ID,
+    data,
+    "en",
+    winterRoute,
+    { reroute: true },
+  );
+  assertEquals(record.template, "sky_story");
+  assertEquals(record.route?.template, "sky_story");
   assertEquals(calledTools(anthropic), ["pick_sky_lines"]);
 });
 

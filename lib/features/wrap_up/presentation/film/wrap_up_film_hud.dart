@@ -29,13 +29,16 @@ import '../widgets/keep_film_confirm_sheet.dart';
 ///
 /// A draft says it's still changing ("This film updates as you add photos
 /// and notes…"), and Keep forever asks first (#484): keeping makes the film
-/// final.
+/// final. Once the memory used today's AI refreshes while changes wait,
+/// the same place says they come tomorrow instead (#596,
+/// docs/film-refresh-rules.md).
 class WrapUpFilmHud extends ConsumerWidget {
   const WrapUpFilmHud({
     required this.tripId,
     required this.isPublished,
     this.openedFromMemory = false,
     this.isOutOfDate = false,
+    this.refreshCapped = false,
     this.muted = false,
     this.onToggleMute,
     super.key,
@@ -45,6 +48,9 @@ class WrapUpFilmHud extends ConsumerWidget {
   final bool isPublished;
   final bool openedFromMemory;
   final bool isOutOfDate;
+
+  /// Today's AI refreshes for this draft are used (#596).
+  final bool refreshCapped;
 
   /// Whether the film's music is muted. Shown only with [onToggleMute]:
   /// the Sky Story film has music, the classic film doesn't (#345).
@@ -176,8 +182,12 @@ class WrapUpFilmHud extends ConsumerWidget {
                     vertical: AppSpacing.sm,
                   ),
                   child: Text(
-                    context.l10n.wrapUp_draftHint,
-                    key: const Key('wrap-up-draft-hint'),
+                    refreshCapped
+                        ? context.l10n.wrapUp_refreshCappedHint
+                        : context.l10n.wrapUp_draftHint,
+                    key: refreshCapped
+                        ? const Key('wrap-up-refresh-capped-hint')
+                        : const Key('wrap-up-draft-hint'),
                     textAlign: TextAlign.center,
                     style: AppTypography.caption.copyWith(
                       letterSpacing: 0,

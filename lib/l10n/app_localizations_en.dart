@@ -857,6 +857,31 @@ class AppLocalizationsEn extends AppLocalizations {
   String get journal_wrapUpAskNote => 'Write one note to unlock it.';
 
   @override
+  String journal_wrapUpAskPhotosHidden(int count, int hidden) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Add $count more photos for the film ($hidden set to Don\'t show).',
+      one: 'Add 1 more photo for the film ($hidden set to Don\'t show).',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String journal_wrapUpAskPhotosAndNoteHidden(int count, int hidden) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Add $count more photos and one note for the film ($hidden set to Don\'t show).',
+      one:
+          'Add 1 more photo and one note for the film ($hidden set to Don\'t show).',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String journal_filmStyle(String style) {
     return 'Film style: $style';
   }
@@ -1925,6 +1950,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get wrapUp_draftHint =>
       'This film updates as you add photos and notes. Keep it when it looks right.';
+
+  @override
+  String get wrapUp_refreshCappedHint =>
+      'Your newest photos and notes will be fully worked into your film tomorrow.';
 
   @override
   String get wrapUp_keepConfirmTitle => 'Keep this film forever?';

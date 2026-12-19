@@ -262,6 +262,7 @@ class _WrapUpPageState extends ConsumerState<WrapUpPage> {
                     isPublished: state.wrapUp.isPublished,
                     openedFromMemory: widget.openedFromMemory,
                     isOutOfDate: state.isOutOfDate,
+                    refreshCapped: state.wrapUp.refreshCapped,
                     muted: _muted,
                     onToggleMute:
                         // The classic film has no music to mute.

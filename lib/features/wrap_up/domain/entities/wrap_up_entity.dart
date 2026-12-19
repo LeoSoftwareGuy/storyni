@@ -44,6 +44,7 @@ class WrapUpEntity extends Equatable {
     this.firstSnow,
     this.sunkissed,
     this.clock = FilmClock.phone,
+    this.refreshCapped = false,
   });
 
   /// Each photo's and note's place clock (#461); the phone's for a film
@@ -101,6 +102,11 @@ class WrapUpEntity extends Equatable {
   /// when there is one.
   final WrapUpSunkissed? sunkissed;
 
+  /// A draft whose memory used today's AI refreshes while changes wait
+  /// (#596, docs/film-refresh-rules.md): the player says they're worked
+  /// in tomorrow. Never stored; false for kept films.
+  final bool refreshCapped;
+
   bool get isPublished => publishedAt != null;
 
   /// Pre-#151 wrap-ups carry no resolved Flurry lists, so the player keeps
@@ -142,6 +148,7 @@ class WrapUpEntity extends Equatable {
     firstSnow: firstSnow,
     sunkissed: sunkissed,
     clock: clock,
+    refreshCapped: refreshCapped,
   );
 
   @override
@@ -166,5 +173,6 @@ class WrapUpEntity extends Equatable {
     firstSnow,
     sunkissed,
     clock,
+    refreshCapped,
   ];
 }

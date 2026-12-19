@@ -263,8 +263,10 @@ set. Mockup copy showing other numbers is adjusted at implementation.
   "To Do · N left" → Plan; the film opens from the capture bar's **Film**
   action (#577; the old "View wrap-up ▸" button is gone) — it unlocks at
   **15 photos and 1 note** for the whole memory (#432, no per-day rules;
-  until then Film stays dimmed and a tap says what's missing; kept films
-  are never locked);
+  only photos in the film count, "Don't show" ones don't, #596; until then
+  Film stays dimmed and a tap says what's missing, naming hidden photos:
+  "Add 3 more photos for the film (5 set to Don't show)."; kept films are
+  never locked);
   achievement-nudge card with progress ring.
 - **In the film** (#294, #577; `docs/design/photo-pick/` is the old
   three-way design): each photo is either **shown in the film** (the
@@ -431,6 +433,21 @@ set. Mockup copy showing other numbers is adjusted at implementation.
   journal" / "Keep forever".
 - Generation pipeline unchanged: edge function → Anthropic → screenplay JSONB in
   `wrap_ups.content`; app renders live; MP4 export post-MVP.
+- **Refresh rules (#596, `docs/film-refresh-rules.md`, the source of
+  truth):** a draft is rebuilt by code on every open (free: new photos,
+  deletions, time changes and "Don't show" show at once). The director (AI)
+  looks again on an open only when a note is new, edited, deleted or on
+  another day, a photo is new, on another day or has a new caption, the
+  film's template
+  changed or `DIRECTOR_VERSION` was bumped; at most **3 times a memory and
+  12 times a person a day**, the same for everyone. Past that the film
+  still updates by code and the AI catches up the next day; the draft
+  player's hint then reads "Your newest photos and notes will be fully
+  worked into your film tomorrow." (only for the memory's cap, only while
+  changes wait). No counters, no warnings. If the limits check fails, the
+  AI doesn't run (the film plays by code). A lock keeps two opens from
+  both calling the AI; dev Plan inspector re-runs are never counted. Kept
+  films are frozen and never use the AI.
 - **The film comes from facts, not loose vibes (#507; was #433's vibes
   alone):** first match wins — Romantic vibe → Golden Vows; Nightlife →
   Neon Night (Last Round is paused); **Hiking & camping** → Field Notes;
@@ -563,7 +580,8 @@ set. Mockup copy showing other numbers is adjusted at implementation.
   plays over its own photo (brought into a moment); the Note scene
   falls back to code's best unused line; a headline too long is
   dropped, never cut. The director re-runs when it hasn't seen every
-  film photo. The storyboard shows "N / M photos shown in scenes".
+  film photo (since #596: on any new photo, within the day's budget). The
+  storyboard shows "N / M photos shown in scenes".
 - **Neon Night pacing (#448, after the ADE storyboard):** a chapter of
   up to 4 photos is its card alone; 5–6 photos are a card of 3 and a
   moment, so the film never plays five cards in a row; bigger

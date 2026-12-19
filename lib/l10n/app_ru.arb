@@ -884,6 +884,14 @@
   "@journal_wrapUpAskNote": {
     "x-review": "pending"
   },
+  "journal_wrapUpAskPhotosHidden": "{count, plural, other{Добавьте ещё {count} фото для фильма ({hidden} с отметкой «Не показывать»).}}",
+  "@journal_wrapUpAskPhotosHidden": {
+    "x-review": "pending"
+  },
+  "journal_wrapUpAskPhotosAndNoteHidden": "{count, plural, other{Добавьте ещё {count} фото и одну заметку для фильма ({hidden} с отметкой «Не показывать»).}}",
+  "@journal_wrapUpAskPhotosAndNoteHidden": {
+    "x-review": "pending"
+  },
   "journal_filmStyle": "Стиль фильма: {style}",
   "@journal_filmStyle": {
     "x-review": "pending"
@@ -2032,6 +2040,10 @@
   },
   "wrapUp_draftHint": "Фильм обновляется, когда вы добавляете фото и заметки. Сохраните его, когда он вам понравится.",
   "@wrapUp_draftHint": {
+    "x-review": "pending"
+  },
+  "wrapUp_refreshCappedHint": "Новые фото и заметки полностью появятся в фильме завтра.",
+  "@wrapUp_refreshCappedHint": {
     "x-review": "pending"
   },
   "wrapUp_keepConfirmTitle": "Сохранить фильм навсегда?",

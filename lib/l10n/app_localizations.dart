@@ -1424,6 +1424,18 @@ abstract class AppLocalizations {
   /// **'Write one note to unlock it.'**
   String get journal_wrapUpAskNote;
 
+  /// The ask line when some photos are set to Don't show (#596, docs/film-refresh-rules.md): only photos in the film count toward the 15.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Add 1 more photo for the film ({hidden} set to Don\'t show).} other{Add {count} more photos for the film ({hidden} set to Don\'t show).}}'**
+  String journal_wrapUpAskPhotosHidden(int count, int hidden);
+
+  /// As journal_wrapUpAskPhotosHidden, when a note is missing too (#596).
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Add 1 more photo and one note for the film ({hidden} set to Don\'t show).} other{Add {count} more photos and one note for the film ({hidden} set to Don\'t show).}}'**
+  String journal_wrapUpAskPhotosAndNoteHidden(int count, int hidden);
+
   /// Under View wrap-up (#433): the film the memory's vibes chose. style is one of film_style*.
   ///
   /// In en, this message translates to:
@@ -3042,6 +3054,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This film updates as you add photos and notes. Keep it when it looks right.'**
   String get wrapUp_draftHint;
+
+  /// In the draft player's hint area, only when the memory used today's AI refreshes while changes wait (#596, docs/film-refresh-rules.md).
+  ///
+  /// In en, this message translates to:
+  /// **'Your newest photos and notes will be fully worked into your film tomorrow.'**
+  String get wrapUp_refreshCappedHint;
 
   /// No description provided for @wrapUp_keepConfirmTitle.
   ///

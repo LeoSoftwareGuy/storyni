@@ -12,7 +12,12 @@ import { type FilmRoute, ROUTING_VERSION } from "./film_template.ts";
 import { fakeAuthClient, fakeSupabaseClient } from "./test_fakes.ts";
 import type { AiGeneratedFields } from "./classic_lines.ts";
 import { validAiFields, validWrapUpContent } from "./test_fixtures.ts";
-import { DIRECTOR_VERSION, type DirectorRecord } from "./director.ts";
+import {
+  DIRECTOR_VERSION,
+  directorInputsOf,
+  type DirectorRecord,
+} from "./director.ts";
+import type { RefreshBudget, RefreshClaim } from "./refresh_budget.ts";
 import {
   analysisFor,
   directorTripData,
@@ -528,6 +533,8 @@ Deno.test("director on: the first build runs it, stores the run and plays its pi
   assertEquals(client.writes[0].values.director, {
     ...plannedRecord(),
     run_count: 1,
+    // What it could choose from (#596).
+    inputs: directorInputsOf(directorTripData()),
   });
 });
 
@@ -613,7 +620,9 @@ Deno.test("rerun on a kept film writes only wrap_ups.director, content untouched
   assertEquals(res.status, 200);
   assertEquals(runs, [TRIP_ID]);
   assertEquals(json.content, validWrapUpContent);
-  assertEquals(json.director, { ...plannedRecord(), run_count: 1 });
+  const { inputs, ...rest } = json.director;
+  assertEquals(rest, { ...plannedRecord(), run_count: 1 });
+  assertEquals(Object.keys(inputs.photos), ["kept", "left-out"]);
   assertEquals(client.writes.length, 1);
   assertEquals(Object.keys(client.writes[0].values), ["director"]);
   assertEquals(client.writes[0].filters, [
@@ -753,6 +762,266 @@ Deno.test("the director runs again when photo days changed, and counts the run",
 
   assertEquals(runs, [TRIP_ID]);
   assertEquals(client.writes[0].values.director.run_count, 3);
+});
+
+// --- Film refresh rules (#596, docs/film-refresh-rules.md) ---
+
+function fakeBudget(answer: RefreshClaim = "ok") {
+  const claims: {
+    tripId: string;
+    userId: string;
+    day: string;
+    counted: boolean;
+  }[] = [];
+  const released: string[] = [];
+  const budget: RefreshBudget = {
+    claim: (args) => {
+      claims.push(args);
+      return Promise.resolve(answer);
+    },
+    release: (tripId) => {
+      released.push(tripId);
+      return Promise.resolve();
+    },
+  };
+  return { budget, claims, released };
+}
+
+// A draft whose director record is stale: a new note since it ran.
+function staleDraftClient() {
+  const ran = directorTripData();
+  ran.notes = ran.notes.slice(1);
+  return directorClient([{
+    content: validWrapUpContent,
+    generated_at: "2026-11-01T00:00:00Z",
+    published_at: null,
+    ai_fields: validAiFields,
+    director: { ...plannedRecord(), inputs: directorInputsOf(ran) },
+  }]);
+}
+
+function budgetDeps(
+  client: ReturnType<typeof fakeSupabaseClient>,
+  answer: RefreshClaim,
+) {
+  const { runs, deps } = directorDeps(client);
+  const fake = fakeBudget(answer);
+  const logs: string[] = [];
+  return {
+    runs,
+    logs,
+    ...fake,
+    deps: {
+      ...deps,
+      budget: fake.budget,
+      log: (line: string) => logs.push(line),
+      now: () => new Date("2026-12-19T23:30:00Z"),
+    },
+  };
+}
+
+Deno.test("refresh: a stale draft claims a counted refresh on the user's day, runs, frees the lock", async () => {
+  const client = staleDraftClient();
+  const { runs, claims, released, deps } = budgetDeps(client, "ok");
+
+  const res = await handleRequest(
+    request({ trip_id: TRIP_ID, utc_offset_minutes: 120 }),
+    deps,
+  );
+  const json = await res.json();
+
+  assertEquals(runs, [TRIP_ID]);
+  // 23:30 UTC at +02:00 is already the 20th there.
+  assertEquals(claims, [{
+    tripId: TRIP_ID,
+    userId: OWNER_ID,
+    day: "2026-12-20",
+    counted: true,
+  }]);
+  assertEquals(released, [TRIP_ID]);
+  assertEquals("refresh_capped" in json, false);
+  // What it could choose from is stored, so the next open doesn't run.
+  assertEquals(
+    client.writes[0].values.director.inputs,
+    directorInputsOf(directorTripData()),
+  );
+});
+
+Deno.test("refresh: nothing changed, no claim and no run", async () => {
+  const client = directorClient([{
+    content: validWrapUpContent,
+    generated_at: "2026-11-01T00:00:00Z",
+    published_at: null,
+    ai_fields: validAiFields,
+    director: {
+      ...plannedRecord(),
+      inputs: directorInputsOf(directorTripData()),
+    },
+  }]);
+  const { runs, claims, deps } = budgetDeps(client, "ok");
+
+  await handleRequest(request({ trip_id: TRIP_ID }), deps);
+
+  assertEquals(runs, []);
+  assertEquals(claims, []);
+});
+
+Deno.test("refresh: today's 3 for the memory are used: code with the stored picks, the hint, a log line", async () => {
+  const client = staleDraftClient();
+  const { runs, released, logs, deps } = budgetDeps(client, "memory_cap");
+
+  const res = await handleRequest(request({ trip_id: TRIP_ID }), deps);
+  const json = await res.json();
+
+  assertEquals(res.status, 200);
+  assertEquals(runs, []);
+  assertEquals(released, []);
+  assertEquals(json.refresh_capped, true);
+  // The film still updates by code, with the stored picks.
+  assertEquals(json.content.sky.source, "director");
+  assertEquals("director" in client.writes[0].values, false);
+  assert(logs.some((l) =>
+    l.includes('"event":"director_cap_reached"') &&
+    l.includes('"cap":"memory_cap"') && l.includes(`"user_id":"${OWNER_ID}"`)
+  ));
+});
+
+Deno.test("refresh: the user's 12 are used: code, logged, no hint (the memory's 3 aren't)", async () => {
+  const client = staleDraftClient();
+  const { runs, logs, deps } = budgetDeps(client, "user_cap");
+
+  const json = await (await handleRequest(request({ trip_id: TRIP_ID }), deps))
+    .json();
+
+  assertEquals(runs, []);
+  assertEquals("refresh_capped" in json, false);
+  assert(logs.some((l) => l.includes('"cap":"user_cap"')));
+});
+
+Deno.test("refresh: another open holds the lock: no second AI call, the film still plays", async () => {
+  const client = staleDraftClient();
+  const { runs, logs, deps } = budgetDeps(client, "locked");
+
+  const res = await handleRequest(request({ trip_id: TRIP_ID }), deps);
+  const json = await res.json();
+
+  assertEquals(res.status, 200);
+  assertEquals(runs, []);
+  assertEquals("refresh_capped" in json, false);
+  assertEquals(logs.filter((l) => l.includes("director_cap_reached")), []);
+});
+
+Deno.test("refresh: a failed limits check fails closed: code only, no hint (#597)", async () => {
+  const client = staleDraftClient();
+  const { runs, released, deps } = budgetDeps(client, "unavailable");
+
+  const res = await handleRequest(request({ trip_id: TRIP_ID }), deps);
+  const json = await res.json();
+
+  assertEquals(res.status, 200);
+  assertEquals(runs, []);
+  assertEquals(released, []);
+  assertEquals("refresh_capped" in json, false);
+  assertEquals(json.content.sky.source, "director");
+
+  const rerun = await handleRequest(
+    request({ trip_id: TRIP_ID, director: "rerun" }),
+    budgetDeps(staleDraftClient(), "unavailable").deps,
+  );
+  assertEquals(rerun.status, 503);
+});
+
+Deno.test("refresh: the lock is freed when the run fails", async () => {
+  const client = staleDraftClient();
+  const fake = fakeBudget("ok");
+  const deps: Deps = {
+    ...baseDeps({ serviceClient: client }),
+    budget: fake.budget,
+    director: {
+      isEnabledFor: () => true,
+      run: () => Promise.reject(new Error("boom")),
+    },
+  };
+
+  let failed = false;
+  try {
+    await handleRequest(request({ trip_id: TRIP_ID }), deps);
+  } catch {
+    failed = true;
+  }
+  assert(failed);
+  assertEquals(fake.released, [TRIP_ID]);
+});
+
+Deno.test("refresh: a dev rerun is never counted, and is refused while locked", async () => {
+  const draft = () =>
+    directorClient([{
+      content: validWrapUpContent,
+      generated_at: "2026-11-01T00:00:00Z",
+      published_at: null,
+      ai_fields: validAiFields,
+      director: plannedRecord(),
+    }]);
+  const ok = budgetDeps(draft(), "ok");
+  await handleRequest(
+    request({ trip_id: TRIP_ID, director: "rerun" }),
+    ok.deps,
+  );
+  assertEquals(ok.runs, [TRIP_ID]);
+  assertEquals(ok.claims.map((c) => c.counted), [false]);
+  assertEquals(ok.released, [TRIP_ID]);
+
+  const busy = budgetDeps(draft(), "locked");
+  const res = await handleRequest(
+    request({ trip_id: TRIP_ID, director: "rerun" }),
+    busy.deps,
+  );
+  assertEquals(res.status, 409);
+  assertEquals((await res.json()).code, "director_busy");
+  assertEquals(busy.runs, []);
+
+  // A kept film's rerun: uncounted too.
+  const kept = budgetDeps(keptClient(), "ok");
+  await handleRequest(
+    request({ trip_id: TRIP_ID, director: "rerun" }),
+    kept.deps,
+  );
+  assertEquals(kept.claims.map((c) => c.counted), [false]);
+  assertEquals(kept.released, [TRIP_ID]);
+});
+
+Deno.test("refresh: a kept film never claims a refresh", async () => {
+  const { runs, claims, deps } = budgetDeps(keptClient(), "ok");
+  await handleRequest(request({ trip_id: TRIP_ID }), deps);
+  assertEquals(runs, []);
+  assertEquals(claims, []);
+});
+
+Deno.test("refresh: a route made just now is routed again inside the run, which the film then plays", async () => {
+  const client = directorClient();
+  const seen: unknown[] = [];
+  const route: FilmRoute = {
+    version: ROUTING_VERSION,
+    template: "sky_story",
+    reason: "routed after analysis",
+    vibes: [...directorTripData().trip.vibes],
+  };
+  const deps = baseDeps({
+    serviceClient: client,
+    director: {
+      isEnabledFor: () => true,
+      run: (_tripId, _data, _language, _route, options) => {
+        seen.push(options);
+        return Promise.resolve({ ...plannedRecord(), route });
+      },
+    },
+  });
+
+  const json = await (await handleRequest(request({ trip_id: TRIP_ID }), deps))
+    .json();
+
+  assertEquals(seen, [{ reroute: true }]);
+  assertEquals(json.content.film_route, route);
 });
 
 Deno.test("rebuilding a film kept as a Sky Story rebuilds its pages (#345, #463)", async () => {
@@ -1177,7 +1446,7 @@ Deno.test("a film kept as a Sky Story never gains Neon Night", async () => {
 });
 
 // #432: a draft needs WRAP_UP_LIMITS' photos and notes; a kept film never.
-function eligibilityClient(photoCount: number, noteCount: number) {
+function eligibilityClient(photoCount: number, noteCount: number, hidden = 0) {
   return fakeSupabaseClient({
     trips: [{
       id: TRIP_ID,
@@ -1201,7 +1470,7 @@ function eligibilityClient(photoCount: number, noteCount: number) {
       created_at: `2026-06-01T10:${String(i).padStart(2, "0")}:00Z`,
       storage_path: `u/t/p${i}.jpg`,
       caption: null,
-      use_in_wrap_up: true,
+      use_in_wrap_up: i >= hidden,
     })),
     bonus_task_assignments: [],
     points_ledger: [],
@@ -1236,6 +1505,28 @@ Deno.test("15 photos and 1 note make a draft (#432)", async () => {
     baseDeps({ serviceClient: eligibilityClient(15, 1), minimums: undefined }),
   );
   assertEquals(res.status, 200);
+});
+
+Deno.test("only photos in the film count toward the minimum (#596)", async () => {
+  // 17 photos, 5 set to "Don't show": 12 in the film, 3 short.
+  const client = eligibilityClient(17, 1, 5);
+  const res = await handleRequest(
+    request({ trip_id: TRIP_ID }),
+    baseDeps({ serviceClient: client, minimums: undefined }),
+  );
+  const body = await res.json();
+  assertEquals(res.status, 422);
+  assertEquals(body.missing, { photos: 3, notes: 0 });
+  assertEquals(body.hidden, 5);
+
+  const enough = await handleRequest(
+    request({ trip_id: TRIP_ID }),
+    baseDeps({
+      serviceClient: eligibilityClient(20, 1, 5),
+      minimums: undefined,
+    }),
+  );
+  assertEquals(enough.status, 200);
 });
 
 Deno.test("a kept film under the minimum is still returned as stored (#432)", async () => {

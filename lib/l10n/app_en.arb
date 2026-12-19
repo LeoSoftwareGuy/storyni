@@ -661,6 +661,30 @@
     }
   },
   "journal_wrapUpAskNote": "Write one note to unlock it.",
+  "journal_wrapUpAskPhotosHidden": "{count, plural, =1{Add 1 more photo for the film ({hidden} set to Don't show).} other{Add {count} more photos for the film ({hidden} set to Don't show).}}",
+  "@journal_wrapUpAskPhotosHidden": {
+    "description": "The ask line when some photos are set to Don't show (#596, docs/film-refresh-rules.md): only photos in the film count toward the 15.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "hidden": {
+        "type": "int"
+      }
+    }
+  },
+  "journal_wrapUpAskPhotosAndNoteHidden": "{count, plural, =1{Add 1 more photo and one note for the film ({hidden} set to Don't show).} other{Add {count} more photos and one note for the film ({hidden} set to Don't show).}}",
+  "@journal_wrapUpAskPhotosAndNoteHidden": {
+    "description": "As journal_wrapUpAskPhotosHidden, when a note is missing too (#596).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "hidden": {
+        "type": "int"
+      }
+    }
+  },
   "journal_filmStyle": "Film style: {style}",
   "@journal_filmStyle": {
     "description": "Under View wrap-up (#433): the film the memory's vibes chose. style is one of film_style*.",
@@ -1686,6 +1710,10 @@
   "wrapUp_openJournal": "Open journal",
   "wrapUp_keepForever": "Keep forever",
   "wrapUp_draftHint": "This film updates as you add photos and notes. Keep it when it looks right.",
+  "wrapUp_refreshCappedHint": "Your newest photos and notes will be fully worked into your film tomorrow.",
+  "@wrapUp_refreshCappedHint": {
+    "description": "In the draft player's hint area, only when the memory used today's AI refreshes while changes wait (#596, docs/film-refresh-rules.md)."
+  },
   "@wrapUp_draftHint": {
     "description": "Film HUD, draft film (#484): above Keep forever."
   },
