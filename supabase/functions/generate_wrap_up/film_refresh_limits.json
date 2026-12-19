@@ -1,0 +1,5 @@
+{
+  "aiRefreshesPerMemoryPerDay": 3,
+  "aiRefreshesPerUserPerDay": 12,
+  "lockSeconds": 300
+}
