@@ -911,6 +911,26 @@ Deno.test("refresh: another open holds the lock: no second AI call, the film sti
   assertEquals(logs.filter((l) => l.includes("director_cap_reached")), []);
 });
 
+Deno.test("refresh: a failed limits check fails closed: code only, no hint (#597)", async () => {
+  const client = staleDraftClient();
+  const { runs, released, deps } = budgetDeps(client, "unavailable");
+
+  const res = await handleRequest(request({ trip_id: TRIP_ID }), deps);
+  const json = await res.json();
+
+  assertEquals(res.status, 200);
+  assertEquals(runs, []);
+  assertEquals(released, []);
+  assertEquals("refresh_capped" in json, false);
+  assertEquals(json.content.sky.source, "director");
+
+  const rerun = await handleRequest(
+    request({ trip_id: TRIP_ID, director: "rerun" }),
+    budgetDeps(staleDraftClient(), "unavailable").deps,
+  );
+  assertEquals(rerun.status, 503);
+});
+
 Deno.test("refresh: the lock is freed when the run fails", async () => {
   const client = staleDraftClient();
   const fake = fakeBudget("ok");

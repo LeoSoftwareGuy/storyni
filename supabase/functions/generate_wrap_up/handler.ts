@@ -321,10 +321,15 @@ export async function handleRequest(
         route = (director as DirectorRecord).route ?? routeFilm(tripData);
       }
     } else if (directorRerun) {
-      return json({
-        error: "the director is already running for this memory",
-        code: "director_busy",
-      }, 409);
+      return claim === "unavailable"
+        ? json({
+          error: "the director's limits check failed",
+          code: "director_budget_unavailable",
+        }, 503)
+        : json({
+          error: "the director is already running for this memory",
+          code: "director_busy",
+        }, 409);
     } else {
       refreshCapped = claim === "memory_cap";
     }
@@ -492,6 +497,12 @@ async function rerunKeptDirector(
   const claim = await claimRefresh(deps, tripId, userId, utcOffset, {
     counted: false,
   });
+  if (claim === "unavailable") {
+    return json({
+      error: "the director's limits check failed",
+      code: "director_budget_unavailable",
+    }, 503);
+  }
   if (claim !== "ok") {
     return json({
       error: "the director is already running for this memory",

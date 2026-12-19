@@ -18,12 +18,15 @@ A **draft** film is rebuilt **by code on every open**. That's free, and new phot
 - The values live in one shared config file (like `wrap_up_limits.json`), so they can change without a code change.
 - Developer Plan inspector re-runs **don't** count against the limits.
 - A **lock** stops two opens at the same moment from both calling the AI.
+- The first AI run of a film counts as one of the day's 3 (Leo, #597).
+- If the limits check itself fails, the AI **doesn't** run (fail closed): the film plays by code, and the failure is logged (Leo, #597).
 
 ## What makes the AI look again (on the next open)
 
 | Change | AI again? | Why |
 |---|---|---|
 | New note, or note text edited | Yes | New words to pick from |
+| New or edited photo caption | Yes | New words to pick from (Leo, #597) |
 | Note deleted | Yes | If its line was in the film, a new one is needed |
 | Note or photo time changed, same day | **No** | Code re-sorts it for free |
 | Note or photo time changed so it moves to another day | Yes | The chapters can change |
@@ -37,7 +40,7 @@ A **draft** film is rebuilt **by code on every open**. That's free, and new phot
 | Change after the cap | Shows in the film today? | What waits until tomorrow |
 |---|---|---|
 | New photo | **Yes.** Plain code places it in the film. | The AI's look at it (what's in it, how good it is), which helps choose main photos and match lines |
-| New or edited note | **Mostly not.** Code only uses it where a picked line disappeared. | The AI choosing it as a title or line |
+| New or edited note or photo caption | **Mostly not.** Code only uses it where a picked line disappeared. | The AI choosing it as a title or line |
 | Photo or note moved to another day | **Yes.** Code rebuilds the chapters. | The AI re-picking the best words for the new chapters |
 | Deleted photo or note | **Yes.** It disappears from the film. | — |
 | "Don't show", time changes on the same day | **Yes.** These never needed the AI anyway. | — |
@@ -47,7 +50,7 @@ A **draft** film is rebuilt **by code on every open**. That's free, and new phot
 The rules are designed to be **unnecessary to know**: there are no counters and no warnings beforehand. Only two messages:
 
 1. **Below the film minimum** (shown on the dimmed Film button and its ask line). The minimum is **15 photos in the film**: photos set to "Don't show" don't count. Example: *"Add 3 more photos for the film (5 are set to Don't show)."* Plus one note, as before.
-2. **Only when a memory has used today's 3 refreshes**, in the draft player's hint area:
+2. **Only when a memory has used today's 3 refreshes and changes are waiting** (Leo, #597), in the draft player's hint area:
    - EN: *"Your newest photos and notes will be fully worked into your film tomorrow."*
    - RU: *"Новые фото и заметки полностью появятся в фильме завтра."*
 

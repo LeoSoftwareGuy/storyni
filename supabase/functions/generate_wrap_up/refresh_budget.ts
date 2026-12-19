@@ -23,8 +23,14 @@ export const FILM_REFRESH_LIMITS: Readonly<{
 }> = Object.freeze({ ...limits });
 
 // What a claim got: the AI may run ('ok'), another open is running it
-// ('locked'), or today's memory or user cap is used.
-export type RefreshClaim = "ok" | "locked" | "memory_cap" | "user_cap";
+// ('locked'), today's memory or user cap is used, or the check itself
+// failed ('unavailable': fail closed, the film plays by code).
+export type RefreshClaim =
+  | "ok"
+  | "locked"
+  | "memory_cap"
+  | "user_cap"
+  | "unavailable";
 
 export interface RefreshBudget {
   // Takes the memory's lock and, when [counted], one of today's refreshes.
@@ -53,8 +59,8 @@ type SupabaseClient = any;
 const CLAIMS: readonly string[] = ["ok", "locked", "memory_cap", "user_cap"];
 
 // The budget on the database (claim_director_refresh /
-// release_director_lock). A failed claim lets the run go ahead, logged: a
-// missing budget must not stop films from getting their words.
+// release_director_lock). A failed claim fails closed (Leo, #597): no AI
+// run, the film plays by code, and it is logged.
 export function rpcRefreshBudget(
   client: SupabaseClient,
   log: LogLike = console.error,
@@ -81,7 +87,7 @@ export function rpcRefreshBudget(
           trip_id: tripId,
           detail: (err as Error).message,
         });
-        return "ok";
+        return "unavailable";
       }
     },
     async release(tripId) {

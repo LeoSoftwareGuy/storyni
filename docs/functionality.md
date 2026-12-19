@@ -437,13 +437,15 @@ set. Mockup copy showing other numbers is adjusted at implementation.
   truth):** a draft is rebuilt by code on every open (free: new photos,
   deletions, time changes and "Don't show" show at once). The director (AI)
   looks again on an open only when a note is new, edited, deleted or on
-  another day, a photo is new or on another day, the film's template
+  another day, a photo is new, on another day or has a new caption, the
+  film's template
   changed or `DIRECTOR_VERSION` was bumped; at most **3 times a memory and
   12 times a person a day**, the same for everyone. Past that the film
   still updates by code and the AI catches up the next day; the draft
   player's hint then reads "Your newest photos and notes will be fully
   worked into your film tomorrow." (only for the memory's cap, only while
-  changes wait). No counters, no warnings. A lock keeps two opens from
+  changes wait). No counters, no warnings. If the limits check fails, the
+  AI doesn't run (the film plays by code). A lock keeps two opens from
   both calling the AI; dev Plan inspector re-runs are never counted. Kept
   films are frozen and never use the AI.
 - **The film comes from facts, not loose vibes (#507; was #433's vibes

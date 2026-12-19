@@ -195,16 +195,18 @@ Post-MVP: `video_path`, `video_status`.
 - **Refresh rules** (#596, `docs/film-refresh-rules.md`; migration
   `20261219120000`): `director.inputs` holds what the director could
   choose from when it ran (each note's day + a hash of its text, each
-  photo's day). `directorIsStale` compares it with the memory now (a note
-  new, edited, deleted or moved; a photo new or moved; another template; an
-  older `director_version`); records without it keep the old photo-day
+  photo's day + a hash of its caption). `directorIsStale` compares it with
+  the memory now (a note new, edited, deleted or moved; a photo new, moved
+  or with a new caption; another template; an older `director_version`); records without it keep the old photo-day
   rule until their next run. `run_count` is for the inspector only: the
   lifetime cap of 4 is gone. The budget is `director_refreshes` and the
   lock `director_locks` (below), claimed with `claim_director_refresh`;
   caps in `generate_wrap_up/film_refresh_limits.json` (3 a memory, 12 a
   user, a day, on the user's local day from the app's UTC offset). Past a
   cap the open is code-only with the stored picks and logs
-  `director_cap_reached`; at the memory cap the response carries
+  `director_cap_reached`; a failed claim fails closed (code only, logged
+  `director_budget_unavailable`; a dev rerun gets 503); at the memory cap
+  the response carries
   `refresh_capped: true` (not stored) for the player's hint. A fresh route
   is routed again inside the run, after analysis and before picking
   (`runDirector(…, { reroute })`), so it no longer spends a second run.

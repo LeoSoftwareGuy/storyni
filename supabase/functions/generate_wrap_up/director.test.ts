@@ -482,6 +482,15 @@ Deno.test("directorIsStale follows the refresh rules' table", () => {
     }),
     true,
   );
+  // New or edited photo caption: yes (Leo, #597).
+  assertEquals(
+    after((d) => {
+      d.photos = d.photos.map((p, i) =>
+        i === 0 ? { ...p, caption: `${p.caption ?? ""} by the canal` } : p
+      );
+    }),
+    true,
+  );
   // Note deleted: yes.
   assertEquals(after((d) => (d.notes = d.notes.slice(1))), true);
   // Note or photo time changed on the same day: no.

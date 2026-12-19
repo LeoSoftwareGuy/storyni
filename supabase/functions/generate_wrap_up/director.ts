@@ -818,12 +818,12 @@ export function photoDaysOf(tripData: TripData): string[] {
 }
 
 // What the director could choose from (#596): each note's Journal day and
-// words, and each photo's Journal day. Its times are left out: a time
-// change on the same day is re-sorted by code for free.
+// words, and each photo's Journal day and caption. Their times are left
+// out: a time change on the same day is re-sorted by code for free.
 export interface DirectorInputs {
   // note id → 'day|hash of its text'
   notes: Record<string, string>;
-  // photo id → its Journal day ('' without one)
+  // photo id → 'day|hash of its caption' ('' for no day / no caption)
   photos: Record<string, string>;
 }
 
@@ -834,13 +834,16 @@ export function directorInputsOf(tripData: TripData): DirectorInputs {
     notes[id] = `${n.day_date}|${hash(n.content)}`;
   }
   const photos: Record<string, string> = {};
-  for (const p of tripData.photos) photos[p.id] = p.day_date ?? "";
+  for (const p of tripData.photos) {
+    photos[p.id] = `${p.day_date ?? ""}|${hash(p.caption?.trim() ?? "")}`;
+  }
   return { notes, photos };
 }
 
 // Whether the director should look again on the next open (#596,
-// docs/film-refresh-rules.md): a new, edited or deleted note, a note or
-// photo on another day, a new photo, another film template, or new
+// docs/film-refresh-rules.md): a new, edited or deleted note, a new or
+// edited photo caption, a note or photo on another day, a new photo,
+// another film template, or new
 // picking rules (DIRECTOR_VERSION). Not a time change on the same day, a
 // deleted photo, nor "Don't show": code rebuilds those for free. How often
 // it may run is the budget's (refresh_budget.ts), not this.
@@ -866,9 +869,10 @@ function inputsChanged(before: DirectorInputs, tripData: TripData): boolean {
   // A note new, edited, moved or deleted.
   if (noteIds.length !== Object.keys(before.notes).length) return true;
   if (noteIds.some((id) => before.notes[id] !== now.notes[id])) return true;
-  // A photo new, or on another day; a deleted one needs no new words.
-  return Object.entries(now.photos).some(([id, day]) =>
-    !(id in before.photos) || before.photos[id] !== day
+  // A photo new, on another day or with a new caption; a deleted one
+  // needs no new words.
+  return Object.entries(now.photos).some(([id, value]) =>
+    !(id in before.photos) || before.photos[id] !== value
   );
 }
 

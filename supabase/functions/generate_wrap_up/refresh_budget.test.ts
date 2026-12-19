@@ -61,7 +61,7 @@ Deno.test("claim passes the shared caps and returns the database's answer", asyn
   }
 });
 
-Deno.test("a failed or odd claim lets the run go ahead, logged", async () => {
+Deno.test("a failed or odd claim fails closed, logged (#597)", async () => {
   for (
     const answer of [
       { data: null, error: { message: "function not found" } },
@@ -73,7 +73,7 @@ Deno.test("a failed or odd claim lets the run go ahead, logged", async () => {
       fakeRpc(answer).client,
       (l) => logs.push(l),
     );
-    assertEquals(await budget.claim(CLAIM), "ok");
+    assertEquals(await budget.claim(CLAIM), "unavailable");
     assert(logs[0].includes("director_budget_unavailable"));
   }
 });
