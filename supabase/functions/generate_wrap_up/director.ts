@@ -49,7 +49,7 @@ import {
   pickGoldenVowsLinesTool,
 } from "./gv_slots.ts";
 import { type GvOccasionTrigger, gvVariety } from "./gv_skeleton.ts";
-import { parsePicks, type SlotPicks } from "./film_slots.ts";
+import { hash, parsePicks, type SlotPicks } from "./film_slots.ts";
 import {
   buildNeonPickInput,
   buildNeonPickSystemPrompt,
@@ -107,10 +107,8 @@ const PLAN_MAX_TOKENS = 8192;
 const PLAN_ATTEMPTS = 2;
 // Below this many analysed photos there's nothing for a director to shape.
 export const MIN_PLANNABLE_PHOTOS = 6;
-// The director runs again on its own when a memory's photo days change
-// (#345), at most this many runs per memory in all. A manual rerun from
-// the Plan inspector is never capped.
-export const MAX_DIRECTOR_RUNS = 4;
+// When the director runs again on its own: directorIsStale (#596,
+// docs/film-refresh-rules.md); how often: refresh_budget.ts.
 // The director's rules (#398: logical days, excerpts, chronology; #433:
 // the template from vibes; #454 / #458: Neon Night and Golden Vows pick
 // from code's lists; #460: Golden Vows' new pages and slot lists;
@@ -120,7 +118,8 @@ export const MAX_DIRECTOR_RUNS = 4;
 // that match their page; #508: First Snow picks from code's lists; #562:
 // Sunkissed's scenes follow the trip's chapters, so its slots moved;
 // #569: every film's note-line candidates are filtered and cut anew). A
-// record made under older rules runs again once, within MAX_DIRECTOR_RUNS.
+// record made under older rules runs again once, within the day's budget
+// (refresh_budget.ts).
 export const DIRECTOR_VERSION = 18;
 
 export type DirectorCall = TokenUsage & {
@@ -271,9 +270,13 @@ export interface DirectorRecord {
   // pick strong heroes.
   hero_scores?: Record<string, number>;
   // The days with photos when it ran, and how many times it has run for
-  // this memory (set by the handler).
+  // this memory (set by the handler; run_count is for the inspector only,
+  // the budget is refresh_budget.ts since #596).
   photo_days?: string[];
   run_count?: number;
+  // What it could choose from when it ran (#596, set by the handler): a
+  // change here makes it look again (directorIsStale).
+  inputs?: DirectorInputs;
   usage: {
     calls: DirectorCall[];
     input_tokens: number;
@@ -386,11 +389,17 @@ export async function runDirector(
   tripData: TripData,
   language: WrapUpLanguage,
   route: FilmRoute = routeFilm(tripData),
+  // A memory routed just now (#507): routed again once its photos are
+  // analysed, before any words are picked, as the winter facts read what
+  // the photos show. Picking for the pre-analysis route spent a second run
+  // on the next open (#596).
+  { reroute = false }: { reroute?: boolean } = {},
 ): Promise<DirectorRecord> {
   const log = deps.log ?? console.error;
   const calls: DirectorCall[] = [];
-  // Routed in code, before anything runs (#433, #507); never changed below.
-  const template = playedOf(route, deps.firstSnow, deps.sunkissed);
+  // Routed in code (#433, #507), and again after analysis on a fresh
+  // route; never changed by the director.
+  let template = playedOf(route, deps.firstSnow, deps.sunkissed);
   const record: DirectorRecord = {
     director_version: DIRECTOR_VERSION,
     template,
@@ -452,6 +461,19 @@ export async function runDirector(
       }
     }
     for (const a of run.analysed) analyses.set(a.photo_id, a);
+
+    if (reroute) {
+      route = routeFilm({
+        ...tripData,
+        photos: tripData.photos.map((p) => {
+          const a = analyses.get(p.id);
+          return a ? { ...p, summary: a.summary } : p;
+        }),
+      });
+      template = playedOf(route, deps.firstSnow, deps.sunkissed);
+      record.template = template;
+      record.route = route;
+    }
 
     // Every analysed photo's score: they pick the film's photos, here and
     // again when the content is built (code-built Sky pages use them too).
@@ -795,23 +817,64 @@ export function photoDaysOf(tripData: TripData): string[] {
   return [...new Set(skyPhotos(tripData).map((p) => p.day_date!))].sort();
 }
 
-// Whether the director should run again on its own: the memory's photo
-// days changed since its last run, and it has runs left (#345).
+// What the director could choose from (#596): each note's Journal day and
+// words, and each photo's Journal day. Its times are left out: a time
+// change on the same day is re-sorted by code for free.
+export interface DirectorInputs {
+  // note id → 'day|hash of its text'
+  notes: Record<string, string>;
+  // photo id → its Journal day ('' without one)
+  photos: Record<string, string>;
+}
+
+export function directorInputsOf(tripData: TripData): DirectorInputs {
+  const notes: Record<string, string> = {};
+  for (const n of tripData.notes) {
+    const id = n.id ?? `${n.day_date}:${n.created_at ?? ""}`;
+    notes[id] = `${n.day_date}|${hash(n.content)}`;
+  }
+  const photos: Record<string, string> = {};
+  for (const p of tripData.photos) photos[p.id] = p.day_date ?? "";
+  return { notes, photos };
+}
+
+// Whether the director should look again on the next open (#596,
+// docs/film-refresh-rules.md): a new, edited or deleted note, a note or
+// photo on another day, a new photo, another film template, or new
+// picking rules (DIRECTOR_VERSION). Not a time change on the same day, a
+// deleted photo, nor "Don't show": code rebuilds those for free. How often
+// it may run is the budget's (refresh_budget.ts), not this.
 export function directorIsStale(
   record: unknown,
   tripData: TripData,
   template?: FilmTemplate,
 ): boolean {
   if (!isDirectorRecord(record)) return false;
-  if ((record.run_count ?? 1) >= MAX_DIRECTOR_RUNS) return false;
   if ((record.director_version ?? 1) < DIRECTOR_VERSION) return true;
   // Picked for another film (#507: a draft routed again): its words are
   // that film's, so it runs for this one.
   if (template && record.template && record.template !== template) {
     return true;
   }
-  // A film photo the director never saw (#444: it planned 21 of 27):
-  // it runs again, unless the film was capped at its photo limit.
+  if (record.inputs) return inputsChanged(record.inputs, tripData);
+  return legacyStale(record, tripData);
+}
+
+function inputsChanged(before: DirectorInputs, tripData: TripData): boolean {
+  const now = directorInputsOf(tripData);
+  const noteIds = Object.keys(now.notes);
+  // A note new, edited, moved or deleted.
+  if (noteIds.length !== Object.keys(before.notes).length) return true;
+  if (noteIds.some((id) => before.notes[id] !== now.notes[id])) return true;
+  // A photo new, or on another day; a deleted one needs no new words.
+  return Object.entries(now.photos).some(([id, day]) =>
+    !(id in before.photos) || before.photos[id] !== day
+  );
+}
+
+// A record from before #596 (no inputs): the rules it was made under, a
+// film photo it never saw or other photo days. Its next run stores inputs.
+function legacyStale(record: DirectorRecord, tripData: TripData): boolean {
   const seen = record.photo_paths;
   if (seen) {
     const failed = new Set(record.failed_ids ?? []);

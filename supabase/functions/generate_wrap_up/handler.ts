@@ -21,8 +21,10 @@
 // Sky Story (#345, #463): every draft with photos gets `content.sky`, the
 // film's pages cut by code, with the director's stored picks for a Sky
 // Story memory's words. The director is on for everyone unless switched
-// off (director_flag.ts), and runs again on its own when the memory's
-// photo days change (capped, director.ts).
+// off (director_flag.ts), and looks again on its own when what it can
+// choose from changed (director.ts, directorIsStale), within a daily
+// budget per memory and per user, behind a lock (#596, refresh_budget.ts,
+// docs/film-refresh-rules.md).
 //
 // Golden Vows (#346): a draft also gets `content.golden_vows` when the
 // director's section (a wedding, engagement, anniversary or date night)
@@ -66,7 +68,12 @@ import {
 } from "./classic_lines.ts";
 import { codeAiFields } from "./code_lines.ts";
 import { parseWrapUpLanguage, type WrapUpLanguage } from "./language.ts";
-import type { LogLike } from "./anthropic.ts";
+import { logEvent, type LogLike } from "./anthropic.ts";
+import {
+  localDay,
+  type RefreshBudget,
+  type RefreshClaim,
+} from "./refresh_budget.ts";
 import {
   currentFieldNotes,
   currentFirstSnow,
@@ -74,6 +81,7 @@ import {
   currentNeonNight,
   currentSkyStory,
   currentSunkissed,
+  directorInputsOf,
   directorIsStale,
   type DirectorRecord,
   isDirectorRecord,
@@ -107,8 +115,15 @@ export interface Deps {
       language: WrapUpLanguage,
       // The memory's route (#507): the film the director picks words for.
       route: FilmRoute,
+      // Route again after analysis (#596: a route made just now).
+      options?: { reroute?: boolean },
     ) => Promise<DirectorRecord>;
   };
+  // The director's daily budget and lock (#596). Absent = no limit, no
+  // lock (tests of other rules).
+  budget?: RefreshBudget;
+  // The clock for the budget's day; defaults to now.
+  now?: () => Date;
 }
 
 function json(body: unknown, status: number): Response {
@@ -173,6 +188,7 @@ export async function handleRequest(
     return json({ error: "forbidden" }, 403);
   }
   const directorOn = deps.director?.isEnabledFor(userData.user.id) ?? false;
+  const userId: string = userData.user.id;
   if (directorRerun && !directorOn) {
     return json({
       error: "the director is not enabled for this account",
@@ -200,6 +216,7 @@ export async function handleRequest(
       return await rerunKeptDirector(
         deps,
         tripId,
+        userId,
         language,
         utcOffset,
         existing,
@@ -238,10 +255,11 @@ export async function handleRequest(
   }
 
   // Below the minimum (#432) there's no film to make — the Journal shows
-  // what's missing instead. Checked before any AI call; kept films above
-  // are never affected.
+  // what's missing instead. Only photos in the film count: "Don't show"
+  // ones don't (#596). Checked before any AI call; kept films above are
+  // never affected.
   const missing = wrapUpMissing(
-    tripData.photos.length,
+    filmPhotoCount(tripData),
     tripData.notes.length,
     deps.minimums,
   );
@@ -250,6 +268,7 @@ export async function handleRequest(
       error: "this memory doesn't have enough for a film yet",
       code: "not_eligible",
       missing,
+      hidden: tripData.photos.length - filmPhotoCount(tripData),
     }, 422);
   }
 
@@ -262,29 +281,52 @@ export async function handleRequest(
   const routed = filmRouteFor(existing?.content, tripData);
   let route = routed.route;
 
-  // The director runs once per memory on its own, again when its photo days
-  // changed or it picked for another film (capped), and on a rerun.
+  // The director runs once per memory on its own, again when what it can
+  // choose from changed (directorIsStale), and on a dev rerun. A counted
+  // run needs one of today's refreshes for the memory and the user, and
+  // every run the memory's lock (#596). Without either the film is built
+  // by code with the stored picks, and the AI catches up on a later open.
   let director: unknown = existing?.director ?? null;
   let directorRan = false;
+  // Today's refreshes for this memory are used while it has changes
+  // waiting: the player says they come tomorrow (#596).
+  let refreshCapped = false;
   if (
     directorOn &&
     (directorRerun || !isDirectorRecord(director) ||
       directorIsStale(director, tripData, playedOf(route)))
   ) {
-    director = await runCounted(
-      deps,
-      tripId,
-      tripData,
-      language,
-      director,
-      route,
-    );
-    directorRan = true;
-    if (routed.fresh) {
-      // Its photo analysis is new: the winter facts read it (#507). A
-      // route that changes with it is for the next open's director.
-      await attachSummaries(deps, tripId, tripData);
-      route = routeFilm(tripData);
+    const claim = await claimRefresh(deps, tripId, userId, utcOffset, {
+      counted: !directorRerun,
+    });
+    if (claim === "ok") {
+      try {
+        director = await runCounted(
+          deps,
+          tripId,
+          tripData,
+          language,
+          director,
+          route,
+          { reroute: routed.fresh },
+        );
+      } finally {
+        await deps.budget?.release(tripId);
+      }
+      directorRan = true;
+      if (routed.fresh) {
+        // Its photo analysis is new: the winter facts read it (#507). The
+        // director routed again after it, before picking (#596).
+        await attachSummaries(deps, tripId, tripData);
+        route = (director as DirectorRecord).route ?? routeFilm(tripData);
+      }
+    } else if (directorRerun) {
+      return json({
+        error: "the director is already running for this memory",
+        code: "director_busy",
+      }, 409);
+    } else {
+      refreshCapped = claim === "memory_cap";
     }
   }
 
@@ -352,7 +394,37 @@ export async function handleRequest(
     content,
     generated_at: generatedAt,
     ...(directorRan ? { director } : {}),
+    ...(refreshCapped ? { refresh_capped: true } : {}),
   }, 200);
+}
+
+// Claims a director run for [tripId] (#596): the lock, and for a counted
+// run one of today's refreshes (the user's local day). A used cap is
+// logged, so abuse can be spotted. No budget = always 'ok'.
+async function claimRefresh(
+  deps: Deps,
+  tripId: string,
+  userId: string,
+  utcOffset: number | undefined,
+  { counted }: { counted: boolean },
+): Promise<RefreshClaim> {
+  if (!deps.budget) return "ok";
+  const day = localDay(deps.now?.() ?? new Date(), utcOffset);
+  const claim = await deps.budget.claim({ tripId, userId, day, counted });
+  if (claim === "memory_cap" || claim === "user_cap") {
+    logEvent(deps.log ?? console.error, "director_cap_reached", {
+      trip_id: tripId,
+      user_id: userId,
+      day,
+      cap: claim,
+    });
+  }
+  return claim;
+}
+
+// The photos the film may show (#596): every photo but "Don't show" ones.
+export function filmPhotoCount(tripData: TripData): number {
+  return tripData.photos.filter((p) => p.use_in_wrap_up !== false).length;
 }
 
 // The film a kept wrap-up was kept as (#507: never routed again): its
@@ -399,6 +471,7 @@ function keptRoute(content: unknown, tripData: TripData): FilmRoute {
 async function rerunKeptDirector(
   deps: Deps,
   tripId: string,
+  userId: string,
   language: WrapUpLanguage,
   utcOffset: number | undefined,
   existing: {
@@ -415,15 +488,30 @@ async function rerunKeptDirector(
       error: `failed to gather trip data: ${(err as Error).message}`,
     }, 500);
   }
+  // A dev rerun is never counted, but waits for the lock (#596).
+  const claim = await claimRefresh(deps, tripId, userId, utcOffset, {
+    counted: false,
+  });
+  if (claim !== "ok") {
+    return json({
+      error: "the director is already running for this memory",
+      code: "director_busy",
+    }, 409);
+  }
   // Its words are picked for the film it was kept as (#507).
-  const director = await runCounted(
-    deps,
-    tripId,
-    tripData,
-    language,
-    existing.director,
-    keptRoute(existing.content, tripData),
-  );
+  let director: DirectorRecord;
+  try {
+    director = await runCounted(
+      deps,
+      tripId,
+      tripData,
+      language,
+      existing.director,
+      keptRoute(existing.content, tripData),
+    );
+  } finally {
+    await deps.budget?.release(tripId);
+  }
   const { error } = await deps.serviceClient
     .from("wrap_ups")
     .update({ director })
@@ -719,8 +807,9 @@ export function parseUtcOffset(value: unknown): number | undefined {
     : undefined;
 }
 
-// Runs the director and counts the run against [previous]'s, so automatic
-// re-runs stay capped (director.ts, MAX_DIRECTOR_RUNS).
+// Runs the director, numbers the run after [previous]'s (the inspector's
+// count; the budget is refresh_budget.ts, #596) and stores what it could
+// choose from, so the next open knows whether to look again.
 async function runCounted(
   deps: Deps,
   tripId: string,
@@ -728,10 +817,21 @@ async function runCounted(
   language: WrapUpLanguage,
   previous: unknown,
   route: FilmRoute,
+  options: { reroute?: boolean } = {},
 ): Promise<DirectorRecord> {
   const runs = isDirectorRecord(previous) ? previous.run_count ?? 1 : 0;
-  const record = await deps.director!.run(tripId, tripData, language, route);
-  return { ...record, run_count: runs + 1 };
+  const record = await deps.director!.run(
+    tripId,
+    tripData,
+    language,
+    route,
+    options,
+  );
+  return {
+    ...record,
+    run_count: runs + 1,
+    inputs: directorInputsOf(tripData),
+  };
 }
 
 // A wall-clock photo (#468: an EXIF time without an offset) resolved by
