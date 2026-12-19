@@ -57,6 +57,8 @@ class SupabaseWrapUpRemoteDataSource implements WrapUpRemoteDataSource {
         'content': data['content'],
         'generated_at': data['generated_at'],
         'published_at': null,
+        // Today's AI refreshes are used (#596): the player's hint.
+        'refresh_capped': data['refresh_capped'],
       });
     } on PostgrestException catch (e) {
       throw _mapPostgrestException(e);

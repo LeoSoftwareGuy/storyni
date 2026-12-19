@@ -86,6 +86,7 @@ WrapUpEntity buildWrapUpEntity({
   WrapUpFieldNotes? fieldNotes,
   WrapUpFirstSnow? firstSnow,
   WrapUpSunkissed? sunkissed,
+  bool refreshCapped = false,
 }) {
   return WrapUpEntity(
     cut: cut,
@@ -117,5 +118,6 @@ WrapUpEntity buildWrapUpEntity({
     fieldNotes: fieldNotes,
     firstSnow: firstSnow,
     sunkissed: sunkissed,
+    refreshCapped: refreshCapped,
   );
 }

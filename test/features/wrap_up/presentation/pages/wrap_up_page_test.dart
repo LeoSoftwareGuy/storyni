@@ -311,6 +311,46 @@ void main() {
     });
   });
 
+  group('film refresh rules (#596)', () {
+    testWidgets('a draft says it updates as you add photos and notes', (
+      tester,
+    ) async {
+      await _pump(tester, wrapUpRepo: FakeWrapUpRepository());
+      await _settle(tester);
+
+      expect(find.byKey(const Key('wrap-up-draft-hint')), findsOneWidget);
+      expect(
+        find.byKey(const Key('wrap-up-refresh-capped-hint')),
+        findsNothing,
+      );
+    });
+
+    testWidgets('with today\'s refreshes used, the hint says tomorrow', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        wrapUpRepo: FakeWrapUpRepository()
+          ..getOrGenerateResult = Right(
+            buildWrapUpEntity(
+              coverPhoto: const WrapUpCoverPhoto(),
+              refreshCapped: true,
+            ),
+          ),
+      );
+      await _settle(tester);
+
+      expect(
+        find.text(
+          'Your newest photos and notes will be fully worked into your '
+          'film tomorrow.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.byKey(const Key('wrap-up-draft-hint')), findsNothing);
+    });
+  });
+
   group('kept film (#279)', () {
     FakeWrapUpRepository keptRepo() =>
         FakeWrapUpRepository()

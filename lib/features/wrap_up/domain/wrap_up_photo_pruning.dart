@@ -74,5 +74,6 @@ WrapUpEntity pruneMissingPhotos(
     firstSnow: wrapUp.firstSnow,
     sunkissed: wrapUp.sunkissed,
     clock: wrapUp.clock,
+    refreshCapped: wrapUp.refreshCapped,
   );
 }

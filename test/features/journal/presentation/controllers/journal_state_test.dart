@@ -24,13 +24,15 @@ JournalState _stateWith({
   required DateTime? endDate,
   int photoCount = 0,
   int noteCount = 0,
+  int hiddenCount = 0,
   DateTime? currentDayDate,
 }) {
   return JournalState(
     trip: buildTripCard(id: 't1', startDate: startDate, endDate: endDate),
     currentDayDate: currentDayDate ?? endDate,
     photos: [
-      for (var i = 0; i < photoCount; i++) buildPhotoEntity(id: 'p$i'),
+      for (var i = 0; i < photoCount; i++)
+        buildPhotoEntity(id: 'p$i', inFilm: i >= hiddenCount),
     ],
     notes: [
       for (var i = 0; i < noteCount; i++)
@@ -210,6 +212,57 @@ void main() {
       expect(state.wrapUpAvailability, WrapUpAvailability.locked);
       expect(state.wrapUpMissing?.needsNote, isTrue);
       expect(state.wrapUpMissing?.missingPhotos, 0);
+    });
+
+    test('only photos in the film count: "Don\'t show" ones don\'t (#596)', () {
+      final state = _stateWith(
+        startDate: _today,
+        endDate: _today,
+        photoCount: 17,
+        hiddenCount: 5,
+        noteCount: 1,
+      );
+      expect(state.filmPhotoCount, 12);
+      expect(state.wrapReady, isFalse);
+      expect(state.wrapUpAvailability, WrapUpAvailability.locked);
+      expect(state.wrapUpMissing?.missingPhotos, 3);
+      expect(state.wrapUpMissing?.hiddenPhotos, 5);
+      expect(state.wrapUpPhotosHave, 12);
+      expect(state.wrapUpPhotosMet, isFalse);
+      expect(
+        wrapUpAskLine(_en, state),
+        "Add 3 more photos for the film (5 set to Don't show).",
+      );
+
+      final noNote = _stateWith(
+        startDate: _today,
+        endDate: _today,
+        photoCount: 15,
+        hiddenCount: 1,
+      );
+      expect(
+        wrapUpAskLine(_en, noNote),
+        "Add 1 more photo and one note for the film (1 set to Don't show).",
+      );
+
+      final enough = _stateWith(
+        startDate: _today,
+        endDate: _today,
+        photoCount: 20,
+        hiddenCount: 5,
+        noteCount: 1,
+      );
+      expect(enough.wrapUpAvailability, WrapUpAvailability.unlocked);
+    });
+
+    test('with no hidden photos the ask line is as before', () {
+      final state = _stateWith(
+        startDate: _today,
+        endDate: _today,
+        photoCount: 14,
+        noteCount: 1,
+      );
+      expect(wrapUpAskLine(_en, state), 'Add 1 more photo to unlock it.');
     });
 
     test('reads the shared WrapUpLimits', () {

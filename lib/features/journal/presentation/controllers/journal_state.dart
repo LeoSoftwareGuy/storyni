@@ -169,31 +169,40 @@ class JournalState extends Equatable {
   /// (docs/design/M6_MONETIZATION_SPEC.md §3, #140) — identical for free and
   /// Pro users. Paying never bypasses this: deliberately no `isPro` check
   /// here, unlike the M6-3 plan-limit triggers.
+  /// Only photos in the film count toward the minimum: "Don't show" ones
+  /// don't (#596, docs/film-refresh-rules.md).
   bool get wrapReady =>
-      photos.length >= wrapUpMinPhotos && notes.length >= wrapUpMinNotes;
+      filmPhotoCount >= wrapUpMinPhotos && notes.length >= wrapUpMinNotes;
+
+  /// The photos the film may show (not set to "Don't show").
+  int get filmPhotoCount => photos.where((p) => p.inFilm).length;
+
+  /// Photos set to "Don't show", named in the ask line (#596).
+  int get hiddenPhotoCount => photos.length - filmPhotoCount;
 
   WrapUpAvailability get wrapUpAvailability {
     if (!_hasTripEnded || !_isViewingLastDay) return WrapUpAvailability.hidden;
     return wrapReady ? WrapUpAvailability.unlocked : WrapUpAvailability.locked;
   }
 
-  bool get wrapUpPhotosMet => photos.length >= wrapUpMinPhotos;
+  bool get wrapUpPhotosMet => filmPhotoCount >= wrapUpMinPhotos;
   bool get wrapUpNotesMet => notes.length >= wrapUpMinNotes;
 
   /// Clamped so the checklist counter never shows a count above the
   /// requirement (spec §6: "never show ... a count above the requirement").
-  int get wrapUpPhotosHave => photos.length.clamp(0, wrapUpMinPhotos);
+  int get wrapUpPhotosHave => filmPhotoCount.clamp(0, wrapUpMinPhotos);
   int get wrapUpNotesHave => notes.length.clamp(0, wrapUpMinNotes);
 
   /// What's still missing before the wrap-up unlocks (spec §6's three
   /// variants) — `null` unless it's actually locked. The sentence itself is
   /// built in the UI language by `wrapUpAskLine` (#220).
-  ({int missingPhotos, bool needsNote})? get wrapUpMissing {
+  ({int missingPhotos, bool needsNote, int hiddenPhotos})? get wrapUpMissing {
     if (wrapUpAvailability != WrapUpAvailability.locked) return null;
-    final missingPhotos = wrapUpMinPhotos - photos.length;
+    final missingPhotos = wrapUpMinPhotos - filmPhotoCount;
     return (
       missingPhotos: missingPhotos > 0 ? missingPhotos : 0,
       needsNote: notes.length < wrapUpMinNotes,
+      hiddenPhotos: hiddenPhotoCount,
     );
   }
 

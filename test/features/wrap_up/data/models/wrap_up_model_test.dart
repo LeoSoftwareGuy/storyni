@@ -85,6 +85,22 @@ void main() {
       expect(model.publishedAt, isNull);
     });
 
+    test('reads the function\'s refresh_capped (#596), false without it', () {
+      final capped = WrapUpModel.fromRow({
+        'content': _validContent(),
+        'generated_at': '2026-06-06T00:00:00Z',
+        'published_at': null,
+        'refresh_capped': true,
+      });
+      expect(capped.refreshCapped, isTrue);
+      final plain = WrapUpModel.fromRow({
+        'content': _validContent(),
+        'generated_at': '2026-06-06T00:00:00Z',
+        'published_at': null,
+      });
+      expect(plain.refreshCapped, isFalse);
+    });
+
     test('parses published_at when present', () {
       final model = WrapUpModel.fromRow({
         'content': _validContent(),

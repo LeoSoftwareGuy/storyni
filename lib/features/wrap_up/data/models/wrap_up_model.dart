@@ -45,10 +45,12 @@ class WrapUpModel extends WrapUpEntity {
     super.firstSnow,
     super.sunkissed,
     super.clock,
+    super.refreshCapped,
   });
 
   /// [row] is a `wrap_ups` row shape: `content`, `generated_at`,
-  /// `published_at`.
+  /// `published_at`; plus the function's `refresh_capped` (#596) when it
+  /// came from generate_wrap_up.
   factory WrapUpModel.fromRow(Map<String, dynamic> row) {
     final content = row['content'];
     final contentMap = content is Map
@@ -77,6 +79,7 @@ class WrapUpModel extends WrapUpEntity {
       firstSnow: parseWrapUpFirstSnow(contentMap),
       sunkissed: parseWrapUpSunkissed(contentMap),
       clock: parseFilmClock(contentMap),
+      refreshCapped: row['refresh_capped'] == true,
     );
   }
 }

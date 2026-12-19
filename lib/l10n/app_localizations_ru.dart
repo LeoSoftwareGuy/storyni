@@ -882,6 +882,28 @@ class AppLocalizationsRu extends AppLocalizations {
       'Напишите одну заметку, чтобы открыть фильм.';
 
   @override
+  String journal_wrapUpAskPhotosHidden(int count, int hidden) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Добавьте ещё $count фото для фильма ($hidden с отметкой «Не показывать»).',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String journal_wrapUpAskPhotosAndNoteHidden(int count, int hidden) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Добавьте ещё $count фото и одну заметку для фильма ($hidden с отметкой «Не показывать»).',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String journal_filmStyle(String style) {
     return 'Стиль фильма: $style';
   }
@@ -1980,6 +2002,10 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get wrapUp_draftHint =>
       'Фильм обновляется, когда вы добавляете фото и заметки. Сохраните его, когда он вам понравится.';
+
+  @override
+  String get wrapUp_refreshCappedHint =>
+      'Новые фото и заметки полностью появятся в фильме завтра.';
 
   @override
   String get wrapUp_keepConfirmTitle => 'Сохранить фильм навсегда?';
