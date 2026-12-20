@@ -6,6 +6,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../../core/constants/supabase_constants.dart';
 import '../../../../core/errors/exceptions.dart';
 import '../models/film_access_model.dart';
+import '../models/film_plan_model.dart';
 import 'film_access_remote_data_source.dart';
 
 class SupabaseFilmAccessRemoteDataSource implements FilmAccessRemoteDataSource {
@@ -26,18 +27,21 @@ class SupabaseFilmAccessRemoteDataSource implements FilmAccessRemoteDataSource {
   Future<FilmAccessModel> unlockFilm(String tripId) =>
       _call(DBFunctions.unlockFilm, tripId);
 
-  Future<FilmAccessModel> _call(String function, String tripId) async {
+  @override
+  Future<FilmPlanModel> filmPlan() async =>
+      FilmPlanModel.fromJson(await _rpc(DBFunctions.filmPlan, const {}));
+
+  Future<FilmAccessModel> _call(String function, String tripId) async =>
+      FilmAccessModel.fromJson(await _rpc(function, {'p_trip_id': tripId}));
+
+  Future<Object?> _rpc(String function, Map<String, dynamic> params) async {
     if (_client.auth.currentUser == null) {
       throw const AuthenticationException(
         message: 'User is not authenticated',
       );
     }
     try {
-      final data = await _client.rpc<dynamic>(
-        function,
-        params: {'p_trip_id': tripId},
-      );
-      return FilmAccessModel.fromJson(data);
+      return await _client.rpc<dynamic>(function, params: params);
     } on PostgrestException catch (e) {
       throw switch (e.code) {
         PostgresErrors.noFilmPass => NoFilmPassException(message: e.message),

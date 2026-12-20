@@ -31,6 +31,21 @@ class FakeEntitlementsRemoteDataSource implements EntitlementsRemoteDataSource {
     return _next();
   }
 
+  /// Successive pass balances [syncWithPasses] answers, one per call;
+  /// repeats the last once exhausted (#600).
+  List<int?> passes = [0];
+  var passSyncCallCount = 0;
+
+  @override
+  Future<({EntitlementModel entitlement, int? passes})> syncWithPasses() async {
+    final i = passSyncCallCount < passes.length
+        ? passSyncCallCount
+        : passes.length - 1;
+    passSyncCallCount++;
+    final entitlement = await syncEntitlement();
+    return (entitlement: entitlement, passes: passes[i]);
+  }
+
   EntitlementModel _next() {
     final index = callCount < results.length ? callCount : results.length - 1;
     callCount++;

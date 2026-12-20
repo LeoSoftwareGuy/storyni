@@ -11,4 +11,14 @@ abstract class RevenueCatIdentifiers {
   /// `EntitlementInfo` carries a product id but not a period (#142).
   static const monthlyProductSuffix = '_monthly';
   static const annualProductSuffix = '_annual';
+
+  /// Film passes (#600, docs/film-passes-setup.md): the offering the
+  /// options sheet sells from, its packages and their products.
+  static const filmPassesOffering = 'film_passes';
+  static const filmPass1Package = 'film_pass_1';
+  static const filmPass3Package = 'film_pass_3';
+  static const proYearlyPackage = r'$rc_annual';
+  static const filmPass1Product = 'storyni_film_pass_1';
+  static const filmPass3Product = 'storyni_film_pass_3';
+  static const proYearlyProduct = 'storyni_pro_yearly';
 }

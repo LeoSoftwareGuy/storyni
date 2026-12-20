@@ -5,6 +5,9 @@ import 'package:purchases_flutter/purchases_flutter.dart';
 import '../../../../core/errors/exceptions.dart';
 import '../models/active_subscription_model.dart';
 import '../models/entitlement_model.dart';
+import '../models/film_option_model.dart';
+import '../models/film_store_purchase.dart';
+import '../revenuecat_identifiers.dart';
 import '../models/subscription_offering_model.dart';
 import 'purchases_remote_data_source.dart';
 
@@ -105,6 +108,70 @@ class RevenueCatPurchasesRemoteDataSource implements PurchasesRemoteDataSource {
       if (PurchasesErrorHelper.getErrorCode(e) ==
           PurchasesErrorCode.purchaseCancelledError) {
         return null;
+      }
+      throw _mapPlatformException(e);
+    } on ServerException {
+      rethrow;
+    } catch (e) {
+      throw UnknownException(message: e.toString());
+    }
+  }
+
+  /// The `film_passes` offering, else the current one.
+  Future<Offering?> _filmOffering() async {
+    final offerings = await Purchases.getOfferings();
+    return offerings.all[RevenueCatIdentifiers.filmPassesOffering] ??
+        offerings.current;
+  }
+
+  @override
+  Future<List<FilmOptionModel>> getFilmOptions() async {
+    _requireConfigured();
+    try {
+      final offering = await _filmOffering();
+      return (offering?.availablePackages ?? const <Package>[])
+          .map(FilmOptionModel.fromPackage)
+          .whereType<FilmOptionModel>()
+          .toList()
+        ..sort((a, b) => a.kind.index.compareTo(b.kind.index));
+    } on PlatformException catch (e) {
+      throw _mapPlatformException(e);
+    } catch (e) {
+      throw UnknownException(message: e.toString());
+    }
+  }
+
+  @override
+  Future<FilmStorePurchase> purchaseFilmOption(
+    String packageIdentifier,
+  ) async {
+    _requireConfigured();
+    try {
+      final offering = await _filmOffering();
+      final package = offering?.availablePackages.firstWhereOrNull(
+        (p) => p.identifier == packageIdentifier,
+      );
+      if (package == null) {
+        throw const ServerException(
+          message: 'This option is no longer available.',
+        );
+      }
+      final result = await Purchases.purchase(PurchaseParams.package(package));
+      return FilmStorePurchase(
+        FilmStoreOutcome.purchased,
+        isPro:
+            result.customerInfo.entitlements.active[RevenueCatIdentifiers
+                .proEntitlement] !=
+            null,
+      );
+    } on PlatformException catch (e) {
+      final code = PurchasesErrorHelper.getErrorCode(e);
+      if (code == PurchasesErrorCode.purchaseCancelledError) {
+        return const FilmStorePurchase(FilmStoreOutcome.cancelled);
+      }
+      // Ask to Buy: the purchase waits for approval (#600, §6).
+      if (code == PurchasesErrorCode.paymentPendingError) {
+        return const FilmStorePurchase(FilmStoreOutcome.pending);
       }
       throw _mapPlatformException(e);
     } on ServerException {

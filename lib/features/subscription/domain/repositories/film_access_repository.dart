@@ -2,6 +2,7 @@ import 'package:fpdart/fpdart.dart';
 
 import '../../../../core/errors/failures.dart';
 import '../entities/film_access_entity.dart';
+import '../entities/film_plan_entity.dart';
 
 /// A memory's film access (#600): read it, start a film, unlock one.
 abstract interface class FilmAccessRepository {
@@ -12,4 +13,7 @@ abstract interface class FilmAccessRepository {
 
   /// Spends a Film pass (or uses Pro) on [tripId]'s film.
   Future<Either<Failure, FilmAccessEntity>> unlockFilm(String tripId);
+
+  /// The account's passes, Pro and first free film.
+  Future<Either<Failure, FilmPlanEntity>> filmPlan();
 }

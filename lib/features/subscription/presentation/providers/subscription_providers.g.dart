@@ -302,3 +302,97 @@ final class FilmAccessRepositoryProvider
 
 String _$filmAccessRepositoryHash() =>
     r'd30fc2ae220f3e6d647ff31217adb6e52c8cc898';
+
+@ProviderFor(filmPurchaseRepository)
+final filmPurchaseRepositoryProvider = FilmPurchaseRepositoryProvider._();
+
+final class FilmPurchaseRepositoryProvider
+    extends
+        $FunctionalProvider<
+          FilmPurchaseRepository,
+          FilmPurchaseRepository,
+          FilmPurchaseRepository
+        >
+    with $Provider<FilmPurchaseRepository> {
+  FilmPurchaseRepositoryProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'filmPurchaseRepositoryProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$filmPurchaseRepositoryHash();
+
+  @$internal
+  @override
+  $ProviderElement<FilmPurchaseRepository> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  FilmPurchaseRepository create(Ref ref) {
+    return filmPurchaseRepository(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(FilmPurchaseRepository value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<FilmPurchaseRepository>(value),
+    );
+  }
+}
+
+String _$filmPurchaseRepositoryHash() =>
+    r'2100cc22c3adb52012010a64adfb2e1431d56de6';
+
+/// The options sheet's Terms and Privacy links, from `.env` (#600).
+
+@ProviderFor(filmPassLinks)
+final filmPassLinksProvider = FilmPassLinksProvider._();
+
+/// The options sheet's Terms and Privacy links, from `.env` (#600).
+
+final class FilmPassLinksProvider
+    extends $FunctionalProvider<FilmPassLinks, FilmPassLinks, FilmPassLinks>
+    with $Provider<FilmPassLinks> {
+  /// The options sheet's Terms and Privacy links, from `.env` (#600).
+  FilmPassLinksProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'filmPassLinksProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$filmPassLinksHash();
+
+  @$internal
+  @override
+  $ProviderElement<FilmPassLinks> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  FilmPassLinks create(Ref ref) {
+    return filmPassLinks(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(FilmPassLinks value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<FilmPassLinks>(value),
+    );
+  }
+}
+
+String _$filmPassLinksHash() => r'ab38ee06753c19d7c0e1bbcbcce3bda7247e6cda';
