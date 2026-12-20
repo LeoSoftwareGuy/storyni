@@ -34,6 +34,9 @@ String? _localizedMessage(Failure failure, AppLocalizations l10n) {
     AuthLinkFailure() when failure == const AuthLinkFailure() =>
       l10n.error_authLink,
     QuestPlanningClosedFailure() => l10n.error_questPlanningClosed,
+    NoFilmPassFailure() => l10n.error_noFilmPass,
+    FilmNotReadyFailure() => l10n.error_filmNotReady,
+    FilmLockedFailure() => l10n.error_filmLocked,
     RateLimitedFailure(isEmailQuota: true) => l10n.error_rateLimitedEmail,
     RateLimitedFailure(:final retryAfterSeconds?) when retryAfterSeconds > 0 =>
       l10n.error_rateLimitedSeconds(retryAfterSeconds),

@@ -87,6 +87,21 @@ class QuestPlanningClosedException extends DatabaseException {
   const QuestPlanningClosedException({required super.message});
 }
 
+/// Film passes (#600): unlock_film found no pass left and no Pro (TRV05).
+class NoFilmPassException extends DatabaseException {
+  const NoFilmPassException({required super.message});
+}
+
+/// Film passes (#600): the memory has no film yet (TRV06).
+class FilmNotReadyException extends DatabaseException {
+  const FilmNotReadyException({required super.message});
+}
+
+/// Film passes (#600): Keep forever on a preview, refused (TRV07).
+class FilmLockedException extends DatabaseException {
+  const FilmLockedException({required super.message});
+}
+
 class StorageServerException extends AppException {
   const StorageServerException({required super.message});
 }
