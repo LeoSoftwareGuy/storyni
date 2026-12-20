@@ -72,10 +72,21 @@ REVENUECAT_IOS_API_KEY=appl_…
 
 The public key only. Android stays empty for now (the app then doesn't configure RevenueCat on Android).
 
+```
+PRIVACY_POLICY_URL=https://…
+TERMS_URL=https://…        # optional: Apple's standard EULA when unset
+```
+
+The options sheet's footer shows Privacy only once `PRIVACY_POLICY_URL` is set; Terms falls back to Apple's standard EULA.
+
 ## 5. Terms and Privacy
 
 The options sheet's footer and the App Store listing need a Terms of Use (EULA) and a Privacy Policy URL. Put both on the website, then send me the two URLs (they go in the app config, PR 3). Apple's standard EULA is fine for Terms: link `https://www.apple.com/legal/internet-services/itunes/dev/stdeula/` and add it to the app description. App Store Connect → App Privacy also needs the Privacy Policy URL.
 
-## 6. When it's all done
+## 6. Testing on a simulator without the sandbox (optional)
+
+`ios/Runner/Storyni.storekit` holds the three products (prices in EUR, Germany storefront) and the Storyni Pro group, for StoreKit testing in Xcode with no App Store Connect setup. It is **not** switched on in the shared scheme, because it would stand in for the sandbox on every Xcode run, and a local StoreKit purchase never reaches RevenueCat's servers, the webhook or `sync_entitlement`, so a pass bought that way is never credited. To use it: Xcode → Product → Scheme → Edit Scheme → Run → Options → StoreKit Configuration → `Storyni.storekit`. It shows the options sheet's prices and the store states (cancel, Ask to Buy, failures from Editor → … StoreKit errors). Switch it back to None for a real sandbox test.
+
+## 7. When it's all done
 
 Tell me on #600 (no keys in the comment). Then the sandbox test from the issue's Acceptance: buy a pass, unlock, keep, reinstall and Restore; subscribe to Pro, unlock without passes, let it expire in sandbox (a sandbox year is 1 hour) and check the films stay unlocked.
