@@ -89,4 +89,4 @@ The options sheet's footer and the App Store listing need a Terms of Use (EULA) 
 
 ## 7. When it's all done
 
-Tell me on #600 (no keys in the comment). Then the sandbox test from the issue's Acceptance: buy a pass, unlock, keep, reinstall and Restore; subscribe to Pro, unlock without passes, let it expire in sandbox (a sandbox year is 1 hour) and check the films stay unlocked.
+Tell me on #600 (no keys in the comment). Then test on a phone with **`docs/film-passes-sandbox-testing.md`**: its runs A and B are the issue's acceptance (buy a pass, unlock, keep, reinstall and Restore; subscribe to Pro, unlock without passes, let it expire and check the films stay unlocked), C and D the store states, Russian and a small phone.

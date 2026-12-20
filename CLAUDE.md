@@ -63,7 +63,8 @@ Read on demand (not auto-loaded, to keep startup context small; each has a table
 - `docs/functionality.md`: what the app does, screen by screen (§15 is the films). Read the section for the feature you're changing before you start.
 - `docs/data-model.md`: tables, RPCs and `wrap_ups.content`. Read the section for the table you're changing before you start.
 - `docs/issue-backlog.md`: the old v6 backlog, history only (`decisions.md` and GitHub win). Read only for background on a milestone.
-- `docs/pricing-model.md`: the pricing model (Film passes, the chapter-1 preview, Unlimited; Leo, 2026-12-19). Read for any paywall, limits or pricing work.
+- `docs/pricing-model.md`: the pricing model (Film passes, the chapter-1 preview, Pro; Leo, 2026-12-19). Read for any paywall, limits or pricing work.
+- `docs/film-passes-setup.md` and `docs/film-passes-sandbox-testing.md`: the store setup (App Store Connect, RevenueCat, the webhook secret) and how to test Film passes on a phone (#600).
 - `docs/monetization-plan.md`: the old subscription plan, superseded by `docs/pricing-model.md`. History only.
 - `docs/film-refresh-rules.md`: when the AI (director) refreshes a draft film, its daily limits and lock, and the film minimum (#596). Read before touching `generate_wrap_up`'s director runs.
 - `docs/guidelines.md`: architecture and folder structure; its table links `docs/00-…` to `docs/10-…` (Riverpod, errors, data layer, routing, naming). Read the relevant one before adding a layer, provider or route.

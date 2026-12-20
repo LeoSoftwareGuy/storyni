@@ -15,6 +15,7 @@ Read only the section for the table you're changing (search for its heading). Th
 
 - **Design decisions**: no trip_days, derived status, star ledger, owner-only, vibes, achievements, covers.
 - **Tables**: `profiles`, `trips` (picked place, edit dates), `quests`, `journal_notes` (many timed notes, logical day), `day_notes` (dropped), `photos` (film pick), `checklist_items`, `expenses`, `bonus_task_templates` / `bonus_task_assignments`, `points_ledger`, achievements.
+- **Film passes** (#600): `film_unlocks`, `film_pass_ledger`, `entitlements` (first free film, Pro ended), `revenuecat_events`, the RPCs (`film_access`, `start_film`, `unlock_film`, `film_plan`), the keep gate (TRV07) and `content.preview`.
 - **`wrap_ups`**: draft vs kept, the `director` record and `content`, by far the longest section. Bold-led bullets, each tagged with its issue:
   - core: draft / frozen, director, film from the vibes (#433), film length (#434), limits (#432), template routing (#507);
   - per film: `content.sky` (#345, #463), `content.golden_vows` (#346, #458, #460), `content.neon_night` (#363, #444–#473, #564), Field Notes (#495, #500), First Snow (#508, #512, #557), Sunkissed (#551, #557, #559, #562);
@@ -949,7 +950,7 @@ credits every pass purchase RevenueCat's API lists (by
 `supabase/tests/database/film_passes.test.sql` (`supabase test db`) and
 `supabase/tests/film_passes_concurrency.sh` (local stack).
 
-The film (migration `20261220130000_keep_film_needs_unlock`, PR 2 of #600):
+The film (migration `20261220130000_keep_film_needs_unlock`):
 - **Keep forever needs an unlocked film**: trigger
   `wrap_ups_keep_needs_unlock` refuses setting `published_at` (null → a
   time) unless `film_access_for` says full, with TRV07. Test:
