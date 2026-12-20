@@ -47,14 +47,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get error_unknown => 'Произошла неизвестная ошибка. Попробуйте позже.';
 
   @override
-  String get error_freeTierMemories =>
-      'В бесплатном тарифе можно создать до 3 событий. Перейдите на Pro, чтобы снять ограничение.';
-
-  @override
-  String get error_freeTierPhotos =>
-      'В бесплатном тарифе до 40 фото на одно событие. Перейдите на Pro, чтобы снять ограничение.';
-
-  @override
   String get error_questPlanningClosed =>
       'Это событие добавлено после его окончания, поэтому планировать нечего.';
 

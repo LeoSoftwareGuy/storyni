@@ -885,6 +885,70 @@ refresh: `ok` | `locked` | `memory_cap` | `user_cap`.
 `release_director_lock(trip)` frees it. Both execute for the service role
 only. Rules: `docs/film-refresh-rules.md`.
 
+### Film passes (#600)
+Rules: `docs/pricing-model.md`; screens: `docs/design/film-passes/`.
+Migration `20261220120000_film_passes`. The free plan's caps are gone:
+no 3-memory (TRV01) or 40-photo (TRV02) trigger; only the 2,000-photo
+ceiling (TRV03) stays.
+
+- **`film_unlocks`**: `trip_id PK/FK trips cascade, user_id FK profiles
+  cascade, unlocked_by ('first' | 'pass' | 'pro' | 'legacy'), created_at`.
+  A row = the memory's film is full, forever (Pro ending never removes
+  one). Owner select; no client writes. Every memory that existed at the
+  migration is `legacy`. A memory created while Pro is active gets `pro`
+  (trigger `trips_record_pro_unlock`).
+- **`film_pass_ledger`**: `id, user_id FK profiles cascade, delta (≠ 0),
+  reason ('purchase' | 'spend' | 'refund' | 'refund_reversed' | 'grant'),
+  product_id, store, trip_id (no FK: history survives a deleted memory),
+  source_key unique, created_at`. Balance = `sum(delta)` (may go negative
+  after a refund of spent passes; unlocks stay). Append-only: no update or
+  delete grant, and an update trigger refuses. `source_key` makes every
+  write idempotent: `purchase:<STORE>:<transaction>`, `refund:…`,
+  `refund_reversed:…`, `spend:<trip_id>` (one spend per memory, ever).
+  Owner select; written only by the functions below.
+- **`entitlements`** (Pro, #137) gains `first_film_trip_id` (no FK: stays
+  set when that memory is deleted), `first_film_at` (not null = the first
+  free film is used), `pro_ended_at`, `last_event_at` (the newest
+  RevenueCat event applied). Accounts with a memory at the migration have
+  their first film used.
+- **`revenuecat_events`**: `id PK (RevenueCat event id), type,
+  app_user_id, received_at`: deliveries already handled. Service role only.
+
+RPCs (app, `authenticated`; each checks the memory is the caller's, else
+42501):
+- `film_access(trip)` → `{access: 'full' | 'preview', unlocked_by,
+  passes, pro_active}`; full = an unlock row or Pro active.
+- `start_film(trip)`: the player calls it when a film starts playing.
+  Needs a built film (`wrap_ups.content`), else TRV06, so a dimmed Film
+  button never counts. Already unlocked → nothing; Pro → records `pro`;
+  first free film unused → grants it to this memory (once per account,
+  never again); else the film is a preview.
+- `unlock_film(trip)`: atomic, under a per-user advisory lock. Already
+  unlocked → returned as is (no second spend); Pro → `pro`; else one pass
+  spent and `pass` recorded in the same transaction, or TRV05 (no pass)
+  with nothing changed. TRV06 without a film.
+- `film_plan()` → `{passes, pro_active, pro_expires_at, pro_ended_at,
+  first_film_used}` for the Profile card.
+
+Service role only: `credit_film_passes(user, passes, product, store,
+transaction)` and `refund_film_passes(…, reversed)` (the webhook and
+`sync_entitlement`; a refund needs its purchase, a reversal its refund),
+`apply_pro_event(user, 'access' | 'expired' | 'info', expires_at,
+event_at)` (applied only when newer than `last_event_at`),
+`film_pass_balance(user)`, `film_access_for(user, trip)`.
+
+Edge functions: `revenuecat_webhook` (JWT verification off in
+`supabase/config.toml`; RevenueCat's Authorization header is checked
+against `REVENUECAT_WEBHOOK_AUTH_HEADER`, 401 and a log line otherwise;
+event ids deduplicated) credits passes on `NON_RENEWING_PURCHASE`,
+refunds them on `CANCELLATION`, credits back on `REFUND_REVERSED`, and
+applies Pro events; `TRANSFER` is logged only. `sync_entitlement` also
+credits every pass purchase RevenueCat's API lists (by
+`store_transaction_id`, the webhook's `transaction_id`) and returns
+`passes`. Products: `supabase/functions/_shared/film_products.ts`. Tests:
+`supabase/tests/database/film_passes.test.sql` (`supabase test db`) and
+`supabase/tests/film_passes_concurrency.sh` (local stack).
+
 ## Views — unchanged
 `trip_card_view` (+stars, +expense_total as later migrations land),
 `profile_stats_view`, `expense_summary_view`. All `security_invoker`.

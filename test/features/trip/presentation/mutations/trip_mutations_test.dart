@@ -150,7 +150,9 @@ void main() {
     expect(events.single, isA<TripCreatedDispatched>());
   });
 
-  testWidgets('blocks a free user once the free-tier limit is reached', (
+  // The journal is free and unlimited (#600): no memory cap, no
+  // entitlement check before a create.
+  testWidgets('a 4th memory is created: there is no memory cap', (
     tester,
   ) async {
     final tripRepo = FakeTripRepository()
@@ -161,170 +163,36 @@ void main() {
       ]);
 
     final container = await _pumpHarness(tester, tripRepo);
-    // Keep the mutation's state alive for the test, mirroring how the real
-    // page's `ref.watch(createMemoryMutation)` keeps it alive in the app.
     container.listen(createMemoryMutation, (_, _) {});
     await tester.tap(find.text('Create'));
     await tester.pumpAndSettle();
 
-    expect(tripRepo.createTripCallCount, 0);
-    final state = container.read(createMemoryMutation);
-    expect(state, isA<MutationError<TripCardEntity>>());
-    final error = (state as MutationError<TripCardEntity>).error;
-    expect(error, isA<PresentationFailureException>());
+    expect(tripRepo.createTripCallCount, 1);
     expect(
-      (error as PresentationFailureException).failure,
-      isA<FreeTierLimitFailure>(),
+      container.read(createMemoryMutation),
+      isA<MutationSuccess<TripCardEntity>>(),
     );
   });
 
-  group('memory limit for Pro users (#267)', () {
-    List<TripCardEntity> threeTrips() => [
-      buildTripCard(id: 't1'),
-      buildTripCard(id: 't2'),
-      buildTripCard(id: 't3'),
-    ];
+  testWidgets('a failed create surfaces its failure once, with no retry', (
+    tester,
+  ) async {
+    final tripRepo = FakeTripRepository()
+      ..tripsResult = const Right([])
+      ..createTripResultQueue = [const Left(NetworkFailure())];
 
-    testWidgets('a Pro user with 3 memories can create a 4th', (
-      tester,
-    ) async {
-      final tripRepo = FakeTripRepository()..tripsResult = Right(threeTrips());
-      final subscriptionRepo = FakeSubscriptionRepository()
-        ..entitlementResult = Right(buildProEntitlement());
+    final container = await _pumpHarness(tester, tripRepo);
+    container.listen(createMemoryMutation, (_, _) {});
+    await tester.tap(find.text('Create'));
+    await tester.pumpAndSettle();
 
-      final container = await _pumpHarness(
-        tester,
-        tripRepo,
-        subscriptionRepo: subscriptionRepo,
-      );
-      container.listen(createMemoryMutation, (_, _) {});
-      await tester.tap(find.text('Create'));
-      await tester.pumpAndSettle();
-
-      expect(tripRepo.createTripCallCount, 1);
-      expect(
-        container.read(createMemoryMutation),
-        isA<MutationSuccess<TripCardEntity>>(),
-      );
-    });
-
-    testWidgets(
-      'an expired Pro entitlement is treated as free and blocked at 3',
-      (tester) async {
-        final tripRepo = FakeTripRepository()
-          ..tripsResult = Right(threeTrips());
-        final subscriptionRepo = FakeSubscriptionRepository()
-          ..entitlementResult = Right(
-            buildProEntitlement(
-              expiresAt: DateTime.now().subtract(const Duration(minutes: 5)),
-            ),
-          );
-
-        final container = await _pumpHarness(
-          tester,
-          tripRepo,
-          subscriptionRepo: subscriptionRepo,
-        );
-        container.listen(createMemoryMutation, (_, _) {});
-        await tester.tap(find.text('Create'));
-        await tester.pumpAndSettle();
-
-        expect(tripRepo.createTripCallCount, 0);
-        expect(
-          container.read(createMemoryMutation),
-          isA<MutationError<TripCardEntity>>(),
-        );
-      },
-    );
-
-    testWidgets(
-      'skips the pre-check when the entitlement fails to load and lets the '
-      'server decide',
-      (tester) async {
-        final tripRepo = FakeTripRepository()
-          ..tripsResult = Right(threeTrips());
-        final subscriptionRepo = FakeSubscriptionRepository()
-          ..entitlementResult = const Left(NetworkFailure());
-
-        final container = await _pumpHarness(
-          tester,
-          tripRepo,
-          subscriptionRepo: subscriptionRepo,
-        );
-        container.listen(createMemoryMutation, (_, _) {});
-        await tester.tap(find.text('Create'));
-        await tester.pumpAndSettle();
-
-        expect(tripRepo.createTripCallCount, 1);
-      },
-    );
-
-    testWidgets(
-      'a server TRV01 for a stale row resyncs and retries once when the '
-      'sync confirms Pro',
-      (tester) async {
-        final tripRepo = FakeTripRepository()
-          ..tripsResult = const Right([])
-          ..createTripResultQueue = [const Left(FreeTierLimitFailure())];
-        final pro = buildProEntitlement();
-        final subscriptionRepo = FakeSubscriptionRepository()
-          ..refreshEntitlementResult = Right(pro);
-        final bus = GlobalEventBus();
-        addTearDown(bus.dispose);
-        final events = <GlobalEvent>[];
-        final sub = bus.stream.listen(events.add);
-        addTearDown(sub.cancel);
-
-        final container = await _pumpHarness(
-          tester,
-          tripRepo,
-          bus: bus,
-          subscriptionRepo: subscriptionRepo,
-        );
-        container.listen(createMemoryMutation, (_, _) {});
-        await tester.tap(find.text('Create'));
-        await tester.pumpAndSettle();
-
-        expect(subscriptionRepo.refreshEntitlementCallCount, 1);
-        expect(tripRepo.createTripCallCount, 2);
-        expect(
-          container.read(createMemoryMutation),
-          isA<MutationSuccess<TripCardEntity>>(),
-        );
-        expect(
-          events.whereType<EntitlementUpdatedDispatched>().single.entitlement,
-          pro,
-        );
-      },
-    );
-
-    testWidgets(
-      'a server TRV01 that the resync confirms as free shows the upsell '
-      'without retrying',
-      (tester) async {
-        final tripRepo = FakeTripRepository()
-          ..tripsResult = const Right([])
-          ..createTripResultQueue = [const Left(FreeTierLimitFailure())];
-        final subscriptionRepo = FakeSubscriptionRepository();
-
-        final container = await _pumpHarness(
-          tester,
-          tripRepo,
-          subscriptionRepo: subscriptionRepo,
-        );
-        container.listen(createMemoryMutation, (_, _) {});
-        await tester.tap(find.text('Create'));
-        await tester.pumpAndSettle();
-
-        expect(subscriptionRepo.refreshEntitlementCallCount, 1);
-        expect(tripRepo.createTripCallCount, 1);
-        final state = container.read(createMemoryMutation);
-        final error = (state as MutationError<TripCardEntity>).error;
-        expect(
-          (error as PresentationFailureException).failure,
-          isA<FreeTierLimitFailure>(),
-        );
-      },
+    expect(tripRepo.createTripCallCount, 1);
+    final error =
+        (container.read(createMemoryMutation) as MutationError<TripCardEntity>)
+            .error;
+    expect(
+      (error as PresentationFailureException).failure,
+      isA<NetworkFailure>(),
     );
   });
 

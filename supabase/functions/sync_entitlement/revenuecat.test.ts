@@ -2,7 +2,11 @@ import {
   assertEquals,
   assertRejects,
 } from "https://deno.land/std@0.224.0/assert/mod.ts";
-import { type FetchFn, fetchProEntitlement } from "./revenuecat.ts";
+import {
+  type FetchFn,
+  fetchProEntitlement,
+  fetchSubscriber,
+} from "./revenuecat.ts";
 
 function fakeFetch(
   status: number,
@@ -79,4 +83,31 @@ Deno.test("a non-2xx response throws", async () => {
   await assertRejects(() =>
     fetchProEntitlement("u1", "sk_test", fakeFetch(500, {}))
   );
+});
+
+Deno.test("fetchSubscriber lists pass purchases with a store transaction id", async () => {
+  const body = {
+    subscriber: {
+      entitlements: {},
+      non_subscriptions: {
+        storyni_film_pass_3: [
+          { id: "rc1", store: "app_store", store_transaction_id: "2000001" },
+          { id: "rc2", store: "app_store" },
+        ],
+      },
+    },
+  };
+  const sub = await fetchSubscriber(
+    "u1",
+    "sk_test",
+    () => Promise.resolve(new Response(JSON.stringify(body), { status: 200 })),
+  );
+  assertEquals(sub.pro, null);
+  assertEquals(sub.purchases, [
+    {
+      productId: "storyni_film_pass_3",
+      store: "app_store",
+      transactionId: "2000001",
+    },
+  ]);
 });

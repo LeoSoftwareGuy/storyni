@@ -59,9 +59,8 @@ abstract class PostgresErrors {
   static const insufficientPrivilege = '42501';
   static const moreThanOneOrNoItemsReturned = 'PGRST116';
 
-  /// Custom SQLSTATEs raised by the free-tier/hard-ceiling triggers (#139).
-  static const freeTierMemoryLimit = 'TRV01';
-  static const freeTierPhotoLimit = 'TRV02';
+  /// The 2,000-photos-a-memory technical ceiling (#139). The free plan's
+  /// caps (TRV01 memories, TRV02 photos) are gone (#600).
   static const photoCeiling = 'TRV03';
 
   /// Quest insert on a memory created after its trip had ended (#164).

@@ -1,12 +1,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
-import '../../../../core/config/router/route_constants.dart';
 import '../../../../core/errors/failure_message.dart';
-import '../../../../core/errors/failures.dart';
-import '../../../../core/errors/presentation_failure_exception.dart';
 import '../../../../core/l10n/context_l10n.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -123,12 +119,6 @@ class _BatchAddPhotoSheetState extends ConsumerState<BatchAddPhotoSheet> {
           item.status = _BatchItemStatus.failed;
           _lastError = e;
         });
-        // The photo cap rejects every remaining image the same way — stop
-        // instead of uploading (and rejecting) the rest one by one.
-        if (_isPhotoLimit(e)) {
-          setState(_failRemaining);
-          break;
-        }
       }
     }
     if (!mounted) return;
@@ -138,30 +128,6 @@ class _BatchAddPhotoSheetState extends ConsumerState<BatchAddPhotoSheet> {
     } else {
       setState(() => _isRunning = false);
     }
-  }
-
-  static bool _isPhotoLimit(Object error) =>
-      error is PresentationFailureException &&
-      error.failure is PhotoLimitFailure;
-
-  void _failRemaining() {
-    for (final item in _items) {
-      if (item.status == _BatchItemStatus.pending) {
-        item.status = _BatchItemStatus.failed;
-      }
-    }
-  }
-
-  /// Same paywall entry as `showFailureSnackbar` uses for a photo-cap
-  /// failure in the single-photo flow (string must match the
-  /// `PaywallEntryPoint.photoCap` enum name in paywall_page.dart).
-  void _openUpgrade() {
-    final router = GoRouter.of(context);
-    _finish();
-    router.pushNamed(
-      RouteNames.subscriptionOfferings,
-      queryParameters: {'entry': 'photoCap'},
-    );
   }
 
   Future<void> _retryFailed() async {
@@ -253,25 +219,14 @@ class _BatchAddPhotoSheetState extends ConsumerState<BatchAddPhotoSheet> {
           ),
         ],
         const SizedBox(height: AppSpacing.xl),
-        // Retrying can't get past the photo cap, so offer the way out instead.
-        if (_lastError case final error? when _isPhotoLimit(error))
-          ElevatedButton(
-            key: const Key('batch-photo-upgrade'),
-            onPressed: _openUpgrade,
-            style: ElevatedButton.styleFrom(
-              minimumSize: const Size.fromHeight(48),
-            ),
-            child: Text(context.l10n.common_upgrade),
-          )
-        else
-          ElevatedButton(
-            key: const Key('batch-photo-retry'),
-            onPressed: _retryFailed,
-            style: ElevatedButton.styleFrom(
-              minimumSize: const Size.fromHeight(48),
-            ),
-            child: Text(context.l10n.photo_retryFailed(failed)),
+        ElevatedButton(
+          key: const Key('batch-photo-retry'),
+          onPressed: _retryFailed,
+          style: ElevatedButton.styleFrom(
+            minimumSize: const Size.fromHeight(48),
           ),
+          child: Text(context.l10n.photo_retryFailed(failed)),
+        ),
         const SizedBox(height: AppSpacing.sm),
         OutlinedButton(
           key: const Key('batch-photo-done'),

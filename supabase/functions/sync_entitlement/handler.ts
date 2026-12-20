@@ -19,7 +19,8 @@
 // access. The caller is identified only by their JWT — there is no user id
 // in the request body to spoof.
 
-import type { ProEntitlement } from "./revenuecat.ts";
+import type { PassPurchase, ProEntitlement } from "./revenuecat.ts";
+import { normalizeStore, passesFor } from "../_shared/film_products.ts";
 
 // deno-lint-ignore no-explicit-any
 type SupabaseClient = any;
@@ -28,6 +29,8 @@ export interface Deps {
   serviceClient: SupabaseClient;
   authClient: (authHeader: string) => SupabaseClient;
   getProEntitlement: (appUserId: string) => Promise<ProEntitlement | null>;
+  // Film pass purchases RevenueCat knows of (#600). Absent = Pro only.
+  getPassPurchases?: (appUserId: string) => Promise<PassPurchase[]>;
   now?: () => Date;
 }
 
@@ -87,6 +90,44 @@ export async function handleRequest(
     }
   }
 
+  // Film passes (#600): credit every pass purchase RevenueCat lists, so
+  // the balance doesn't wait for the webhook after a purchase or on
+  // Restore. Keyed by store transaction, so a purchase the webhook already
+  // credited (or a second sync) adds nothing.
+  let passes: number | undefined;
+  if (deps.getPassPurchases) {
+    let purchases: PassPurchase[];
+    try {
+      purchases = await deps.getPassPurchases(userId);
+    } catch (e) {
+      return json({ error: `revenuecat lookup failed: ${String(e)}` }, 502);
+    }
+    for (const p of purchases) {
+      const n = passesFor(p.productId);
+      if (n === null) continue;
+      const { error } = await deps.serviceClient.rpc("credit_film_passes", {
+        p_user_id: userId,
+        p_passes: n,
+        p_product_id: p.productId,
+        p_store: normalizeStore(p.store),
+        p_transaction_id: p.transactionId,
+      });
+      if (error) {
+        return json(
+          { error: `failed to credit passes: ${error.message}` },
+          500,
+        );
+      }
+    }
+    const { data, error } = await deps.serviceClient.rpc("film_pass_balance", {
+      check_user_id: userId,
+    });
+    if (error) {
+      return json({ error: `balance lookup failed: ${error.message}` }, 500);
+    }
+    passes = typeof data === "number" ? data : 0;
+  }
+
   const { data: row, error: readError } = await deps.serviceClient
     .from("entitlements")
     .select("tier, revenuecat_customer_id, expires_at")
@@ -99,5 +140,8 @@ export async function handleRequest(
     );
   }
 
-  return json(row ?? { tier: "free" }, 200);
+  return json({
+    ...(row ?? { tier: "free" }),
+    ...(passes === undefined ? {} : { passes }),
+  }, 200);
 }

@@ -37,8 +37,6 @@ void main() {
         const UnknownFailure(),
         const AuthLinkFailure(),
         const PasswordResetLinkFailure(),
-        const FreeTierLimitFailure(),
-        const PhotoLimitFailure(),
         const QuestPlanningClosedFailure(),
         RateLimitedFailure(),
         RateLimitedFailure(retryAfterSeconds: 1),

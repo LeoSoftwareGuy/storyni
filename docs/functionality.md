@@ -1305,4 +1305,11 @@ redemption, video export, route planner, multi-currency, web app.
 
 ## Monetization (context)
 
-Freemium: free = 3 memories & basics; paid = unlimited, full features, export.
+Film passes (#600): `docs/pricing-model.md` is the source of truth. The
+journal is free and unlimited for everyone: no memory or photo cap (the
+old 3-memory and 40-photo limits are gone, in the app and on the server).
+The first film played is free and complete; later films play a preview to
+the end of chapter 1 until unlocked with a Film pass or Pro. The film
+player, options sheet and Profile "Your plan" card land in the next PRs of
+#600; until then the old Profile subscription card and paywall page are
+still in the app.

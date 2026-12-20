@@ -322,30 +322,6 @@ void main() {
     });
 
     test(
-      'maps MemoryLimitException (server-side TRV01, #139) to '
-      'FreeTierLimitFailure',
-      () async {
-        final repo = TripRepositoryImpl(
-          remote: _FakeTripRemoteDataSource(
-            exception: const MemoryLimitException(
-              message: 'Free plan is limited to 3 memories.',
-            ),
-          ),
-        );
-        final result = await repo.createTrip(name: 'Summer in Tokyo');
-        result.fold(
-          (failure) => expect(
-            failure,
-            const FreeTierLimitFailure(
-              message: 'Free plan is limited to 3 memories.',
-            ),
-          ),
-          (_) => fail('expected Left'),
-        );
-      },
-    );
-
-    test(
       'a server-side not-null rejection (23502, undated trip since #270) '
       'is a typed failure, not a raw exception',
       () async {
