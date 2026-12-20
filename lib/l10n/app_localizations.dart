@@ -5448,6 +5448,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'✓ Your full film is unlocked'**
   String get filmPreview_unlocked;
+
+  /// Film passes (#600): Use 1 Film pass while offline; nothing is spent.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re offline. Connect to unlock your film.'**
+  String get filmPreview_offline;
 }
 
 class _AppLocalizationsDelegate

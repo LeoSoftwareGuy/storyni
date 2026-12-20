@@ -3666,7 +3666,7 @@
     },
     "x-review": "pending"
   },
-  "filmPreview_usePass": "Использовать 1 проходку на фильм",
+  "filmPreview_usePass": "Использовать 1 пропуск",
   "@filmPreview_usePass": {
     "x-review": "pending"
   },
@@ -3680,6 +3680,10 @@
   },
   "filmPreview_unlocked": "✓ Весь фильм открыт",
   "@filmPreview_unlocked": {
+    "x-review": "pending"
+  },
+  "filmPreview_offline": "Нет сети. Подключитесь, чтобы открыть фильм.",
+  "@filmPreview_offline": {
     "x-review": "pending"
   }
 }

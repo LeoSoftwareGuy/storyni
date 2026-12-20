@@ -16,6 +16,9 @@ dependencies:
 
   # Supabase
   supabase_flutter: ^2.12.4
+  # Already used by supabase (transitive): its ClientException is how an
+  # RPC reports being offline (#600).
+  http: ^1.6.0
   flutter_dotenv: ^6.0.1
 
   # Social sign-in (#84)

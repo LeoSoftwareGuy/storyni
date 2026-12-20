@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:http/http.dart' show ClientException;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../../core/constants/supabase_constants.dart';
@@ -49,6 +50,10 @@ class SupabaseFilmAccessRemoteDataSource implements FilmAccessRemoteDataSource {
         _ => DatabaseException(message: e.message),
       };
     } on SocketException {
+      throw const NetworkException();
+    } on ClientException {
+      // How the HTTP client reports no connection (it wraps the socket
+      // error).
       throw const NetworkException();
     } catch (e) {
       throw UnknownException(message: e.toString());

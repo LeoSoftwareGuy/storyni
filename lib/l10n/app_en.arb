@@ -3361,5 +3361,9 @@
   "filmPreview_unlocked": "✓ Your full film is unlocked",
   "@filmPreview_unlocked": {
     "description": "The status pill after unlocking (#600)."
+  },
+  "filmPreview_offline": "You're offline. Connect to unlock your film.",
+  "@filmPreview_offline": {
+    "description": "Film passes (#600): Use 1 Film pass while offline; nothing is spent."
   }
 }

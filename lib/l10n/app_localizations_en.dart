@@ -3649,4 +3649,8 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get filmPreview_unlocked => '✓ Your full film is unlocked';
+
+  @override
+  String get filmPreview_offline =>
+      'You\'re offline. Connect to unlock your film.';
 }

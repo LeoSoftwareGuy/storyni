@@ -3723,7 +3723,7 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get filmPreview_usePass => 'Использовать 1 проходку на фильм';
+  String get filmPreview_usePass => 'Использовать 1 пропуск';
 
   @override
   String get filmPreview_unlock => 'Открыть весь фильм';
@@ -3733,4 +3733,8 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get filmPreview_unlocked => '✓ Весь фильм открыт';
+
+  @override
+  String get filmPreview_offline =>
+      'Нет сети. Подключитесь, чтобы открыть фильм.';
 }

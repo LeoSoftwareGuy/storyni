@@ -610,6 +610,36 @@ void main() {
         await tester.pumpWidget(const SizedBox());
       });
 
+      testWidgets('offline, Use 1 Film pass spends nothing and says so '
+          '(#602)', (tester) async {
+        final access = FakeFilmAccessRepository()
+          ..startResult = const Right(
+            FilmAccessEntity(isFull: false, passes: 1),
+          )
+          ..unlockResult = const Left(NetworkFailure());
+        await _pump(
+          tester,
+          wrapUpRepo: preview(),
+          photoRepo: photos,
+          filmAccessRepo: access,
+        );
+        await _settle(tester);
+        for (var i = 0; i < 40; i++) {
+          await tester.pump(const Duration(milliseconds: 500));
+        }
+
+        await tester.tap(find.text('Use 1 Film pass'));
+        await _settle(tester);
+        expect(
+          find.text("You're offline. Connect to unlock your film."),
+          findsOneWidget,
+        );
+        // Still the preview's end card: nothing was unlocked.
+        expect(find.byKey(const Key('film-preview-end-card')), findsOneWidget);
+        await tester.pump(const Duration(seconds: 5));
+        await tester.pumpWidget(const SizedBox());
+      });
+
       testWidgets('the preview ends on its card; a pass plays on', (
         tester,
       ) async {

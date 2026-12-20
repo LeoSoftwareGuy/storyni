@@ -10,12 +10,14 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/config/router/route_constants.dart';
 import '../../../../core/errors/failure_message.dart';
+import '../../../../core/errors/failures.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_motion.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/utils/storage_cache_key.dart';
+import '../../../../core/widgets/app_snackbar.dart';
 import '../../../../core/widgets/async_error_retry_scaffold.dart';
 import '../../../../core/widgets/show_failure_snackbar.dart';
 import '../../../subscription/presentation/providers/subscription_providers.dart';
@@ -228,16 +230,27 @@ class _WrapUpPageState extends ConsumerState<WrapUpPage> {
         .unlockFilm(widget.tripId);
     if (!mounted) return;
     setState(() => _spendingPass = false);
-    result.fold((failure) => showFailureSnackbar(context, failure), (access) {
-      _hasPasses = access.hasPasses;
-      if (!access.isFull) return;
-      _gate?.unlock();
-      setState(() => _showUnlocked = true);
-      _unlockedTimer?.cancel();
-      _unlockedTimer = Timer(_unlockedPillFor, () {
-        if (mounted) setState(() => _showUnlocked = false);
-      });
-    });
+    result.fold(
+      (failure) => failure is NetworkFailure
+          // Spending is server-authoritative: offline, nothing is spent
+          // (Leo, #602).
+          ? showAppSnackbar(
+              context,
+              context.l10n.filmPreview_offline,
+              kind: AppSnackbarKind.error,
+            )
+          : showFailureSnackbar(context, failure),
+      (access) {
+        _hasPasses = access.hasPasses;
+        if (!access.isFull) return;
+        _gate?.unlock();
+        setState(() => _showUnlocked = true);
+        _unlockedTimer?.cancel();
+        _unlockedTimer = Timer(_unlockedPillFor, () {
+          if (mounted) setState(() => _showUnlocked = false);
+        });
+      },
+    );
   }
 
   /// "Not now": back to the journal, nothing changes.
