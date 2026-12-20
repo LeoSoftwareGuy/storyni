@@ -5,7 +5,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:traviato/core/config/router/route_constants.dart';
 import 'package:traviato/core/places/place_index_provider.dart';
 import 'package:traviato/core/theme/app_theme.dart';
 import 'package:traviato/features/notifications/presentation/providers/notification_providers.dart';
@@ -591,68 +590,21 @@ void main() {
   });
 
   testWidgets(
-    'hitting the free-tier memory limit shows an Upgrade action, not a '
-    'dead-end error (#139)',
+    'a 4th memory is created: no memory cap, no Upgrade action (#600)',
     (tester) async {
-      final tripRepo = FakeTripRepository()
-        ..tripsResult = Right([
-          buildTripCard(id: 't1'),
-          buildTripCard(id: 't2'),
-          buildTripCard(id: 't3'),
-        ]);
-      await _pump(tester, repo: tripRepo);
+      SharedPreferences.setMockInitialValues({});
+      final tripRepo = await _pumpWithRouter(tester);
+      tripRepo.tripsResult = Right([
+        buildTripCard(id: 't1'),
+        buildTripCard(id: 't2'),
+        buildTripCard(id: 't3'),
+      ]);
 
       await _toLastStep(tester);
       await _create(tester);
 
-      expect(tripRepo.createTripCallCount, 0); // blocked before the network
-      expect(find.widgetWithText(SnackBarAction, 'Upgrade'), findsOneWidget);
-    },
-  );
-
-  testWidgets(
-    'tapping the Upgrade action on the limit snackbar opens the offerings '
-    'screen',
-    (tester) async {
-      setScreenSize(tester, width: 390, height: 844);
-      final tripRepo = FakeTripRepository()
-        ..tripsResult = Right([
-          buildTripCard(id: 't1'),
-          buildTripCard(id: 't2'),
-          buildTripCard(id: 't3'),
-        ]);
-      final router = GoRouter(
-        initialLocation: RoutePaths.createMemory,
-        routes: [
-          GoRoute(
-            path: RoutePaths.createMemory,
-            builder: (context, state) => CreateMemoryPage(today: _today),
-          ),
-          GoRoute(
-            path: RoutePaths.subscriptionOfferings,
-            name: RouteNames.subscriptionOfferings,
-            builder: (context, state) =>
-                const Scaffold(body: Text('Offerings screen')),
-          ),
-        ],
-      );
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: _overrides(tripRepo),
-          child: MaterialApp.router(
-            theme: AppTheme.dark,
-            builder: _noAnimations,
-            routerConfig: router,
-          ),
-        ),
-      );
-
-      await _toLastStep(tester);
-      await _create(tester);
-      await tester.tap(find.widgetWithText(SnackBarAction, 'Upgrade'));
-      await tester.pumpAndSettle();
-
-      expect(find.text('Offerings screen'), findsOneWidget);
+      expect(tripRepo.createTripCallCount, 1);
+      expect(find.widgetWithText(SnackBarAction, 'Upgrade'), findsNothing);
     },
   );
 
