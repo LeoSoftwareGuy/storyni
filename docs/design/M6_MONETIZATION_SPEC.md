@@ -1,5 +1,7 @@
 # M6 — Monetization & gating: implementation spec
 
+> **Superseded** for everything about subscriptions, the paywall and Profile's Subscription card by `docs/design/film-passes/FILM_PASSES.md` (Film passes, #600). The film's content gate and the empty-day nudge still apply.
+
 Four pieces, all visible in the prototype `Wander - Travel Memory Journal.dc.html`:
 
 | Ref | Piece | Where |
