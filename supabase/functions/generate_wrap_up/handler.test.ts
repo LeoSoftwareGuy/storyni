@@ -931,6 +931,83 @@ Deno.test("refresh: a failed limits check fails closed: code only, no hint (#597
   assertEquals(rerun.status, 503);
 });
 
+Deno.test("film passes: a locked memory's stale draft never asks the director again (#600)", async () => {
+  const { runs, claims, deps } = budgetDeps(staleDraftClient(), "ok");
+  const res = await handleRequest(request({ trip_id: TRIP_ID }), {
+    ...deps,
+    filmAccess: () => Promise.resolve("preview"),
+  });
+  const json = await res.json();
+
+  assertEquals(res.status, 200);
+  assertEquals(runs, []);
+  assertEquals(claims, []);
+  assertEquals(json.access, "preview");
+  // The stored picks still play: the preview is the film it unlocks.
+  assertEquals(json.content.sky.source, "director");
+});
+
+Deno.test("film passes: a locked memory with no director record gets its one run (#600)", async () => {
+  const { runs, deps } = budgetDeps(directorClient([]), "ok");
+  const res = await handleRequest(request({ trip_id: TRIP_ID }), {
+    ...deps,
+    filmAccess: () => Promise.resolve("preview"),
+  });
+
+  assertEquals(res.status, 200);
+  assertEquals(runs, [TRIP_ID]);
+});
+
+Deno.test("film passes: an unlocked memory's stale draft refreshes as usual (#600)", async () => {
+  const { runs, deps } = budgetDeps(staleDraftClient(), "ok");
+  const res = await handleRequest(request({ trip_id: TRIP_ID }), {
+    ...deps,
+    filmAccess: () => Promise.resolve("full"),
+  });
+  const json = await res.json();
+
+  assertEquals(runs, [TRIP_ID]);
+  assertEquals(json.access, "full");
+});
+
+Deno.test("film passes: a failed access check fails closed: no AI, logged (#600)", async () => {
+  const { runs, logs, deps } = budgetDeps(directorClient([]), "ok");
+  const res = await handleRequest(request({ trip_id: TRIP_ID }), {
+    ...deps,
+    filmAccess: () => Promise.reject(new Error("db down")),
+  });
+  const json = await res.json();
+
+  assertEquals(res.status, 200);
+  assertEquals(runs, []);
+  assertEquals(json.access, "preview");
+  assert(logs.some((l) => l.includes("film_access_unavailable")));
+});
+
+Deno.test("film passes: a dev rerun is never gated (#600)", async () => {
+  const { runs, deps } = budgetDeps(staleDraftClient(), "ok");
+  await handleRequest(request({ trip_id: TRIP_ID, director: "rerun" }), {
+    ...deps,
+    filmAccess: () => Promise.resolve("preview"),
+  });
+  assertEquals(runs, [TRIP_ID]);
+});
+
+Deno.test("film passes: the content says where chapter 2 starts (#600)", async () => {
+  const { deps } = budgetDeps(staleDraftClient(), "ok");
+  const res = await handleRequest(request({ trip_id: TRIP_ID }), deps);
+  const json = await res.json();
+  const preview = json.content.preview;
+  const pages = json.content.sky.pages as { first_day: number }[];
+
+  assertEquals(preview.chapters, pages.length);
+  assertEquals(
+    preview.from_day,
+    pages.length > 1 ? pages[1].first_day : null,
+  );
+  assert(preview.last_day >= 1);
+});
+
 Deno.test("refresh: the lock is freed when the run fails", async () => {
   const client = staleDraftClient();
   const fake = fakeBudget("ok");

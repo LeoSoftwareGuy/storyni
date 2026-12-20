@@ -3593,4 +3593,64 @@ class AppLocalizationsEn extends AppLocalizations {
   String timePicker_announceTime(String time) {
     return '$time';
   }
+
+  @override
+  String get error_noFilmPass => 'You have no Film passes left.';
+
+  @override
+  String get error_filmNotReady =>
+      'This memory\'s film isn\'t ready yet. Add a few more photos first.';
+
+  @override
+  String get error_filmLocked => 'Unlock this film before keeping it forever.';
+
+  @override
+  String get filmPreview_headline => 'Watch the whole film';
+
+  @override
+  String filmPreview_days(int from, int to) {
+    return 'Days $from–$to';
+  }
+
+  @override
+  String filmPreview_day(int day) {
+    return 'Day $day';
+  }
+
+  @override
+  String filmPreview_moreSeconds(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count more seconds',
+      one: '$count more second',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String filmPreview_moreMinutes(int minutes, int seconds) {
+    return '$minutes min $seconds s more';
+  }
+
+  @override
+  String filmPreview_dataLine(String days, String time) {
+    return '$days · $time';
+  }
+
+  @override
+  String get filmPreview_usePass => 'Use 1 Film pass';
+
+  @override
+  String get filmPreview_unlock => 'Unlock your full film';
+
+  @override
+  String get filmPreview_notNow => 'Not now';
+
+  @override
+  String get filmPreview_unlocked => '✓ Your full film is unlocked';
+
+  @override
+  String get filmPreview_offline =>
+      'You\'re offline. Connect to unlock your film.';
 }

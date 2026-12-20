@@ -102,3 +102,22 @@ class QuestPlanningClosedFailure extends Failure {
         'to plan.',
   });
 }
+
+/// Film passes (#600): no Film pass left to spend, and no Pro (TRV05).
+class NoFilmPassFailure extends Failure {
+  const NoFilmPassFailure({super.message = 'No Film pass left.'});
+}
+
+/// Film passes (#600): the memory has no film yet (TRV06).
+class FilmNotReadyFailure extends Failure {
+  const FilmNotReadyFailure({
+    super.message = "This memory's film isn't ready yet.",
+  });
+}
+
+/// Film passes (#600): a preview can't be kept forever (TRV07).
+class FilmLockedFailure extends Failure {
+  const FilmLockedFailure({
+    super.message = 'Unlock this film before keeping it.',
+  });
+}

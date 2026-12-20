@@ -3275,5 +3275,95 @@
         "type": "String"
       }
     }
+  },
+  "error_noFilmPass": "You have no Film passes left.",
+  "@error_noFilmPass": {
+    "description": "Film passes (#600): unlock_film found no pass and no Pro."
+  },
+  "error_filmNotReady": "This memory's film isn't ready yet. Add a few more photos first.",
+  "@error_filmNotReady": {
+    "description": "Film passes (#600): the memory has no film yet."
+  },
+  "error_filmLocked": "Unlock this film before keeping it forever.",
+  "@error_filmLocked": {
+    "description": "Film passes (#600): Keep forever on a preview."
+  },
+  "filmPreview_headline": "Watch the whole film",
+  "@filmPreview_headline": {
+    "description": "The preview's end card headline (#600)."
+  },
+  "filmPreview_days": "Days {from}–{to}",
+  "@filmPreview_days": {
+    "description": "The days still to come after the preview (#600), an en dash between.",
+    "placeholders": {
+      "from": {
+        "type": "int"
+      },
+      "to": {
+        "type": "int"
+      }
+    }
+  },
+  "filmPreview_day": "Day {day}",
+  "@filmPreview_day": {
+    "description": "One day still to come after the preview (#600).",
+    "placeholders": {
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "filmPreview_moreSeconds": "{count, plural, one{{count} more second} other{{count} more seconds}}",
+  "@filmPreview_moreSeconds": {
+    "description": "The film's remaining running time after the preview (#600).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "filmPreview_moreMinutes": "{minutes} min {seconds} s more",
+  "@filmPreview_moreMinutes": {
+    "description": "The remaining running time from 60 s up (#600).",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      },
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "filmPreview_dataLine": "{days} · {time}",
+  "@filmPreview_dataLine": {
+    "description": "The end card's data line (#600): days, then the remaining time.",
+    "placeholders": {
+      "days": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "filmPreview_usePass": "Use 1 Film pass",
+  "@filmPreview_usePass": {
+    "description": "The end card's primary action when the user has passes (#600)."
+  },
+  "filmPreview_unlock": "Unlock your full film",
+  "@filmPreview_unlock": {
+    "description": "The end card's primary action with no passes (#600)."
+  },
+  "filmPreview_notNow": "Not now",
+  "@filmPreview_notNow": {
+    "description": "The end card's quiet action (#600): closes the player."
+  },
+  "filmPreview_unlocked": "✓ Your full film is unlocked",
+  "@filmPreview_unlocked": {
+    "description": "The status pill after unlocking (#600)."
+  },
+  "filmPreview_offline": "You're offline. Connect to unlock your film.",
+  "@filmPreview_offline": {
+    "description": "Film passes (#600): Use 1 Film pass while offline; nothing is spent."
   }
 }

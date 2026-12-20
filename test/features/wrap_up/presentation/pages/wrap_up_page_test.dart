@@ -13,7 +13,10 @@ import 'package:traviato/core/events/global_event_bus.dart';
 import 'package:traviato/core/theme/app_motion.dart';
 import 'package:traviato/core/theme/app_theme.dart';
 import 'package:traviato/features/photo/presentation/providers/photo_providers.dart';
+import 'package:traviato/features/subscription/domain/entities/film_access_entity.dart';
+import 'package:traviato/features/subscription/presentation/providers/subscription_providers.dart';
 import 'package:traviato/features/trip/presentation/providers/trip_providers.dart';
+import 'package:traviato/features/wrap_up/domain/entities/film_preview_days.dart';
 import 'package:traviato/features/wrap_up/domain/entities/wrap_up_cover_photo.dart';
 import 'package:traviato/features/wrap_up/domain/entities/wrap_up_entity.dart';
 import 'package:traviato/features/wrap_up/domain/entities/wrap_up_moment.dart';
@@ -37,6 +40,7 @@ import 'package:traviato/features/wrap_up/presentation/pages/wrap_up_page.dart';
 import 'package:traviato/features/wrap_up/presentation/providers/wrap_up_providers.dart';
 
 import '../../../photo/fakes/fake_photo_repository.dart';
+import '../../../subscription/fakes/fake_film_access_repository.dart';
 import '../../../trip/fakes/fake_trip_repository.dart';
 import '../../fakes/fake_film_music_player.dart';
 import '../../fakes/fake_wrap_up_repository.dart';
@@ -47,6 +51,7 @@ Future<void> _pump(
   FakePhotoRepository? photoRepo,
   FakeTripRepository? tripRepo,
   GlobalEventBus? eventBus,
+  FakeFilmAccessRepository? filmAccessRepo,
   String initialLocation = '/wrap-up',
 }) async {
   final router = GoRouter(
@@ -114,6 +119,9 @@ Future<void> _pump(
         ),
         if (eventBus != null)
           globalEventBusProvider.overrideWithValue(eventBus),
+        filmAccessRepositoryProvider.overrideWithValue(
+          filmAccessRepo ?? FakeFilmAccessRepository(),
+        ),
       ],
       child: MaterialApp.router(theme: AppTheme.dark, routerConfig: router),
     ),
@@ -552,6 +560,118 @@ void main() {
       expect(find.text('Keep forever'), findsOneWidget);
       expect(find.text('Open journal'), findsOneWidget);
       await tester.pumpWidget(const SizedBox());
+    });
+
+    group('Film passes: the preview (#600)', () {
+      FakeWrapUpRepository preview() =>
+          FakeWrapUpRepository()
+            ..getOrGenerateResult = Right(
+              buildWrapUpEntity(
+                coverPhoto: const WrapUpCoverPhoto(),
+                sky: sky,
+                isPreview: true,
+                previewDays: const FilmPreviewDays(
+                  chapters: 1,
+                  fromDay: null,
+                  lastDay: 1,
+                ),
+              ),
+            );
+
+      testWidgets('a preview offers no Keep forever and tells the server it '
+          'started', (tester) async {
+        final access = FakeFilmAccessRepository()
+          ..startResult = const Right(FilmAccessEntity(isFull: false));
+        await _pump(
+          tester,
+          wrapUpRepo: preview(),
+          photoRepo: photos,
+          filmAccessRepo: access,
+        );
+        await _settle(tester);
+
+        expect(access.startCalls, ['t1']);
+        expect(find.text('Keep forever'), findsNothing);
+        expect(find.text('Open journal'), findsOneWidget);
+        await tester.pumpWidget(const SizedBox());
+      });
+
+      testWidgets('start_film granting the film (first free film) makes it '
+          'whole', (tester) async {
+        await _pump(
+          tester,
+          wrapUpRepo: preview(),
+          photoRepo: photos,
+          filmAccessRepo: FakeFilmAccessRepository(),
+        );
+        await _settle(tester);
+
+        expect(find.text('Keep forever'), findsOneWidget);
+        await tester.pumpWidget(const SizedBox());
+      });
+
+      testWidgets('offline, Use 1 Film pass spends nothing and says so '
+          '(#602)', (tester) async {
+        final access = FakeFilmAccessRepository()
+          ..startResult = const Right(
+            FilmAccessEntity(isFull: false, passes: 1),
+          )
+          ..unlockResult = const Left(NetworkFailure());
+        await _pump(
+          tester,
+          wrapUpRepo: preview(),
+          photoRepo: photos,
+          filmAccessRepo: access,
+        );
+        await _settle(tester);
+        for (var i = 0; i < 40; i++) {
+          await tester.pump(const Duration(milliseconds: 500));
+        }
+
+        await tester.tap(find.text('Use 1 Film pass'));
+        await _settle(tester);
+        expect(
+          find.text("You're offline. Connect to unlock your film."),
+          findsOneWidget,
+        );
+        // Still the preview's end card: nothing was unlocked.
+        expect(find.byKey(const Key('film-preview-end-card')), findsOneWidget);
+        await tester.pump(const Duration(seconds: 5));
+        await tester.pumpWidget(const SizedBox());
+      });
+
+      testWidgets('the preview ends on its card; a pass plays on', (
+        tester,
+      ) async {
+        final access = FakeFilmAccessRepository()
+          ..startResult = const Right(
+            FilmAccessEntity(isFull: false, passes: 2),
+          );
+        await _pump(
+          tester,
+          wrapUpRepo: preview(),
+          photoRepo: photos,
+          filmAccessRepo: access,
+        );
+        await _settle(tester);
+        expect(find.byKey(const Key('film-preview-end-card')), findsNothing);
+
+        // Past the stop (at most 18 s into a one-page film).
+        for (var i = 0; i < 40; i++) {
+          await tester.pump(const Duration(milliseconds: 500));
+        }
+        expect(find.byKey(const Key('film-preview-end-card')), findsOneWidget);
+        expect(find.text('Watch the whole film'), findsOneWidget);
+        expect(find.textContaining('more seconds'), findsOneWidget);
+
+        await tester.tap(find.text('Use 1 Film pass'));
+        await _settle(tester);
+        expect(access.unlockCalls, ['t1']);
+        expect(find.byKey(const Key('film-preview-end-card')), findsNothing);
+        expect(find.text('✓ Your full film is unlocked'), findsOneWidget);
+        await tester.pump(const Duration(seconds: 3));
+        await tester.pumpWidget(const SizedBox());
+      });
     });
 
     testWidgets('the speaker mutes and unmutes the music', (tester) async {

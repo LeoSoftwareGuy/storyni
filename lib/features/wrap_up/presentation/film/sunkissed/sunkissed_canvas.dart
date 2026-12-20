@@ -10,6 +10,8 @@ import 'sk_images.dart';
 import 'sk_quality_probe.dart';
 import 'sk_story.dart';
 import 'sk_tokens.dart';
+import '../preview/film_preview_cut.dart';
+import '../preview/film_preview_gate.dart';
 
 /// The Sunkissed film (#551): a warm-weather film, one 540 × 960
 /// composition on one looping clock, every frame a pure function of film
@@ -31,6 +33,7 @@ class SunkissedCanvas extends StatefulWidget {
     this.music,
     this.muted = false,
     this.onFailure,
+    this.preview,
     super.key,
   });
 
@@ -52,6 +55,10 @@ class SunkissedCanvas extends StatefulWidget {
 
   /// Called once, after the frame, if painting throws.
   final void Function(Object error, StackTrace stack)? onFailure;
+
+  /// A locked memory's preview (#600): stops the film at the end of
+  /// chapter 1 until it's unlocked. Null plays the whole film.
+  final FilmPreviewGate? preview;
 
   @override
   State<SunkissedCanvas> createState() => _SunkissedCanvasState();
@@ -133,6 +140,12 @@ class _SunkissedCanvasState extends State<SunkissedCanvas>
       ..stop()
       ..duration = Duration(microseconds: (_plan.total * 1e6).round())
       ..value = 0;
+    widget.preview?.attach(
+      controller: _controller,
+      total: _plan.total,
+      stopAt: FilmPreviewCut.sunkissed(_plan),
+      music: _music,
+    );
   }
 
   void _play() {
@@ -179,6 +192,7 @@ class _SunkissedCanvasState extends State<SunkissedCanvas>
     unawaited(_music?.dispose());
     _images?.dispose();
     _clock.dispose();
+    widget.preview?.detach(_controller);
     _controller.dispose();
     super.dispose();
   }

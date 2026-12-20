@@ -1,4 +1,5 @@
 import 'package:fpdart/fpdart.dart';
+import 'package:traviato/features/wrap_up/domain/entities/film_preview_days.dart';
 import 'package:traviato/core/errors/failures.dart';
 import 'package:traviato/features/wrap_up/domain/entities/stored_film_route.dart';
 import 'package:traviato/features/wrap_up/domain/entities/wrap_up_cover_photo.dart';
@@ -87,6 +88,8 @@ WrapUpEntity buildWrapUpEntity({
   WrapUpFirstSnow? firstSnow,
   WrapUpSunkissed? sunkissed,
   bool refreshCapped = false,
+  bool isPreview = false,
+  FilmPreviewDays? previewDays,
 }) {
   return WrapUpEntity(
     cut: cut,
@@ -119,5 +122,7 @@ WrapUpEntity buildWrapUpEntity({
     firstSnow: firstSnow,
     sunkissed: sunkissed,
     refreshCapped: refreshCapped,
+    isPreview: isPreview,
+    previewDays: previewDays,
   );
 }

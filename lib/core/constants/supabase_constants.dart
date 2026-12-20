@@ -45,6 +45,13 @@ abstract class DBFunctions {
   static const deletePhoto = 'delete_photo';
   static const setJournalNoteTime = 'set_journal_note_time';
   static const setPhotoTime = 'set_photo_time';
+
+  /// Film passes (#600): the player calls [startFilm] when a film starts
+  /// playing (grants the first free film, records Pro), [unlockFilm] to
+  /// spend a pass; [filmAccess] reads whether a film is full or a preview.
+  static const startFilm = 'start_film';
+  static const unlockFilm = 'unlock_film';
+  static const filmAccess = 'film_access';
 }
 
 /// Deno edge functions, invoked via `SupabaseClient.functions.invoke` rather
@@ -65,6 +72,13 @@ abstract class PostgresErrors {
 
   /// Quest insert on a memory created after its trip had ended (#164).
   static const questPlanningClosed = 'TRV04';
+
+  /// Film passes (#600): no pass left and no Pro (unlock_film); the
+  /// memory has no film yet (start_film, unlock_film); Keep forever on a
+  /// preview (wrap_ups' keep gate).
+  static const noFilmPass = 'TRV05';
+  static const filmNotReady = 'TRV06';
+  static const filmLocked = 'TRV07';
 }
 
 abstract class Roles {

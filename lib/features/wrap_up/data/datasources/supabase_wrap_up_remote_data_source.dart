@@ -59,6 +59,8 @@ class SupabaseWrapUpRemoteDataSource implements WrapUpRemoteDataSource {
         'published_at': null,
         // Today's AI refreshes are used (#596): the player's hint.
         'refresh_capped': data['refresh_capped'],
+        // Film passes (#600): 'full' or 'preview'.
+        'access': data['access'],
       });
     } on PostgrestException catch (e) {
       throw _mapPostgrestException(e);
@@ -154,6 +156,10 @@ AppException _mapPostgrestException(PostgrestException e) {
   }
   if (e.code == PostgresErrors.moreThanOneOrNoItemsReturned) {
     return NotFoundException(message: e.message);
+  }
+  // Keep forever on a preview (#600).
+  if (e.code == PostgresErrors.filmLocked) {
+    return FilmLockedException(message: e.message);
   }
   return DatabaseException(message: e.message);
 }

@@ -17,6 +17,8 @@ import 'sky_story_texts.dart';
 import 'sky_story_timeline.dart';
 import 'sky_world.dart';
 import 'sky_world_painter.dart';
+import '../preview/film_preview_cut.dart';
+import '../preview/film_preview_gate.dart';
 
 /// The Sky Story film (#345): one 1080×1920 composition on one looping
 /// clock, like `WrapUpFilmCanvas`. The world (sky, clouds, embers, stars,
@@ -29,6 +31,7 @@ class SkyStoryCanvas extends StatefulWidget {
     this.music,
     this.muted = false,
     this.onFailure,
+    this.preview,
     super.key,
   });
 
@@ -49,6 +52,10 @@ class SkyStoryCanvas extends StatefulWidget {
   /// the film throws (#345): the film stops and goes black, and the caller
   /// can play something else instead.
   final void Function(Object error, StackTrace stack)? onFailure;
+
+  /// A locked memory's preview (#600): stops the film at the end of
+  /// chapter 1 until it's unlocked. Null plays the whole film.
+  final FilmPreviewGate? preview;
 
   @override
   State<SkyStoryCanvas> createState() => _SkyStoryCanvasState();
@@ -103,6 +110,12 @@ class _SkyStoryCanvasState extends State<SkyStoryCanvas>
     _music = player == null
         ? null
         : (FilmMusic(player, filmLength: timeline.total)..muted = widget.muted);
+    widget.preview?.attach(
+      controller: _controller,
+      total: timeline.total,
+      stopAt: FilmPreviewCut.sky(timeline),
+      music: _music,
+    );
     final mosaicIds = widget.story.mosaicPhotoIds
         .take(SkyStory.maxMosaicPhotos)
         .toList();
@@ -196,6 +209,7 @@ class _SkyStoryCanvasState extends State<SkyStoryCanvas>
     unawaited(_music?.dispose());
     _loops.dispose();
     _clock.dispose();
+    widget.preview?.detach(_controller);
     _controller.dispose();
     super.dispose();
   }

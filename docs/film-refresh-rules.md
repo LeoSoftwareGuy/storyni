@@ -45,6 +45,10 @@ A **draft** film is rebuilt **by code on every open**. That's free, and new phot
 | Deleted photo or note | **Yes.** It disappears from the film. | — |
 | "Don't show", time changes on the same day | **Yes.** These never needed the AI anyway. | — |
 
+## Previews (Film passes, #600)
+
+A locked memory's film is a preview (`docs/pricing-model.md`). It gets **one** AI run, the first, so the preview is the real film the user unlocks; after that it rebuilds by code on every open with the stored picks, and the AI waits until the film is unlocked (then these rules apply as usual). The access check runs before any claim; if it fails, the open is code only (logged `film_access_unavailable`). Dev reruns are never gated.
+
 ## What the user sees
 
 The rules are designed to be **unnecessary to know**: there are no counters and no warnings beforehand. Only two messages:

@@ -42,6 +42,9 @@ class WrapUpRepositoryImpl implements WrapUpRepository {
       return const Right(null);
     } on AuthenticationException catch (e) {
       return Left(AuthenticationFailure(message: e.message));
+    } on FilmLockedException {
+      // A preview can't be kept (#600).
+      return const Left(FilmLockedFailure());
     } on NetworkException {
       return const Left(NetworkFailure());
     } on AppException catch (e) {

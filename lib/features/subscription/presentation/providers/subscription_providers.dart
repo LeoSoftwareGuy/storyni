@@ -2,10 +2,14 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../../core/providers/supabase_providers.dart';
 import '../../data/datasources/entitlements_remote_data_source.dart';
+import '../../data/datasources/film_access_remote_data_source.dart';
 import '../../data/datasources/purchases_remote_data_source.dart';
 import '../../data/datasources/revenuecat_purchases_remote_data_source.dart';
 import '../../data/datasources/supabase_entitlements_remote_data_source.dart';
+import '../../data/datasources/supabase_film_access_remote_data_source.dart';
+import '../../data/repositories/film_access_repository_impl.dart';
 import '../../data/repositories/subscription_repository_impl.dart';
+import '../../domain/repositories/film_access_repository.dart';
 import '../../domain/repositories/subscription_repository.dart';
 
 part 'subscription_providers.g.dart';
@@ -34,3 +38,14 @@ SubscriptionRepository subscriptionRepository(Ref ref) =>
       purchases: ref.watch(purchasesRemoteDataSourceProvider),
       entitlements: ref.watch(entitlementsRemoteDataSourceProvider),
     );
+
+@riverpod
+FilmAccessRemoteDataSource filmAccessRemoteDataSource(Ref ref) =>
+    SupabaseFilmAccessRemoteDataSource(
+      client: ref.watch(supabaseClientProvider),
+    );
+
+@riverpod
+FilmAccessRepository filmAccessRepository(Ref ref) => FilmAccessRepositoryImpl(
+  remote: ref.watch(filmAccessRemoteDataSourceProvider),
+);

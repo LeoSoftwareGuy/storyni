@@ -3674,4 +3674,67 @@ class AppLocalizationsRu extends AppLocalizations {
   String timePicker_announceTime(String time) {
     return '$time';
   }
+
+  @override
+  String get error_noFilmPass => 'У вас не осталось пропусков на фильм.';
+
+  @override
+  String get error_filmNotReady =>
+      'Фильм этого события ещё не готов. Сначала добавьте ещё несколько фото.';
+
+  @override
+  String get error_filmLocked =>
+      'Откройте этот фильм, прежде чем сохранить его навсегда.';
+
+  @override
+  String get filmPreview_headline => 'Смотреть фильм целиком';
+
+  @override
+  String filmPreview_days(int from, int to) {
+    return 'Дни $from–$to';
+  }
+
+  @override
+  String filmPreview_day(int day) {
+    return 'День $day';
+  }
+
+  @override
+  String filmPreview_moreSeconds(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ещё $count секунды',
+      many: 'ещё $count секунд',
+      few: 'ещё $count секунды',
+      one: 'ещё $count секунда',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String filmPreview_moreMinutes(int minutes, int seconds) {
+    return 'ещё $minutes мин $seconds с';
+  }
+
+  @override
+  String filmPreview_dataLine(String days, String time) {
+    return '$days · $time';
+  }
+
+  @override
+  String get filmPreview_usePass => 'Использовать 1 пропуск';
+
+  @override
+  String get filmPreview_unlock => 'Открыть весь фильм';
+
+  @override
+  String get filmPreview_notNow => 'Не сейчас';
+
+  @override
+  String get filmPreview_unlocked => '✓ Весь фильм открыт';
+
+  @override
+  String get filmPreview_offline =>
+      'Нет сети. Подключитесь, чтобы открыть фильм.';
 }

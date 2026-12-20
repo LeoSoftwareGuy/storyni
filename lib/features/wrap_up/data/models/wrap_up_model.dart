@@ -1,3 +1,4 @@
+import '../../domain/entities/film_preview_days.dart';
 import '../../domain/entities/wrap_up_collage_layout.dart';
 import '../../domain/entities/wrap_up_cover_photo.dart';
 import '../../domain/entities/wrap_up_dates.dart';
@@ -46,6 +47,8 @@ class WrapUpModel extends WrapUpEntity {
     super.sunkissed,
     super.clock,
     super.refreshCapped,
+    super.previewDays,
+    super.isPreview,
   });
 
   /// [row] is a `wrap_ups` row shape: `content`, `generated_at`,
@@ -80,6 +83,9 @@ class WrapUpModel extends WrapUpEntity {
       sunkissed: parseWrapUpSunkissed(contentMap),
       clock: parseFilmClock(contentMap),
       refreshCapped: row['refresh_capped'] == true,
+      previewDays: parseFilmPreviewDays(contentMap),
+      // A kept film is always unlocked (#600: the keep gate).
+      isPreview: row['published_at'] == null && row['access'] == 'preview',
     );
   }
 }

@@ -1309,7 +1309,28 @@ Film passes (#600): `docs/pricing-model.md` is the source of truth. The
 journal is free and unlimited for everyone: no memory or photo cap (the
 old 3-memory and 40-photo limits are gone, in the app and on the server).
 The first film played is free and complete; later films play a preview to
-the end of chapter 1 until unlocked with a Film pass or Pro. The film
-player, options sheet and Profile "Your plan" card land in the next PRs of
-#600; until then the old Profile subscription card and paywall page are
-still in the app.
+the end of chapter 1 until unlocked with a Film pass or Pro. The options
+sheet and Profile "Your plan" card land in the next PRs of #600; until
+then the old Profile subscription card and paywall page are still in the
+app.
+
+**The preview (PR 2 of #600).** When a film starts playing the app calls
+`start_film` (it grants the first free film, or records Pro); its answer
+says whether the film is full or a preview. A preview plays chapter 1
+exactly like a full film (no badge), then at the start of chapter 2 the
+picture holds and freezes (blur, darker, slightly larger, 600 ms) while
+the music fades out (equal-power, 600 ms). 450 ms later the end card rises
+in: "Watch the whole film", the data line ("Days 2–6 · 52 more seconds";
+"Day 6 · …"; only the time for a single-day memory or a one-chapter film;
+"1 min 12 s more" from 60 s), "Use 1 Film pass" when the user has passes
+and "Not now" (closes the film, as the close button does). Using a pass
+spends it at once, on the server only: offline it shows "You're offline.
+Connect to unlock your film." and nothing is spent; the freeze clears and the music comes back in (400 ms),
+the film plays on from the same frame and "✓ Your full film is unlocked"
+shows for 2.2 s. A replay or resumed clock never gets past the stop while
+locked. A film of one chapter stops at its last scene boundary up to
+18 s. Reduce Motion: the frame is shown already frozen and the card
+appears in place. A preview has no Keep forever (the server refuses it
+too, TRV07). The styled card, "Unlock your full film" (the options sheet,
+for users with no passes) and the journal's "Preview" label come in PRs
+3–4.

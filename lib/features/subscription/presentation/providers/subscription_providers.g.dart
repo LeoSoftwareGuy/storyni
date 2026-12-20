@@ -205,3 +205,100 @@ final class SubscriptionRepositoryProvider
 
 String _$subscriptionRepositoryHash() =>
     r'05f0287cea14118363b25ef034a508191d750511';
+
+@ProviderFor(filmAccessRemoteDataSource)
+final filmAccessRemoteDataSourceProvider =
+    FilmAccessRemoteDataSourceProvider._();
+
+final class FilmAccessRemoteDataSourceProvider
+    extends
+        $FunctionalProvider<
+          FilmAccessRemoteDataSource,
+          FilmAccessRemoteDataSource,
+          FilmAccessRemoteDataSource
+        >
+    with $Provider<FilmAccessRemoteDataSource> {
+  FilmAccessRemoteDataSourceProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'filmAccessRemoteDataSourceProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$filmAccessRemoteDataSourceHash();
+
+  @$internal
+  @override
+  $ProviderElement<FilmAccessRemoteDataSource> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  FilmAccessRemoteDataSource create(Ref ref) {
+    return filmAccessRemoteDataSource(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(FilmAccessRemoteDataSource value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<FilmAccessRemoteDataSource>(value),
+    );
+  }
+}
+
+String _$filmAccessRemoteDataSourceHash() =>
+    r'5804e8f5d18703a72fa833a9965900d26cc64534';
+
+@ProviderFor(filmAccessRepository)
+final filmAccessRepositoryProvider = FilmAccessRepositoryProvider._();
+
+final class FilmAccessRepositoryProvider
+    extends
+        $FunctionalProvider<
+          FilmAccessRepository,
+          FilmAccessRepository,
+          FilmAccessRepository
+        >
+    with $Provider<FilmAccessRepository> {
+  FilmAccessRepositoryProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'filmAccessRepositoryProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$filmAccessRepositoryHash();
+
+  @$internal
+  @override
+  $ProviderElement<FilmAccessRepository> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  FilmAccessRepository create(Ref ref) {
+    return filmAccessRepository(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(FilmAccessRepository value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<FilmAccessRepository>(value),
+    );
+  }
+}
+
+String _$filmAccessRepositoryHash() =>
+    r'd30fc2ae220f3e6d647ff31217adb6e52c8cc898';

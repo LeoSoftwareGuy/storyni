@@ -949,6 +949,27 @@ credits every pass purchase RevenueCat's API lists (by
 `supabase/tests/database/film_passes.test.sql` (`supabase test db`) and
 `supabase/tests/film_passes_concurrency.sh` (local stack).
 
+The film (migration `20261220130000_keep_film_needs_unlock`, PR 2 of #600):
+- **Keep forever needs an unlocked film**: trigger
+  `wrap_ups_keep_needs_unlock` refuses setting `published_at` (null → a
+  time) unless `film_access_for` says full, with TRV07. Test:
+  `supabase/tests/database/film_keep.test.sql`.
+- **`content.preview`** (no schema change; drafts and kept-film rebuilds
+  from `generate_wrap_up`): `{chapters, from_day, last_day}`: the played
+  film's chapter count, chapter 2's first day (null with one chapter) and
+  the memory's last day (its day count), for the end card's "Days 2–6".
+  Read from each film's own chapters (Sky Story pages, Field Notes groups,
+  First Snow and Sunkissed chapters, Neon Night's chapter days, Golden
+  Vows' skeleton chapters; `film_preview.ts`). Where the preview stops is
+  found by the app on the timeline it plays (`FilmPreviewCut`).
+- **AI on a preview**: `generate_wrap_up` reads `film_access_for` with the
+  service role. A locked memory gets one director run (when it has no
+  director record), then code only with the stored picks until it is
+  unlocked; a failed read fails closed (no AI, logged
+  `film_access_unavailable`). Dev reruns are never gated. The response
+  carries `access: 'full' | 'preview'` (not stored; the player confirms
+  with `start_film`).
+
 ## Views — unchanged
 `trip_card_view` (+stars, +expense_total as later migrations land),
 `profile_stats_view`, `expense_summary_view`. All `security_invoker`.

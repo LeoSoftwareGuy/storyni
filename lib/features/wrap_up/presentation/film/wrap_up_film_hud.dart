@@ -41,6 +41,8 @@ class WrapUpFilmHud extends ConsumerWidget {
     this.refreshCapped = false,
     this.muted = false,
     this.onToggleMute,
+    this.isPreview = false,
+    this.showsPreviewEnd = false,
     super.key,
   });
 
@@ -56,6 +58,13 @@ class WrapUpFilmHud extends ConsumerWidget {
   /// the Sky Story film has music, the classic film doesn't (#345).
   final bool muted;
   final VoidCallback? onToggleMute;
+
+  /// Film passes (#600): a locked memory's preview. "Keep forever"
+  /// applies to unlocked films only (FILM_PASSES.md §7), so it's gone.
+  final bool isPreview;
+
+  /// The preview reached its end card: the bottom controls give it room.
+  final bool showsPreviewEnd;
 
   /// Back to wherever the film was opened from (#279) — Home when there's
   /// nothing to pop (e.g. a deep link).
@@ -163,7 +172,7 @@ class WrapUpFilmHud extends ConsumerWidget {
             ),
           ),
           const Spacer(),
-          if (!isPublished)
+          if (!isPublished && !showsPreviewEnd)
             Padding(
               padding: const EdgeInsets.fromLTRB(
                 AppSpacing.lg,
@@ -197,59 +206,64 @@ class WrapUpFilmHud extends ConsumerWidget {
                 ),
               ),
             ),
-          Padding(
-            padding: EdgeInsets.fromLTRB(
-              AppSpacing.lg,
-              isPublished ? AppSpacing.xl : AppSpacing.md,
-              AppSpacing.lg,
-              AppSpacing.lg,
-            ),
-            child: Row(
-              children: [
-                Expanded(
-                  child: OutlinedButton(
-                    onPressed: () => context.pushNamed(
-                      RouteNames.tripJournal,
-                      pathParameters: {'tripId': tripId},
-                    ),
-                    style: OutlinedButton.styleFrom(
-                      minimumSize: const Size.fromHeight(48),
-                      foregroundColor: AppColors.textOnPhoto,
-                      side: const BorderSide(color: AppColors.textOnPhotoMuted),
-                    ),
-                    child: Text(context.l10n.wrapUp_openJournal),
-                  ),
-                ),
-                const SizedBox(width: AppSpacing.md),
-                Expanded(
-                  child: isPublished
-                      ? ElevatedButton(
-                          key: const Key('wrap-up-hud-memory'),
-                          onPressed: () => _toMemory(context),
-                          child: Text(
-                            openedFromMemory
-                                ? context.l10n.wrapUp_backToMemory
-                                : context.l10n.wrapUp_openMemory,
-                          ),
-                        )
-                      : ElevatedButton(
-                          onPressed: isPublishing
-                              ? null
-                              : () => _tapKeepForever(context, ref),
-                          child: isPublishing
-                              ? const SizedBox(
-                                  height: 18,
-                                  width: 18,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2,
-                                  ),
-                                )
-                              : Text(context.l10n.wrapUp_keepForever),
+          if (!showsPreviewEnd)
+            Padding(
+              padding: EdgeInsets.fromLTRB(
+                AppSpacing.lg,
+                isPublished ? AppSpacing.xl : AppSpacing.md,
+                AppSpacing.lg,
+                AppSpacing.lg,
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton(
+                      onPressed: () => context.pushNamed(
+                        RouteNames.tripJournal,
+                        pathParameters: {'tripId': tripId},
+                      ),
+                      style: OutlinedButton.styleFrom(
+                        minimumSize: const Size.fromHeight(48),
+                        foregroundColor: AppColors.textOnPhoto,
+                        side: const BorderSide(
+                          color: AppColors.textOnPhotoMuted,
                         ),
-                ),
-              ],
+                      ),
+                      child: Text(context.l10n.wrapUp_openJournal),
+                    ),
+                  ),
+                  if (isPublished || !isPreview) ...[
+                    const SizedBox(width: AppSpacing.md),
+                    Expanded(
+                      child: isPublished
+                          ? ElevatedButton(
+                              key: const Key('wrap-up-hud-memory'),
+                              onPressed: () => _toMemory(context),
+                              child: Text(
+                                openedFromMemory
+                                    ? context.l10n.wrapUp_backToMemory
+                                    : context.l10n.wrapUp_openMemory,
+                              ),
+                            )
+                          : ElevatedButton(
+                              onPressed: isPublishing
+                                  ? null
+                                  : () => _tapKeepForever(context, ref),
+                              child: isPublishing
+                                  ? const SizedBox(
+                                      height: 18,
+                                      width: 18,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                      ),
+                                    )
+                                  : Text(context.l10n.wrapUp_keepForever),
+                            ),
+                    ),
+                  ],
+                ],
+              ),
             ),
-          ),
         ],
       ),
     );

@@ -8,6 +8,7 @@ import { handleRequest } from "./handler.ts";
 import { runDirector } from "./director.ts";
 import { DIRECTOR_FLAG_ENV, parseDirectorFlag } from "./director_flag.ts";
 import { rpcRefreshBudget } from "./refresh_budget.ts";
+import { rpcFilmAccess } from "./film_access.ts";
 
 Deno.serve((req) => {
   const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
@@ -37,5 +38,6 @@ Deno.serve((req) => {
         ),
     },
     budget: rpcRefreshBudget(serviceClient),
+    filmAccess: rpcFilmAccess(serviceClient),
   });
 });

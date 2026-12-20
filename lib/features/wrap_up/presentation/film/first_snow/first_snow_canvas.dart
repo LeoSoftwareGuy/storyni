@@ -15,6 +15,8 @@ import 'fs_text.dart';
 import 'fs_timeline.dart';
 import 'fs_tokens.dart';
 import 'fs_track.dart';
+import '../preview/film_preview_cut.dart';
+import '../preview/film_preview_gate.dart';
 
 /// The First Snow film (#508): a quiet winter film, one 1080 × 1920
 /// composition on one looping clock, every frame a pure function of film
@@ -34,6 +36,7 @@ class FirstSnowCanvas extends StatefulWidget {
     this.music,
     this.muted = false,
     this.onFailure,
+    this.preview,
     super.key,
   });
 
@@ -62,6 +65,10 @@ class FirstSnowCanvas extends StatefulWidget {
 
   /// Called once, after the frame, if painting throws.
   final void Function(Object error, StackTrace stack)? onFailure;
+
+  /// A locked memory's preview (#600): stops the film at the end of
+  /// chapter 1 until it's unlocked. Null plays the whole film.
+  final FilmPreviewGate? preview;
 
   /// The film as it plays [story] on [beat].
   static ({FirstSnowStory story, FsTimeline timeline}) filmFor(
@@ -188,6 +195,12 @@ class _FirstSnowCanvasState extends State<FirstSnowCanvas>
       ..stop()
       ..duration = Duration(microseconds: (_timeline.total * 1e6).round())
       ..value = 0;
+    widget.preview?.attach(
+      controller: _controller,
+      total: _timeline.total,
+      stopAt: FilmPreviewCut.firstSnow(_timeline),
+      music: _music,
+    );
     _play();
   }
 
@@ -238,6 +251,7 @@ class _FirstSnowCanvasState extends State<FirstSnowCanvas>
     _text.dispose();
     _images?.dispose();
     _clock.dispose();
+    widget.preview?.detach(_controller);
     _controller.dispose();
     super.dispose();
   }

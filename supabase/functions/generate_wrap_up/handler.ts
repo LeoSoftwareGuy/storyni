@@ -93,6 +93,8 @@ import { type FieldNotesFilm, fieldNotesFilm } from "./fn_film.ts";
 import { type FirstSnowFilm, firstSnowFilm } from "./fs_film.ts";
 import { sunkissedFilm } from "./sk_film.ts";
 import { withMemoryName } from "./kept_name.ts";
+import { chapterDaysOf, filmPreviewOf, memoryLastDay } from "./film_preview.ts";
+import { type FilmAccess, type FilmAccessCheck } from "./film_access.ts";
 
 // deno-lint-ignore no-explicit-any
 type SupabaseClient = any;
@@ -124,6 +126,10 @@ export interface Deps {
   budget?: RefreshBudget;
   // The clock for the budget's day; defaults to now.
   now?: () => Date;
+  // Film passes (#600): whether the memory's film is full or a preview.
+  // A preview's film gets one director run, then code only. Absent = full
+  // (tests of other rules).
+  filmAccess?: FilmAccessCheck;
 }
 
 function json(body: unknown, status: number): Response {
@@ -291,10 +297,20 @@ export async function handleRequest(
   // Today's refreshes for this memory are used while it has changes
   // waiting: the player says they come tomorrow (#596).
   let refreshCapped = false;
+  // Film passes (#600): a locked memory's film is a preview. It gets
+  // exactly one director run (the real film, so the preview is the film
+  // the user unlocks), then rebuilds by code only until it's unlocked. A
+  // failed check fails closed: no AI, the film plays by code (#596's
+  // rule). Dev reruns are never gated.
+  const access = await filmAccessOf(deps, userId, tripId);
+  const aiAllowed = access === "full" ||
+    (access === "preview" && !isDirectorRecord(director));
   if (
     directorOn &&
-    (directorRerun || !isDirectorRecord(director) ||
-      directorIsStale(director, tripData, playedOf(route)))
+    (directorRerun ||
+      (aiAllowed &&
+        (!isDirectorRecord(director) ||
+          directorIsStale(director, tripData, playedOf(route)))))
   ) {
     const claim = await claimRefresh(deps, tripId, userId, utcOffset, {
       counted: !directorRerun,
@@ -356,8 +372,20 @@ export async function handleRequest(
   const section = isSkyMemory
     ? { content: {}, report: skyReport(skyFilm, skyPicks.source) }
     : sectionContentFor(played, directorOn ? director : null, film, language);
+  const start = tripData.trip.start_date ?? null;
   const content = {
     ...template,
+    // The preview's end card (#600): chapter 2's first day and the
+    // memory's last, for "Days 2–6 · 52 more seconds".
+    preview: filmPreviewOf(
+      chapterDaysOf(
+        { ...(sky ? { sky } : {}), ...section.content },
+        played,
+        start,
+        "gvChapterDays" in section ? section.gvChapterDays : undefined,
+      ),
+      memoryLastDay(start, tripData.trip.end_date ?? null),
+    ),
     film_style: played,
     // The route that chose it (#507): kept, and why (Plan inspector).
     film_route: route,
@@ -398,9 +426,32 @@ export async function handleRequest(
   return json({
     content,
     generated_at: generatedAt,
+    // Film passes (#600): what the player plays, as the server saw it
+    // (the app confirms with start_film when the film starts).
+    access: access === "unavailable" ? "preview" : access,
     ...(directorRan ? { director } : {}),
     ...(refreshCapped ? { refresh_capped: true } : {}),
   }, 200);
+}
+
+// The memory's film access (#600): 'full' (unlocked or Pro), 'preview',
+// or 'unavailable' when the check failed (logged; treated as locked, with
+// no AI at all). No check wired = full.
+async function filmAccessOf(
+  deps: Deps,
+  userId: string,
+  tripId: string,
+): Promise<FilmAccess | "unavailable"> {
+  if (!deps.filmAccess) return "full";
+  try {
+    return await deps.filmAccess(userId, tripId);
+  } catch (e) {
+    logEvent(deps.log ?? console.error, "film_access_unavailable", {
+      trip_id: tripId,
+      error: String(e),
+    });
+    return "unavailable";
+  }
 }
 
 // Claims a director run for [tripId] (#596): the lock, and for a counted
@@ -651,6 +702,8 @@ function sectionContentFor(
   language: WrapUpLanguage,
 ): {
   content: Record<string, unknown>;
+  // Golden Vows' chapters' days (its skeleton's), for the preview (#600).
+  gvChapterDays?: string[][];
   report: {
     source: "director" | "code";
     repairs: string[];
@@ -777,6 +830,7 @@ function sectionContentFor(
     });
     return {
       content: { golden_vows: gv.content },
+      gvChapterDays: gv.skeleton.chapters.map((c) => c.days),
       report: {
         source: current.source,
         repairs: gv.report.filter((r) => r.pick && r.source === "code")
