@@ -7,6 +7,11 @@ abstract final class L10nDates {
   /// "Aug 24" · "24 авг." · "24. aug"
   static DateFormat monthDay(String locale) => DateFormat.MMMd(locale);
 
+  /// "12 Mar 2027" · "12 мар. 2027": the plan card's renewal and end
+  /// dates (#600, FILM_PASSES.md §9).
+  static DateFormat dayMonthYear(String locale) =>
+      DateFormat('d MMM y', locale);
+
   /// "24 Aug" · "24 авг." · "24. aug"
   static DateFormat dayMonth(String locale) =>
       locale == 'en' ? DateFormat('d MMM', locale) : DateFormat.MMMd(locale);

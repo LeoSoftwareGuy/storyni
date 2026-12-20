@@ -16,6 +16,11 @@ class FilmPassLinks {
   static const appleStandardEula =
       'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/';
 
+  /// The App Store's own subscriptions page (Pro's "Manage subscription").
+  static final manageSubscriptions = Uri.parse(
+    'https://apps.apple.com/account/subscriptions',
+  );
+
   final Uri terms;
   final Uri? privacy;
 }
