@@ -1810,218 +1810,6 @@
   "@profile_statStars": {
     "x-review": "pending"
   },
-  "sub_periodAnnual": "Годовая",
-  "@sub_periodAnnual": {
-    "x-review": "pending"
-  },
-  "sub_periodMonthly": "Месячная",
-  "@sub_periodMonthly": {
-    "x-review": "pending"
-  },
-  "sub_freePlanPill": "Бесплатный тариф",
-  "@sub_freePlanPill": {
-    "x-review": "pending"
-  },
-  "sub_proPill": "Pro",
-  "@sub_proPill": {
-    "x-review": "pending"
-  },
-  "sub_header": "Подписка",
-  "@sub_header": {
-    "x-review": "pending"
-  },
-  "sub_proName": "{appName} Pro",
-  "@sub_proName": {
-    "x-review": "pending"
-  },
-  "sub_freePlan": "Бесплатный тариф",
-  "@sub_freePlan": {
-    "x-review": "pending"
-  },
-  "sub_memoriesKeptMeta": "Сохранено событий: {kept} из {cap}. Перейдите на Pro, чтобы сохранять больше.",
-  "@sub_memoriesKeptMeta": {
-    "x-review": "pending"
-  },
-  "sub_renewsSoon": "скоро",
-  "@sub_renewsSoon": {
-    "x-review": "pending"
-  },
-  "sub_renews": "Продление {date}",
-  "@sub_renews": {
-    "x-review": "pending"
-  },
-  "sub_renewsYearly": "Продление {date} · {price}/год",
-  "@sub_renewsYearly": {
-    "x-review": "pending"
-  },
-  "sub_renewsMonthly": "Продление {date} · {price}/мес.",
-  "@sub_renewsMonthly": {
-    "x-review": "pending"
-  },
-  "sub_trialTerms": "7 дней бесплатно, потом уже по подписке. Отменить можно в любой момент.",
-  "@sub_trialTerms": {
-    "x-review": "pending"
-  },
-  "sub_trialTermsYearly": "7 дней бесплатно, затем {price}/год. Отменить можно в любой момент.",
-  "@sub_trialTermsYearly": {
-    "x-review": "pending"
-  },
-  "sub_memoriesKept": "Сохранено событий",
-  "@sub_memoriesKept": {
-    "x-review": "pending"
-  },
-  "sub_unlimited": "Без ограничений",
-  "@sub_unlimited": {
-    "x-review": "pending"
-  },
-  "sub_ofCap": "{used} из {cap}",
-  "@sub_ofCap": {
-    "x-review": "pending"
-  },
-  "sub_photosInMemory": "Фото в этом событии",
-  "@sub_photosInMemory": {
-    "x-review": "pending"
-  },
-  "sub_noLimit": "{count} · без лимита",
-  "@sub_noLimit": {
-    "x-review": "pending"
-  },
-  "sub_manageHint": "Откроются настройки подписки в магазине приложений. Изменить или отменить её можно там.",
-  "@sub_manageHint": {
-    "x-review": "pending"
-  },
-  "sub_restore": "Восстановить покупки",
-  "@sub_restore": {
-    "x-review": "pending"
-  },
-  "sub_restored": "Покупки восстановлены",
-  "@sub_restored": {
-    "x-review": "pending"
-  },
-  "sub_nothingToRestore": "Для этого аккаунта нечего восстанавливать",
-  "@sub_nothingToRestore": {
-    "x-review": "pending"
-  },
-  "sub_upgradeToPro": "Перейти на Pro",
-  "@sub_upgradeToPro": {
-    "x-review": "pending"
-  },
-  "sub_manage": "Управление подпиской",
-  "@sub_manage": {
-    "x-review": "pending"
-  },
-  "sub_noSubscription": "Подписка не найдена.",
-  "@sub_noSubscription": {
-    "x-review": "pending"
-  },
-  "sub_cantOpenSettings": "Не удалось открыть настройки подписки.",
-  "@sub_cantOpenSettings": {
-    "x-review": "pending"
-  },
-  "paywall_subMemoryCap": "Три бесплатных события заняты. Перейдите на Pro, чтобы сохранять каждое событие, а не только три.",
-  "@paywall_subMemoryCap": {
-    "x-review": "pending"
-  },
-  "paywall_subPhotoCap": "В этом событии уже 40 фото. Перейдите на Pro, чтобы добавлять фото без ограничений.",
-  "@paywall_subPhotoCap": {
-    "x-review": "pending"
-  },
-  "paywall_subProfile": "Каждому событию нужно место. Перейдите на Pro в любой момент и места хватит на всё.",
-  "@paywall_subProfile": {
-    "x-review": "pending"
-  },
-  "paywall_trialStarted": "Пробный период начат · 7 дней бесплатно",
-  "@paywall_trialStarted": {
-    "x-review": "pending"
-  },
-  "paywall_brandEyebrow": "{appName} Pro",
-  "@paywall_brandEyebrow": {
-    "x-review": "pending"
-  },
-  "paywall_titleLead": "Место для каждого",
-  "@paywall_titleLead": {
-    "x-review": "pending"
-  },
-  "paywall_titleEmphasis": "вашего воспоминания",
-  "@paywall_titleEmphasis": {
-    "x-review": "pending"
-  },
-  "paywall_perkMemories": "Безлимит событий",
-  "@paywall_perkMemories": {
-    "x-review": "pending"
-  },
-  "paywall_perkMemoriesDetail": "Сохраняйте каждое событие, а не выбирайте три.",
-  "@paywall_perkMemoriesDetail": {
-    "x-review": "pending"
-  },
-  "paywall_perkPhotos": "Безлимит фото в событии",
-  "@paywall_perkPhotos": {
-    "x-review": "pending"
-  },
-  "paywall_perkPhotosDetail": "Никакого потолка в 40 фото за удачную неделю.",
-  "@paywall_perkPhotosDetail": {
-    "x-review": "pending"
-  },
-  "paywall_perkExport": "Экспорт фильма в HD",
-  "@paywall_perkExport": {
-    "x-review": "pending"
-  },
-  "paywall_perkExportDetail": "Сохраняйте итоги в полном качестве. Скоро.",
-  "@paywall_perkExportDetail": {
-    "x-review": "pending"
-  },
-  "paywall_perkPriority": "Приоритетная сборка итогов",
-  "@paywall_perkPriority": {
-    "x-review": "pending"
-  },
-  "paywall_perkPriorityDetail": "Ваш фильм соберётся без очереди.",
-  "@paywall_perkPriorityDetail": {
-    "x-review": "pending"
-  },
-  "paywall_planAnnual": "Год",
-  "@paywall_planAnnual": {
-    "x-review": "pending"
-  },
-  "paywall_planMonthly": "Месяц",
-  "@paywall_planMonthly": {
-    "x-review": "pending"
-  },
-  "paywall_perYear": "в год",
-  "@paywall_perYear": {
-    "x-review": "pending"
-  },
-  "paywall_perMonth": "в месяц",
-  "@paywall_perMonth": {
-    "x-review": "pending"
-  },
-  "paywall_perMonthEquivalent": "{price} в месяц",
-  "@paywall_perMonthEquivalent": {
-    "x-review": "pending"
-  },
-  "paywall_savePercent": "Выгода {percent}%",
-  "@paywall_savePercent": {
-    "x-review": "pending"
-  },
-  "paywall_termsPrivacy": "Условия · Конфиденциальность",
-  "@paywall_termsPrivacy": {
-    "x-review": "pending"
-  },
-  "paywall_trialTermsYearly": "7 дней бесплатно, затем {price}/год. Отменить можно в Настройках в любой момент.",
-  "@paywall_trialTermsYearly": {
-    "x-review": "pending"
-  },
-  "paywall_trialTermsMonthly": "7 дней бесплатно, затем {price}/мес. Отменить можно в Настройках в любой момент.",
-  "@paywall_trialTermsMonthly": {
-    "x-review": "pending"
-  },
-  "paywall_startTrial": "Начать 7 дней бесплатно",
-  "@paywall_startTrial": {
-    "x-review": "pending"
-  },
-  "paywall_reassurance": "Три бесплатных события останутся с вами в любом случае — без Pro ничего не удалится и не заблокируется.",
-  "@paywall_reassurance": {
-    "x-review": "pending"
-  },
   "wrapUp_openJournal": "Открыть дневник",
   "@wrapUp_openJournal": {
     "x-review": "pending"
@@ -3719,8 +3507,13 @@
   "@filmOptions_threeLine": {
     "x-review": "pending"
   },
-  "filmOptions_threeBadge": "Выгода 20%",
+  "filmOptions_threeBadge": "Выгода {percent}%",
   "@filmOptions_threeBadge": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    },
     "x-review": "pending"
   },
   "filmOptions_proTitle": "Pro",
@@ -3840,6 +3633,85 @@
   },
   "filmOptions_restoreNone": "Для этого Apple ID покупок не найдено.",
   "@filmOptions_restoreNone": {
+    "x-review": "pending"
+  },
+  "timeline_filmPreview": "Превью",
+  "@timeline_filmPreview": {
+    "x-review": "pending"
+  },
+  "timeline_filmPreviewSemantics": "Превью фильма",
+  "@timeline_filmPreviewSemantics": {
+    "x-review": "pending"
+  },
+  "journal_secondMemoryNote": "Журнал всегда бесплатный. Следующие фильмы открываются с пропуском или Pro.",
+  "@journal_secondMemoryNote": {
+    "x-review": "pending"
+  },
+  "journal_secondMemoryGotIt": "Понятно",
+  "@journal_secondMemoryGotIt": {
+    "x-review": "pending"
+  },
+  "plan_sectionLabel": "Ваш план",
+  "@plan_sectionLabel": {
+    "x-review": "pending"
+  },
+  "plan_first": "Первый фильм — в подарок",
+  "@plan_first": {
+    "x-review": "pending"
+  },
+  "plan_free": "Открывайте фильмы с пропуском или Pro",
+  "@plan_free": {
+    "x-review": "pending"
+  },
+  "plan_passes": "{count, plural, one{{count} пропуск на фильм} few{{count} пропуска на фильм} many{{count} пропусков на фильм} other{{count} пропуска на фильм}}",
+  "@plan_passes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    },
+    "x-review": "pending"
+  },
+  "plan_proRenews": "Pro · продление {date}",
+  "@plan_proRenews": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    },
+    "x-review": "pending"
+  },
+  "plan_endedTitle": "Открытые фильмы остаются с вами",
+  "@plan_endedTitle": {
+    "x-review": "pending"
+  },
+  "plan_endedSub": "Pro закончился {date}",
+  "@plan_endedSub": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    },
+    "x-review": "pending"
+  },
+  "plan_seeOptions": "Варианты",
+  "@plan_seeOptions": {
+    "x-review": "pending"
+  },
+  "plan_buyMore": "Купить ещё",
+  "@plan_buyMore": {
+    "x-review": "pending"
+  },
+  "plan_manage": "Управлять подпиской ↗",
+  "@plan_manage": {
+    "x-review": "pending"
+  },
+  "plan_restored": "Покупки восстановлены",
+  "@plan_restored": {
+    "x-review": "pending"
+  },
+  "plan_loadFailed": "Не удалось загрузить ваш план",
+  "@plan_loadFailed": {
     "x-review": "pending"
   }
 }

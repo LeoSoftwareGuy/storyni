@@ -24,7 +24,6 @@ import '../../../features/journal/presentation/pages/journal_page.dart';
 import '../../../features/kept_memory/presentation/pages/kept_memory_page.dart';
 import '../../../features/profile/presentation/pages/profile_page.dart';
 import '../../../features/quest/presentation/pages/plan_page.dart';
-import '../../../features/subscription/presentation/pages/paywall_page.dart';
 import '../../../features/trip/presentation/pages/create_memory_page.dart';
 import '../../../features/wrap_up/presentation/pages/film_plan_inspector_page.dart';
 import '../../../features/wrap_up/presentation/pages/golden_vows_preview_page.dart';
@@ -267,15 +266,6 @@ GoRouter router(Ref ref) {
           name: RouteNames.firstSnowPreview,
           builder: (context, state) => const FirstSnowPreviewPage(),
         ),
-      GoRoute(
-        path: RoutePaths.subscriptionOfferings,
-        name: RouteNames.subscriptionOfferings,
-        builder: (context, state) => PaywallPage(
-          entryPoint: PaywallEntryPoint.fromQueryParam(
-            state.uri.queryParameters['entry'],
-          ),
-        ),
-      ),
     ],
     errorBuilder: (context, state) =>
         Scaffold(body: Center(child: Text('${state.error}'))),

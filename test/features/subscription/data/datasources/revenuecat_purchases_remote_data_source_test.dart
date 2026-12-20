@@ -61,10 +61,9 @@ void main() {
 
     test('store calls fail with a normal typed error, never the SDK', () async {
       final calls = <String, Future<Object?> Function()>{
-        'getOfferings': source.getOfferings,
-        'purchase': () => source.purchase('monthly'),
+        'getFilmOptions': source.getFilmOptions,
+        'purchaseFilmOption': () => source.purchaseFilmOption('film_pass_1'),
         'restore': source.restore,
-        'getActiveSubscriptionDetails': source.getActiveSubscriptionDetails,
       };
       for (final MapEntry(key: name, value: call) in calls.entries) {
         await expectLater(

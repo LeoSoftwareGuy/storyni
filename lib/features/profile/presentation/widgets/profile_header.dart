@@ -7,10 +7,8 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
-import '../../../subscription/domain/entities/entitlement_entity.dart';
 import '../../domain/entities/profile_entity.dart';
 import 'avatar_upload_tile.dart';
-import 'tier_pill.dart';
 
 /// Centred avatar + stars pill, name/@handle and bio. The Edit entry
 /// point is in the page's top bar (#574). Tapping the avatar replaces it straight away (#286) (`docs/design/README.md` § 11). `username` is the app's only
@@ -22,18 +20,12 @@ class ProfileHeader extends StatelessWidget {
     required this.profile,
     required this.stars,
     required this.onAvatarPicked,
-    required this.entitlement,
-    this.periodLabel,
     super.key,
   });
 
   final ProfileEntity profile;
   final int stars;
   final Future<void> Function(Uint8List bytes) onAvatarPicked;
-  final EntitlementEntity entitlement;
-
-  /// e.g. "ANNUAL" — see [TierPill].
-  final String? periodLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -72,8 +64,6 @@ class ProfileHeader extends StatelessWidget {
             style: AppTypography.mono.copyWith(color: AppColors.primary),
           ),
         ],
-        const SizedBox(height: AppSpacing.sm),
-        TierPill(isPro: entitlement.isPro, periodLabel: periodLabel),
         if (bio != null && bio.isNotEmpty) ...[
           const SizedBox(height: AppSpacing.sm),
           ConstrainedBox(

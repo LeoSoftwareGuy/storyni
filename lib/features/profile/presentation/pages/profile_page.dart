@@ -16,7 +16,7 @@ import '../../../auth/presentation/mutations/auth_mutations.dart';
 import '../../../notifications/presentation/widgets/memory_reminders_settings_row.dart';
 import '../../../settings/presentation/widgets/language_settings_row.dart';
 import '../../../settings/presentation/widgets/reduce_flashing_settings_row.dart';
-import '../../../subscription/domain/entities/subscription_offering_entity.dart';
+import '../../../subscription/presentation/widgets/plan_section.dart';
 import '../controllers/profile_controller.dart';
 import '../controllers/profile_state.dart';
 import '../mutations/profile_mutations.dart';
@@ -25,7 +25,6 @@ import '../widgets/profile_edit_sheet.dart';
 import '../widgets/profile_header.dart';
 import '../widgets/profile_stats_row.dart';
 import '../widgets/profile_top_bar.dart';
-import '../widgets/subscription_section.dart';
 
 /// The full Profile screen (issue #96), replacing the auth feature's
 /// stopgap (#75) outright.
@@ -106,12 +105,6 @@ class _ProfileContent extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final isLoggingOut = ref.watch(logoutMutation) is MutationPending;
-    final periodLabel = switch (state.activeSubscription?.period) {
-      SubscriptionPeriod.annual => context.l10n.sub_periodAnnual.toUpperCase(),
-      SubscriptionPeriod.monthly =>
-        context.l10n.sub_periodMonthly.toUpperCase(),
-      null => null,
-    };
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(
@@ -125,19 +118,11 @@ class _ProfileContent extends ConsumerWidget {
           profile: state.profile,
           stars: state.stats.stars,
           onAvatarPicked: (bytes) => _uploadAvatar(context, ref, bytes),
-          entitlement: state.entitlement,
-          periodLabel: periodLabel,
         ),
         const SizedBox(height: AppSpacing.xl),
         ProfileStatsRow(stats: state.stats),
         const SizedBox(height: AppSpacing.xl),
-        SubscriptionSection(
-          entitlement: state.entitlement,
-          memoriesKept: state.stats.memories,
-          photosInBusiestMemory: state.photosInBusiestMemory,
-          activeSubscription: state.activeSubscription,
-          offerings: state.offerings,
-        ),
+        const PlanSection(),
         const SizedBox(height: AppSpacing.xl),
         AchievementsGrid(achievements: state.achievements),
         const SizedBox(height: AppSpacing.xxl),

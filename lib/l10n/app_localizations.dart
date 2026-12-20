@@ -2707,324 +2707,6 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{star} other{stars}}'**
   String profile_statStars(int count);
 
-  /// Tier pill period, uppercased in code.
-  ///
-  /// In en, this message translates to:
-  /// **'Annual'**
-  String get sub_periodAnnual;
-
-  /// Tier pill period, uppercased in code.
-  ///
-  /// In en, this message translates to:
-  /// **'Monthly'**
-  String get sub_periodMonthly;
-
-  /// Tier pill, uppercased in code.
-  ///
-  /// In en, this message translates to:
-  /// **'Free plan'**
-  String get sub_freePlanPill;
-
-  /// Tier pill; brand word, keep as is.
-  ///
-  /// In en, this message translates to:
-  /// **'Pro'**
-  String get sub_proPill;
-
-  /// Mono header, uppercased in code.
-  ///
-  /// In en, this message translates to:
-  /// **'Subscription'**
-  String get sub_header;
-
-  /// No description provided for @sub_proName.
-  ///
-  /// In en, this message translates to:
-  /// **'{appName} Pro'**
-  String sub_proName(String appName);
-
-  /// No description provided for @sub_freePlan.
-  ///
-  /// In en, this message translates to:
-  /// **'Free plan'**
-  String get sub_freePlan;
-
-  /// No description provided for @sub_memoriesKeptMeta.
-  ///
-  /// In en, this message translates to:
-  /// **'{kept} of {cap} memories kept. Upgrade for room to keep going.'**
-  String sub_memoriesKeptMeta(int kept, int cap);
-
-  /// Used as {date} in sub_renews* when the date is unknown.
-  ///
-  /// In en, this message translates to:
-  /// **'soon'**
-  String get sub_renewsSoon;
-
-  /// No description provided for @sub_renews.
-  ///
-  /// In en, this message translates to:
-  /// **'Renews {date}'**
-  String sub_renews(String date);
-
-  /// No description provided for @sub_renewsYearly.
-  ///
-  /// In en, this message translates to:
-  /// **'Renews {date} · {price}/year'**
-  String sub_renewsYearly(String date, String price);
-
-  /// No description provided for @sub_renewsMonthly.
-  ///
-  /// In en, this message translates to:
-  /// **'Renews {date} · {price}/month'**
-  String sub_renewsMonthly(String date, String price);
-
-  /// No description provided for @sub_trialTerms.
-  ///
-  /// In en, this message translates to:
-  /// **'7 days free, then upgrade. Cancel anytime.'**
-  String get sub_trialTerms;
-
-  /// No description provided for @sub_trialTermsYearly.
-  ///
-  /// In en, this message translates to:
-  /// **'7 days free, then {price}/year. Cancel anytime.'**
-  String sub_trialTermsYearly(String price);
-
-  /// No description provided for @sub_memoriesKept.
-  ///
-  /// In en, this message translates to:
-  /// **'Memories kept'**
-  String get sub_memoriesKept;
-
-  /// No description provided for @sub_unlimited.
-  ///
-  /// In en, this message translates to:
-  /// **'Unlimited'**
-  String get sub_unlimited;
-
-  /// No description provided for @sub_ofCap.
-  ///
-  /// In en, this message translates to:
-  /// **'{used} of {cap}'**
-  String sub_ofCap(int used, int cap);
-
-  /// No description provided for @sub_photosInMemory.
-  ///
-  /// In en, this message translates to:
-  /// **'Photos in this memory'**
-  String get sub_photosInMemory;
-
-  /// No description provided for @sub_noLimit.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} · no limit'**
-  String sub_noLimit(int count);
-
-  /// No description provided for @sub_manageHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Opens your store\'s subscription settings. Changes and cancellations happen there.'**
-  String get sub_manageHint;
-
-  /// No description provided for @sub_restore.
-  ///
-  /// In en, this message translates to:
-  /// **'Restore purchases'**
-  String get sub_restore;
-
-  /// No description provided for @sub_restored.
-  ///
-  /// In en, this message translates to:
-  /// **'Purchases restored'**
-  String get sub_restored;
-
-  /// No description provided for @sub_nothingToRestore.
-  ///
-  /// In en, this message translates to:
-  /// **'Nothing to restore on this account'**
-  String get sub_nothingToRestore;
-
-  /// No description provided for @sub_upgradeToPro.
-  ///
-  /// In en, this message translates to:
-  /// **'Upgrade to Pro'**
-  String get sub_upgradeToPro;
-
-  /// No description provided for @sub_manage.
-  ///
-  /// In en, this message translates to:
-  /// **'Manage subscription'**
-  String get sub_manage;
-
-  /// No description provided for @sub_noSubscription.
-  ///
-  /// In en, this message translates to:
-  /// **'No subscription found to manage.'**
-  String get sub_noSubscription;
-
-  /// No description provided for @sub_cantOpenSettings.
-  ///
-  /// In en, this message translates to:
-  /// **'Could not open subscription settings.'**
-  String get sub_cantOpenSettings;
-
-  /// No description provided for @paywall_subMemoryCap.
-  ///
-  /// In en, this message translates to:
-  /// **'Your three free memories are full. Upgrade to keep every trip you take, not just three.'**
-  String get paywall_subMemoryCap;
-
-  /// No description provided for @paywall_subPhotoCap.
-  ///
-  /// In en, this message translates to:
-  /// **'This memory is full at 40 photos. Upgrade for unlimited photos on every trip.'**
-  String get paywall_subPhotoCap;
-
-  /// No description provided for @paywall_subProfile.
-  ///
-  /// In en, this message translates to:
-  /// **'Every memory deserves a place to live. Upgrade any time for unlimited room.'**
-  String get paywall_subProfile;
-
-  /// No description provided for @paywall_trialStarted.
-  ///
-  /// In en, this message translates to:
-  /// **'Trial started · 7 days free'**
-  String get paywall_trialStarted;
-
-  /// Mono eyebrow, uppercased in code.
-  ///
-  /// In en, this message translates to:
-  /// **'{appName} Pro'**
-  String paywall_brandEyebrow(String appName);
-
-  /// No description provided for @paywall_titleLead.
-  ///
-  /// In en, this message translates to:
-  /// **'Room for every'**
-  String get paywall_titleLead;
-
-  /// No description provided for @paywall_titleEmphasis.
-  ///
-  /// In en, this message translates to:
-  /// **'memory you make'**
-  String get paywall_titleEmphasis;
-
-  /// No description provided for @paywall_perkMemories.
-  ///
-  /// In en, this message translates to:
-  /// **'Unlimited memories'**
-  String get paywall_perkMemories;
-
-  /// No description provided for @paywall_perkMemoriesDetail.
-  ///
-  /// In en, this message translates to:
-  /// **'Keep every trip instead of choosing three.'**
-  String get paywall_perkMemoriesDetail;
-
-  /// No description provided for @paywall_perkPhotos.
-  ///
-  /// In en, this message translates to:
-  /// **'Unlimited photos per memory'**
-  String get paywall_perkPhotos;
-
-  /// No description provided for @paywall_perkPhotosDetail.
-  ///
-  /// In en, this message translates to:
-  /// **'No 40-photo ceiling on a good week.'**
-  String get paywall_perkPhotosDetail;
-
-  /// No description provided for @paywall_perkExport.
-  ///
-  /// In en, this message translates to:
-  /// **'HD film export'**
-  String get paywall_perkExport;
-
-  /// No description provided for @paywall_perkExportDetail.
-  ///
-  /// In en, this message translates to:
-  /// **'Save the wrap-up in full quality. Coming soon.'**
-  String get paywall_perkExportDetail;
-
-  /// No description provided for @paywall_perkPriority.
-  ///
-  /// In en, this message translates to:
-  /// **'Priority wrap-up generation'**
-  String get paywall_perkPriority;
-
-  /// No description provided for @paywall_perkPriorityDetail.
-  ///
-  /// In en, this message translates to:
-  /// **'Your film jumps the queue.'**
-  String get paywall_perkPriorityDetail;
-
-  /// No description provided for @paywall_planAnnual.
-  ///
-  /// In en, this message translates to:
-  /// **'Annual'**
-  String get paywall_planAnnual;
-
-  /// No description provided for @paywall_planMonthly.
-  ///
-  /// In en, this message translates to:
-  /// **'Monthly'**
-  String get paywall_planMonthly;
-
-  /// No description provided for @paywall_perYear.
-  ///
-  /// In en, this message translates to:
-  /// **'per year'**
-  String get paywall_perYear;
-
-  /// No description provided for @paywall_perMonth.
-  ///
-  /// In en, this message translates to:
-  /// **'per month'**
-  String get paywall_perMonth;
-
-  /// Mono line, uppercased in code.
-  ///
-  /// In en, this message translates to:
-  /// **'{price} a month'**
-  String paywall_perMonthEquivalent(String price);
-
-  /// Mono badge, uppercased in code.
-  ///
-  /// In en, this message translates to:
-  /// **'Save {percent}%'**
-  String paywall_savePercent(int percent);
-
-  /// No description provided for @paywall_termsPrivacy.
-  ///
-  /// In en, this message translates to:
-  /// **'Terms · Privacy'**
-  String get paywall_termsPrivacy;
-
-  /// No description provided for @paywall_trialTermsYearly.
-  ///
-  /// In en, this message translates to:
-  /// **'Free for 7 days, then {price}/year. Cancel anytime in Settings.'**
-  String paywall_trialTermsYearly(String price);
-
-  /// No description provided for @paywall_trialTermsMonthly.
-  ///
-  /// In en, this message translates to:
-  /// **'Free for 7 days, then {price}/month. Cancel anytime in Settings.'**
-  String paywall_trialTermsMonthly(String price);
-
-  /// No description provided for @paywall_startTrial.
-  ///
-  /// In en, this message translates to:
-  /// **'Start 7-day free trial'**
-  String get paywall_startTrial;
-
-  /// No description provided for @paywall_reassurance.
-  ///
-  /// In en, this message translates to:
-  /// **'Your three free memories stay yours either way: nothing is deleted or locked if you don\'t upgrade.'**
-  String get paywall_reassurance;
-
   /// No description provided for @wrapUp_openJournal.
   ///
   /// In en, this message translates to:
@@ -5497,11 +5179,11 @@ abstract class AppLocalizations {
   /// **'Your next three films.'**
   String get filmOptions_threeLine;
 
-  /// Option card 2's badge; shown upper case (#600).
+  /// Option card 2's badge, computed from the store's prices and hidden at 0 or less; shown upper case (#600, FILM_PASSES.md §1).
   ///
   /// In en, this message translates to:
-  /// **'Save 20%'**
-  String get filmOptions_threeBadge;
+  /// **'Save {percent}%'**
+  String filmOptions_threeBadge(int percent);
 
   /// Option card 3 (#600).
   ///
@@ -5658,6 +5340,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No purchases found for this Apple ID.'**
   String get filmOptions_restoreNone;
+
+  /// The Film pill on a memory whose film plays as a preview (#600, FILM_PASSES.md §8).
+  ///
+  /// In en, this message translates to:
+  /// **'Preview'**
+  String get timeline_filmPreview;
+
+  /// Screen-reader label of the Film pill on a preview (#600).
+  ///
+  /// In en, this message translates to:
+  /// **'Preview film'**
+  String get timeline_filmPreviewSemantics;
+
+  /// The once-only card on the second memory's journal (#600, §8).
+  ///
+  /// In en, this message translates to:
+  /// **'Your journal is always free. Next films unlock with a Film pass or Pro.'**
+  String get journal_secondMemoryNote;
+
+  /// Dismisses the second-memory card (#600).
+  ///
+  /// In en, this message translates to:
+  /// **'Got it'**
+  String get journal_secondMemoryGotIt;
+
+  /// Profile section label, shown upper case (#600, §7).
+  ///
+  /// In en, this message translates to:
+  /// **'Your plan'**
+  String get plan_sectionLabel;
+
+  /// Plan card: the first free film is unused (#600).
+  ///
+  /// In en, this message translates to:
+  /// **'Your first film is on us'**
+  String get plan_first;
+
+  /// Plan card: no passes, no Pro (#600).
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock films with a Film pass or Pro'**
+  String get plan_free;
+
+  /// Plan card: the pass balance (#600).
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} Film pass} other{{count} Film passes}}'**
+  String plan_passes(int count);
+
+  /// Plan card: Pro active; date formatted by the app (#600).
+  ///
+  /// In en, this message translates to:
+  /// **'Pro · renews {date}'**
+  String plan_proRenews(String date);
+
+  /// Plan card: Pro ended (#600).
+  ///
+  /// In en, this message translates to:
+  /// **'Your unlocked films stay yours'**
+  String get plan_endedTitle;
+
+  /// Plan card: under the Pro-ended title (#600).
+  ///
+  /// In en, this message translates to:
+  /// **'Pro ended {date}'**
+  String plan_endedSub(String date);
+
+  /// Plan card: opens the options sheet (#600).
+  ///
+  /// In en, this message translates to:
+  /// **'See options'**
+  String get plan_seeOptions;
+
+  /// Plan card with passes: opens the options sheet (#600).
+  ///
+  /// In en, this message translates to:
+  /// **'Buy more'**
+  String get plan_buyMore;
+
+  /// Plan card with Pro: the store's subscription page (#600).
+  ///
+  /// In en, this message translates to:
+  /// **'Manage subscription ↗'**
+  String get plan_manage;
+
+  /// Snackbar after Restore found something, on Profile (#600).
+  ///
+  /// In en, this message translates to:
+  /// **'Purchases restored'**
+  String get plan_restored;
+
+  /// Plan card: film_plan failed (#600).
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load your plan'**
+  String get plan_loadFailed;
 }
 
 class _AppLocalizationsDelegate
