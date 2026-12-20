@@ -35,7 +35,6 @@ abstract class RoutePaths {
   static const lastRoundPreview = '/debug/last-round';
   static const fieldNotesPreview = '/debug/field-notes';
   static const firstSnowPreview = '/debug/first-snow';
-  static const subscriptionOfferings = '/subscription/offerings';
 }
 
 abstract class RouteNames {
@@ -65,7 +64,6 @@ abstract class RouteNames {
   static const lastRoundPreview = 'lastRoundPreview';
   static const fieldNotesPreview = 'fieldNotesPreview';
   static const firstSnowPreview = 'firstSnowPreview';
-  static const subscriptionOfferings = 'subscriptionOfferings';
 }
 
 /// Query parameters shared between routes.

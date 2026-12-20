@@ -25,7 +25,7 @@ Read only the section for the feature you're changing (search for its heading).
   - Sky Story (#345, #463), Golden Vows (#346, #458, #460), Neon Night (#363, #444–#473), Last Round (#476);
   - Field Notes (#494, #495, #500), First Snow (#508, #512, #544, #557), Sunkissed (#551, #557, #559, #562);
   - shared rules: the real story (#398), variety first (#503), words as sentences (#505), every film follows the trip (#561, #564), the film contract (#561), times where they happened (#461), the Journal day is the truth (#468), readable lines (#469), the user's words (#399), film controls (#479).
-- **16. Profile ("You")**: stats, countries, achievements, text size, subscription, Reduce flashing.
+- **16. Profile ("You")**: stats, countries, achievements, text size, your plan, Reduce flashing.
 - **17. Kept Memory page**: the read-only kept memory with its film and slideshow.
 - **Out of scope**, **Design gaps**, **Monetization**.
 
@@ -250,7 +250,7 @@ set. Mockup copy showing other numbers is adjusted at implementation.
   day shows a notebook page with "Write the first note ✦1". The Journal
   opens on the logical today (after midnight, the evening before).
   photos strip ("TODAY'S PHOTOS · N", **add tile awards ✦2** on successful photo,
-  tiles → the photo view (the floating bar's third action, **Film** / **Watch again** once kept, opens the film for any past memory, #577); no time label or badge on a tile; a photo set to
+  tiles → the photo view (the floating bar's third action, **Film** / **Watch again** once kept / **Preview** while the film plays as a preview (#600), opens the film for any past memory, #577); no time label or badge on a tile; a photo set to
   "Don't show" is dimmed with an eye-slash mark (#577); long-press a timeline
   photo (450 ms) → a sheet with its preview and Delete photo → "Delete this photo?" confirm, then it folds
   away like a note (#424). The **photo view** (#577,
@@ -1267,9 +1267,10 @@ set. Mockup copy showing other numbers is adjusted at implementation.
   can move a metric (a memory, a photo, a note, stars, a picked place)
   checks the user's badges, so "First Adventure" unlocks with the first
   memory; accounts that already qualified were awarded once.
-- **Subscription card, hand-granted Pro (#482):** Pro with no expiry and
-  no store plan (e.g. the App Review demo account) shows "Pro" with no
-  renewal line and no "Manage subscription".
+- **Your plan (#600):** see Monetization below. The old Subscription card,
+  its meters, the paywall page and the PRO / FREE PLAN pill under the
+  handle are gone. Hand-granted Pro with no expiry (e.g. the App Review
+  demo account) shows "Pro" with no renewal date.
 - **Settings → Reduce flashing** (#363, default off): films with flashes (Neon
   Night) play their softer version. Always on while the phone reduces motion.
 
@@ -1309,9 +1310,49 @@ Film passes (#600): `docs/pricing-model.md` is the source of truth. The
 journal is free and unlimited for everyone: no memory or photo cap (the
 old 3-memory and 40-photo limits are gone, in the app and on the server).
 The first film played is free and complete; later films play a preview to
-the end of chapter 1 until unlocked with a Film pass or Pro. The Profile
-"Your plan" card lands in PR 4 of #600; until then the old Profile
-subscription card and paywall page are still in the app.
+the end of chapter 1 until unlocked with a Film pass or Pro. The old
+subscription paywall, its monthly/annual purchase path and the Profile
+Subscription card are gone (PR 4 of #600).
+
+**The Film button (PR 4).** In the journal's floating bar, a past memory
+whose film plays as a preview reads **Preview** (same amber pill and ▶;
+screen reader "Preview film"): `film_access` says preview **and** the first
+free film is used (`film_plan`). Before the first free film is used the next
+film played is the free one, so it still reads **Film**. A kept film reads
+**Watch again**. The label is read again after a film starts, is unlocked
+or bought.
+
+**The second-memory card (PR 4).** On the first journal opened once the
+user has 2+ memories (and isn't Pro), a card under the day strip: balloon,
+"Your journal is always free. Next films unlock with a Film pass or Pro."
+and **Got it**. Got it hides it for good on that device, per account; a
+reinstall shows it once more.
+
+**Profile · Your plan (PR 4).** The YOUR PLAN section, from `film_plan()`:
+- First free film unused (also a new user): balloon, "Your first film is
+  on us", no action.
+- Free (first film used, no passes): "Unlock films with a Film pass or Pro"
+  · **See options**.
+- Passes: ticket glyphs (max(3, passes), amber for each pass left; none
+  above 6), "{n} Film passes" · **Buy more**.
+- Pro: "Pro · renews 12 Mar 2027" · **Manage subscription ↗** (the App
+  Store's subscriptions page). Old `traviato_pro_*` subscribers show here
+  too until theirs expires.
+- Pro ended: "Your unlocked films stay yours", "Pro ended {date}" · **See
+  options**.
+
+See options and Buy more open the options sheet from Profile ("Unlock your
+films", 3 Film passes preselected, no film line). A centred "Restore
+purchases" sits under the card ("Purchases restored" or "No purchases found
+for this Apple ID."). A failed plan read shows "Couldn't load your plan" with
+Retry; the rest of the page still shows. The options sheet's "Save N%" badge
+on 3 Film passes is computed from the store's prices and hidden at 0 or
+less.
+
+**The preview's end card (PR 4)** is a glass card (navy .82 over an 18 px
+blur, radius 26), headline in Fraunces 27 (24 on a small phone), 34 pt from
+the bottom (22 on a small phone, never into the home indicator); its
+primary button grows to two lines rather than truncating.
 
 **The preview (PR 2 of #600).** When a film starts playing the app calls
 `start_film` (it grants the first free film, or records Pro); its answer

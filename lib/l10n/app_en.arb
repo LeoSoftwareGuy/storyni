@@ -1528,183 +1528,6 @@
       }
     }
   },
-  "sub_periodAnnual": "Annual",
-  "@sub_periodAnnual": {
-    "description": "Tier pill period, uppercased in code."
-  },
-  "sub_periodMonthly": "Monthly",
-  "@sub_periodMonthly": {
-    "description": "Tier pill period, uppercased in code."
-  },
-  "sub_freePlanPill": "Free plan",
-  "@sub_freePlanPill": {
-    "description": "Tier pill, uppercased in code."
-  },
-  "sub_proPill": "Pro",
-  "@sub_proPill": {
-    "description": "Tier pill; brand word, keep as is."
-  },
-  "sub_header": "Subscription",
-  "@sub_header": {
-    "description": "Mono header, uppercased in code."
-  },
-  "sub_proName": "{appName} Pro",
-  "@sub_proName": {
-    "placeholders": {
-      "appName": {
-        "type": "String"
-      }
-    }
-  },
-  "sub_freePlan": "Free plan",
-  "sub_memoriesKeptMeta": "{kept} of {cap} memories kept. Upgrade for room to keep going.",
-  "@sub_memoriesKeptMeta": {
-    "placeholders": {
-      "kept": {
-        "type": "int"
-      },
-      "cap": {
-        "type": "int"
-      }
-    }
-  },
-  "sub_renewsSoon": "soon",
-  "@sub_renewsSoon": {
-    "description": "Used as {date} in sub_renews* when the date is unknown."
-  },
-  "sub_renews": "Renews {date}",
-  "@sub_renews": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
-  "sub_renewsYearly": "Renews {date} · {price}/year",
-  "@sub_renewsYearly": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      },
-      "price": {
-        "type": "String"
-      }
-    }
-  },
-  "sub_renewsMonthly": "Renews {date} · {price}/month",
-  "@sub_renewsMonthly": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      },
-      "price": {
-        "type": "String"
-      }
-    }
-  },
-  "sub_trialTerms": "7 days free, then upgrade. Cancel anytime.",
-  "sub_trialTermsYearly": "7 days free, then {price}/year. Cancel anytime.",
-  "@sub_trialTermsYearly": {
-    "placeholders": {
-      "price": {
-        "type": "String"
-      }
-    }
-  },
-  "sub_memoriesKept": "Memories kept",
-  "sub_unlimited": "Unlimited",
-  "sub_ofCap": "{used} of {cap}",
-  "@sub_ofCap": {
-    "placeholders": {
-      "used": {
-        "type": "int"
-      },
-      "cap": {
-        "type": "int"
-      }
-    }
-  },
-  "sub_photosInMemory": "Photos in this memory",
-  "sub_noLimit": "{count} · no limit",
-  "@sub_noLimit": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "sub_manageHint": "Opens your store's subscription settings. Changes and cancellations happen there.",
-  "sub_restore": "Restore purchases",
-  "sub_restored": "Purchases restored",
-  "sub_nothingToRestore": "Nothing to restore on this account",
-  "sub_upgradeToPro": "Upgrade to Pro",
-  "sub_manage": "Manage subscription",
-  "sub_noSubscription": "No subscription found to manage.",
-  "sub_cantOpenSettings": "Could not open subscription settings.",
-  "paywall_subMemoryCap": "Your three free memories are full. Upgrade to keep every trip you take, not just three.",
-  "paywall_subPhotoCap": "This memory is full at 40 photos. Upgrade for unlimited photos on every trip.",
-  "paywall_subProfile": "Every memory deserves a place to live. Upgrade any time for unlimited room.",
-  "paywall_trialStarted": "Trial started · 7 days free",
-  "paywall_brandEyebrow": "{appName} Pro",
-  "@paywall_brandEyebrow": {
-    "description": "Mono eyebrow, uppercased in code.",
-    "placeholders": {
-      "appName": {
-        "type": "String"
-      }
-    }
-  },
-  "paywall_titleLead": "Room for every",
-  "paywall_titleEmphasis": "memory you make",
-  "paywall_perkMemories": "Unlimited memories",
-  "paywall_perkMemoriesDetail": "Keep every trip instead of choosing three.",
-  "paywall_perkPhotos": "Unlimited photos per memory",
-  "paywall_perkPhotosDetail": "No 40-photo ceiling on a good week.",
-  "paywall_perkExport": "HD film export",
-  "paywall_perkExportDetail": "Save the wrap-up in full quality. Coming soon.",
-  "paywall_perkPriority": "Priority wrap-up generation",
-  "paywall_perkPriorityDetail": "Your film jumps the queue.",
-  "paywall_planAnnual": "Annual",
-  "paywall_planMonthly": "Monthly",
-  "paywall_perYear": "per year",
-  "paywall_perMonth": "per month",
-  "paywall_perMonthEquivalent": "{price} a month",
-  "@paywall_perMonthEquivalent": {
-    "description": "Mono line, uppercased in code.",
-    "placeholders": {
-      "price": {
-        "type": "String"
-      }
-    }
-  },
-  "paywall_savePercent": "Save {percent}%",
-  "@paywall_savePercent": {
-    "description": "Mono badge, uppercased in code.",
-    "placeholders": {
-      "percent": {
-        "type": "int"
-      }
-    }
-  },
-  "paywall_termsPrivacy": "Terms · Privacy",
-  "paywall_trialTermsYearly": "Free for 7 days, then {price}/year. Cancel anytime in Settings.",
-  "@paywall_trialTermsYearly": {
-    "placeholders": {
-      "price": {
-        "type": "String"
-      }
-    }
-  },
-  "paywall_trialTermsMonthly": "Free for 7 days, then {price}/month. Cancel anytime in Settings.",
-  "@paywall_trialTermsMonthly": {
-    "placeholders": {
-      "price": {
-        "type": "String"
-      }
-    }
-  },
-  "paywall_startTrial": "Start 7-day free trial",
-  "paywall_reassurance": "Your three free memories stay yours either way: nothing is deleted or locked if you don't upgrade.",
   "wrapUp_openJournal": "Open journal",
   "wrapUp_keepForever": "Keep forever",
   "wrapUp_draftHint": "This film updates as you add photos and notes. Keep it when it looks right.",
@@ -3399,9 +3222,14 @@
   "@filmOptions_threeLine": {
     "description": "Option card 2's line (#600)."
   },
-  "filmOptions_threeBadge": "Save 20%",
+  "filmOptions_threeBadge": "Save {percent}%",
   "@filmOptions_threeBadge": {
-    "description": "Option card 2's badge; shown upper case (#600)."
+    "description": "Option card 2's badge, computed from the store's prices and hidden at 0 or less; shown upper case (#600, FILM_PASSES.md §1).",
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
   },
   "filmOptions_proTitle": "Pro",
   "@filmOptions_proTitle": {
@@ -3521,5 +3349,84 @@
   "filmOptions_restoreNone": "No purchases found for this Apple ID.",
   "@filmOptions_restoreNone": {
     "description": "Restore found nothing (#600)."
+  },
+  "timeline_filmPreview": "Preview",
+  "@timeline_filmPreview": {
+    "description": "The Film pill on a memory whose film plays as a preview (#600, FILM_PASSES.md §8)."
+  },
+  "timeline_filmPreviewSemantics": "Preview film",
+  "@timeline_filmPreviewSemantics": {
+    "description": "Screen-reader label of the Film pill on a preview (#600)."
+  },
+  "journal_secondMemoryNote": "Your journal is always free. Next films unlock with a Film pass or Pro.",
+  "@journal_secondMemoryNote": {
+    "description": "The once-only card on the second memory's journal (#600, §8)."
+  },
+  "journal_secondMemoryGotIt": "Got it",
+  "@journal_secondMemoryGotIt": {
+    "description": "Dismisses the second-memory card (#600)."
+  },
+  "plan_sectionLabel": "Your plan",
+  "@plan_sectionLabel": {
+    "description": "Profile section label, shown upper case (#600, §7)."
+  },
+  "plan_first": "Your first film is on us",
+  "@plan_first": {
+    "description": "Plan card: the first free film is unused (#600)."
+  },
+  "plan_free": "Unlock films with a Film pass or Pro",
+  "@plan_free": {
+    "description": "Plan card: no passes, no Pro (#600)."
+  },
+  "plan_passes": "{count, plural, one{{count} Film pass} other{{count} Film passes}}",
+  "@plan_passes": {
+    "description": "Plan card: the pass balance (#600).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "plan_proRenews": "Pro · renews {date}",
+  "@plan_proRenews": {
+    "description": "Plan card: Pro active; date formatted by the app (#600).",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "plan_endedTitle": "Your unlocked films stay yours",
+  "@plan_endedTitle": {
+    "description": "Plan card: Pro ended (#600)."
+  },
+  "plan_endedSub": "Pro ended {date}",
+  "@plan_endedSub": {
+    "description": "Plan card: under the Pro-ended title (#600).",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "plan_seeOptions": "See options",
+  "@plan_seeOptions": {
+    "description": "Plan card: opens the options sheet (#600)."
+  },
+  "plan_buyMore": "Buy more",
+  "@plan_buyMore": {
+    "description": "Plan card with passes: opens the options sheet (#600)."
+  },
+  "plan_manage": "Manage subscription ↗",
+  "@plan_manage": {
+    "description": "Plan card with Pro: the store's subscription page (#600)."
+  },
+  "plan_restored": "Purchases restored",
+  "@plan_restored": {
+    "description": "Snackbar after Restore found something, on Profile (#600)."
+  },
+  "plan_loadFailed": "Couldn't load your plan",
+  "@plan_loadFailed": {
+    "description": "Plan card: film_plan failed (#600)."
   }
 }

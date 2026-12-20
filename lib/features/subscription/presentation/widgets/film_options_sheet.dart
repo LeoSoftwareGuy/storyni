@@ -395,8 +395,13 @@ class _FilmOptionsSheetState extends ConsumerState<FilmOptionsSheet> {
               line: _lineOf(option.kind, l10n),
               price: option.priceString,
               badge: switch (option.kind) {
-                FilmOptionKind.threePasses =>
-                  l10n.filmOptions_threeBadge.toUpperCase(),
+                FilmOptionKind.threePasses => switch (threePassSaving(
+                  options,
+                )) {
+                  final percent? =>
+                    l10n.filmOptions_threeBadge(percent).toUpperCase(),
+                  null => null,
+                },
                 FilmOptionKind.pro => l10n.filmOptions_proBadge.toUpperCase(),
                 FilmOptionKind.filmPass => null,
               },

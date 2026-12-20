@@ -114,6 +114,23 @@ abstract class AppColors {
   // Drop shadow under the turning page — black @ 25%.
   static const Color paperDropShadow = Color(0x40000000);
 
+  // Film passes (#600, FILM_PASSES.md §3).
+  /// The preview's end card: navy @ .82 over an 18 px backdrop blur.
+  static const Color glassCard = Color(0xD10E1031);
+
+  /// The glass card's border: fg2 @ .18.
+  static const Color glassBorder = Color(0x2EAEACB7);
+
+  /// Small mono labels on navy (footer, "per year"): 4.5:1, where
+  /// [textTertiary] isn't.
+  static const Color label = Color(0xFF8E8C9B);
+
+  /// An option card's badge fill.
+  static const Color badgeFill = Color(0xFF2A2240);
+
+  /// A used pass in the Profile's pass counter: fg2 @ .3.
+  static const Color passUsed = Color(0x4DAEACB7);
+
   /// Tints an accent [color] to the given [opacity] (0–1) for icon-chip
   /// fills, card washes and borders — the 10–18% alpha fills used throughout
   /// the redesign (e.g. `AppColors.tint(AppColors.primary, .16)`).

@@ -21,6 +21,7 @@ class JournalCaptureBar extends StatelessWidget {
     this.onFilmTap,
     this.isFilmKept = false,
     this.isFilmDimmed = false,
+    this.isFilmPreview = false,
     super.key,
   });
 
@@ -36,6 +37,10 @@ class JournalCaptureBar extends StatelessWidget {
   /// Not enough content yet: the pill stays, slightly dimmed, and a tap
   /// explains what to add (Leo, #577).
   final bool isFilmDimmed;
+
+  /// The film plays as a preview until it's unlocked: the pill reads
+  /// "Preview", same amber and ▶ (#600, FILM_PASSES.md §8 option A).
+  final bool isFilmPreview;
 
   /// Roughly the bar's height, for the list's bottom padding.
   static const double height = 76;
@@ -129,7 +134,12 @@ class JournalCaptureBar extends StatelessWidget {
                   isDimmed: isFilmDimmed,
                   label: isFilmKept
                       ? l10n.timeline_filmWatchAgain
+                      : isFilmPreview
+                      ? l10n.timeline_filmPreview
                       : l10n.timeline_filmEntry,
+                  semanticLabel: !isFilmKept && isFilmPreview
+                      ? l10n.timeline_filmPreviewSemantics
+                      : null,
                   onTap: () {
                     HapticFeedback.mediumImpact();
                     onFilmTap!();
@@ -152,11 +162,13 @@ class _FilmPill extends StatelessWidget {
     required this.isDimmed,
     required this.label,
     required this.onTap,
+    this.semanticLabel,
   });
 
   final bool isKept;
   final bool isDimmed;
   final String label;
+  final String? semanticLabel;
   final VoidCallback onTap;
 
   @override
@@ -186,6 +198,7 @@ class _FilmPill extends StatelessWidget {
                   Flexible(
                     child: Text(
                       label,
+                      semanticsLabel: semanticLabel,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: AppTypography.buttonLabel.copyWith(

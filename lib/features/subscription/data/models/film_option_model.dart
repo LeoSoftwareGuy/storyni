@@ -10,6 +10,7 @@ class FilmOptionModel extends FilmOptionEntity {
     required super.kind,
     required super.packageIdentifier,
     required super.priceString,
+    super.price,
   });
 
   /// Null for a package this app doesn't sell.
@@ -23,6 +24,7 @@ class FilmOptionModel extends FilmOptionEntity {
       kind: kind,
       packageIdentifier: package.identifier,
       priceString: package.storeProduct.priceString,
+      price: package.storeProduct.price,
     );
   }
 

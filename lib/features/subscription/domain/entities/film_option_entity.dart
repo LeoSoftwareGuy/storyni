@@ -27,6 +27,7 @@ class FilmOptionEntity extends Equatable {
     required this.kind,
     required this.packageIdentifier,
     required this.priceString,
+    this.price,
   });
 
   final FilmOptionKind kind;
@@ -37,6 +38,23 @@ class FilmOptionEntity extends Equatable {
   /// e.g. "€4.99", formatted by the store.
   final String priceString;
 
+  /// The price as a number, for the computed "Save" badge only; never
+  /// formatted by the app. Null when the store didn't give one.
+  final double? price;
+
   @override
-  List<Object?> get props => [kind, packageIdentifier, priceString];
+  List<Object?> get props => [kind, packageIdentifier, priceString, price];
+}
+
+/// The "Save N%" badge on 3 Film passes (FILM_PASSES.md §1):
+/// `round((3 × pass − three) / (3 × pass) × 100)`, from the store's prices.
+/// Null (no badge) when it's 0 or less, or a price is missing.
+int? threePassSaving(List<FilmOptionEntity> options) {
+  double? priceOf(FilmOptionKind kind) =>
+      options.where((o) => o.kind == kind).firstOrNull?.price;
+  final one = priceOf(FilmOptionKind.filmPass);
+  final three = priceOf(FilmOptionKind.threePasses);
+  if (one == null || three == null || one <= 0) return null;
+  final percent = ((3 * one - three) / (3 * one) * 100).round();
+  return percent > 0 ? percent : null;
 }

@@ -7,7 +7,6 @@ import 'package:fpdart/fpdart.dart';
 import 'package:go_router/go_router.dart';
 import 'package:traviato/core/config/router/route_constants.dart';
 import 'package:traviato/core/errors/failures.dart';
-import 'package:traviato/core/theme/app_colors.dart';
 import 'package:traviato/core/theme/app_theme.dart';
 import 'package:traviato/features/auth/presentation/providers/auth_providers.dart';
 import 'package:traviato/features/home/domain/entities/profile_stats_entity.dart';
@@ -15,15 +14,19 @@ import 'package:traviato/features/home/presentation/providers/profile_stats_prov
 import 'package:traviato/features/profile/domain/entities/achievement_entity.dart';
 import 'package:traviato/features/profile/presentation/pages/profile_page.dart';
 import 'package:traviato/features/profile/presentation/providers/profile_providers.dart';
-import 'package:traviato/features/subscription/domain/entities/active_subscription_entity.dart';
-import 'package:traviato/features/subscription/domain/entities/entitlement_entity.dart';
-import 'package:traviato/features/subscription/domain/entities/subscription_offering_entity.dart';
+import 'package:traviato/features/subscription/data/film_pass_links.dart';
+import 'package:traviato/features/subscription/domain/entities/film_option_entity.dart';
+import 'package:traviato/features/subscription/domain/entities/film_plan_entity.dart';
+import 'package:traviato/features/subscription/domain/entities/film_purchase_result.dart';
 import 'package:traviato/features/subscription/presentation/providers/subscription_providers.dart';
+import 'package:traviato/features/subscription/presentation/widgets/plan_card.dart';
 import 'package:traviato/features/trip/presentation/providers/trip_providers.dart';
 import 'package:url_launcher_platform_interface/url_launcher_platform_interface.dart';
 
 import '../../../auth/fakes/fake_auth_repository.dart';
 import '../../../home/fakes/fake_profile_stats_repository.dart';
+import '../../../subscription/fakes/fake_film_access_repository.dart';
+import '../../../subscription/fakes/fake_film_purchase_repository.dart';
 import '../../../subscription/fakes/fake_subscription_repository.dart';
 import '../../../trip/fakes/fake_trip_repository.dart';
 import '../../fakes/fake_profile_repository.dart';
@@ -46,6 +49,8 @@ Future<void> _pump(
   FakeAuthRepository? authRepo,
   FakeProfileStatsRepository? statsRepo,
   FakeSubscriptionRepository? subscriptionRepo,
+  FakeFilmAccessRepository? filmAccessRepo,
+  FakeFilmPurchaseRepository? filmPurchaseRepo,
   FakeTripRepository? tripRepo,
   Locale locale = const Locale('en'),
   Size size = const Size(800, 2400),
@@ -75,6 +80,15 @@ Future<void> _pump(
         ),
         tripRepositoryProvider.overrideWithValue(
           tripRepo ?? FakeTripRepository(),
+        ),
+        filmAccessRepositoryProvider.overrideWithValue(
+          filmAccessRepo ?? FakeFilmAccessRepository(),
+        ),
+        filmPurchaseRepositoryProvider.overrideWithValue(
+          filmPurchaseRepo ?? FakeFilmPurchaseRepository(),
+        ),
+        filmPassLinksProvider.overrideWithValue(
+          FilmPassLinks(terms: Uri.parse('https://example.com/terms')),
         ),
       ],
       child: localizedApp(locale: locale, home: const ProfilePage()),
@@ -111,12 +125,6 @@ Future<void> _pumpWithRouter(
         name: RouteNames.profile,
         builder: (context, state) => const ProfilePage(),
       ),
-      GoRoute(
-        path: RoutePaths.subscriptionOfferings,
-        name: RouteNames.subscriptionOfferings,
-        builder: (context, state) =>
-            const Scaffold(body: Text('Offerings screen')),
-      ),
     ],
   );
   await tester.pumpWidget(
@@ -132,6 +140,9 @@ Future<void> _pumpWithRouter(
           FakeSubscriptionRepository(),
         ),
         tripRepositoryProvider.overrideWithValue(FakeTripRepository()),
+        filmAccessRepositoryProvider.overrideWithValue(
+          FakeFilmAccessRepository(),
+        ),
       ],
       child: MaterialApp.router(theme: AppTheme.dark, routerConfig: router),
     ),
@@ -142,6 +153,13 @@ Future<void> _pumpWithRouter(
     await tester.pumpAndSettle();
   }
 }
+
+/// The plan card's ticket glyphs of one kind ("pass-left" / "pass-used").
+Finder _tickets(String kind) => find.byWidgetPredicate(
+  (w) =>
+      w.key is ValueKey<String> &&
+      (w.key! as ValueKey<String>).value.startsWith('$kind-'),
+);
 
 void main() {
   testWidgets(
@@ -437,263 +455,70 @@ void main() {
     });
   });
 
-  testWidgets('tapping Upgrade to Pro navigates to the offerings screen', (
-    tester,
-  ) async {
-    await _pumpWithRouter(tester, profileRepo: FakeProfileRepository());
+  group('Your plan (#600, FILM_PASSES.md §7)', () {
+    Future<void> pumpPlan(
+      WidgetTester tester,
+      FilmPlanEntity plan, {
+      FakeFilmPurchaseRepository? purchases,
+    }) => _pump(
+      tester,
+      profileRepo: FakeProfileRepository(),
+      filmAccessRepo: FakeFilmAccessRepository()..planResult = Right(plan),
+      filmPurchaseRepo: purchases,
+    );
 
-    await tester.tap(find.text('Upgrade to Pro'));
-    await tester.pumpAndSettle();
+    testWidgets('replaces the old Subscription section and Pro pill', (
+      tester,
+    ) async {
+      await pumpPlan(tester, const FilmPlanEntity());
+      expect(find.text('YOUR PLAN'), findsOneWidget);
+      expect(find.text('SUBSCRIPTION'), findsNothing);
+      expect(find.text('Upgrade to Pro'), findsNothing);
+      expect(find.text('FREE PLAN'), findsNothing);
+      expect(find.text('Restore purchases'), findsOneWidget);
+    });
 
-    expect(find.text('Offerings screen'), findsOneWidget);
-  });
+    testWidgets('first film unused: "Your first film is on us", no action', (
+      tester,
+    ) async {
+      await pumpPlan(tester, const FilmPlanEntity());
+      expect(find.byKey(const Key('plan-card-first')), findsOneWidget);
+      expect(find.text('Your first film is on us'), findsOneWidget);
+      expect(find.text('See options'), findsNothing);
+    });
 
-  testWidgets(
-    'tapping Restore purchases with an active entitlement confirms',
-    (tester) async {
-      final subscriptionRepo = FakeSubscriptionRepository()
-        ..restoreResult = Right(buildProEntitlement());
-      await _pump(
-        tester,
-        profileRepo: FakeProfileRepository(),
-        subscriptionRepo: subscriptionRepo,
-      );
-
-      await tester.tap(find.text('Restore purchases'));
-      // Not pumpAndSettle: the star toast (#141's pattern) is a
-      // time-bound ~1.65s animation, not a persistent SnackBar — settling
-      // fully would run right past its auto-dismiss before this checks it.
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 100));
-
-      expect(subscriptionRepo.restoreCallCount, 1);
-      expect(find.text('Purchases restored'), findsOneWidget);
-    },
-  );
-
-  testWidgets(
-    'tapping Restore purchases with nothing to restore says so, not as '
-    'an error',
-    (tester) async {
-      final subscriptionRepo = FakeSubscriptionRepository()
-        ..restoreResult = const Right(EntitlementEntity.free);
-      await _pump(
-        tester,
-        profileRepo: FakeProfileRepository(),
-        subscriptionRepo: subscriptionRepo,
-      );
-
-      await tester.tap(find.text('Restore purchases'));
+    testWidgets('free: See options opens the sheet from Profile', (
+      tester,
+    ) async {
+      await pumpPlan(tester, const FilmPlanEntity(firstFilmUsed: true));
+      expect(find.text('Unlock films with a Film pass or Pro'), findsOneWidget);
+      await tester.tap(find.text('See options'));
       await tester.pumpAndSettle();
-
-      expect(subscriptionRepo.restoreCallCount, 1);
-      expect(find.text('Nothing to restore on this account'), findsOneWidget);
-    },
-  );
-
-  testWidgets(
-    'shows an error snackbar when restoring purchases fails',
-    (tester) async {
-      final subscriptionRepo = FakeSubscriptionRepository()
-        ..restoreResult = const Left(UnknownFailure(message: 'restore boom'));
-      await _pump(
-        tester,
-        profileRepo: FakeProfileRepository(),
-        subscriptionRepo: subscriptionRepo,
-      );
-
-      await tester.tap(find.text('Restore purchases'));
-      await tester.pumpAndSettle();
-
-      expect(find.text('restore boom'), findsOneWidget);
-    },
-  );
-
-  group('Subscription section (#142)', () {
-    ProfileStatsEntity statsWithMemories(int memories) => ProfileStatsEntity(
-      memories: memories,
-      places: _stats.places,
-      countries: _stats.countries,
-      days: _stats.days,
-      stars: _stats.stars,
-      photos: _stats.photos,
-      notes: _stats.notes,
-    );
-
-    Color barColor(WidgetTester tester, Key meterKey) {
-      final indicator = tester.widget<LinearProgressIndicator>(
-        find.descendant(
-          of: find.byKey(meterKey),
-          matching: find.byType(LinearProgressIndicator),
-        ),
-      );
-      return (indicator.valueColor! as AlwaysStoppedAnimation<Color?>).value!;
-    }
-
-    testWidgets('Free, 2 of 3 memories: primary bar, Upgrade visible', (
-      tester,
-    ) async {
-      await _pump(
-        tester,
-        profileRepo: FakeProfileRepository(),
-        statsRepo: FakeProfileStatsRepository()
-          ..statsResult = Right(statsWithMemories(2)),
-      );
-
-      expect(find.text('2 OF 3'), findsOneWidget);
-      expect(find.text('Upgrade to Pro'), findsOneWidget);
-      expect(barColor(tester, const Key('memories-meter')), AppColors.primary);
+      expect(find.text('Unlock your films'), findsOneWidget);
     });
 
-    testWidgets('Free, 3 of 3 memories: coral bar, still allowed to view', (
-      tester,
-    ) async {
-      await _pump(
+    testWidgets('passes: the count, tickets and Buy more', (tester) async {
+      await pumpPlan(
         tester,
-        profileRepo: FakeProfileRepository(),
-        statsRepo: FakeProfileStatsRepository()
-          ..statsResult = Right(statsWithMemories(3)),
+        const FilmPlanEntity(passes: 2, firstFilmUsed: true),
       );
-
-      expect(find.text('3 OF 3'), findsOneWidget);
-      expect(
-        barColor(tester, const Key('memories-meter')),
-        AppColors.accentCoral,
-      );
+      expect(find.text('2 Film passes'), findsOneWidget);
+      // max(3, passes) tickets: 2 left, 1 used.
+      expect(_tickets('pass-left'), findsNWidgets(2));
+      expect(_tickets('pass-used'), findsOneWidget);
+      expect(find.text('Buy more'), findsOneWidget);
     });
 
-    testWidgets(
-      "photos meter reflects whichever memory has the most (Profile's own "
-      'no-current-memory rule)',
-      (tester) async {
-        final tripRepo = FakeTripRepository()
-          ..tripsResult = Right([
-            buildTripCard(id: 't1', photoCount: 12),
-            buildTripCard(id: 't2', photoCount: 40),
-          ]);
-        await _pump(
-          tester,
-          profileRepo: FakeProfileRepository(),
-          tripRepo: tripRepo,
-        );
-
-        expect(find.text('40 OF 40'), findsOneWidget);
-        expect(
-          barColor(tester, const Key('photos-meter')),
-          AppColors.accentCoral,
-        );
-      },
-    );
-
-    testWidgets(
-      'Pro: both bars full/primary, Manage subscription, no Upgrade CTA '
-      'anywhere',
-      (tester) async {
-        final subscriptionRepo = FakeSubscriptionRepository()
-          ..entitlementResult = Right(buildProEntitlement())
-          ..activeSubscriptionResult = Right(
-            buildActiveSubscription(period: SubscriptionPeriod.annual),
-          )
-          ..offeringsResult = Right([
-            buildOffering(
-              period: SubscriptionPeriod.annual,
-              priceString: r'$44.99',
-            ),
-          ]);
-        await _pump(
-          tester,
-          profileRepo: FakeProfileRepository(),
-          subscriptionRepo: subscriptionRepo,
-        );
-
-        expect(find.text('UNLIMITED'), findsOneWidget);
-        expect(find.textContaining('NO LIMIT'), findsOneWidget);
-        expect(find.text('Manage subscription'), findsOneWidget);
-        expect(find.text('Upgrade to Pro'), findsNothing);
-        expect(
-          barColor(tester, const Key('memories-meter')),
-          AppColors.primary,
-        );
-        expect(barColor(tester, const Key('photos-meter')), AppColors.primary);
-      },
-    );
-
-    testWidgets(
-      "Pro's renewal line shows the real matching-period price, not a "
-      'hardcoded one',
-      (tester) async {
-        final subscriptionRepo = FakeSubscriptionRepository()
-          ..entitlementResult = Right(
-            buildProEntitlement(expiresAt: DateTime(2027, 3, 15)),
-          )
-          ..activeSubscriptionResult = Right(
-            buildActiveSubscription(period: SubscriptionPeriod.monthly),
-          )
-          ..offeringsResult = Right([
-            buildOffering(
-              period: SubscriptionPeriod.monthly,
-              priceString: r'$9.99',
-            ),
-            buildOffering(
-              period: SubscriptionPeriod.annual,
-              priceString: r'$44.99',
-            ),
-          ]);
-        await _pump(
-          tester,
-          profileRepo: FakeProfileRepository(),
-          subscriptionRepo: subscriptionRepo,
-        );
-
-        expect(find.textContaining(r'$9.99/month'), findsOneWidget);
-        expect(find.textContaining(r'$44.99'), findsNothing);
-      },
-    );
-
-    testWidgets(
-      'hand-granted Pro (no expiry, no store subscription): no renewal '
-      'promise, nothing to manage (#482)',
-      (tester) async {
-        final subscriptionRepo = FakeSubscriptionRepository()
-          ..entitlementResult = const Right(
-            EntitlementEntity(tier: SubscriptionTier.pro),
-          )
-          // What RevenueCat answers for an account with no store plan.
-          ..activeSubscriptionResult = const Right(
-            ActiveSubscriptionEntity(period: null, managementUrl: null),
-          );
-        await _pump(
-          tester,
-          profileRepo: FakeProfileRepository(),
-          subscriptionRepo: subscriptionRepo,
-        );
-
-        expect(find.text('UNLIMITED'), findsOneWidget);
-        expect(find.byKey(const Key('subscription-meta')), findsNothing);
-        expect(find.textContaining('Renews'), findsNothing);
-        expect(find.text('Manage subscription'), findsNothing);
-        expect(find.text('Upgrade to Pro'), findsNothing);
-      },
-    );
-
-    testWidgets('a store subscriber with an expiry keeps the renewal line', (
-      tester,
-    ) async {
-      final subscriptionRepo = FakeSubscriptionRepository()
-        ..entitlementResult = Right(
-          buildProEntitlement(expiresAt: DateTime(2027, 3, 15)),
-        );
-      await _pump(
+    testWidgets('more than 6 passes: the title alone', (tester) async {
+      await pumpPlan(
         tester,
-        profileRepo: FakeProfileRepository(),
-        subscriptionRepo: subscriptionRepo,
+        const FilmPlanEntity(passes: 7, firstFilmUsed: true),
       );
-
-      expect(find.byKey(const Key('subscription-meta')), findsOneWidget);
-      expect(find.text('Manage subscription'), findsOneWidget);
+      expect(find.text('7 Film passes'), findsOneWidget);
+      expect(_tickets('pass-left'), findsNothing);
     });
 
-    testWidgets('tapping Manage subscription opens the RevenueCat URL', (
+    testWidgets('Pro: renews on its date; Manage opens the App Store', (
       tester,
     ) async {
       final fakePlatform = FakeUrlLauncherPlatform();
@@ -701,49 +526,118 @@ void main() {
       UrlLauncherPlatform.instance = fakePlatform;
       addTearDown(() => UrlLauncherPlatform.instance = previousPlatform);
 
-      final subscriptionRepo = FakeSubscriptionRepository()
-        ..entitlementResult = Right(buildProEntitlement())
-        ..activeSubscriptionResult = Right(
-          buildActiveSubscription(
-            managementUrl: 'https://apps.apple.com/account/subscriptions',
-          ),
-        );
-      await _pump(
+      await pumpPlan(
         tester,
-        profileRepo: FakeProfileRepository(),
-        subscriptionRepo: subscriptionRepo,
+        FilmPlanEntity(
+          isProActive: true,
+          firstFilmUsed: true,
+          proExpiresAt: DateTime(2027, 3, 12, 12),
+        ),
       );
-
-      await tester.tap(find.text('Manage subscription'));
+      expect(find.text('Pro · renews 12 Mar 2027'), findsOneWidget);
+      await tester.tap(find.text('Manage subscription ↗'));
       await tester.pumpAndSettle();
-
-      expect(fakePlatform.launchCallCount, 1);
       expect(
         fakePlatform.lastLaunchedUrl,
         'https://apps.apple.com/account/subscriptions',
       );
     });
 
-    testWidgets(
-      'Manage subscription with no management URL shows a friendly message',
-      (tester) async {
-        final subscriptionRepo = FakeSubscriptionRepository()
-          ..entitlementResult = Right(buildProEntitlement())
-          ..activeSubscriptionResult = Right(
-            buildActiveSubscription(managementUrl: null),
-          );
-        await _pump(
-          tester,
-          profileRepo: FakeProfileRepository(),
-          subscriptionRepo: subscriptionRepo,
+    testWidgets('Pro ended: the films stay, with the end date', (
+      tester,
+    ) async {
+      await pumpPlan(
+        tester,
+        FilmPlanEntity(
+          firstFilmUsed: true,
+          proEndedAt: DateTime(2027, 3, 12, 12),
+        ),
+      );
+      expect(find.text('Your unlocked films stay yours'), findsOneWidget);
+      expect(find.text('Pro ended 12 Mar 2027'), findsOneWidget);
+      expect(find.text('See options'), findsOneWidget);
+    });
+
+    testWidgets('Restore: found, then nothing found', (tester) async {
+      final purchases = FakeFilmPurchaseRepository()
+        ..restoreResult = const Right(
+          FilmRestoreResult(found: true, isPro: false, passes: 2),
         );
+      await pumpPlan(tester, const FilmPlanEntity(), purchases: purchases);
+      await tester.tap(find.byKey(const Key('plan-restore')));
+      await tester.pumpAndSettle();
+      expect(find.text('Purchases restored'), findsOneWidget);
+      expect(purchases.restores, [null]);
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pumpAndSettle();
 
-        await tester.tap(find.text('Manage subscription'));
-        await tester.pumpAndSettle();
+      purchases.restoreResult = const Right(
+        FilmRestoreResult(found: false, isPro: false, passes: 0),
+      );
+      await tester.tap(find.byKey(const Key('plan-restore')));
+      await tester.pumpAndSettle();
+      expect(
+        find.text('No purchases found for this Apple ID.'),
+        findsOneWidget,
+      );
+    });
 
-        expect(find.text('No subscription found to manage.'), findsOneWidget);
-      },
-    );
+    testWidgets('a failed plan read offers a retry, the page still shows', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        profileRepo: FakeProfileRepository(),
+        filmAccessRepo: FakeFilmAccessRepository()
+          ..planResult = const Left(NetworkFailure()),
+      );
+      expect(find.byKey(const Key('plan-card-error')), findsOneWidget);
+      expect(find.text('Log out'), findsOneWidget);
+    });
+
+    test('the plan card state follows §2', () {
+      expect(
+        [
+          const FilmPlanEntity(),
+          const FilmPlanEntity(firstFilmUsed: true),
+          const FilmPlanEntity(passes: 1, firstFilmUsed: true),
+          const FilmPlanEntity(isProActive: true, passes: 3),
+          FilmPlanEntity(proEndedAt: DateTime(2027), passes: 2),
+        ].map(PlanCardState.of),
+        [
+          PlanCardState.first,
+          PlanCardState.free,
+          PlanCardState.passes,
+          PlanCardState.pro,
+          PlanCardState.ended,
+        ],
+      );
+    });
+
+    test('Save N% is computed from the prices, hidden at 0', () {
+      FilmOptionEntity option(FilmOptionKind kind, double price) =>
+          FilmOptionEntity(
+            kind: kind,
+            packageIdentifier: kind.name,
+            priceString: '€$price',
+            price: price,
+          );
+      expect(
+        threePassSaving([
+          option(FilmOptionKind.filmPass, 4.99),
+          option(FilmOptionKind.threePasses, 11.99),
+        ]),
+        20,
+      );
+      expect(
+        threePassSaving([
+          option(FilmOptionKind.filmPass, 4),
+          option(FilmOptionKind.threePasses, 12),
+        ]),
+        isNull,
+      );
+      expect(threePassSaving(const []), isNull);
+    });
   });
 
   group('in ru (#220)', () {
@@ -756,7 +650,8 @@ void main() {
 
       expect(find.text('ПРОФИЛЬ'), findsOneWidget);
       expect(find.text('ДОСТИЖЕНИЯ'), findsOneWidget);
-      expect(find.text('ПОДПИСКА'), findsOneWidget);
+      expect(find.text('ВАШ ПЛАН'), findsOneWidget);
+      expect(find.text('Первый фильм — в подарок'), findsOneWidget);
       expect(find.text('Выйти'), findsOneWidget);
       expect(find.text('НАСТРОЙКИ'), findsOneWidget);
       expect(find.text('Язык'), findsOneWidget);

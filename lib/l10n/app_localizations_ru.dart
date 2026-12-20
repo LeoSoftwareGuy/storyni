@@ -1791,201 +1791,6 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get sub_periodAnnual => 'Годовая';
-
-  @override
-  String get sub_periodMonthly => 'Месячная';
-
-  @override
-  String get sub_freePlanPill => 'Бесплатный тариф';
-
-  @override
-  String get sub_proPill => 'Pro';
-
-  @override
-  String get sub_header => 'Подписка';
-
-  @override
-  String sub_proName(String appName) {
-    return '$appName Pro';
-  }
-
-  @override
-  String get sub_freePlan => 'Бесплатный тариф';
-
-  @override
-  String sub_memoriesKeptMeta(int kept, int cap) {
-    return 'Сохранено событий: $kept из $cap. Перейдите на Pro, чтобы сохранять больше.';
-  }
-
-  @override
-  String get sub_renewsSoon => 'скоро';
-
-  @override
-  String sub_renews(String date) {
-    return 'Продление $date';
-  }
-
-  @override
-  String sub_renewsYearly(String date, String price) {
-    return 'Продление $date · $price/год';
-  }
-
-  @override
-  String sub_renewsMonthly(String date, String price) {
-    return 'Продление $date · $price/мес.';
-  }
-
-  @override
-  String get sub_trialTerms =>
-      '7 дней бесплатно, потом уже по подписке. Отменить можно в любой момент.';
-
-  @override
-  String sub_trialTermsYearly(String price) {
-    return '7 дней бесплатно, затем $price/год. Отменить можно в любой момент.';
-  }
-
-  @override
-  String get sub_memoriesKept => 'Сохранено событий';
-
-  @override
-  String get sub_unlimited => 'Без ограничений';
-
-  @override
-  String sub_ofCap(int used, int cap) {
-    return '$used из $cap';
-  }
-
-  @override
-  String get sub_photosInMemory => 'Фото в этом событии';
-
-  @override
-  String sub_noLimit(int count) {
-    return '$count · без лимита';
-  }
-
-  @override
-  String get sub_manageHint =>
-      'Откроются настройки подписки в магазине приложений. Изменить или отменить её можно там.';
-
-  @override
-  String get sub_restore => 'Восстановить покупки';
-
-  @override
-  String get sub_restored => 'Покупки восстановлены';
-
-  @override
-  String get sub_nothingToRestore =>
-      'Для этого аккаунта нечего восстанавливать';
-
-  @override
-  String get sub_upgradeToPro => 'Перейти на Pro';
-
-  @override
-  String get sub_manage => 'Управление подпиской';
-
-  @override
-  String get sub_noSubscription => 'Подписка не найдена.';
-
-  @override
-  String get sub_cantOpenSettings => 'Не удалось открыть настройки подписки.';
-
-  @override
-  String get paywall_subMemoryCap =>
-      'Три бесплатных события заняты. Перейдите на Pro, чтобы сохранять каждое событие, а не только три.';
-
-  @override
-  String get paywall_subPhotoCap =>
-      'В этом событии уже 40 фото. Перейдите на Pro, чтобы добавлять фото без ограничений.';
-
-  @override
-  String get paywall_subProfile =>
-      'Каждому событию нужно место. Перейдите на Pro в любой момент и места хватит на всё.';
-
-  @override
-  String get paywall_trialStarted => 'Пробный период начат · 7 дней бесплатно';
-
-  @override
-  String paywall_brandEyebrow(String appName) {
-    return '$appName Pro';
-  }
-
-  @override
-  String get paywall_titleLead => 'Место для каждого';
-
-  @override
-  String get paywall_titleEmphasis => 'вашего воспоминания';
-
-  @override
-  String get paywall_perkMemories => 'Безлимит событий';
-
-  @override
-  String get paywall_perkMemoriesDetail =>
-      'Сохраняйте каждое событие, а не выбирайте три.';
-
-  @override
-  String get paywall_perkPhotos => 'Безлимит фото в событии';
-
-  @override
-  String get paywall_perkPhotosDetail =>
-      'Никакого потолка в 40 фото за удачную неделю.';
-
-  @override
-  String get paywall_perkExport => 'Экспорт фильма в HD';
-
-  @override
-  String get paywall_perkExportDetail =>
-      'Сохраняйте итоги в полном качестве. Скоро.';
-
-  @override
-  String get paywall_perkPriority => 'Приоритетная сборка итогов';
-
-  @override
-  String get paywall_perkPriorityDetail => 'Ваш фильм соберётся без очереди.';
-
-  @override
-  String get paywall_planAnnual => 'Год';
-
-  @override
-  String get paywall_planMonthly => 'Месяц';
-
-  @override
-  String get paywall_perYear => 'в год';
-
-  @override
-  String get paywall_perMonth => 'в месяц';
-
-  @override
-  String paywall_perMonthEquivalent(String price) {
-    return '$price в месяц';
-  }
-
-  @override
-  String paywall_savePercent(int percent) {
-    return 'Выгода $percent%';
-  }
-
-  @override
-  String get paywall_termsPrivacy => 'Условия · Конфиденциальность';
-
-  @override
-  String paywall_trialTermsYearly(String price) {
-    return '7 дней бесплатно, затем $price/год. Отменить можно в Настройках в любой момент.';
-  }
-
-  @override
-  String paywall_trialTermsMonthly(String price) {
-    return '7 дней бесплатно, затем $price/мес. Отменить можно в Настройках в любой момент.';
-  }
-
-  @override
-  String get paywall_startTrial => 'Начать 7 дней бесплатно';
-
-  @override
-  String get paywall_reassurance =>
-      'Три бесплатных события останутся с вами в любом случае — без Pro ничего не удалится и не заблокируется.';
-
-  @override
   String get wrapUp_openJournal => 'Открыть дневник';
 
   @override
@@ -3770,7 +3575,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get filmOptions_threeLine => 'Три следующих фильма.';
 
   @override
-  String get filmOptions_threeBadge => 'Выгода 20%';
+  String filmOptions_threeBadge(int percent) {
+    return 'Выгода $percent%';
+  }
 
   @override
   String get filmOptions_proTitle => 'Pro';
@@ -3858,4 +3665,67 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get filmOptions_restoreNone =>
       'Для этого Apple ID покупок не найдено.';
+
+  @override
+  String get timeline_filmPreview => 'Предпоказ';
+
+  @override
+  String get timeline_filmPreviewSemantics => 'Предпоказ фильма';
+
+  @override
+  String get journal_secondMemoryNote =>
+      'Журнал всегда бесплатный. Следующие фильмы открываются с пропуском или Pro.';
+
+  @override
+  String get journal_secondMemoryGotIt => 'Понятно';
+
+  @override
+  String get plan_sectionLabel => 'Ваш план';
+
+  @override
+  String get plan_first => 'Первый фильм — в подарок';
+
+  @override
+  String get plan_free => 'Открывайте фильмы с пропуском или Pro';
+
+  @override
+  String plan_passes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count пропуска на фильм',
+      many: '$count пропусков на фильм',
+      few: '$count пропуска на фильм',
+      one: '$count пропуск на фильм',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String plan_proRenews(String date) {
+    return 'Pro · продление $date';
+  }
+
+  @override
+  String get plan_endedTitle => 'Открытые фильмы остаются с вами';
+
+  @override
+  String plan_endedSub(String date) {
+    return 'Pro закончился $date';
+  }
+
+  @override
+  String get plan_seeOptions => 'Варианты';
+
+  @override
+  String get plan_buyMore => 'Купить ещё';
+
+  @override
+  String get plan_manage => 'Управлять подпиской ↗';
+
+  @override
+  String get plan_restored => 'Покупки восстановлены';
+
+  @override
+  String get plan_loadFailed => 'Не удалось загрузить ваш план';
 }

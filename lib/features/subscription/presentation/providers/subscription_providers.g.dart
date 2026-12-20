@@ -396,3 +396,146 @@ final class FilmPassLinksProvider
 }
 
 String _$filmPassLinksHash() => r'ab38ee06753c19d7c0e1bbcbcce3bda7247e6cda';
+
+/// The account's Film passes, Pro and first free film (`film_plan()`,
+/// #600): the Profile plan card and the Film button read it. Invalidate it
+/// after a purchase, a pass spent or a film started.
+
+@ProviderFor(filmPlan)
+final filmPlanProvider = FilmPlanProvider._();
+
+/// The account's Film passes, Pro and first free film (`film_plan()`,
+/// #600): the Profile plan card and the Film button read it. Invalidate it
+/// after a purchase, a pass spent or a film started.
+
+final class FilmPlanProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<FilmPlanEntity>,
+          FilmPlanEntity,
+          FutureOr<FilmPlanEntity>
+        >
+    with $FutureModifier<FilmPlanEntity>, $FutureProvider<FilmPlanEntity> {
+  /// The account's Film passes, Pro and first free film (`film_plan()`,
+  /// #600): the Profile plan card and the Film button read it. Invalidate it
+  /// after a purchase, a pass spent or a film started.
+  FilmPlanProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'filmPlanProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$filmPlanHash();
+
+  @$internal
+  @override
+  $FutureProviderElement<FilmPlanEntity> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<FilmPlanEntity> create(Ref ref) {
+    return filmPlan(ref);
+  }
+}
+
+String _$filmPlanHash() => r'b1a3fdd6d2d24c980a7d9b6441af3403d6237bbb';
+
+/// Whether [tripId]'s film plays as a preview (#600, FILM_PASSES.md §8):
+/// the server says preview **and** the first free film is used. Before that
+/// the next film played is the free one, so its button still reads "Film".
+/// A failed read says no: the label is a hint, the server decides on play.
+
+@ProviderFor(filmIsPreview)
+final filmIsPreviewProvider = FilmIsPreviewFamily._();
+
+/// Whether [tripId]'s film plays as a preview (#600, FILM_PASSES.md §8):
+/// the server says preview **and** the first free film is used. Before that
+/// the next film played is the free one, so its button still reads "Film".
+/// A failed read says no: the label is a hint, the server decides on play.
+
+final class FilmIsPreviewProvider
+    extends $FunctionalProvider<AsyncValue<bool>, bool, FutureOr<bool>>
+    with $FutureModifier<bool>, $FutureProvider<bool> {
+  /// Whether [tripId]'s film plays as a preview (#600, FILM_PASSES.md §8):
+  /// the server says preview **and** the first free film is used. Before that
+  /// the next film played is the free one, so its button still reads "Film".
+  /// A failed read says no: the label is a hint, the server decides on play.
+  FilmIsPreviewProvider._({
+    required FilmIsPreviewFamily super.from,
+    required String super.argument,
+  }) : super(
+         retry: null,
+         name: r'filmIsPreviewProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$filmIsPreviewHash();
+
+  @override
+  String toString() {
+    return r'filmIsPreviewProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $FutureProviderElement<bool> $createElement($ProviderPointer pointer) =>
+      $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<bool> create(Ref ref) {
+    final argument = this.argument as String;
+    return filmIsPreview(ref, argument);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is FilmIsPreviewProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$filmIsPreviewHash() => r'57a0e3ff6c029fa37b3222f9953b0e0bbd943ed2';
+
+/// Whether [tripId]'s film plays as a preview (#600, FILM_PASSES.md §8):
+/// the server says preview **and** the first free film is used. Before that
+/// the next film played is the free one, so its button still reads "Film".
+/// A failed read says no: the label is a hint, the server decides on play.
+
+final class FilmIsPreviewFamily extends $Family
+    with $FunctionalFamilyOverride<FutureOr<bool>, String> {
+  FilmIsPreviewFamily._()
+    : super(
+        retry: null,
+        name: r'filmIsPreviewProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// Whether [tripId]'s film plays as a preview (#600, FILM_PASSES.md §8):
+  /// the server says preview **and** the first free film is used. Before that
+  /// the next film played is the free one, so its button still reads "Film".
+  /// A failed read says no: the label is a hint, the server decides on play.
+
+  FilmIsPreviewProvider call(String tripId) =>
+      FilmIsPreviewProvider._(argument: tripId, from: this);
+
+  @override
+  String toString() => r'filmIsPreviewProvider';
+}

@@ -5,6 +5,11 @@ If an issue, spec or design disagrees with a line here, **this file wins**: ask 
 
 ## 2026-12
 
+- 2026-12-20 · l10n · The Film button on a preview reads «Предпоказ» in Russian (screen reader «Предпоказ фильма»); existing users with 2+ memories see the second-memory card once after the update (Leo, #604).
+- 2026-12-20 · films · The journal's Film button reads **Preview** when the film is a preview and the first free film is already used; before that the next film played is the free one, so it reads **Film** (spec §8 option A; proposed by Claude, #600 PR 4).
+- 2026-12-20 · monetization · The second-memory card shows on the first journal opened once the user has 2+ memories and isn't Pro, until Got it; "seen" is kept on the device per account (a reinstall shows it once more) (proposed by Claude, #600 PR 4; the spec says "store seenSecondMemoryNote").
+- 2026-12-20 · monetization · Pro's "Manage subscription ↗" opens the App Store's subscriptions page (`https://apps.apple.com/account/subscriptions`): RevenueCat's Flutter SDK has no `showManageSubscriptions` (#600 PR 4).
+- 2026-12-20 · monetization · The old paywall page, Profile Subscription card, PRO tier pill and the monthly/annual purchase path are removed with their strings; the entitlement sync and the `EntitlementUpdatedDispatched` event stay (legacy Pro, `sync_entitlement`) (#600 PR 4).
 - 2026-12-20 · monetization · A purchase not credited yet ("Almost there", or Ask to Buy waiting for approval) finishes by itself while the user is on that preview, sheet open or frozen frame: the app looks for the credit after 3, 5, 8 s then every 15 s for up to 10 min, then spends the pass (or applies Pro) and plays on from chapter 2 with no tap. Leaving the film stops it (Leo, #603).
 - 2026-12-20 · monetization · The Privacy link's `.env` key is `PRIVACY_URL`; Terms stays Apple's standard EULA for now (Leo, #603).
 - 2026-12-20 · monetization · A purchase from the options sheet is never trusted on the phone's word: after the store charges, the app asks `sync_entitlement` to credit it and `unlock_film` to spend it on the film, retrying for a few seconds; if the credit still hasn't landed the sheet says "Almost there · Your purchase is being confirmed." and the webhook credits it (proposed by Claude, #600 PR 3; the spec has no such state).

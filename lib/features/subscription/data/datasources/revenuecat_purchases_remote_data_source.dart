@@ -3,12 +3,10 @@ import 'package:flutter/services.dart';
 import 'package:purchases_flutter/purchases_flutter.dart';
 
 import '../../../../core/errors/exceptions.dart';
-import '../models/active_subscription_model.dart';
 import '../models/entitlement_model.dart';
 import '../models/film_option_model.dart';
 import '../models/film_store_purchase.dart';
 import '../revenuecat_identifiers.dart';
-import '../models/subscription_offering_model.dart';
 import 'purchases_remote_data_source.dart';
 
 /// RevenueCat-backed purchases. [isConfigured] says whether
@@ -24,7 +22,7 @@ class RevenueCatPurchasesRemoteDataSource implements PurchasesRemoteDataSource {
   final bool _isConfigured;
 
   /// What the store-facing calls throw when RevenueCat isn't set up — a
-  /// normal typed failure the paywall/Profile already know how to show.
+  /// normal typed failure the options sheet and Profile know how to show.
   static const unavailable = ServerException(
     message: "Purchases aren't available right now. Please try again later.",
   );
@@ -66,52 +64,6 @@ class RevenueCatPurchasesRemoteDataSource implements PurchasesRemoteDataSource {
         return;
       }
       throw _mapPlatformException(e);
-    } catch (e) {
-      throw UnknownException(message: e.toString());
-    }
-  }
-
-  @override
-  Future<List<SubscriptionOfferingModel>> getOfferings() async {
-    _requireConfigured();
-    try {
-      final offerings = await Purchases.getOfferings();
-      final current = offerings.current;
-      if (current == null) return const [];
-      return current.availablePackages
-          .map(SubscriptionOfferingModel.fromPackage)
-          .whereType<SubscriptionOfferingModel>()
-          .toList();
-    } on PlatformException catch (e) {
-      throw _mapPlatformException(e);
-    } catch (e) {
-      throw UnknownException(message: e.toString());
-    }
-  }
-
-  @override
-  Future<EntitlementModel?> purchase(String offeringIdentifier) async {
-    _requireConfigured();
-    try {
-      final offerings = await Purchases.getOfferings();
-      final package = offerings.current?.availablePackages.firstWhereOrNull(
-        (p) => p.identifier == offeringIdentifier,
-      );
-      if (package == null) {
-        throw const ServerException(
-          message: 'Selected plan is no longer available.',
-        );
-      }
-      final result = await Purchases.purchase(PurchaseParams.package(package));
-      return EntitlementModel.fromCustomerInfo(result.customerInfo);
-    } on PlatformException catch (e) {
-      if (PurchasesErrorHelper.getErrorCode(e) ==
-          PurchasesErrorCode.purchaseCancelledError) {
-        return null;
-      }
-      throw _mapPlatformException(e);
-    } on ServerException {
-      rethrow;
     } catch (e) {
       throw UnknownException(message: e.toString());
     }
@@ -187,19 +139,6 @@ class RevenueCatPurchasesRemoteDataSource implements PurchasesRemoteDataSource {
     try {
       final info = await Purchases.restorePurchases();
       return EntitlementModel.fromCustomerInfo(info);
-    } on PlatformException catch (e) {
-      throw _mapPlatformException(e);
-    } catch (e) {
-      throw UnknownException(message: e.toString());
-    }
-  }
-
-  @override
-  Future<ActiveSubscriptionModel> getActiveSubscriptionDetails() async {
-    _requireConfigured();
-    try {
-      final info = await Purchases.getCustomerInfo();
-      return ActiveSubscriptionModel.fromCustomerInfo(info);
     } on PlatformException catch (e) {
       throw _mapPlatformException(e);
     } catch (e) {

@@ -4,6 +4,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../../../../core/providers/supabase_providers.dart';
 import '../../data/datasources/entitlements_remote_data_source.dart';
 import '../../data/film_pass_links.dart';
+import '../../domain/entities/film_plan_entity.dart';
 import '../../data/datasources/film_access_remote_data_source.dart';
 import '../../data/datasources/purchases_remote_data_source.dart';
 import '../../data/datasources/revenuecat_purchases_remote_data_source.dart';
@@ -66,3 +67,31 @@ FilmPurchaseRepository filmPurchaseRepository(Ref ref) =>
 @Riverpod(keepAlive: true)
 FilmPassLinks filmPassLinks(Ref ref) =>
     FilmPassLinks.fromEnv(dotenv.isInitialized ? dotenv.env : const {});
+
+/// The account's Film passes, Pro and first free film (`film_plan()`,
+/// #600): the Profile plan card and the Film button read it. Invalidate it
+/// after a purchase, a pass spent or a film started.
+@riverpod
+Future<FilmPlanEntity> filmPlan(Ref ref) async =>
+    (await ref.watch(filmAccessRepositoryProvider).filmPlan()).fold(
+      (failure) => throw failure,
+      (plan) => plan,
+    );
+
+/// Whether [tripId]'s film plays as a preview (#600, FILM_PASSES.md §8):
+/// the server says preview **and** the first free film is used. Before that
+/// the next film played is the free one, so its button still reads "Film".
+/// A failed read says no: the label is a hint, the server decides on play.
+@riverpod
+Future<bool> filmIsPreview(Ref ref, String tripId) async {
+  final access = await ref
+      .watch(filmAccessRepositoryProvider)
+      .filmAccess(tripId);
+  final isPreview = access.fold((_) => false, (a) => !a.isFull);
+  if (!isPreview) return false;
+  try {
+    return (await ref.watch(filmPlanProvider.future)).firstFilmUsed;
+  } on Object {
+    return false;
+  }
+}

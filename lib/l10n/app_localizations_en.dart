@@ -1742,198 +1742,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get sub_periodAnnual => 'Annual';
-
-  @override
-  String get sub_periodMonthly => 'Monthly';
-
-  @override
-  String get sub_freePlanPill => 'Free plan';
-
-  @override
-  String get sub_proPill => 'Pro';
-
-  @override
-  String get sub_header => 'Subscription';
-
-  @override
-  String sub_proName(String appName) {
-    return '$appName Pro';
-  }
-
-  @override
-  String get sub_freePlan => 'Free plan';
-
-  @override
-  String sub_memoriesKeptMeta(int kept, int cap) {
-    return '$kept of $cap memories kept. Upgrade for room to keep going.';
-  }
-
-  @override
-  String get sub_renewsSoon => 'soon';
-
-  @override
-  String sub_renews(String date) {
-    return 'Renews $date';
-  }
-
-  @override
-  String sub_renewsYearly(String date, String price) {
-    return 'Renews $date · $price/year';
-  }
-
-  @override
-  String sub_renewsMonthly(String date, String price) {
-    return 'Renews $date · $price/month';
-  }
-
-  @override
-  String get sub_trialTerms => '7 days free, then upgrade. Cancel anytime.';
-
-  @override
-  String sub_trialTermsYearly(String price) {
-    return '7 days free, then $price/year. Cancel anytime.';
-  }
-
-  @override
-  String get sub_memoriesKept => 'Memories kept';
-
-  @override
-  String get sub_unlimited => 'Unlimited';
-
-  @override
-  String sub_ofCap(int used, int cap) {
-    return '$used of $cap';
-  }
-
-  @override
-  String get sub_photosInMemory => 'Photos in this memory';
-
-  @override
-  String sub_noLimit(int count) {
-    return '$count · no limit';
-  }
-
-  @override
-  String get sub_manageHint =>
-      'Opens your store\'s subscription settings. Changes and cancellations happen there.';
-
-  @override
-  String get sub_restore => 'Restore purchases';
-
-  @override
-  String get sub_restored => 'Purchases restored';
-
-  @override
-  String get sub_nothingToRestore => 'Nothing to restore on this account';
-
-  @override
-  String get sub_upgradeToPro => 'Upgrade to Pro';
-
-  @override
-  String get sub_manage => 'Manage subscription';
-
-  @override
-  String get sub_noSubscription => 'No subscription found to manage.';
-
-  @override
-  String get sub_cantOpenSettings => 'Could not open subscription settings.';
-
-  @override
-  String get paywall_subMemoryCap =>
-      'Your three free memories are full. Upgrade to keep every trip you take, not just three.';
-
-  @override
-  String get paywall_subPhotoCap =>
-      'This memory is full at 40 photos. Upgrade for unlimited photos on every trip.';
-
-  @override
-  String get paywall_subProfile =>
-      'Every memory deserves a place to live. Upgrade any time for unlimited room.';
-
-  @override
-  String get paywall_trialStarted => 'Trial started · 7 days free';
-
-  @override
-  String paywall_brandEyebrow(String appName) {
-    return '$appName Pro';
-  }
-
-  @override
-  String get paywall_titleLead => 'Room for every';
-
-  @override
-  String get paywall_titleEmphasis => 'memory you make';
-
-  @override
-  String get paywall_perkMemories => 'Unlimited memories';
-
-  @override
-  String get paywall_perkMemoriesDetail =>
-      'Keep every trip instead of choosing three.';
-
-  @override
-  String get paywall_perkPhotos => 'Unlimited photos per memory';
-
-  @override
-  String get paywall_perkPhotosDetail => 'No 40-photo ceiling on a good week.';
-
-  @override
-  String get paywall_perkExport => 'HD film export';
-
-  @override
-  String get paywall_perkExportDetail =>
-      'Save the wrap-up in full quality. Coming soon.';
-
-  @override
-  String get paywall_perkPriority => 'Priority wrap-up generation';
-
-  @override
-  String get paywall_perkPriorityDetail => 'Your film jumps the queue.';
-
-  @override
-  String get paywall_planAnnual => 'Annual';
-
-  @override
-  String get paywall_planMonthly => 'Monthly';
-
-  @override
-  String get paywall_perYear => 'per year';
-
-  @override
-  String get paywall_perMonth => 'per month';
-
-  @override
-  String paywall_perMonthEquivalent(String price) {
-    return '$price a month';
-  }
-
-  @override
-  String paywall_savePercent(int percent) {
-    return 'Save $percent%';
-  }
-
-  @override
-  String get paywall_termsPrivacy => 'Terms · Privacy';
-
-  @override
-  String paywall_trialTermsYearly(String price) {
-    return 'Free for 7 days, then $price/year. Cancel anytime in Settings.';
-  }
-
-  @override
-  String paywall_trialTermsMonthly(String price) {
-    return 'Free for 7 days, then $price/month. Cancel anytime in Settings.';
-  }
-
-  @override
-  String get paywall_startTrial => 'Start 7-day free trial';
-
-  @override
-  String get paywall_reassurance =>
-      'Your three free memories stay yours either way: nothing is deleted or locked if you don\'t upgrade.';
-
-  @override
   String get wrapUp_openJournal => 'Open journal';
 
   @override
@@ -3684,7 +3492,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get filmOptions_threeLine => 'Your next three films.';
 
   @override
-  String get filmOptions_threeBadge => 'Save 20%';
+  String filmOptions_threeBadge(int percent) {
+    return 'Save $percent%';
+  }
 
   @override
   String get filmOptions_proTitle => 'Pro';
@@ -3771,4 +3581,65 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get filmOptions_restoreNone => 'No purchases found for this Apple ID.';
+
+  @override
+  String get timeline_filmPreview => 'Preview';
+
+  @override
+  String get timeline_filmPreviewSemantics => 'Preview film';
+
+  @override
+  String get journal_secondMemoryNote =>
+      'Your journal is always free. Next films unlock with a Film pass or Pro.';
+
+  @override
+  String get journal_secondMemoryGotIt => 'Got it';
+
+  @override
+  String get plan_sectionLabel => 'Your plan';
+
+  @override
+  String get plan_first => 'Your first film is on us';
+
+  @override
+  String get plan_free => 'Unlock films with a Film pass or Pro';
+
+  @override
+  String plan_passes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Film passes',
+      one: '$count Film pass',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String plan_proRenews(String date) {
+    return 'Pro · renews $date';
+  }
+
+  @override
+  String get plan_endedTitle => 'Your unlocked films stay yours';
+
+  @override
+  String plan_endedSub(String date) {
+    return 'Pro ended $date';
+  }
+
+  @override
+  String get plan_seeOptions => 'See options';
+
+  @override
+  String get plan_buyMore => 'Buy more';
+
+  @override
+  String get plan_manage => 'Manage subscription ↗';
+
+  @override
+  String get plan_restored => 'Purchases restored';
+
+  @override
+  String get plan_loadFailed => 'Couldn\'t load your plan';
 }
