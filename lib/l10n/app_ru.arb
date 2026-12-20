@@ -3635,11 +3635,11 @@
   "@filmOptions_restoreNone": {
     "x-review": "pending"
   },
-  "timeline_filmPreview": "Превью",
+  "timeline_filmPreview": "Предпоказ",
   "@timeline_filmPreview": {
     "x-review": "pending"
   },
-  "timeline_filmPreviewSemantics": "Превью фильма",
+  "timeline_filmPreviewSemantics": "Предпоказ фильма",
   "@timeline_filmPreviewSemantics": {
     "x-review": "pending"
   },

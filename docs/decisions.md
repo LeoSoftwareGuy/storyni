@@ -5,6 +5,7 @@ If an issue, spec or design disagrees with a line here, **this file wins**: ask 
 
 ## 2026-12
 
+- 2026-12-20 · l10n · The Film button on a preview reads «Предпоказ» in Russian (screen reader «Предпоказ фильма»); existing users with 2+ memories see the second-memory card once after the update (Leo, #604).
 - 2026-12-20 · films · The journal's Film button reads **Preview** when the film is a preview and the first free film is already used; before that the next film played is the free one, so it reads **Film** (spec §8 option A; proposed by Claude, #600 PR 4).
 - 2026-12-20 · monetization · The second-memory card shows on the first journal opened once the user has 2+ memories and isn't Pro, until Got it; "seen" is kept on the device per account (a reinstall shows it once more) (proposed by Claude, #600 PR 4; the spec says "store seenSecondMemoryNote").
 - 2026-12-20 · monetization · Pro's "Manage subscription ↗" opens the App Store's subscriptions page (`https://apps.apple.com/account/subscriptions`): RevenueCat's Flutter SDK has no `showManageSubscriptions` (#600 PR 4).

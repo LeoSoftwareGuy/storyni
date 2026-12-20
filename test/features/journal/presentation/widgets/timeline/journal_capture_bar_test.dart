@@ -103,14 +103,14 @@ void main() {
       expect(find.text('Preview'), findsNothing);
     });
 
-    testWidgets('Russian: «Превью»', (tester) async {
+    testWidgets('Russian: «Предпоказ»', (tester) async {
       await _pump(
         tester,
         onFilmTap: () {},
         isFilmPreview: true,
         locale: const Locale('ru'),
       );
-      expect(find.text('Превью'), findsOneWidget);
+      expect(find.text('Предпоказ'), findsOneWidget);
     });
 
     testWidgets('a kept film reads "Watch again"', (tester) async {

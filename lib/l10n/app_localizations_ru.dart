@@ -3667,10 +3667,10 @@ class AppLocalizationsRu extends AppLocalizations {
       'Для этого Apple ID покупок не найдено.';
 
   @override
-  String get timeline_filmPreview => 'Превью';
+  String get timeline_filmPreview => 'Предпоказ';
 
   @override
-  String get timeline_filmPreviewSemantics => 'Превью фильма';
+  String get timeline_filmPreviewSemantics => 'Предпоказ фильма';
 
   @override
   String get journal_secondMemoryNote =>
