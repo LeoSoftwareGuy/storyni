@@ -5467,10 +5467,10 @@ abstract class AppLocalizations {
   /// **'Unlock your films'**
   String get filmOptions_titleProfile;
 
-  /// The film line's chapter count, upper case (#600).
+  /// The film line's chapter count; shown upper case (#600).
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, one{{count} CHAPTER} other{{count} CHAPTERS}}'**
+  /// **'{count, plural, one{{count} chapter} other{{count} chapters}}'**
   String filmOptions_chapters(int count);
 
   /// Option card 1 (#600).
@@ -5497,10 +5497,10 @@ abstract class AppLocalizations {
   /// **'Your next three films.'**
   String get filmOptions_threeLine;
 
-  /// Option card 2's badge (#600).
+  /// Option card 2's badge; shown upper case (#600).
   ///
   /// In en, this message translates to:
-  /// **'SAVE 20%'**
+  /// **'Save 20%'**
   String get filmOptions_threeBadge;
 
   /// Option card 3 (#600).
@@ -5515,10 +5515,10 @@ abstract class AppLocalizations {
   /// **'Every film.'**
   String get filmOptions_proLine;
 
-  /// Option card 3's badge (#600).
+  /// Option card 3's badge; shown upper case (#600).
   ///
   /// In en, this message translates to:
-  /// **'BEST VALUE'**
+  /// **'Best value'**
   String get filmOptions_proBadge;
 
   /// Under Pro's price (#600).
@@ -5545,10 +5545,10 @@ abstract class AppLocalizations {
   /// **'Go Pro · {price}/yr'**
   String filmOptions_buyPro(String price);
 
-  /// Under the button, 3 Film passes from a preview (#600).
+  /// Under the button, 3 Film passes from a preview; shown upper case (#600).
   ///
   /// In en, this message translates to:
-  /// **'1 USED NOW · 2 SAVED'**
+  /// **'1 used now · 2 saved'**
   String get filmOptions_threeNote;
 
   /// Under the button, Pro selected (#600).

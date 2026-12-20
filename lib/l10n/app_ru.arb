@@ -3694,7 +3694,7 @@
   "@filmOptions_titleProfile": {
     "x-review": "pending"
   },
-  "filmOptions_chapters": "{count, plural, one{{count} ГЛАВА} few{{count} ГЛАВЫ} many{{count} ГЛАВ} other{{count} ГЛАВЫ}}",
+  "filmOptions_chapters": "{count, plural, one{{count} глава} few{{count} главы} many{{count} глав} other{{count} главы}}",
   "@filmOptions_chapters": {
     "placeholders": {
       "count": {
@@ -3719,7 +3719,7 @@
   "@filmOptions_threeLine": {
     "x-review": "pending"
   },
-  "filmOptions_threeBadge": "ВЫГОДА 20%",
+  "filmOptions_threeBadge": "Выгода 20%",
   "@filmOptions_threeBadge": {
     "x-review": "pending"
   },
@@ -3731,7 +3731,7 @@
   "@filmOptions_proLine": {
     "x-review": "pending"
   },
-  "filmOptions_proBadge": "ВЫГОДНЕЕ ВСЕГО",
+  "filmOptions_proBadge": "Выгоднее всего",
   "@filmOptions_proBadge": {
     "x-review": "pending"
   },
@@ -3766,7 +3766,7 @@
     },
     "x-review": "pending"
   },
-  "filmOptions_threeNote": "1 СРАЗУ · 2 НА ПОТОМ",
+  "filmOptions_threeNote": "1 сразу · 2 на потом",
   "@filmOptions_threeNote": {
     "x-review": "pending"
   },

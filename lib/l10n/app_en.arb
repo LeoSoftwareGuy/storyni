@@ -3374,9 +3374,9 @@
   "@filmOptions_titleProfile": {
     "description": "The options sheet's title from Profile (#600)."
   },
-  "filmOptions_chapters": "{count, plural, one{{count} CHAPTER} other{{count} CHAPTERS}}",
+  "filmOptions_chapters": "{count, plural, one{{count} chapter} other{{count} chapters}}",
   "@filmOptions_chapters": {
-    "description": "The film line's chapter count, upper case (#600).",
+    "description": "The film line's chapter count; shown upper case (#600).",
     "placeholders": {
       "count": {
         "type": "int"
@@ -3399,9 +3399,9 @@
   "@filmOptions_threeLine": {
     "description": "Option card 2's line (#600)."
   },
-  "filmOptions_threeBadge": "SAVE 20%",
+  "filmOptions_threeBadge": "Save 20%",
   "@filmOptions_threeBadge": {
-    "description": "Option card 2's badge (#600)."
+    "description": "Option card 2's badge; shown upper case (#600)."
   },
   "filmOptions_proTitle": "Pro",
   "@filmOptions_proTitle": {
@@ -3411,9 +3411,9 @@
   "@filmOptions_proLine": {
     "description": "Option card 3's line (#600)."
   },
-  "filmOptions_proBadge": "BEST VALUE",
+  "filmOptions_proBadge": "Best value",
   "@filmOptions_proBadge": {
-    "description": "Option card 3's badge (#600)."
+    "description": "Option card 3's badge; shown upper case (#600)."
   },
   "filmOptions_perYear": "per year",
   "@filmOptions_perYear": {
@@ -3446,9 +3446,9 @@
       }
     }
   },
-  "filmOptions_threeNote": "1 USED NOW · 2 SAVED",
+  "filmOptions_threeNote": "1 used now · 2 saved",
   "@filmOptions_threeNote": {
-    "description": "Under the button, 3 Film passes from a preview (#600)."
+    "description": "Under the button, 3 Film passes from a preview; shown upper case (#600)."
   },
   "filmOptions_proNote": "Renews yearly. Cancel anytime.",
   "@filmOptions_proNote": {

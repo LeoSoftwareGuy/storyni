@@ -3665,8 +3665,8 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count CHAPTERS',
-      one: '$count CHAPTER',
+      other: '$count chapters',
+      one: '$count chapter',
     );
     return '$_temp0';
   }
@@ -3684,7 +3684,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get filmOptions_threeLine => 'Your next three films.';
 
   @override
-  String get filmOptions_threeBadge => 'SAVE 20%';
+  String get filmOptions_threeBadge => 'Save 20%';
 
   @override
   String get filmOptions_proTitle => 'Pro';
@@ -3693,7 +3693,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get filmOptions_proLine => 'Every film.';
 
   @override
-  String get filmOptions_proBadge => 'BEST VALUE';
+  String get filmOptions_proBadge => 'Best value';
 
   @override
   String get filmOptions_perYear => 'per year';
@@ -3714,7 +3714,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get filmOptions_threeNote => '1 USED NOW · 2 SAVED';
+  String get filmOptions_threeNote => '1 used now · 2 saved';
 
   @override
   String get filmOptions_proNote => 'Renews yearly. Cancel anytime.';

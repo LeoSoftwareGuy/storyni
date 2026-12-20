@@ -3749,10 +3749,10 @@ class AppLocalizationsRu extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count ГЛАВЫ',
-      many: '$count ГЛАВ',
-      few: '$count ГЛАВЫ',
-      one: '$count ГЛАВА',
+      other: '$count главы',
+      many: '$count глав',
+      few: '$count главы',
+      one: '$count глава',
     );
     return '$_temp0';
   }
@@ -3770,7 +3770,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get filmOptions_threeLine => 'Три следующих фильма.';
 
   @override
-  String get filmOptions_threeBadge => 'ВЫГОДА 20%';
+  String get filmOptions_threeBadge => 'Выгода 20%';
 
   @override
   String get filmOptions_proTitle => 'Pro';
@@ -3779,7 +3779,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get filmOptions_proLine => 'Все фильмы.';
 
   @override
-  String get filmOptions_proBadge => 'ВЫГОДНЕЕ ВСЕГО';
+  String get filmOptions_proBadge => 'Выгоднее всего';
 
   @override
   String get filmOptions_perYear => 'в год';
@@ -3800,7 +3800,7 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get filmOptions_threeNote => '1 СРАЗУ · 2 НА ПОТОМ';
+  String get filmOptions_threeNote => '1 сразу · 2 на потом';
 
   @override
   String get filmOptions_proNote =>

@@ -51,10 +51,10 @@ class FilmOptionsFilmLine extends Equatable {
     final s = seconds.round();
     final length = '${s ~/ 60}:${(s % 60).toString().padLeft(2, '0')}';
     return [
-      name.toUpperCase(),
+      name,
       if (chapters > 0) l10n.filmOptions_chapters(chapters),
       length,
-    ].join(' · ');
+    ].join(' · ').toUpperCase();
   }
 
   @override
@@ -361,8 +361,9 @@ class _FilmOptionsSheetState extends ConsumerState<FilmOptionsSheet> {
               line: _lineOf(option.kind, l10n),
               price: option.priceString,
               badge: switch (option.kind) {
-                FilmOptionKind.threePasses => l10n.filmOptions_threeBadge,
-                FilmOptionKind.pro => l10n.filmOptions_proBadge,
+                FilmOptionKind.threePasses =>
+                  l10n.filmOptions_threeBadge.toUpperCase(),
+                FilmOptionKind.pro => l10n.filmOptions_proBadge.toUpperCase(),
                 FilmOptionKind.filmPass => null,
               },
               unit: option.kind == FilmOptionKind.pro
@@ -409,7 +410,7 @@ class _FilmOptionsSheetState extends ConsumerState<FilmOptionsSheet> {
               !widget.fromProfile) ...[
             const SizedBox(height: AppSpacing.sm),
             Text(
-              l10n.filmOptions_threeNote,
+              l10n.filmOptions_threeNote.toUpperCase(),
               textAlign: TextAlign.center,
               style: AppTypography.mono.copyWith(
                 fontSize: 9,
