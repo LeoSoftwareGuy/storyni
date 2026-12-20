@@ -1346,7 +1346,7 @@ selection ("Unlock for €4.99", "Get 3 passes · €11.99", "Go Pro ·
 €29.99/yr"), with "1 USED NOW · 2 SAVED" under it for 3 passes from a film
 and "Renews yearly. Cancel anytime." for Pro. Footer: Restore purchases ·
 Terms · Privacy (Terms from `.env` `TERMS_URL`, else Apple's standard
-EULA; Privacy only once `PRIVACY_POLICY_URL` is set).
+EULA; Privacy only once `PRIVACY_URL` is set).
 
 Buying opens the App Store ("Opening the App Store…", the other cards at
 45 %). After the store charges, the app asks the server to credit it
@@ -1359,10 +1359,16 @@ unlocked." for Pro; "Passes added" from Profile) for 1.2 s, then the sheet
 drops and the film plays on from the frozen frame. Cancelled: back to the
 cards, no message. Failed or offline: "Couldn't reach the App Store ·
 Nothing was charged." with Try again and Not now. Ask to Buy: "Waiting for
-approval · Your film unlocks once it's approved." (the webhook credits the
-pass when it's approved; the film unlocks on the next open with Use 1
-Film pass). Charged but not yet credited after the retries: "Almost there
-· Your purchase is being confirmed." (the webhook credits it). Restore
+approval · Your film unlocks once it's approved." Charged but not yet credited after
+the retries: "Almost there · Your purchase is being confirmed." In both
+cases the webhook credits the purchase, and the app keeps looking while
+the user is on that preview, with the sheet open or closed back to the
+frozen frame: after 3, 5 and 8 s, then every 15 s, for up to 10 minutes.
+When the credit lands the pass is spent (or Pro applied) and the film
+plays on from chapter 2 with no tap (the sheet's success frame, or the
+"✓ Your full film is unlocked" pill once it's closed). Leaving the film
+stops the looking; the pass then unlocks it next time with Use 1 Film
+pass. Restore
 asks RevenueCat to restore, then `sync_entitlement`; Pro or passes the
 server hadn't counted show the success frame, otherwise "No purchases
 found for this Apple ID." under the footer.
