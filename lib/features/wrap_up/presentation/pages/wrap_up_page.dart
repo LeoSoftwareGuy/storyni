@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:cached_network_image/cached_network_image.dart';
@@ -227,6 +228,8 @@ class _WrapUpPageState extends ConsumerState<WrapUpPage> {
       (access) {
         _hasPasses = access.hasPasses;
         _gate?.confirm(isFull: access.isFull);
+        // The first free film may just have been granted.
+        _refreshFilmState();
         setState(() {});
       },
     );
@@ -261,7 +264,16 @@ class _WrapUpPageState extends ConsumerState<WrapUpPage> {
 
   /// The film is unlocked: it plays on from the frozen frame, with the
   /// "✓ Your full film is unlocked" pill for a moment.
+  /// The journal's Film label and the Profile plan read the server
+  /// again: a film started, unlocked or bought changes them (#600).
+  void _refreshFilmState() {
+    ref
+      ..invalidate(filmPlanProvider)
+      ..invalidate(filmIsPreviewProvider(widget.tripId));
+  }
+
   void _playOnUnlocked() {
+    _refreshFilmState();
     _creditWatch?.stop();
     _creditWait = null;
     _gate?.unlock();
@@ -325,10 +337,14 @@ class _WrapUpPageState extends ConsumerState<WrapUpPage> {
       _hasPasses = outcome!.passes > 0;
       // The sheet already said so: the film just plays on.
       gate.unlock();
+      _refreshFilmState();
       setState(() {});
       return;
     }
-    if (outcome != null) _hasPasses = outcome.passes > 0;
+    if (outcome != null) {
+      _hasPasses = outcome.passes > 0;
+      _refreshFilmState();
+    }
     // Closed while the credit was still on its way: keep looking.
     _watchCredit();
     setState(() {});
@@ -497,7 +513,11 @@ class _WrapUpPageState extends ConsumerState<WrapUpPage> {
                 Positioned(
                   left: _endCardInset,
                   right: _endCardInset,
-                  bottom: MediaQuery.paddingOf(context).bottom + AppSpacing.xl,
+                  // 34 (22 on SE), never into the home indicator.
+                  bottom: math.max(
+                    FilmPreviewEndCard.bottomFor(MediaQuery.sizeOf(context)),
+                    MediaQuery.paddingOf(context).bottom,
+                  ),
                   child: FilmPreviewEndCard(
                     dataLine: filmPreviewDataLine(
                       context.l10n,

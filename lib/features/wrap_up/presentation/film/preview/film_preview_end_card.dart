@@ -1,10 +1,10 @@
 import 'dart:async';
+import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/material.dart';
 
 import '../../../../../core/l10n/context_l10n.dart';
 import '../../../../../core/theme/app_colors.dart';
-import '../../../../../core/theme/app_radius.dart';
 import '../../../../../core/theme/app_spacing.dart';
 import '../../../../../core/theme/app_typography.dart';
 import '../../../domain/entities/film_preview_days.dart';
@@ -64,6 +64,14 @@ class FilmPreviewEndCard extends StatefulWidget {
   static const appear = Duration(milliseconds: 250);
   static const rise = 60.0;
 
+  /// Its distance from the screen's bottom (§4): 34, 22 on a small phone.
+  static double bottomFor(Size screen) => isSmall(screen) ? 22 : 34;
+
+  /// An iPhone SE class screen (375 × 667).
+  static bool isSmall(Size screen) => screen.height < 700;
+
+  static const _radius = BorderRadius.all(Radius.circular(26));
+
   @override
   State<FilmPreviewEndCard> createState() => _FilmPreviewEndCardState();
 }
@@ -106,66 +114,24 @@ class _FilmPreviewEndCardState extends State<FilmPreviewEndCard>
         : widget.onUnlockOptions == null
         ? null
         : (label: l10n.filmPreview_unlock, onTap: widget.onUnlockOptions!);
-    final card = Container(
+    final small = FilmPreviewEndCard.isSmall(MediaQuery.sizeOf(context));
+    // The glass card (§3): navy .82 over an 18 px blur, radius 26.
+    final card = ClipRRect(
       key: const Key('film-preview-end-card'),
-      padding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
-        AppSpacing.xl,
-        AppSpacing.lg,
-        AppSpacing.sm,
-      ),
-      decoration: BoxDecoration(
-        color: AppColors.surfaceElevated,
-        borderRadius: AppRadius.mediaRadius,
-        border: Border.all(color: AppColors.surfaceBorder),
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            l10n.filmPreview_headline,
-            style: AppTypography.screenTitle,
-            textAlign: TextAlign.center,
+      borderRadius: FilmPreviewEndCard._radius,
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: AppColors.glassCard,
+            borderRadius: FilmPreviewEndCard._radius,
+            border: Border.all(color: AppColors.glassBorder),
           ),
-          const SizedBox(height: AppSpacing.sm),
-          Text(
-            widget.dataLine,
-            key: const Key('film-preview-data-line'),
-            style: AppTypography.bodyEmphasis.copyWith(
-              color: AppColors.textSecondary,
-            ),
-            textAlign: TextAlign.center,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 24, 20, 10),
+            child: _content(context, l10n, primary, small),
           ),
-          if (primary != null) ...[
-            const SizedBox(height: AppSpacing.base),
-            SizedBox(
-              width: double.infinity,
-              height: 54,
-              child: ElevatedButton(
-                key: const Key('film-preview-primary'),
-                onPressed: widget.isBusy ? null : primary.onTap,
-                child: widget.isBusy
-                    ? const SizedBox.square(
-                        dimension: 20,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : Text(primary.label),
-              ),
-            ),
-          ],
-          const SizedBox(height: AppSpacing.xs),
-          SizedBox(
-            height: 44,
-            child: TextButton(
-              key: const Key('film-preview-not-now'),
-              onPressed: widget.onNotNow,
-              style: TextButton.styleFrom(
-                foregroundColor: AppColors.textSecondary,
-              ),
-              child: Text(l10n.filmPreview_notNow),
-            ),
-          ),
-        ],
+        ),
       ),
     );
     return AnimatedBuilder(
@@ -181,6 +147,78 @@ class _FilmPreviewEndCardState extends State<FilmPreviewEndCard>
           ),
         );
       },
+    );
+  }
+
+  Widget _content(
+    BuildContext context,
+    AppLocalizations l10n,
+    ({String label, VoidCallback onTap})? primary,
+    bool small,
+  ) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          l10n.filmPreview_headline,
+          style: AppTypography.serif(
+            fontSize: small ? 24 : 27,
+            color: AppColors.textPrimary,
+          ),
+          textAlign: TextAlign.center,
+        ),
+        const SizedBox(height: 10),
+        Text(
+          widget.dataLine,
+          key: const Key('film-preview-data-line'),
+          style: AppTypography.bodyEmphasis.copyWith(
+            color: AppColors.textSecondary,
+          ),
+          textAlign: TextAlign.center,
+        ),
+        if (primary != null) ...[
+          const SizedBox(height: 10),
+          // 54 tall, growing to two lines rather than truncating (§9).
+          ConstrainedBox(
+            constraints: const BoxConstraints(
+              minWidth: double.infinity,
+              minHeight: 54,
+            ),
+            child: ElevatedButton(
+              key: const Key('film-preview-primary'),
+              onPressed: widget.isBusy ? null : primary.onTap,
+              style: ElevatedButton.styleFrom(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 6,
+                ),
+              ),
+              child: widget.isBusy
+                  ? const SizedBox.square(
+                      dimension: 20,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : Text(
+                      primary.label,
+                      textAlign: TextAlign.center,
+                      maxLines: 2,
+                    ),
+            ),
+          ),
+        ],
+        const SizedBox(height: AppSpacing.xs),
+        SizedBox(
+          height: 44,
+          child: TextButton(
+            key: const Key('film-preview-not-now'),
+            onPressed: widget.onNotNow,
+            style: TextButton.styleFrom(
+              foregroundColor: AppColors.textSecondary,
+            ),
+            child: Text(l10n.filmPreview_notNow),
+          ),
+        ),
+      ],
     );
   }
 }

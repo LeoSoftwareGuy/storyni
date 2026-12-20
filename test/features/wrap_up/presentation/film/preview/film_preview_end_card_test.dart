@@ -1,8 +1,10 @@
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:traviato/features/wrap_up/domain/entities/film_preview_days.dart';
 import 'package:traviato/features/wrap_up/presentation/film/preview/film_preview_end_card.dart';
 import 'package:traviato/l10n/app_localizations.dart';
+
+import '../../../../../helpers/localized_app.dart';
 
 void main() {
   final en = lookupAppLocalizations(const Locale('en'));
@@ -53,6 +55,50 @@ void main() {
         'Days 2–6 · 1 min 12 s more',
       );
       expect(filmPreviewDataLine(ru, sixDays, 72), 'Дни 2–6 · ещё 1 мин 12 с');
+    });
+  });
+
+  group('the card (FILM_PASSES.md §3, §4, §9)', () {
+    Future<void> pump(WidgetTester tester, Size size, {bool passes = false}) {
+      setScreenSize(tester, width: size.width, height: size.height);
+      return tester.pumpWidget(
+        localizedApp(
+          locale: const Locale('en'),
+          home: Scaffold(
+            body: Align(
+              alignment: Alignment.bottomCenter,
+              child: FilmPreviewEndCard(
+                dataLine: 'Days 2–6 · 52 more seconds',
+                hasPasses: passes,
+                onUsePass: () {},
+                onNotNow: () {},
+                onUnlockOptions: () {},
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    double headlineSize(WidgetTester tester) =>
+        tester.widget<Text>(find.text('Watch the whole film')).style!.fontSize!;
+
+    testWidgets('glass card, Fraunces 27, 34 from the bottom', (tester) async {
+      await pump(tester, const Size(393, 852));
+      await tester.pump(const Duration(seconds: 1));
+      expect(headlineSize(tester), 27);
+      expect(FilmPreviewEndCard.bottomFor(const Size(393, 852)), 34);
+      expect(find.byType(BackdropFilter), findsOneWidget);
+      expect(find.text('Unlock your full film'), findsOneWidget);
+    });
+
+    testWidgets('on an SE: 24 and 22', (tester) async {
+      await pump(tester, const Size(375, 667), passes: true);
+      await tester.pump(const Duration(seconds: 1));
+      expect(headlineSize(tester), 24);
+      expect(FilmPreviewEndCard.bottomFor(const Size(375, 667)), 22);
+      expect(find.text('Use 1 Film pass'), findsOneWidget);
+      expect(tester.takeException(), isNull);
     });
   });
 }
