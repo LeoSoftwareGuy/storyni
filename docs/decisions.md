@@ -5,6 +5,11 @@ If an issue, spec or design disagrees with a line here, **this file wins**: ask 
 
 ## 2026-12
 
+- 2026-12-20 · films · A preview stops where the film's chapter 2 starts, found by the app on the timeline it plays (`FilmPreviewCut`), not sent by the server: the app owns the films' timing (Neon Night fits its length on the phone, First Snow and Field Notes play their own clock). The server sends only the end card's days (`content.preview`). A film of one chapter stops at its last scene boundary up to 18 s (proposed by Claude, #600 PR 2; the issue said the server returns the cut point).
+- 2026-12-20 · films · Keep forever is refused on a preview by the server (trigger on `wrap_ups.published_at`, TRV07) and is gone from the player's controls while the film is a preview (FILM_PASSES.md §7; #600 PR 2). There is no export in the app yet, so there is nothing to gate there.
+- 2026-12-20 · films · A preview gets one director run (when the memory has none) and then code only until it is unlocked; a failed access check fails closed, like the refresh limits (no AI, logged). Dev reruns are never gated (#600 PR 2).
+- 2026-12-20 · films · "Use 1 Film pass" calls `unlock_film` directly in PR 2; a failed spend shows an error. The spec's offline queue ("can't fail offline: queue it and sync later") comes with the purchases work (proposed by Claude, #600).
+
 - 2026-12-20 · monetization · The first free film goes to the first memory whose film the user actually opens and plays (it meets the film minimum and the Film button is active). Tapping a dimmed Film button or creating a memory never counts. Granted once per account, never again, even if that memory is deleted (Leo, #600; replaces the spec's "on creating the first memory"). Server: `start_film`, which needs a built film.
 - 2026-12-20 · monetization · The yearly plan is called **Pro** everywhere, not "Unlimited" (Leo, #600). `pricing-model.md` updated.
 - 2026-12-20 · monetization · iOS only for now; the server and data model stay store-agnostic (the store is a column, the same product ids on every store), so Play can come later through RevenueCat (Leo, #600).
