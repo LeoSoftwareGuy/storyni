@@ -9,14 +9,9 @@ import '../../../../core/events/global_event.dart';
 import '../../../../core/events/global_event_bus.dart';
 import '../../../../core/places/place_index_provider.dart';
 import '../../../journal/presentation/controllers/journal_controller.dart';
-import '../../../subscription/domain/entities/entitlement_entity.dart';
-import '../../../subscription/presentation/controllers/entitlement_controller.dart';
-import '../../../subscription/presentation/providers/subscription_providers.dart';
 import '../../domain/entities/photo_entity.dart';
 import '../../domain/photo_capture_time.dart';
 import '../providers/photo_providers.dart';
-
-const _freeTierPhotoLimit = 40;
 
 final addPhotoMutation = Mutation<PhotoEntity>();
 final deletePhotoMutation = Mutation<void>();
@@ -45,26 +40,6 @@ Future<PhotoEntity> runAddPhoto({
     final exifReader = tsx.get(photoExifReaderProvider);
     final controller = tsx.get(journalControllerProvider(tripId).notifier);
 
-    // App-side pre-check (server-side enforcement is the real guard, #139)
-    // — reuses the already-loaded journal state's photo count, no extra
-    // query. The entitlement is awaited: it's auto-dispose and nothing on
-    // the Journal watches it, so reading `.value` here saw a fresh loading
-    // state and blocked Pro users at 40 (#262). If it can't load, skip the
-    // pre-check and let the server decide rather than block a paying user.
-    final isPro = await tsx
-        .get(entitlementControllerProvider.future)
-        .then((entitlement) => entitlement.isPro, onError: (_) => true);
-    final currentPhotoCount =
-        tsx.get(journalControllerProvider(tripId)).value?.photos.length ?? 0;
-    // The row may be stale for a paying user (a missed renewal webhook, a
-    // DB reset — #466, as memories in #267): ask the server to re-check
-    // RevenueCat before showing the upsell.
-    if (!isPro &&
-        currentPhotoCount >= _freeTierPhotoLimit &&
-        !await _confirmedPro(tsx)) {
-      throw PresentationFailureException(const PhotoLimitFailure());
-    }
-
     final exif = await exifReader.read(rawBytes);
     final captured = PhotoCaptureTime.of(
       exifTakenAt: exif.takenAt,
@@ -90,15 +65,9 @@ Future<PhotoEntity> runAddPhoto({
       utcOffsetMinutes: captured.utcOffsetMinutes,
       utcOffsetSource: captured.source,
     );
-    var result = await add();
-    // The server's cap (TRV02) read a stale row: once RevenueCat confirms
-    // Pro, retry once (a failed insert already removed its upload).
-    if (result case Left(value: PhotoLimitFailure())
-        when await _confirmedPro(
-          tsx,
-        )) {
-      result = await add();
-    }
+    // No photo cap: the journal is free and unlimited (#600). The server
+    // keeps only its 2,000-a-memory technical ceiling (TRV03).
+    final result = await add();
     return result.fold(
       (failure) => throw PresentationFailureException(failure),
       (
@@ -128,27 +97,6 @@ Future<String?> _countryAt(
     debugPrint('Place list unavailable, photo saved without country: $e');
     return null;
   }
-}
-
-/// Whether the server, re-checking RevenueCat (`sync_entitlement`, #267),
-/// confirms Pro. If so the repaired entitlement is published, so every
-/// screen and the next photo see it. A refresh that fails confirms
-/// nothing.
-Future<bool> _confirmedPro(MutationTransaction tsx) async {
-  final EntitlementEntity? entitlement;
-  try {
-    entitlement =
-        (await tsx.get(subscriptionRepositoryProvider).refreshEntitlement())
-            .toNullable();
-  } catch (_) {
-    // Not confirmed: the cap stands as the server set it.
-    return false;
-  }
-  if (entitlement == null || !entitlement.isPro) return false;
-  tsx
-      .get(globalEventBusProvider)
-      .add(EntitlementUpdatedDispatched(entitlement: entitlement));
-  return true;
 }
 
 /// Deletes a photo optimistically (#165): the Journal's strip, day-tab

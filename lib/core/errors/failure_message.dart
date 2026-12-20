@@ -33,8 +33,6 @@ String? _localizedMessage(Failure failure, AppLocalizations l10n) {
     PasswordResetLinkFailure() => l10n.error_passwordResetLink,
     AuthLinkFailure() when failure == const AuthLinkFailure() =>
       l10n.error_authLink,
-    FreeTierLimitFailure() => l10n.error_freeTierMemories,
-    PhotoLimitFailure() => l10n.error_freeTierPhotos,
     QuestPlanningClosedFailure() => l10n.error_questPlanningClosed,
     RateLimitedFailure(isEmailQuota: true) => l10n.error_rateLimitedEmail,
     RateLimitedFailure(:final retryAfterSeconds?) when retryAfterSeconds > 0 =>

@@ -121,23 +121,17 @@ void main() {
     expect(find.text('Second'), findsOneWidget);
   });
 
-  testWidgets(
-    'the free-plan photo limit Upgrade snackbar no longer sticks (#153)',
-    (tester) async {
-      await _showFrom(
-        tester,
-        (c) => showFailureSnackbar(
-          c,
-          PresentationFailureException(const PhotoLimitFailure()),
-        ),
-      );
-      final message = const PhotoLimitFailure().message;
-      expect(find.text('Upgrade'), findsOneWidget);
-      await _expectDismissedAfter(
-        tester,
-        message,
-        AppMotion.snackbarActionDuration,
-      );
-    },
-  );
+  testWidgets('a failure shows its message, with no Upgrade action (#600)', (
+    tester,
+  ) async {
+    await _showFrom(
+      tester,
+      (c) => showFailureSnackbar(
+        c,
+        PresentationFailureException(const NetworkFailure()),
+      ),
+    );
+    expect(find.text('Please check your connection.'), findsOneWidget);
+    expect(find.text('Upgrade'), findsNothing);
+  });
 }

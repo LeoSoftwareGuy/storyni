@@ -48,14 +48,6 @@
   "@error_unknown": {
     "x-review": "pending"
   },
-  "error_freeTierMemories": "В бесплатном тарифе можно создать до 3 событий. Перейдите на Pro, чтобы снять ограничение.",
-  "@error_freeTierMemories": {
-    "x-review": "pending"
-  },
-  "error_freeTierPhotos": "В бесплатном тарифе до 40 фото на одно событие. Перейдите на Pro, чтобы снять ограничение.",
-  "@error_freeTierPhotos": {
-    "x-review": "pending"
-  },
   "error_questPlanningClosed": "Это событие добавлено после его окончания, поэтому планировать нечего.",
   "@error_questPlanningClosed": {
     "x-review": "pending"

@@ -47,14 +47,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get error_unknown => 'An unknown error occurred. Try again later.';
 
   @override
-  String get error_freeTierMemories =>
-      'Free plan is limited to 3 memories. Upgrade to Pro for unlimited memories.';
-
-  @override
-  String get error_freeTierPhotos =>
-      'Free plan is limited to 40 photos per memory. Upgrade to Pro for unlimited photos.';
-
-  @override
   String get error_questPlanningClosed =>
       'This memory was logged after the trip ended, so there\'s nothing to plan.';
 

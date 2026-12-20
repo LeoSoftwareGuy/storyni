@@ -170,18 +170,6 @@ abstract class AppLocalizations {
   /// **'An unknown error occurred. Try again later.'**
   String get error_unknown;
 
-  /// No description provided for @error_freeTierMemories.
-  ///
-  /// In en, this message translates to:
-  /// **'Free plan is limited to 3 memories. Upgrade to Pro for unlimited memories.'**
-  String get error_freeTierMemories;
-
-  /// No description provided for @error_freeTierPhotos.
-  ///
-  /// In en, this message translates to:
-  /// **'Free plan is limited to 40 photos per memory. Upgrade to Pro for unlimited photos.'**
-  String get error_freeTierPhotos;
-
   /// No description provided for @error_questPlanningClosed.
   ///
   /// In en, this message translates to:

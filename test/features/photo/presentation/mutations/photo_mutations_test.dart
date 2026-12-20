@@ -13,13 +13,10 @@ import 'package:traviato/features/photo/domain/entities/photo_entity.dart';
 import 'package:traviato/features/photo/presentation/mutations/photo_mutations.dart';
 import 'package:traviato/features/photo/presentation/providers/photo_providers.dart';
 import 'package:traviato/features/quest/presentation/providers/quest_providers.dart';
-import 'package:traviato/features/subscription/presentation/controllers/entitlement_controller.dart';
-import 'package:traviato/features/subscription/presentation/providers/subscription_providers.dart';
 import 'package:traviato/features/trip/presentation/providers/trip_providers.dart';
 
 import '../../../journal/fakes/fake_journal_note_repository.dart';
 import '../../../quest/fakes/fake_quest_repository.dart';
-import '../../../subscription/fakes/fake_subscription_repository.dart';
 import '../../../trip/fakes/fake_trip_repository.dart';
 import '../../fakes/fake_photo_repository.dart';
 
@@ -48,19 +45,13 @@ final _onePixelPng = Uint8List.fromList([
 const _tripId = 't1';
 
 class _Harness extends ConsumerWidget {
-  const _Harness({this.watchEntitlement = true});
-
-  /// False reproduces the Journal, where nothing keeps the auto-dispose
-  /// entitlement loaded before the mutation reads it (#262).
-  final bool watchEntitlement;
+  const _Harness();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // Forces JournalController and EntitlementController to build (and this
-    // widget to rebuild once they settle) so the mutation's pre-check reads
-    // real state instead of a still-loading AsyncValue.
+    // Forces JournalController to build, so the mutation applies the photo
+    // to real Journal state.
     ref.watch(journalControllerProvider(_tripId));
-    if (watchEntitlement) ref.watch(entitlementControllerProvider);
     return MaterialApp(
       home: Scaffold(
         body: ElevatedButton(
@@ -87,8 +78,6 @@ class _Harness extends ConsumerWidget {
 Future<ProviderContainer> _pumpHarness(
   WidgetTester tester, {
   required FakePhotoRepository photoRepo,
-  required FakeSubscriptionRepository subscriptionRepo,
-  bool watchEntitlement = true,
 }) async {
   late final ProviderContainer container;
   await tester.pumpWidget(
@@ -100,13 +89,12 @@ Future<ProviderContainer> _pumpHarness(
           FakeJournalNoteRepository(),
         ),
         questRepositoryProvider.overrideWithValue(FakeQuestRepository()),
-        subscriptionRepositoryProvider.overrideWithValue(subscriptionRepo),
         photoCompressorProvider.overrideWithValue(const _IdentityCompressor()),
       ],
       child: Builder(
         builder: (context) {
           container = ProviderScope.containerOf(context);
-          return _Harness(watchEntitlement: watchEntitlement);
+          return const _Harness();
         },
       ),
     ),
@@ -125,181 +113,52 @@ FakePhotoRepository _photoRepoWithCount(int count) =>
       );
 
 void main() {
-  testWidgets(
-    'blocks the free-tier add-photo mutation client-side at the 40-photo '
-    'cap (#139) — never reaches the repository',
-    (tester) async {
-      final photoRepo = _photoRepoWithCount(40);
-      final subscriptionRepo = FakeSubscriptionRepository();
+  // The journal is free and unlimited (#600): no photo cap, no entitlement
+  // check before an add.
+  testWidgets('a 41st photo is added: there is no photo cap', (tester) async {
+    final photoRepo = _photoRepoWithCount(40);
 
-      final container = await _pumpHarness(
-        tester,
-        photoRepo: photoRepo,
-        subscriptionRepo: subscriptionRepo,
-      );
-      container.listen(addPhotoMutation, (_, _) {});
-      await tester.tap(find.text('Add'));
-      await tester.pumpAndSettle();
+    final container = await _pumpHarness(tester, photoRepo: photoRepo);
+    container.listen(addPhotoMutation, (_, _) {});
+    await tester.tap(find.text('Add'));
+    await tester.pumpAndSettle();
 
-      expect(photoRepo.addPhotoCallCount, 0);
-      // The server re-checked RevenueCat first and confirmed free (#466).
-      expect(subscriptionRepo.refreshEntitlementCallCount, 1);
-      final state = container.read(addPhotoMutation);
-      expect(state, isA<MutationError<PhotoEntity>>());
-      final error = (state as MutationError<PhotoEntity>).error;
-      expect(error, isA<PresentationFailureException>());
-      expect(
-        (error as PresentationFailureException).failure,
-        isA<PhotoLimitFailure>(),
-      );
-    },
-  );
+    expect(photoRepo.addPhotoCallCount, 1);
+    expect(
+      container.read(addPhotoMutation),
+      isA<MutationSuccess<PhotoEntity>>(),
+    );
+  });
 
-  testWidgets(
-    'allows the free-tier add-photo mutation under the 40-photo cap',
-    (tester) async {
-      final photoRepo = _photoRepoWithCount(39);
-      final subscriptionRepo = FakeSubscriptionRepository();
+  testWidgets('a hundred photos in, the next one is still added', (
+    tester,
+  ) async {
+    final photoRepo = _photoRepoWithCount(100);
 
-      await _pumpHarness(
-        tester,
-        photoRepo: photoRepo,
-        subscriptionRepo: subscriptionRepo,
-      );
-      await tester.tap(find.text('Add'));
-      await tester.pumpAndSettle();
+    await _pumpHarness(tester, photoRepo: photoRepo);
+    await tester.tap(find.text('Add'));
+    await tester.pumpAndSettle();
 
-      expect(photoRepo.addPhotoCallCount, 1);
-    },
-  );
+    expect(photoRepo.addPhotoCallCount, 1);
+  });
 
-  testWidgets(
-    'a Pro user is never blocked client-side past the 40-photo cap',
-    (tester) async {
-      final photoRepo = _photoRepoWithCount(100);
-      final subscriptionRepo = FakeSubscriptionRepository()
-        ..entitlementResult = Right(buildProEntitlement());
+  testWidgets('a failed add surfaces its failure once, with no retry', (
+    tester,
+  ) async {
+    final photoRepo = _photoRepoWithCount(10)
+      ..addPhotoResult = const Left(NetworkFailure());
 
-      await _pumpHarness(
-        tester,
-        photoRepo: photoRepo,
-        subscriptionRepo: subscriptionRepo,
-      );
-      await tester.tap(find.text('Add'));
-      await tester.pumpAndSettle();
+    final container = await _pumpHarness(tester, photoRepo: photoRepo);
+    container.listen(addPhotoMutation, (_, _) {});
+    await tester.tap(find.text('Add'));
+    await tester.pumpAndSettle();
 
-      expect(photoRepo.addPhotoCallCount, 1);
-    },
-  );
-
-  testWidgets(
-    'a Pro user is not blocked at the cap when nothing on screen has loaded '
-    'the entitlement yet (#262)',
-    (tester) async {
-      final photoRepo = _photoRepoWithCount(45);
-      final subscriptionRepo = FakeSubscriptionRepository()
-        ..entitlementResult = Right(buildProEntitlement());
-
-      await _pumpHarness(
-        tester,
-        photoRepo: photoRepo,
-        subscriptionRepo: subscriptionRepo,
-        watchEntitlement: false,
-      );
-      await tester.tap(find.text('Add'));
-      await tester.pumpAndSettle();
-
-      expect(photoRepo.addPhotoCallCount, 1);
-    },
-  );
-
-  testWidgets(
-    'a free user is still blocked at the cap when the entitlement was not '
-    'preloaded',
-    (tester) async {
-      final photoRepo = _photoRepoWithCount(40);
-      final subscriptionRepo = FakeSubscriptionRepository();
-
-      await _pumpHarness(
-        tester,
-        photoRepo: photoRepo,
-        subscriptionRepo: subscriptionRepo,
-        watchEntitlement: false,
-      );
-      await tester.tap(find.text('Add'));
-      await tester.pumpAndSettle();
-
-      expect(photoRepo.addPhotoCallCount, 0);
-    },
-  );
-
-  group('a stale entitlements row (#466)', () {
-    testWidgets('a Pro user the row calls free passes the pre-check once '
-        'RevenueCat confirms Pro', (tester) async {
-      final photoRepo = _photoRepoWithCount(45);
-      final subscriptionRepo = FakeSubscriptionRepository()
-        ..refreshEntitlementResult = Right(buildProEntitlement());
-
-      await _pumpHarness(
-        tester,
-        photoRepo: photoRepo,
-        subscriptionRepo: subscriptionRepo,
-      );
-      await tester.tap(find.text('Add'));
-      await tester.pumpAndSettle();
-
-      expect(subscriptionRepo.refreshEntitlementCallCount, 1);
-      expect(photoRepo.addPhotoCallCount, 1);
-    });
-
-    testWidgets('the server cap (TRV02) on a stale row: retried once after '
-        'RevenueCat confirms Pro', (tester) async {
-      final photoRepo = _photoRepoWithCount(10)
-        ..addPhotoResultsQueue = [const Left(PhotoLimitFailure())];
-      final subscriptionRepo = FakeSubscriptionRepository()
-        ..refreshEntitlementResult = Right(buildProEntitlement());
-
-      final container = await _pumpHarness(
-        tester,
-        photoRepo: photoRepo,
-        subscriptionRepo: subscriptionRepo,
-      );
-      container.listen(addPhotoMutation, (_, _) {});
-      await tester.tap(find.text('Add'));
-      await tester.pumpAndSettle();
-
-      expect(photoRepo.addPhotoCallCount, 2);
-      expect(
-        container.read(addPhotoMutation),
-        isA<MutationSuccess<PhotoEntity>>(),
-      );
-    });
-
-    testWidgets('the server cap for a free user: no retry, the upsell', (
-      tester,
-    ) async {
-      final photoRepo = _photoRepoWithCount(10)
-        ..addPhotoResult = const Left(PhotoLimitFailure());
-      final subscriptionRepo = FakeSubscriptionRepository();
-
-      final container = await _pumpHarness(
-        tester,
-        photoRepo: photoRepo,
-        subscriptionRepo: subscriptionRepo,
-      );
-      container.listen(addPhotoMutation, (_, _) {});
-      await tester.tap(find.text('Add'));
-      await tester.pumpAndSettle();
-
-      expect(subscriptionRepo.refreshEntitlementCallCount, 1);
-      expect(photoRepo.addPhotoCallCount, 1);
-      final error =
-          (container.read(addPhotoMutation) as MutationError<PhotoEntity>)
-              .error;
-      expect(
-        (error as PresentationFailureException).failure,
-        isA<PhotoLimitFailure>(),
-      );
-    });
+    expect(photoRepo.addPhotoCallCount, 1);
+    final error =
+        (container.read(addPhotoMutation) as MutationError<PhotoEntity>).error;
+    expect(
+      (error as PresentationFailureException).failure,
+      isA<NetworkFailure>(),
+    );
   });
 }

@@ -32,8 +32,6 @@
   "error_permission": "You do not have permission.",
   "error_notFound": "The requested data was not found.",
   "error_unknown": "An unknown error occurred. Try again later.",
-  "error_freeTierMemories": "Free plan is limited to 3 memories. Upgrade to Pro for unlimited memories.",
-  "error_freeTierPhotos": "Free plan is limited to 40 photos per memory. Upgrade to Pro for unlimited photos.",
   "error_questPlanningClosed": "This memory was logged after the trip ended, so there's nothing to plan.",
   "error_authLink": "That link has expired or was already used. If you've already confirmed your email, just log in.",
   "error_passwordResetLink": "That reset link has expired or was already used. Send yourself a new one.",
