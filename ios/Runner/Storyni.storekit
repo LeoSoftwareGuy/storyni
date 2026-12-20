@@ -1,0 +1,103 @@
+{
+  "identifier" : "5F2C8A10",
+  "nonRenewingSubscriptions" : [
+
+  ],
+  "products" : [
+    {
+      "displayPrice" : "4.99",
+      "familyShareable" : false,
+      "internalID" : "6740000001",
+      "localizations" : [
+        {
+          "description" : "One film, forever.",
+          "displayName" : "Film pass",
+          "locale" : "en_US"
+        },
+        {
+          "description" : "Один фильм навсегда.",
+          "displayName" : "Пропуск на фильм",
+          "locale" : "ru"
+        }
+      ],
+      "productID" : "storyni_film_pass_1",
+      "referenceName" : "Film pass",
+      "type" : "Consumable"
+    },
+    {
+      "displayPrice" : "11.99",
+      "familyShareable" : false,
+      "internalID" : "6740000002",
+      "localizations" : [
+        {
+          "description" : "Your next three films.",
+          "displayName" : "3 Film passes",
+          "locale" : "en_US"
+        },
+        {
+          "description" : "Три следующих фильма.",
+          "displayName" : "3 пропуска",
+          "locale" : "ru"
+        }
+      ],
+      "productID" : "storyni_film_pass_3",
+      "referenceName" : "3 Film passes",
+      "type" : "Consumable"
+    }
+  ],
+  "settings" : {
+    "_applicationInternalID" : "",
+    "_developerTeamID" : "",
+    "_failTransactionsEnabled" : false,
+    "_locale" : "en_US",
+    "_storefront" : "DEU",
+    "_storeKitErrors" : [
+
+    ]
+  },
+  "subscriptionGroups" : [
+    {
+      "id" : "21600001",
+      "localizations" : [
+
+      ],
+      "name" : "Storyni Pro",
+      "subscriptions" : [
+        {
+          "adHocOffers" : [
+
+          ],
+          "codeOffers" : [
+
+          ],
+          "displayPrice" : "29.99",
+          "familyShareable" : false,
+          "groupNumber" : 1,
+          "internalID" : "6740000003",
+          "introductoryOffer" : null,
+          "localizations" : [
+            {
+              "description" : "Every film.",
+              "displayName" : "Pro",
+              "locale" : "en_US"
+            },
+            {
+              "description" : "Все фильмы.",
+              "displayName" : "Pro",
+              "locale" : "ru"
+            }
+          ],
+          "productID" : "storyni_pro_yearly",
+          "recurringSubscriptionPeriod" : "P1Y",
+          "referenceName" : "Pro yearly",
+          "subscriptionGroupID" : "21600001",
+          "type" : "RecurringSubscription"
+        }
+      ]
+    }
+  ],
+  "version" : {
+    "major" : 3,
+    "minor" : 0
+  }
+}
