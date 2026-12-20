@@ -263,8 +263,8 @@ This replaces the Subscription section (the "Storyni Pro" card, its meters, and 
 | Pro ends | Films unlocked during Pro stay full; new films preview; Profile shows "Your unlocked films stay yours" |
 | Store cancel | Sheet unchanged, no message |
 | Offline purchase | Failed frame; nothing charged |
-| Offline pass spend | Unlocks at once; syncs later |
-| Ask to Buy | Pending frame; unlocks on approval |
+| Offline pass spend | "You're offline. Connect to unlock your film."; nothing spent (no offline queue, Leo, #602) |
+| Ask to Buy | Pending frame; unlocks on approval while the user is still on the preview, else with Use 1 Film pass next time (Leo, #603) |
 | Reinstall + Restore | Passes, unlocked films and Pro come back |
 | Scrub past chapter 1 in a preview | Clamped; end card shows |
 | RU, SE, Pro selected | No truncation |

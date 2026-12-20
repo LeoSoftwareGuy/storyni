@@ -27,7 +27,8 @@ Read only the section for the feature you're changing (search for its heading).
   - shared rules: the real story (#398), variety first (#503), words as sentences (#505), every film follows the trip (#561, #564), the film contract (#561), times where they happened (#461), the Journal day is the truth (#468), readable lines (#469), the user's words (#399), film controls (#479).
 - **16. Profile ("You")**: stats, countries, achievements, text size, your plan, Reduce flashing.
 - **17. Kept Memory page**: the read-only kept memory with its film and slideshow.
-- **Out of scope**, **Design gaps**, **Monetization**.
+- **Out of scope**, **Design gaps**.
+- **Monetization**: Film passes (#600): the first free film, previews and their end card, the Film button's Preview label, the second-memory card, the options sheet and its purchase states, Restore, Profile's Your plan.
 
 v5: bonus-task mechanic v2 (daily tray). Source of truth for screens: the **redesign handoff** (`docs/design/` — 13-screen
 design reference `Wander - Travel Memory Journal.dc.html` + README with tokens,
@@ -1306,29 +1307,119 @@ redemption, video export, route planner, multi-currency, web app.
 
 ## Monetization (context)
 
-Film passes (#600): `docs/pricing-model.md` is the source of truth. The
-journal is free and unlimited for everyone: no memory or photo cap (the
+Film passes (#600). Rules: `docs/pricing-model.md` (the source of truth).
+Screens: `docs/design/film-passes/FILM_PASSES.md`. Tables and RPCs:
+`docs/data-model.md`, Film passes. Store setup: `docs/film-passes-setup.md`.
+Testing on a phone: `docs/film-passes-sandbox-testing.md`.
+
+The journal is free and unlimited for everyone: no memory or photo cap (the
 old 3-memory and 40-photo limits are gone, in the app and on the server).
-The first film played is free and complete; later films play a preview to
-the end of chapter 1 until unlocked with a Film pass or Pro. The old
+The first film played is free and complete; every later film plays a
+preview to the end of chapter 1 until unlocked with a Film pass or Pro. An
+unlocked film stays unlocked forever, also after Pro ends. The old
 subscription paywall, its monthly/annual purchase path and the Profile
-Subscription card are gone (PR 4 of #600).
+Subscription card are gone; old `traviato_pro_*` subscribers keep Pro until
+theirs expires, and every memory that existed at the cutover is unlocked.
 
-**The Film button (PR 4).** In the journal's floating bar, a past memory
-whose film plays as a preview reads **Preview** (same amber pill and ▶;
-screen reader "Preview film"): `film_access` says preview **and** the first
-free film is used (`film_plan`). Before the first free film is used the next
-film played is the free one, so it still reads **Film**. A kept film reads
-**Watch again**. The label is read again after a film starts, is unlocked
-or bought.
+**Who gets what (server-authoritative).** When a film starts playing the
+app calls `start_film`: it grants the first free film (the first memory
+whose film is opened and played; once per account, never again, even if
+that memory is deleted), records Pro, or answers "preview". A dimmed Film
+button never counts. Passes are spent only on the server (`unlock_film`,
+one pass per memory, ever); there is no offline queue. Keep forever is
+refused on a preview (TRV07). A preview gets one AI run and then code only
+until it's unlocked (`docs/film-refresh-rules.md`, Previews).
 
-**The second-memory card (PR 4).** On the first journal opened once the
-user has 2+ memories (and isn't Pro), a card under the day strip: balloon,
-"Your journal is always free. Next films unlock with a Film pass or Pro."
-and **Got it**. Got it hides it for good on that device, per account; a
-reinstall shows it once more.
+**The Film button.** In the journal's floating bar, a past memory whose
+film plays as a preview reads **Preview** («Предпоказ»; same amber pill and
+▶; screen reader "Preview film"): `film_access` says preview **and** the
+first free film is used (`film_plan`). Before the first free film is used
+the next film played is the free one, so it still reads **Film**. A kept
+film reads **Watch again**. The label is read again after a film starts,
+is unlocked or bought.
 
-**Profile · Your plan (PR 4).** The YOUR PLAN section, from `film_plan()`:
+**The second-memory card.** On the first journal opened once the user has
+2+ memories (and isn't Pro), a card under the day strip: balloon, "Your
+journal is always free. Next films unlock with a Film pass or Pro." and
+**Got it**. Got it hides it for good on that device, per account; a
+reinstall shows it once more. Existing users with 2+ memories see it once
+after the update.
+
+**The preview.** A preview plays chapter 1 exactly like a full film (no
+badge, no watermark), then at the start of chapter 2 (found by the app on
+the timeline it plays; a film of one chapter stops at its last scene
+change at or before 18 s) the picture holds and freezes (blur, darker,
+slightly larger, 600 ms) while the music fades out (equal-power, 600 ms).
+450 ms later the end card rises in: a glass card (navy .82 over an 18 px
+blur, radius 26), 34 pt from the bottom (22 on a small phone, never into
+the home indicator), with:
+- "Watch the whole film" (Fraunces 27; 24 on a small phone);
+- the data line: "Days 2–6 · 52 more seconds", "Day 6 · …", only the time
+  for a single-day memory or a one-chapter film, "1 min 12 s more" from
+  60 s;
+- **Use 1 Film pass** when the user has passes, else **Unlock your full
+  film** (the options sheet); the button grows to two lines rather than
+  truncating;
+- **Not now** (closes the film, as the close button does).
+
+Use 1 Film pass spends a pass at once, with no confirmation; offline it
+shows "You're offline. Connect to unlock your film." and nothing is spent.
+After an unlock the freeze clears and the music comes back in (400 ms), the
+film plays on from the same frame, and "✓ Your full film is unlocked" shows
+for 2.2 s. A replay or a resumed clock never gets past the stop while
+locked. Reduce Motion: the frame is shown already frozen and the card
+appears in place. A preview has no Keep forever.
+
+**The options sheet.** Opened by **Unlock your full film** over the frozen
+frame (the card hides under it and comes back if the sheet closes without a
+purchase), and by Profile's See options / Buy more. It shows:
+- the title "Unlock your film" ("Unlock your films" from Profile);
+- the film line ("LAPLAND TRIP · 5 CHAPTERS · 1:19"; not from Profile);
+- three cards, each with the store's own price from the RevenueCat offering
+  `film_passes`:
+  - Film pass · One film, forever;
+  - 3 Film passes · Your next three films · SAVE N% (computed from the
+    store's prices, hidden at 0 or less);
+  - Pro · Every film · BEST VALUE · per year.
+
+From a preview the Film pass is preselected, from Profile 3 Film passes;
+Pro never is. The primary button follows the selection ("Unlock for
+€4.99", "Get 3 passes · €11.99", "Go Pro · €29.99/yr"). Under it: "1 USED
+NOW · 2 SAVED" for 3 passes from a film, "Renews yearly. Cancel anytime."
+for Pro. Footer: Restore purchases · Terms · Privacy. Terms comes from
+`.env` `TERMS_URL`, else Apple's standard EULA; Privacy shows only once
+`PRIVACY_URL` is set.
+
+Buying opens the App Store ("Opening the App Store…", the other cards at
+45 %). After the store charges, the app asks the server to credit it
+(`sync_entitlement`, which also credits any pass purchase the webhook
+hasn't yet) and, from a preview, `unlock_film`, which spends a pass on the
+film (the 3-pack leaves 2) or records Pro. It retries for about 8 s while
+the credit lands. The outcomes:
+- **Success:** a balloon and "Your full film is unlocked · Picking up at
+  chapter 2…" ("You're Pro · Every film, unlocked." for Pro; "Passes added"
+  from Profile) for 1.2 s, then the sheet drops and the film plays on from
+  the frozen frame.
+- **Cancelled:** back to the cards, no message.
+- **Failed or offline:** "Couldn't reach the App Store · Nothing was
+  charged." with Try again and Not now.
+- **Ask to Buy:** "Waiting for approval · Your film unlocks once it's
+  approved."
+- **Charged but not yet credited** after the retries: "Almost there · Your
+  purchase is being confirmed."
+
+In those last two cases the webhook credits the purchase later. While the
+user is on that preview (sheet open, or closed back to the frozen frame)
+the app keeps looking: after 3, 5 and 8 s, then every 15 s, for up to
+10 minutes. When the credit lands the pass is spent (or Pro applied) and
+the film plays on from chapter 2 with no tap. Leaving the film stops the
+looking; the pass then unlocks it next time with Use 1 Film pass.
+
+Restore asks RevenueCat to restore, then `sync_entitlement`. Pro, or passes
+the server hadn't counted, show the success frame; otherwise "No purchases
+found for this Apple ID." under the footer.
+
+**Profile · Your plan.** The YOUR PLAN section, from `film_plan()`:
 - First free film unused (also a new user): balloon, "Your first film is
   on us", no action.
 - Free (first film used, no passes): "Unlock films with a Film pass or Pro"
@@ -1336,80 +1427,12 @@ reinstall shows it once more.
 - Passes: ticket glyphs (max(3, passes), amber for each pass left; none
   above 6), "{n} Film passes" · **Buy more**.
 - Pro: "Pro · renews 12 Mar 2027" · **Manage subscription ↗** (the App
-  Store's subscriptions page). Old `traviato_pro_*` subscribers show here
-  too until theirs expires.
+  Store's subscriptions page; RevenueCat's Flutter SDK has no in-app
+  sheet). Old `traviato_pro_*` subscribers show here too until theirs
+  expires; hand-granted Pro has no date.
 - Pro ended: "Your unlocked films stay yours", "Pro ended {date}" · **See
   options**.
 
-See options and Buy more open the options sheet from Profile ("Unlock your
-films", 3 Film passes preselected, no film line). A centred "Restore
-purchases" sits under the card ("Purchases restored" or "No purchases found
-for this Apple ID."). A failed plan read shows "Couldn't load your plan" with
-Retry; the rest of the page still shows. The options sheet's "Save N%" badge
-on 3 Film passes is computed from the store's prices and hidden at 0 or
-less.
-
-**The preview's end card (PR 4)** is a glass card (navy .82 over an 18 px
-blur, radius 26), headline in Fraunces 27 (24 on a small phone), 34 pt from
-the bottom (22 on a small phone, never into the home indicator); its
-primary button grows to two lines rather than truncating.
-
-**The preview (PR 2 of #600).** When a film starts playing the app calls
-`start_film` (it grants the first free film, or records Pro); its answer
-says whether the film is full or a preview. A preview plays chapter 1
-exactly like a full film (no badge), then at the start of chapter 2 the
-picture holds and freezes (blur, darker, slightly larger, 600 ms) while
-the music fades out (equal-power, 600 ms). 450 ms later the end card rises
-in: "Watch the whole film", the data line ("Days 2–6 · 52 more seconds";
-"Day 6 · …"; only the time for a single-day memory or a one-chapter film;
-"1 min 12 s more" from 60 s), "Use 1 Film pass" when the user has passes
-and "Not now" (closes the film, as the close button does). Using a pass
-spends it at once, on the server only: offline it shows "You're offline.
-Connect to unlock your film." and nothing is spent; the freeze clears and the music comes back in (400 ms),
-the film plays on from the same frame and "✓ Your full film is unlocked"
-shows for 2.2 s. A replay or resumed clock never gets past the stop while
-locked. A film of one chapter stops at its last scene boundary up to
-18 s. Reduce Motion: the frame is shown already frozen and the card
-appears in place. A preview has no Keep forever (the server refuses it
-too, TRV07). The styled card and the journal's "Preview" label come in
-PR 4.
-
-**The options sheet (PR 3 of #600).** A preview's end card offers "Unlock
-your full film" to a user with no passes; it opens the options sheet over
-the frozen frame (the card hides under it and comes back if the sheet is
-closed). The sheet: "Unlock your film", the film line ("LAPLAND TRIP · 5
-CHAPTERS · 1:19"), three cards (Film pass · One film, forever; 3 Film
-passes · Your next three films · SAVE 20%; Pro · Every film · BEST VALUE ·
-per year), each with the store's own price from the RevenueCat offering
-`film_passes`. From a preview the Film pass is preselected (3 Film passes
-from Profile, PR 4); Pro never is. The primary button follows the
-selection ("Unlock for €4.99", "Get 3 passes · €11.99", "Go Pro ·
-€29.99/yr"), with "1 USED NOW · 2 SAVED" under it for 3 passes from a film
-and "Renews yearly. Cancel anytime." for Pro. Footer: Restore purchases ·
-Terms · Privacy (Terms from `.env` `TERMS_URL`, else Apple's standard
-EULA; Privacy only once `PRIVACY_URL` is set).
-
-Buying opens the App Store ("Opening the App Store…", the other cards at
-45 %). After the store charges, the app asks the server to credit it
-(`sync_entitlement`, which also credits any pass purchase the webhook
-hasn't yet) and, from a preview, `unlock_film`, which spends a pass on the
-film (the 3-pack leaves 2) or records Pro; it retries for a few seconds
-while the credit lands. Success shows a balloon and "Your full film is
-unlocked · Picking up at chapter 2…" ("You're Pro · Every film,
-unlocked." for Pro; "Passes added" from Profile) for 1.2 s, then the sheet
-drops and the film plays on from the frozen frame. Cancelled: back to the
-cards, no message. Failed or offline: "Couldn't reach the App Store ·
-Nothing was charged." with Try again and Not now. Ask to Buy: "Waiting for
-approval · Your film unlocks once it's approved." Charged but not yet credited after
-the retries: "Almost there · Your purchase is being confirmed." In both
-cases the webhook credits the purchase, and the app keeps looking while
-the user is on that preview, with the sheet open or closed back to the
-frozen frame: after 3, 5 and 8 s, then every 15 s, for up to 10 minutes.
-When the credit lands the pass is spent (or Pro applied) and the film
-plays on from chapter 2 with no tap (the sheet's success frame, or the
-"✓ Your full film is unlocked" pill once it's closed). Leaving the film
-stops the looking; the pass then unlocks it next time with Use 1 Film
-pass. Restore
-asks RevenueCat to restore, then `sync_entitlement`; Pro or passes the
-server hadn't counted show the success frame, otherwise "No purchases
-found for this Apple ID." under the footer.
+A centred "Restore purchases" sits under the card ("Purchases restored" or
+"No purchases found for this Apple ID."). A failed plan read shows
+"Couldn't load your plan" with Retry; the rest of the page still shows.

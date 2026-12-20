@@ -2,6 +2,8 @@
 
 Decided by Leo on 2026-12-19; the first free film and the name Pro on 2026-12-20 (#600). This replaces the subscription plan in `docs/monetization-plan.md` (the old "Trevy" $9.99/month model). If code or another doc disagrees, this file and `docs/decisions.md` win. Prices are a starting point, set in RevenueCat and App Store Connect, so they can change without an app update.
 
+**Status:** built in #600 (PRs #601–#605): the server, the preview, purchases, the UI. What the app does: `docs/functionality.md`, Monetization. Store setup: `docs/film-passes-setup.md`. Testing on a phone: `docs/film-passes-sandbox-testing.md`.
+
 ## In one paragraph
 
 **The journal is always free; the film is what you unlock.** Everyone gets unlimited memories, photos, notes, expenses and plans. A user's **first film is free and complete**: the first memory whose film they open and play (see below). Every later film plays as a **preview** (the real AI-made film, stopped at the end of chapter 1) until the user unlocks it with a **Film pass** or **Pro**.
