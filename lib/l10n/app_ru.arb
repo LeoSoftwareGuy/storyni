@@ -3595,5 +3595,91 @@
       }
     },
     "x-review": "pending"
+  },
+  "error_noFilmPass": "У вас не осталось пропусков на фильм.",
+  "@error_noFilmPass": {
+    "x-review": "pending"
+  },
+  "error_filmNotReady": "Фильм этого события ещё не готов. Сначала добавьте ещё несколько фото.",
+  "@error_filmNotReady": {
+    "x-review": "pending"
+  },
+  "error_filmLocked": "Откройте этот фильм, прежде чем сохранить его навсегда.",
+  "@error_filmLocked": {
+    "x-review": "pending"
+  },
+  "filmPreview_headline": "Смотреть фильм целиком",
+  "@filmPreview_headline": {
+    "x-review": "pending"
+  },
+  "filmPreview_days": "Дни {from}–{to}",
+  "@filmPreview_days": {
+    "placeholders": {
+      "from": {
+        "type": "int"
+      },
+      "to": {
+        "type": "int"
+      }
+    },
+    "x-review": "pending"
+  },
+  "filmPreview_day": "День {day}",
+  "@filmPreview_day": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      }
+    },
+    "x-review": "pending"
+  },
+  "filmPreview_moreSeconds": "{count, plural, one{ещё {count} секунда} few{ещё {count} секунды} many{ещё {count} секунд} other{ещё {count} секунды}}",
+  "@filmPreview_moreSeconds": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    },
+    "x-review": "pending"
+  },
+  "filmPreview_moreMinutes": "ещё {minutes} мин {seconds} с",
+  "@filmPreview_moreMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      },
+      "seconds": {
+        "type": "int"
+      }
+    },
+    "x-review": "pending"
+  },
+  "filmPreview_dataLine": "{days} · {time}",
+  "@filmPreview_dataLine": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    },
+    "x-review": "pending"
+  },
+  "filmPreview_usePass": "Использовать 1 проходку на фильм",
+  "@filmPreview_usePass": {
+    "x-review": "pending"
+  },
+  "filmPreview_unlock": "Открыть весь фильм",
+  "@filmPreview_unlock": {
+    "x-review": "pending"
+  },
+  "filmPreview_notNow": "Не сейчас",
+  "@filmPreview_notNow": {
+    "x-review": "pending"
+  },
+  "filmPreview_unlocked": "✓ Весь фильм открыт",
+  "@filmPreview_unlocked": {
+    "x-review": "pending"
   }
 }

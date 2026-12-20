@@ -5370,6 +5370,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{time}'**
   String timePicker_announceTime(String time);
+
+  /// Film passes (#600): unlock_film found no pass and no Pro.
+  ///
+  /// In en, this message translates to:
+  /// **'You have no Film passes left.'**
+  String get error_noFilmPass;
+
+  /// Film passes (#600): the memory has no film yet.
+  ///
+  /// In en, this message translates to:
+  /// **'This memory\'s film isn\'t ready yet. Add a few more photos first.'**
+  String get error_filmNotReady;
+
+  /// Film passes (#600): Keep forever on a preview.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock this film before keeping it forever.'**
+  String get error_filmLocked;
+
+  /// The preview's end card headline (#600).
+  ///
+  /// In en, this message translates to:
+  /// **'Watch the whole film'**
+  String get filmPreview_headline;
+
+  /// The days still to come after the preview (#600), an en dash between.
+  ///
+  /// In en, this message translates to:
+  /// **'Days {from}–{to}'**
+  String filmPreview_days(int from, int to);
+
+  /// One day still to come after the preview (#600).
+  ///
+  /// In en, this message translates to:
+  /// **'Day {day}'**
+  String filmPreview_day(int day);
+
+  /// The film's remaining running time after the preview (#600).
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} more second} other{{count} more seconds}}'**
+  String filmPreview_moreSeconds(int count);
+
+  /// The remaining running time from 60 s up (#600).
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min {seconds} s more'**
+  String filmPreview_moreMinutes(int minutes, int seconds);
+
+  /// The end card's data line (#600): days, then the remaining time.
+  ///
+  /// In en, this message translates to:
+  /// **'{days} · {time}'**
+  String filmPreview_dataLine(String days, String time);
+
+  /// The end card's primary action when the user has passes (#600).
+  ///
+  /// In en, this message translates to:
+  /// **'Use 1 Film pass'**
+  String get filmPreview_usePass;
+
+  /// The end card's primary action with no passes (#600).
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock your full film'**
+  String get filmPreview_unlock;
+
+  /// The end card's quiet action (#600): closes the player.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get filmPreview_notNow;
+
+  /// The status pill after unlocking (#600).
+  ///
+  /// In en, this message translates to:
+  /// **'✓ Your full film is unlocked'**
+  String get filmPreview_unlocked;
 }
 
 class _AppLocalizationsDelegate
