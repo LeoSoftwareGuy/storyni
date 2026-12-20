@@ -11,7 +11,7 @@ Replaces `PRICING_PAYWALL.md` (photo limit, 720p/HD) and the subscription model 
 
 - The **journal is free and unlimited** for everyone: memories, photos, notes. No caps, meters or locks anywhere in it.
 - The **film** is what's unlocked.
-- The **first memory's film** is free and complete.
+- The **first film** is free and complete: the first memory whose film the user opens and plays (Leo, #600, see §2).
 - Every later film plays as a **preview**: the real film, stopped at the end of its first chapter.
 - Unlocking continues the film from that exact frame. An unlocked film stays unlocked forever.
 
@@ -48,7 +48,7 @@ Prices, currency and period come from StoreKit at runtime (`displayPrice`, `subs
 // user
 passes          int
 pro             { active: bool, renewsAt?: date, endedAt?: date }
-firstFilmUsed   bool        // true once the first memory exists
+firstFilmUsed   bool        // true once the first free film has been granted
 // memory
 filmUnlockedBy  null | 'first' | 'pass' | 'pro'
 // derived
@@ -60,7 +60,7 @@ planCard        = pro.active ? 'pro'
                 : 'free'
 ```
 
-- On creating the first memory, set `filmUnlockedBy = 'first'`.
+- The first time the user **opens and plays** a memory's film (it meets the film minimum and the Film button is active), set `filmUnlockedBy = 'first'` on that memory and `firstFilmUsed = true`. Creating a memory, or tapping a dimmed Film button, never counts. It is granted once per account, never again, even if that memory is deleted (Leo, #600; this replaces "on creating the first memory").
 - While Pro is active, set `filmUnlockedBy = 'pro'` on every memory the user creates or opens. That record keeps them unlocked after Pro ends.
 - Keep this server-side on the account, verified from StoreKit transactions, so it survives reinstalls and Restore.
 - Film data needs `chapters[]` with durations and the journal day each one covers. The preview stops at `chapters[0].end`.
@@ -251,7 +251,7 @@ This replaces the Subscription section (the "Storyni Pro" card, its meters, and 
 | Case | Expected |
 |---|---|
 | New user, no memories | Profile: "Your first film is on us" |
-| First memory | Film button "Film"; the whole film plays; no end card |
+| First film played | Film button "Film"; the whole film plays; no end card |
 | Second memory, first open | Second-memory card; Film button "Preview" |
 | Preview, no passes | Chapter 1 plays, freeze + fade, card "Watch the whole film" · "Days 2–6 · 52 more seconds" · "Unlock your full film" |
 | Preview of a single-day memory | Data line is only "52 more seconds" |
