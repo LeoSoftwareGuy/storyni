@@ -5454,6 +5454,210 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You\'re offline. Connect to unlock your film.'**
   String get filmPreview_offline;
+
+  /// The options sheet's title from a preview (#600).
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock your film'**
+  String get filmOptions_title;
+
+  /// The options sheet's title from Profile (#600).
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock your films'**
+  String get filmOptions_titleProfile;
+
+  /// The film line's chapter count, upper case (#600).
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} CHAPTER} other{{count} CHAPTERS}}'**
+  String filmOptions_chapters(int count);
+
+  /// Option card 1 (#600).
+  ///
+  /// In en, this message translates to:
+  /// **'Film pass'**
+  String get filmOptions_passTitle;
+
+  /// Option card 1's line (#600).
+  ///
+  /// In en, this message translates to:
+  /// **'One film, forever.'**
+  String get filmOptions_passLine;
+
+  /// Option card 2 (#600).
+  ///
+  /// In en, this message translates to:
+  /// **'3 Film passes'**
+  String get filmOptions_threeTitle;
+
+  /// Option card 2's line (#600).
+  ///
+  /// In en, this message translates to:
+  /// **'Your next three films.'**
+  String get filmOptions_threeLine;
+
+  /// Option card 2's badge (#600).
+  ///
+  /// In en, this message translates to:
+  /// **'SAVE 20%'**
+  String get filmOptions_threeBadge;
+
+  /// Option card 3 (#600).
+  ///
+  /// In en, this message translates to:
+  /// **'Pro'**
+  String get filmOptions_proTitle;
+
+  /// Option card 3's line (#600).
+  ///
+  /// In en, this message translates to:
+  /// **'Every film.'**
+  String get filmOptions_proLine;
+
+  /// Option card 3's badge (#600).
+  ///
+  /// In en, this message translates to:
+  /// **'BEST VALUE'**
+  String get filmOptions_proBadge;
+
+  /// Under Pro's price (#600).
+  ///
+  /// In en, this message translates to:
+  /// **'per year'**
+  String get filmOptions_perYear;
+
+  /// Primary button, Film pass selected; price from the store (#600).
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock for {price}'**
+  String filmOptions_buyPass(String price);
+
+  /// Primary button, 3 Film passes selected (#600).
+  ///
+  /// In en, this message translates to:
+  /// **'Get 3 passes · {price}'**
+  String filmOptions_buyThree(String price);
+
+  /// Primary button, Pro selected (#600).
+  ///
+  /// In en, this message translates to:
+  /// **'Go Pro · {price}/yr'**
+  String filmOptions_buyPro(String price);
+
+  /// Under the button, 3 Film passes from a preview (#600).
+  ///
+  /// In en, this message translates to:
+  /// **'1 USED NOW · 2 SAVED'**
+  String get filmOptions_threeNote;
+
+  /// Under the button, Pro selected (#600).
+  ///
+  /// In en, this message translates to:
+  /// **'Renews yearly. Cancel anytime.'**
+  String get filmOptions_proNote;
+
+  /// Footer link (#600).
+  ///
+  /// In en, this message translates to:
+  /// **'Restore purchases'**
+  String get filmOptions_restore;
+
+  /// Footer link (#600).
+  ///
+  /// In en, this message translates to:
+  /// **'Terms'**
+  String get filmOptions_terms;
+
+  /// Footer link (#600).
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy'**
+  String get filmOptions_privacy;
+
+  /// In the button while the store opens (#600).
+  ///
+  /// In en, this message translates to:
+  /// **'Opening the App Store…'**
+  String get filmOptions_loading;
+
+  /// Success from a preview (#600).
+  ///
+  /// In en, this message translates to:
+  /// **'Your full film is unlocked'**
+  String get filmOptions_unlockedTitle;
+
+  /// Success from a preview (#600).
+  ///
+  /// In en, this message translates to:
+  /// **'Picking up at chapter 2…'**
+  String get filmOptions_unlockedLine;
+
+  /// Success, Pro (#600).
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re Pro'**
+  String get filmOptions_proDoneTitle;
+
+  /// Success, Pro (#600).
+  ///
+  /// In en, this message translates to:
+  /// **'Every film, unlocked.'**
+  String get filmOptions_proDoneLine;
+
+  /// Success from Profile (#600).
+  ///
+  /// In en, this message translates to:
+  /// **'Passes added'**
+  String get filmOptions_passesAdded;
+
+  /// Failed or offline (#600).
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t reach the App Store'**
+  String get filmOptions_failedTitle;
+
+  /// Failed or offline (#600).
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing was charged.'**
+  String get filmOptions_failedLine;
+
+  /// Failed: reruns the same option (#600).
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get filmOptions_tryAgain;
+
+  /// Ask to Buy (#600).
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for approval'**
+  String get filmOptions_pendingTitle;
+
+  /// Ask to Buy (#600).
+  ///
+  /// In en, this message translates to:
+  /// **'Your film unlocks once it\'s approved.'**
+  String get filmOptions_pendingLine;
+
+  /// Charged, not credited yet (#600).
+  ///
+  /// In en, this message translates to:
+  /// **'Almost there'**
+  String get filmOptions_confirmingTitle;
+
+  /// Charged, not credited yet (#600).
+  ///
+  /// In en, this message translates to:
+  /// **'Your purchase is being confirmed. It shows up in a moment.'**
+  String get filmOptions_confirmingLine;
+
+  /// Restore found nothing (#600).
+  ///
+  /// In en, this message translates to:
+  /// **'No purchases found for this Apple ID.'**
+  String get filmOptions_restoreNone;
 }
 
 class _AppLocalizationsDelegate

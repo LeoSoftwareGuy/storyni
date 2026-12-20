@@ -3653,4 +3653,122 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get filmPreview_offline =>
       'You\'re offline. Connect to unlock your film.';
+
+  @override
+  String get filmOptions_title => 'Unlock your film';
+
+  @override
+  String get filmOptions_titleProfile => 'Unlock your films';
+
+  @override
+  String filmOptions_chapters(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count CHAPTERS',
+      one: '$count CHAPTER',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get filmOptions_passTitle => 'Film pass';
+
+  @override
+  String get filmOptions_passLine => 'One film, forever.';
+
+  @override
+  String get filmOptions_threeTitle => '3 Film passes';
+
+  @override
+  String get filmOptions_threeLine => 'Your next three films.';
+
+  @override
+  String get filmOptions_threeBadge => 'SAVE 20%';
+
+  @override
+  String get filmOptions_proTitle => 'Pro';
+
+  @override
+  String get filmOptions_proLine => 'Every film.';
+
+  @override
+  String get filmOptions_proBadge => 'BEST VALUE';
+
+  @override
+  String get filmOptions_perYear => 'per year';
+
+  @override
+  String filmOptions_buyPass(String price) {
+    return 'Unlock for $price';
+  }
+
+  @override
+  String filmOptions_buyThree(String price) {
+    return 'Get 3 passes · $price';
+  }
+
+  @override
+  String filmOptions_buyPro(String price) {
+    return 'Go Pro · $price/yr';
+  }
+
+  @override
+  String get filmOptions_threeNote => '1 USED NOW · 2 SAVED';
+
+  @override
+  String get filmOptions_proNote => 'Renews yearly. Cancel anytime.';
+
+  @override
+  String get filmOptions_restore => 'Restore purchases';
+
+  @override
+  String get filmOptions_terms => 'Terms';
+
+  @override
+  String get filmOptions_privacy => 'Privacy';
+
+  @override
+  String get filmOptions_loading => 'Opening the App Store…';
+
+  @override
+  String get filmOptions_unlockedTitle => 'Your full film is unlocked';
+
+  @override
+  String get filmOptions_unlockedLine => 'Picking up at chapter 2…';
+
+  @override
+  String get filmOptions_proDoneTitle => 'You\'re Pro';
+
+  @override
+  String get filmOptions_proDoneLine => 'Every film, unlocked.';
+
+  @override
+  String get filmOptions_passesAdded => 'Passes added';
+
+  @override
+  String get filmOptions_failedTitle => 'Couldn\'t reach the App Store';
+
+  @override
+  String get filmOptions_failedLine => 'Nothing was charged.';
+
+  @override
+  String get filmOptions_tryAgain => 'Try again';
+
+  @override
+  String get filmOptions_pendingTitle => 'Waiting for approval';
+
+  @override
+  String get filmOptions_pendingLine =>
+      'Your film unlocks once it\'s approved.';
+
+  @override
+  String get filmOptions_confirmingTitle => 'Almost there';
+
+  @override
+  String get filmOptions_confirmingLine =>
+      'Your purchase is being confirmed. It shows up in a moment.';
+
+  @override
+  String get filmOptions_restoreNone => 'No purchases found for this Apple ID.';
 }
