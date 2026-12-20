@@ -89,13 +89,33 @@ jobs:
         working-directory: supabase/functions/sync_entitlement
         run: deno test --allow-net
 
+  # Database tests (#600): every migration on a fresh local Postgres, then
+  # the pgTAP tests in supabase/tests/database/ (`supabase test db`).
+  verify-database:
+    name: Database (migrations, pgTAP)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Supabase CLI
+        uses: supabase/setup-cli@v1
+        with:
+          version: 2.119.0
+
+      - name: Start Postgres and apply every migration
+        run: supabase db start
+
+      - name: Run database tests
+        run: supabase test db
+
   # Applies pending supabase/migrations/ to the hosted DB after a merge.
   # db push only runs files the remote hasn't recorded, so it's a no-op
   # when there's nothing new.
   deploy-migrations:
     name: Apply database migrations
     if: github.event_name == 'push'
-    needs: verify
+    needs: [verify, verify-database]
     runs-on: ubuntu-latest
     concurrency:
       group: supabase-db-push
