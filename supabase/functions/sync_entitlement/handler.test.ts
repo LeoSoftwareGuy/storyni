@@ -174,3 +174,58 @@ Deno.test("a read-back failure is a 500", async () => {
   );
   assertEquals(res.status, 500);
 });
+
+// --- Film passes (#600) -------------------------------------------------
+
+const PASS_PURCHASES = [
+  { productId: "storyni_film_pass_3", store: "app_store", transactionId: "t1" },
+  { productId: "storyni_film_pass_1", store: "app_store", transactionId: "t2" },
+  { productId: "something_else", store: "app_store", transactionId: "t3" },
+];
+
+Deno.test("pass purchases are credited and the balance returned", async () => {
+  const serviceClient = fakeServiceClient();
+  const res = await handleRequest(
+    request(),
+    baseDeps({
+      serviceClient,
+      getPassPurchases: () => Promise.resolve(PASS_PURCHASES),
+    }),
+  );
+  assertEquals(res.status, 200);
+  assertEquals((await res.json()).passes, 4);
+  assertEquals([...serviceClient.ledger.keys()], [
+    "APP_STORE:t1",
+    "APP_STORE:t2",
+  ]);
+});
+
+Deno.test("a second sync (or after the webhook) credits nothing more", async () => {
+  const serviceClient = fakeServiceClient();
+  const deps = baseDeps({
+    serviceClient,
+    getPassPurchases: () => Promise.resolve(PASS_PURCHASES),
+  });
+  await handleRequest(request(), deps);
+  const res = await handleRequest(request(), deps);
+  assertEquals((await res.json()).passes, 4);
+});
+
+Deno.test("a pass lookup failure is a 502", async () => {
+  const res = await handleRequest(
+    request(),
+    baseDeps({ getPassPurchases: () => Promise.reject(new Error("503")) }),
+  );
+  assertEquals(res.status, 502);
+});
+
+Deno.test("a credit failure is a 500", async () => {
+  const res = await handleRequest(
+    request(),
+    baseDeps({
+      serviceClient: fakeServiceClient({ rpcError: { message: "down" } }),
+      getPassPurchases: () => Promise.resolve(PASS_PURCHASES),
+    }),
+  );
+  assertEquals(res.status, 500);
+});

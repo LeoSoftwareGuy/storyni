@@ -11,8 +11,11 @@ export function fakeServiceClient(
     rows?: Row[];
     upsertError?: { message: string };
     readError?: { message: string };
+    rpcError?: { message: string };
   } = {},
 ) {
+  // credit_film_passes / film_pass_balance (#600): once per source key.
+  const ledger = new Map<string, number>();
   const table = new Map<string, Row>(
     (options.rows ?? []).map((r) => [r.user_id, r]),
   );
@@ -20,6 +23,24 @@ export function fakeServiceClient(
   return {
     table,
     upserts,
+    ledger,
+    // deno-lint-ignore no-explicit-any
+    rpc(fn: string, args: Record<string, any>) {
+      if (options.rpcError) {
+        return Promise.resolve({ data: null, error: options.rpcError });
+      }
+      if (fn === "credit_film_passes") {
+        const key = `${args.p_store}:${args.p_transaction_id}`;
+        const fresh = !ledger.has(key);
+        if (fresh) ledger.set(key, args.p_passes);
+        return Promise.resolve({ data: fresh, error: null });
+      }
+      if (fn === "film_pass_balance") {
+        const sum = [...ledger.values()].reduce((a, b) => a + b, 0);
+        return Promise.resolve({ data: sum, error: null });
+      }
+      return Promise.resolve({ data: null, error: { message: `no ${fn}` } });
+    },
     from(name: string) {
       return {
         upsert(row: Row, opts?: { onConflict?: string }) {
