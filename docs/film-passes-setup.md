@@ -73,11 +73,11 @@ REVENUECAT_IOS_API_KEY=appl_…
 The public key only. Android stays empty for now (the app then doesn't configure RevenueCat on Android).
 
 ```
-PRIVACY_POLICY_URL=https://…
+PRIVACY_URL=https://…
 TERMS_URL=https://…        # optional: Apple's standard EULA when unset
 ```
 
-The options sheet's footer shows Privacy only once `PRIVACY_POLICY_URL` is set; Terms falls back to Apple's standard EULA.
+The options sheet's footer shows Privacy only once `PRIVACY_URL` is set; Terms falls back to Apple's standard EULA.
 
 ## 5. Terms and Privacy
 

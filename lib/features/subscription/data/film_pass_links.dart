@@ -9,7 +9,7 @@ class FilmPassLinks {
         v == null || v.trim().isEmpty ? null : Uri.tryParse(v.trim());
     return FilmPassLinks(
       terms: parse(env['TERMS_URL']) ?? Uri.parse(appleStandardEula),
-      privacy: parse(env['PRIVACY_POLICY_URL']),
+      privacy: parse(env['PRIVACY_URL']),
     );
   }
 

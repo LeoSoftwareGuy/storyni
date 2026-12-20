@@ -56,7 +56,7 @@ void main() {
     expect(none.terms.toString(), FilmPassLinks.appleStandardEula);
     expect(none.privacy, isNull);
     final set = FilmPassLinks.fromEnv(const {
-      'PRIVACY_POLICY_URL': 'https://storyni.app/privacy',
+      'PRIVACY_URL': 'https://storyni.app/privacy',
     });
     expect(set.privacy.toString(), 'https://storyni.app/privacy');
   });
