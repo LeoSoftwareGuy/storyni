@@ -1,6 +1,7 @@
 import 'package:fpdart/fpdart.dart';
 import 'package:traviato/core/errors/failures.dart';
 import 'package:traviato/features/subscription/domain/entities/film_access_entity.dart';
+import 'package:traviato/features/subscription/domain/entities/film_plan_entity.dart';
 import 'package:traviato/features/subscription/domain/repositories/film_access_repository.dart';
 
 /// Answers what the test sets; full by default, so films play whole.
@@ -14,12 +15,16 @@ class FakeFilmAccessRepository implements FilmAccessRepository {
   Either<Failure, FilmAccessEntity> accessResult = const Right(
     FilmAccessEntity(isFull: true),
   );
+  Either<Failure, FilmPlanEntity> planResult = const Right(FilmPlanEntity());
   final startCalls = <String>[];
   final unlockCalls = <String>[];
 
   @override
   Future<Either<Failure, FilmAccessEntity>> filmAccess(String tripId) async =>
       accessResult;
+
+  @override
+  Future<Either<Failure, FilmPlanEntity>> filmPlan() async => planResult;
 
   @override
   Future<Either<Failure, FilmAccessEntity>> startFilm(String tripId) async {

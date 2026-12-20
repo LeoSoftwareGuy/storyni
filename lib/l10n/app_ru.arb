@@ -3685,5 +3685,161 @@
   "filmPreview_offline": "Нет сети. Подключитесь, чтобы открыть фильм.",
   "@filmPreview_offline": {
     "x-review": "pending"
+  },
+  "filmOptions_title": "Откройте свой фильм",
+  "@filmOptions_title": {
+    "x-review": "pending"
+  },
+  "filmOptions_titleProfile": "Откройте свои фильмы",
+  "@filmOptions_titleProfile": {
+    "x-review": "pending"
+  },
+  "filmOptions_chapters": "{count, plural, one{{count} глава} few{{count} главы} many{{count} глав} other{{count} главы}}",
+  "@filmOptions_chapters": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    },
+    "x-review": "pending"
+  },
+  "filmOptions_passTitle": "Пропуск на фильм",
+  "@filmOptions_passTitle": {
+    "x-review": "pending"
+  },
+  "filmOptions_passLine": "Один фильм навсегда.",
+  "@filmOptions_passLine": {
+    "x-review": "pending"
+  },
+  "filmOptions_threeTitle": "3 пропуска",
+  "@filmOptions_threeTitle": {
+    "x-review": "pending"
+  },
+  "filmOptions_threeLine": "Три следующих фильма.",
+  "@filmOptions_threeLine": {
+    "x-review": "pending"
+  },
+  "filmOptions_threeBadge": "Выгода 20%",
+  "@filmOptions_threeBadge": {
+    "x-review": "pending"
+  },
+  "filmOptions_proTitle": "Pro",
+  "@filmOptions_proTitle": {
+    "x-review": "pending"
+  },
+  "filmOptions_proLine": "Все фильмы.",
+  "@filmOptions_proLine": {
+    "x-review": "pending"
+  },
+  "filmOptions_proBadge": "Выгоднее всего",
+  "@filmOptions_proBadge": {
+    "x-review": "pending"
+  },
+  "filmOptions_perYear": "в год",
+  "@filmOptions_perYear": {
+    "x-review": "pending"
+  },
+  "filmOptions_buyPass": "Открыть за {price}",
+  "@filmOptions_buyPass": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    },
+    "x-review": "pending"
+  },
+  "filmOptions_buyThree": "3 пропуска · {price}",
+  "@filmOptions_buyThree": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    },
+    "x-review": "pending"
+  },
+  "filmOptions_buyPro": "Pro · {price} в год",
+  "@filmOptions_buyPro": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    },
+    "x-review": "pending"
+  },
+  "filmOptions_threeNote": "1 сразу · 2 на потом",
+  "@filmOptions_threeNote": {
+    "x-review": "pending"
+  },
+  "filmOptions_proNote": "Продлевается каждый год. Отмена в любой момент.",
+  "@filmOptions_proNote": {
+    "x-review": "pending"
+  },
+  "filmOptions_restore": "Восстановить покупки",
+  "@filmOptions_restore": {
+    "x-review": "pending"
+  },
+  "filmOptions_terms": "Условия",
+  "@filmOptions_terms": {
+    "x-review": "pending"
+  },
+  "filmOptions_privacy": "Конфиденциальность",
+  "@filmOptions_privacy": {
+    "x-review": "pending"
+  },
+  "filmOptions_loading": "Открываем App Store…",
+  "@filmOptions_loading": {
+    "x-review": "pending"
+  },
+  "filmOptions_unlockedTitle": "Весь фильм открыт",
+  "@filmOptions_unlockedTitle": {
+    "x-review": "pending"
+  },
+  "filmOptions_unlockedLine": "Продолжаем с главы 2…",
+  "@filmOptions_unlockedLine": {
+    "x-review": "pending"
+  },
+  "filmOptions_proDoneTitle": "У вас Pro",
+  "@filmOptions_proDoneTitle": {
+    "x-review": "pending"
+  },
+  "filmOptions_proDoneLine": "Все фильмы открыты.",
+  "@filmOptions_proDoneLine": {
+    "x-review": "pending"
+  },
+  "filmOptions_passesAdded": "Пропуски добавлены",
+  "@filmOptions_passesAdded": {
+    "x-review": "pending"
+  },
+  "filmOptions_failedTitle": "Не удалось связаться с App Store",
+  "@filmOptions_failedTitle": {
+    "x-review": "pending"
+  },
+  "filmOptions_failedLine": "Деньги не списаны.",
+  "@filmOptions_failedLine": {
+    "x-review": "pending"
+  },
+  "filmOptions_tryAgain": "Попробовать снова",
+  "@filmOptions_tryAgain": {
+    "x-review": "pending"
+  },
+  "filmOptions_pendingTitle": "Ждём подтверждения",
+  "@filmOptions_pendingTitle": {
+    "x-review": "pending"
+  },
+  "filmOptions_pendingLine": "Фильм откроется после подтверждения.",
+  "@filmOptions_pendingLine": {
+    "x-review": "pending"
+  },
+  "filmOptions_confirmingTitle": "Почти готово",
+  "@filmOptions_confirmingTitle": {
+    "x-review": "pending"
+  },
+  "filmOptions_confirmingLine": "Покупка подтверждается. Она появится через минуту.",
+  "@filmOptions_confirmingLine": {
+    "x-review": "pending"
+  },
+  "filmOptions_restoreNone": "Для этого Apple ID покупок не найдено.",
+  "@filmOptions_restoreNone": {
+    "x-review": "pending"
   }
 }

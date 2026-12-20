@@ -1,5 +1,7 @@
 import '../models/active_subscription_model.dart';
 import '../models/entitlement_model.dart';
+import '../models/film_option_model.dart';
+import '../models/film_store_purchase.dart';
 import '../models/subscription_offering_model.dart';
 
 /// Wraps `purchases_flutter` (RevenueCat) only — the one place that SDK is
@@ -19,6 +21,14 @@ abstract interface class PurchasesRemoteDataSource {
   Future<EntitlementModel?> purchase(String offeringIdentifier);
 
   Future<EntitlementModel> restore();
+
+  /// The `film_passes` offering's options (#600), in the order they're
+  /// sold: Film pass, 3 Film passes, Pro.
+  Future<List<FilmOptionModel>> getFilmOptions();
+
+  /// Buys [packageIdentifier] from the `film_passes` offering. Cancelled
+  /// and Ask to Buy are outcomes, not errors.
+  Future<FilmStorePurchase> purchaseFilmOption(String packageIdentifier);
 
   /// A live read of the caller's active subscription (period + the
   /// store's management URL) — only meaningful when Pro (#142). Unlike

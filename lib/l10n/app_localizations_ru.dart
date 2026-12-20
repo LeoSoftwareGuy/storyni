@@ -3737,4 +3737,125 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get filmPreview_offline =>
       'Нет сети. Подключитесь, чтобы открыть фильм.';
+
+  @override
+  String get filmOptions_title => 'Откройте свой фильм';
+
+  @override
+  String get filmOptions_titleProfile => 'Откройте свои фильмы';
+
+  @override
+  String filmOptions_chapters(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count главы',
+      many: '$count глав',
+      few: '$count главы',
+      one: '$count глава',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get filmOptions_passTitle => 'Пропуск на фильм';
+
+  @override
+  String get filmOptions_passLine => 'Один фильм навсегда.';
+
+  @override
+  String get filmOptions_threeTitle => '3 пропуска';
+
+  @override
+  String get filmOptions_threeLine => 'Три следующих фильма.';
+
+  @override
+  String get filmOptions_threeBadge => 'Выгода 20%';
+
+  @override
+  String get filmOptions_proTitle => 'Pro';
+
+  @override
+  String get filmOptions_proLine => 'Все фильмы.';
+
+  @override
+  String get filmOptions_proBadge => 'Выгоднее всего';
+
+  @override
+  String get filmOptions_perYear => 'в год';
+
+  @override
+  String filmOptions_buyPass(String price) {
+    return 'Открыть за $price';
+  }
+
+  @override
+  String filmOptions_buyThree(String price) {
+    return '3 пропуска · $price';
+  }
+
+  @override
+  String filmOptions_buyPro(String price) {
+    return 'Pro · $price в год';
+  }
+
+  @override
+  String get filmOptions_threeNote => '1 сразу · 2 на потом';
+
+  @override
+  String get filmOptions_proNote =>
+      'Продлевается каждый год. Отмена в любой момент.';
+
+  @override
+  String get filmOptions_restore => 'Восстановить покупки';
+
+  @override
+  String get filmOptions_terms => 'Условия';
+
+  @override
+  String get filmOptions_privacy => 'Конфиденциальность';
+
+  @override
+  String get filmOptions_loading => 'Открываем App Store…';
+
+  @override
+  String get filmOptions_unlockedTitle => 'Весь фильм открыт';
+
+  @override
+  String get filmOptions_unlockedLine => 'Продолжаем с главы 2…';
+
+  @override
+  String get filmOptions_proDoneTitle => 'У вас Pro';
+
+  @override
+  String get filmOptions_proDoneLine => 'Все фильмы открыты.';
+
+  @override
+  String get filmOptions_passesAdded => 'Пропуски добавлены';
+
+  @override
+  String get filmOptions_failedTitle => 'Не удалось связаться с App Store';
+
+  @override
+  String get filmOptions_failedLine => 'Деньги не списаны.';
+
+  @override
+  String get filmOptions_tryAgain => 'Попробовать снова';
+
+  @override
+  String get filmOptions_pendingTitle => 'Ждём подтверждения';
+
+  @override
+  String get filmOptions_pendingLine => 'Фильм откроется после подтверждения.';
+
+  @override
+  String get filmOptions_confirmingTitle => 'Почти готово';
+
+  @override
+  String get filmOptions_confirmingLine =>
+      'Покупка подтверждается. Она появится через минуту.';
+
+  @override
+  String get filmOptions_restoreNone =>
+      'Для этого Apple ID покупок не найдено.';
 }

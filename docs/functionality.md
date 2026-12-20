@@ -1309,10 +1309,9 @@ Film passes (#600): `docs/pricing-model.md` is the source of truth. The
 journal is free and unlimited for everyone: no memory or photo cap (the
 old 3-memory and 40-photo limits are gone, in the app and on the server).
 The first film played is free and complete; later films play a preview to
-the end of chapter 1 until unlocked with a Film pass or Pro. The options
-sheet and Profile "Your plan" card land in the next PRs of #600; until
-then the old Profile subscription card and paywall page are still in the
-app.
+the end of chapter 1 until unlocked with a Film pass or Pro. The Profile
+"Your plan" card lands in PR 4 of #600; until then the old Profile
+subscription card and paywall page are still in the app.
 
 **The preview (PR 2 of #600).** When a film starts playing the app calls
 `start_film` (it grants the first free film, or records Pro); its answer
@@ -1331,6 +1330,45 @@ shows for 2.2 s. A replay or resumed clock never gets past the stop while
 locked. A film of one chapter stops at its last scene boundary up to
 18 s. Reduce Motion: the frame is shown already frozen and the card
 appears in place. A preview has no Keep forever (the server refuses it
-too, TRV07). The styled card, "Unlock your full film" (the options sheet,
-for users with no passes) and the journal's "Preview" label come in PRs
-3–4.
+too, TRV07). The styled card and the journal's "Preview" label come in
+PR 4.
+
+**The options sheet (PR 3 of #600).** A preview's end card offers "Unlock
+your full film" to a user with no passes; it opens the options sheet over
+the frozen frame (the card hides under it and comes back if the sheet is
+closed). The sheet: "Unlock your film", the film line ("LAPLAND TRIP · 5
+CHAPTERS · 1:19"), three cards (Film pass · One film, forever; 3 Film
+passes · Your next three films · SAVE 20%; Pro · Every film · BEST VALUE ·
+per year), each with the store's own price from the RevenueCat offering
+`film_passes`. From a preview the Film pass is preselected (3 Film passes
+from Profile, PR 4); Pro never is. The primary button follows the
+selection ("Unlock for €4.99", "Get 3 passes · €11.99", "Go Pro ·
+€29.99/yr"), with "1 USED NOW · 2 SAVED" under it for 3 passes from a film
+and "Renews yearly. Cancel anytime." for Pro. Footer: Restore purchases ·
+Terms · Privacy (Terms from `.env` `TERMS_URL`, else Apple's standard
+EULA; Privacy only once `PRIVACY_URL` is set).
+
+Buying opens the App Store ("Opening the App Store…", the other cards at
+45 %). After the store charges, the app asks the server to credit it
+(`sync_entitlement`, which also credits any pass purchase the webhook
+hasn't yet) and, from a preview, `unlock_film`, which spends a pass on the
+film (the 3-pack leaves 2) or records Pro; it retries for a few seconds
+while the credit lands. Success shows a balloon and "Your full film is
+unlocked · Picking up at chapter 2…" ("You're Pro · Every film,
+unlocked." for Pro; "Passes added" from Profile) for 1.2 s, then the sheet
+drops and the film plays on from the frozen frame. Cancelled: back to the
+cards, no message. Failed or offline: "Couldn't reach the App Store ·
+Nothing was charged." with Try again and Not now. Ask to Buy: "Waiting for
+approval · Your film unlocks once it's approved." Charged but not yet credited after
+the retries: "Almost there · Your purchase is being confirmed." In both
+cases the webhook credits the purchase, and the app keeps looking while
+the user is on that preview, with the sheet open or closed back to the
+frozen frame: after 3, 5 and 8 s, then every 15 s, for up to 10 minutes.
+When the credit lands the pass is spent (or Pro applied) and the film
+plays on from chapter 2 with no tap (the sheet's success frame, or the
+"✓ Your full film is unlocked" pill once it's closed). Leaving the film
+stops the looking; the pass then unlocks it next time with Use 1 Film
+pass. Restore
+asks RevenueCat to restore, then `sync_entitlement`; Pro or passes the
+server hadn't counted show the success frame, otherwise "No purchases
+found for this Apple ID." under the footer.

@@ -21,6 +21,9 @@ import '../../../../core/widgets/app_snackbar.dart';
 import '../../../../core/widgets/async_error_retry_scaffold.dart';
 import '../../../../core/widgets/show_failure_snackbar.dart';
 import '../../../subscription/presentation/providers/subscription_providers.dart';
+import '../../../subscription/domain/entities/film_purchase_result.dart';
+import '../../../subscription/presentation/controllers/film_credit_watch.dart';
+import '../../../subscription/presentation/widgets/film_options_sheet.dart';
 import '../../../settings/presentation/controllers/reduce_flashing_controller.dart';
 import '../../../trip/presentation/providers/cover_image_url_provider.dart';
 import '../../../trip/presentation/widgets/cover_options.dart';
@@ -124,7 +127,15 @@ class _WrapUpPageState extends ConsumerState<WrapUpPage> {
   bool _hasPasses = false;
   bool _spendingPass = false;
   bool _showUnlocked = false;
+
+  /// The options sheet is up: the end card hides under it (§4).
+  bool _optionsOpen = false;
   Timer? _unlockedTimer;
+
+  /// A purchase the server hadn't credited when the sheet closed (#603):
+  /// looked for while the preview is frozen, then the film plays on.
+  FilmCreditWait? _creditWait;
+  FilmCreditWatch? _creditWatch;
 
   /// How long "✓ Your full film is unlocked" stays (FILM_PASSES.md §4).
   static const _unlockedPillFor = Duration(milliseconds: 2200);
@@ -137,6 +148,7 @@ class _WrapUpPageState extends ConsumerState<WrapUpPage> {
   void dispose() {
     _hudTimer?.cancel();
     _unlockedTimer?.cancel();
+    _creditWatch?.stop();
     _gate
       ?..removeListener(_onGate)
       ..dispose();
@@ -242,15 +254,84 @@ class _WrapUpPageState extends ConsumerState<WrapUpPage> {
           : showFailureSnackbar(context, failure),
       (access) {
         _hasPasses = access.hasPasses;
-        if (!access.isFull) return;
-        _gate?.unlock();
-        setState(() => _showUnlocked = true);
-        _unlockedTimer?.cancel();
-        _unlockedTimer = Timer(_unlockedPillFor, () {
-          if (mounted) setState(() => _showUnlocked = false);
-        });
+        if (access.isFull) _playOnUnlocked();
       },
     );
+  }
+
+  /// The film is unlocked: it plays on from the frozen frame, with the
+  /// "✓ Your full film is unlocked" pill for a moment.
+  void _playOnUnlocked() {
+    _creditWatch?.stop();
+    _creditWait = null;
+    _gate?.unlock();
+    setState(() => _showUnlocked = true);
+    _unlockedTimer?.cancel();
+    _unlockedTimer = Timer(_unlockedPillFor, () {
+      if (mounted) setState(() => _showUnlocked = false);
+    });
+  }
+
+  /// Looks for [_creditWait]'s credit while the preview stays frozen; when
+  /// it lands the pass is spent (or Pro applied) and the film plays on
+  /// with no tap (Leo, #603).
+  void _watchCredit() {
+    final wait = _creditWait;
+    final gate = _gate;
+    if (wait == null || gate == null || !gate.reached) return;
+    final repo = ref.read(filmPurchaseRepositoryProvider);
+    _creditWatch?.stop();
+    _creditWatch = FilmCreditWatch(
+      check: () async {
+        // Gone past the preview (closed, or unlocked another way).
+        final g = _gate;
+        if (!mounted || g == null || !g.reached) return null;
+        return (await repo.checkCredit(wait)).getOrElse((_) => null);
+      },
+      onCredited: (done) {
+        if (!mounted) return;
+        _hasPasses = done.passes > 0;
+        if (done.filmUnlocked && (_gate?.reached ?? false)) {
+          _playOnUnlocked();
+        }
+      },
+    )..start();
+  }
+
+  /// "Unlock your full film" (no passes): the options sheet, over the
+  /// frozen frame. A purchase that unlocks the film plays it on; closing
+  /// without one brings the card back.
+  Future<void> _openOptions(WrapUpState state) async {
+    final gate = _gate;
+    if (gate == null || _optionsOpen) return;
+    setState(() => _optionsOpen = true);
+    final keepsake = state.wrapUp.keepsake;
+    final outcome = await FilmOptionsSheet.show(
+      context,
+      tripId: widget.tripId,
+      filmLine: FilmOptionsFilmLine(
+        name:
+            state.wrapUp.sky?.title ??
+            '${keepsake.titleLine1} ${keepsake.titleLine2}'.trim(),
+        chapters: state.wrapUp.previewDays?.chapters ?? 0,
+        seconds: gate.stopAt + gate.remainingSeconds,
+      ),
+      onAwaitingCredit: (wait) => _creditWait = wait,
+    );
+    if (!mounted) return;
+    setState(() => _optionsOpen = false);
+    if (outcome?.filmUnlocked ?? false) {
+      _creditWait = null;
+      _hasPasses = outcome!.passes > 0;
+      // The sheet already said so: the film just plays on.
+      gate.unlock();
+      setState(() {});
+      return;
+    }
+    if (outcome != null) _hasPasses = outcome.passes > 0;
+    // Closed while the credit was still on its way: keep looking.
+    _watchCredit();
+    setState(() {});
   }
 
   /// "Not now": back to the journal, nothing changes.
@@ -412,7 +493,7 @@ class _WrapUpPageState extends ConsumerState<WrapUpPage> {
                   ),
                 ),
               ),
-              if (gate.reached)
+              if (gate.reached && !_optionsOpen)
                 Positioned(
                   left: _endCardInset,
                   right: _endCardInset,
@@ -426,6 +507,7 @@ class _WrapUpPageState extends ConsumerState<WrapUpPage> {
                     hasPasses: _hasPasses,
                     isBusy: _spendingPass,
                     onUsePass: _usePass,
+                    onUnlockOptions: () => _openOptions(state),
                     onNotNow: _closeFilm,
                   ),
                 ),

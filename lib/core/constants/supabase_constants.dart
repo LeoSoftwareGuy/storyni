@@ -52,6 +52,9 @@ abstract class DBFunctions {
   static const startFilm = 'start_film';
   static const unlockFilm = 'unlock_film';
   static const filmAccess = 'film_access';
+
+  /// The account's passes, Pro and first free film (#600).
+  static const filmPlan = 'film_plan';
 }
 
 /// Deno edge functions, invoked via `SupabaseClient.functions.invoke` rather

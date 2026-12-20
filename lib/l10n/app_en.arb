@@ -3365,5 +3365,161 @@
   "filmPreview_offline": "You're offline. Connect to unlock your film.",
   "@filmPreview_offline": {
     "description": "Film passes (#600): Use 1 Film pass while offline; nothing is spent."
+  },
+  "filmOptions_title": "Unlock your film",
+  "@filmOptions_title": {
+    "description": "The options sheet's title from a preview (#600)."
+  },
+  "filmOptions_titleProfile": "Unlock your films",
+  "@filmOptions_titleProfile": {
+    "description": "The options sheet's title from Profile (#600)."
+  },
+  "filmOptions_chapters": "{count, plural, one{{count} chapter} other{{count} chapters}}",
+  "@filmOptions_chapters": {
+    "description": "The film line's chapter count; shown upper case (#600).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "filmOptions_passTitle": "Film pass",
+  "@filmOptions_passTitle": {
+    "description": "Option card 1 (#600)."
+  },
+  "filmOptions_passLine": "One film, forever.",
+  "@filmOptions_passLine": {
+    "description": "Option card 1's line (#600)."
+  },
+  "filmOptions_threeTitle": "3 Film passes",
+  "@filmOptions_threeTitle": {
+    "description": "Option card 2 (#600)."
+  },
+  "filmOptions_threeLine": "Your next three films.",
+  "@filmOptions_threeLine": {
+    "description": "Option card 2's line (#600)."
+  },
+  "filmOptions_threeBadge": "Save 20%",
+  "@filmOptions_threeBadge": {
+    "description": "Option card 2's badge; shown upper case (#600)."
+  },
+  "filmOptions_proTitle": "Pro",
+  "@filmOptions_proTitle": {
+    "description": "Option card 3 (#600)."
+  },
+  "filmOptions_proLine": "Every film.",
+  "@filmOptions_proLine": {
+    "description": "Option card 3's line (#600)."
+  },
+  "filmOptions_proBadge": "Best value",
+  "@filmOptions_proBadge": {
+    "description": "Option card 3's badge; shown upper case (#600)."
+  },
+  "filmOptions_perYear": "per year",
+  "@filmOptions_perYear": {
+    "description": "Under Pro's price (#600)."
+  },
+  "filmOptions_buyPass": "Unlock for {price}",
+  "@filmOptions_buyPass": {
+    "description": "Primary button, Film pass selected; price from the store (#600).",
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "filmOptions_buyThree": "Get 3 passes · {price}",
+  "@filmOptions_buyThree": {
+    "description": "Primary button, 3 Film passes selected (#600).",
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "filmOptions_buyPro": "Go Pro · {price}/yr",
+  "@filmOptions_buyPro": {
+    "description": "Primary button, Pro selected (#600).",
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "filmOptions_threeNote": "1 used now · 2 saved",
+  "@filmOptions_threeNote": {
+    "description": "Under the button, 3 Film passes from a preview; shown upper case (#600)."
+  },
+  "filmOptions_proNote": "Renews yearly. Cancel anytime.",
+  "@filmOptions_proNote": {
+    "description": "Under the button, Pro selected (#600)."
+  },
+  "filmOptions_restore": "Restore purchases",
+  "@filmOptions_restore": {
+    "description": "Footer link (#600)."
+  },
+  "filmOptions_terms": "Terms",
+  "@filmOptions_terms": {
+    "description": "Footer link (#600)."
+  },
+  "filmOptions_privacy": "Privacy",
+  "@filmOptions_privacy": {
+    "description": "Footer link (#600)."
+  },
+  "filmOptions_loading": "Opening the App Store…",
+  "@filmOptions_loading": {
+    "description": "In the button while the store opens (#600)."
+  },
+  "filmOptions_unlockedTitle": "Your full film is unlocked",
+  "@filmOptions_unlockedTitle": {
+    "description": "Success from a preview (#600)."
+  },
+  "filmOptions_unlockedLine": "Picking up at chapter 2…",
+  "@filmOptions_unlockedLine": {
+    "description": "Success from a preview (#600)."
+  },
+  "filmOptions_proDoneTitle": "You're Pro",
+  "@filmOptions_proDoneTitle": {
+    "description": "Success, Pro (#600)."
+  },
+  "filmOptions_proDoneLine": "Every film, unlocked.",
+  "@filmOptions_proDoneLine": {
+    "description": "Success, Pro (#600)."
+  },
+  "filmOptions_passesAdded": "Passes added",
+  "@filmOptions_passesAdded": {
+    "description": "Success from Profile (#600)."
+  },
+  "filmOptions_failedTitle": "Couldn't reach the App Store",
+  "@filmOptions_failedTitle": {
+    "description": "Failed or offline (#600)."
+  },
+  "filmOptions_failedLine": "Nothing was charged.",
+  "@filmOptions_failedLine": {
+    "description": "Failed or offline (#600)."
+  },
+  "filmOptions_tryAgain": "Try again",
+  "@filmOptions_tryAgain": {
+    "description": "Failed: reruns the same option (#600)."
+  },
+  "filmOptions_pendingTitle": "Waiting for approval",
+  "@filmOptions_pendingTitle": {
+    "description": "Ask to Buy (#600)."
+  },
+  "filmOptions_pendingLine": "Your film unlocks once it's approved.",
+  "@filmOptions_pendingLine": {
+    "description": "Ask to Buy (#600)."
+  },
+  "filmOptions_confirmingTitle": "Almost there",
+  "@filmOptions_confirmingTitle": {
+    "description": "Charged, not credited yet (#600)."
+  },
+  "filmOptions_confirmingLine": "Your purchase is being confirmed. It shows up in a moment.",
+  "@filmOptions_confirmingLine": {
+    "description": "Charged, not credited yet (#600)."
+  },
+  "filmOptions_restoreNone": "No purchases found for this Apple ID.",
+  "@filmOptions_restoreNone": {
+    "description": "Restore found nothing (#600)."
   }
 }

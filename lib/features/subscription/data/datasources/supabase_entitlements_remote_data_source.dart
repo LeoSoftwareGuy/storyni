@@ -48,7 +48,20 @@ class SupabaseEntitlementsRemoteDataSource
   }
 
   @override
-  Future<EntitlementModel> syncEntitlement() async {
+  Future<EntitlementModel> syncEntitlement() async =>
+      EntitlementModel.fromJson(await _sync());
+
+  @override
+  Future<({EntitlementModel entitlement, int? passes})> syncWithPasses() async {
+    final data = await _sync();
+    final passes = data['passes'];
+    return (
+      entitlement: EntitlementModel.fromJson(data),
+      passes: passes is num ? passes.toInt() : null,
+    );
+  }
+
+  Future<Map<String, dynamic>> _sync() async {
     if (_client.auth.currentUser == null) {
       throw const AuthenticationException(
         message: 'User is not authenticated',
@@ -64,7 +77,7 @@ class SupabaseEntitlementsRemoteDataSource
           message: 'Entitlement sync returned an unexpected response.',
         );
       }
-      return EntitlementModel.fromJson(Map<String, dynamic>.from(data));
+      return Map<String, dynamic>.from(data);
     } on ServerException {
       rethrow;
     } on FunctionException catch (e) {

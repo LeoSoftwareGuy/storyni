@@ -14,8 +14,11 @@ import 'package:traviato/core/theme/app_motion.dart';
 import 'package:traviato/core/theme/app_theme.dart';
 import 'package:traviato/features/photo/presentation/providers/photo_providers.dart';
 import 'package:traviato/features/subscription/domain/entities/film_access_entity.dart';
+import 'package:traviato/features/subscription/domain/entities/film_option_entity.dart';
+import 'package:traviato/features/subscription/domain/entities/film_purchase_result.dart';
 import 'package:traviato/features/subscription/presentation/providers/subscription_providers.dart';
 import 'package:traviato/features/trip/presentation/providers/trip_providers.dart';
+import 'package:traviato/features/subscription/data/film_pass_links.dart';
 import 'package:traviato/features/wrap_up/domain/entities/film_preview_days.dart';
 import 'package:traviato/features/wrap_up/domain/entities/wrap_up_cover_photo.dart';
 import 'package:traviato/features/wrap_up/domain/entities/wrap_up_entity.dart';
@@ -42,6 +45,7 @@ import 'package:traviato/features/wrap_up/presentation/providers/wrap_up_provide
 import '../../../photo/fakes/fake_photo_repository.dart';
 import '../../../subscription/fakes/fake_film_access_repository.dart';
 import '../../../trip/fakes/fake_trip_repository.dart';
+import '../../../subscription/fakes/fake_film_purchase_repository.dart';
 import '../../fakes/fake_film_music_player.dart';
 import '../../fakes/fake_wrap_up_repository.dart';
 
@@ -52,6 +56,7 @@ Future<void> _pump(
   FakeTripRepository? tripRepo,
   GlobalEventBus? eventBus,
   FakeFilmAccessRepository? filmAccessRepo,
+  FakeFilmPurchaseRepository? filmPurchaseRepo,
   String initialLocation = '/wrap-up',
 }) async {
   final router = GoRouter(
@@ -121,6 +126,12 @@ Future<void> _pump(
           globalEventBusProvider.overrideWithValue(eventBus),
         filmAccessRepositoryProvider.overrideWithValue(
           filmAccessRepo ?? FakeFilmAccessRepository(),
+        ),
+        filmPurchaseRepositoryProvider.overrideWithValue(
+          filmPurchaseRepo ?? FakeFilmPurchaseRepository(),
+        ),
+        filmPassLinksProvider.overrideWithValue(
+          FilmPassLinks(terms: Uri.parse('https://example.com/terms')),
         ),
       ],
       child: MaterialApp.router(theme: AppTheme.dark, routerConfig: router),
@@ -667,6 +678,100 @@ void main() {
         await tester.tap(find.text('Use 1 Film pass'));
         await _settle(tester);
         expect(access.unlockCalls, ['t1']);
+        expect(find.byKey(const Key('film-preview-end-card')), findsNothing);
+        expect(find.text('✓ Your full film is unlocked'), findsOneWidget);
+        await tester.pump(const Duration(seconds: 3));
+        await tester.pumpWidget(const SizedBox());
+      });
+
+      testWidgets('no passes: Unlock your full film opens the options; '
+          'a purchase plays on (PR 3)', (tester) async {
+        final purchases = FakeFilmPurchaseRepository();
+        await _pump(
+          tester,
+          wrapUpRepo: preview(),
+          photoRepo: photos,
+          filmAccessRepo: FakeFilmAccessRepository()
+            ..startResult = const Right(FilmAccessEntity(isFull: false)),
+          filmPurchaseRepo: purchases,
+        );
+        await _settle(tester);
+        for (var i = 0; i < 40; i++) {
+          await tester.pump(const Duration(milliseconds: 500));
+        }
+        expect(find.text('Use 1 Film pass'), findsNothing);
+        await tester.tap(find.text('Unlock your full film'));
+        await _settle(tester);
+        expect(find.text('Unlock your film'), findsOneWidget);
+        // The card hides under the sheet.
+        expect(find.byKey(const Key('film-preview-end-card')), findsNothing);
+
+        await tester.tap(find.byKey(const Key('film-options-buy')));
+        await tester.pump();
+        await tester.pump();
+        expect(purchases.bought.single.$2, 't1');
+        await tester.pump(const Duration(milliseconds: 1200));
+        await _settle(tester);
+        expect(find.text('Unlock your film'), findsNothing);
+        expect(find.byKey(const Key('film-preview-end-card')), findsNothing);
+        await tester.pump(const Duration(seconds: 3));
+        await tester.pumpWidget(const SizedBox());
+      });
+
+      testWidgets('closed while the credit is on its way: it lands on the '
+          'frozen frame and the film plays on with no tap (#603)', (
+        tester,
+      ) async {
+        const wait = FilmCreditWait(
+          kind: FilmOptionKind.filmPass,
+          tripId: 't1',
+        );
+        final purchases = FakeFilmPurchaseRepository()
+          ..buyResult = const Right(
+            FilmPurchaseDone(
+              isPro: false,
+              passes: 0,
+              confirmed: false,
+              wait: wait,
+            ),
+          );
+        await _pump(
+          tester,
+          wrapUpRepo: preview(),
+          photoRepo: photos,
+          filmAccessRepo: FakeFilmAccessRepository()
+            ..startResult = const Right(FilmAccessEntity(isFull: false)),
+          filmPurchaseRepo: purchases,
+        );
+        await _settle(tester);
+        for (var i = 0; i < 40; i++) {
+          await tester.pump(const Duration(milliseconds: 500));
+        }
+        await tester.tap(find.text('Unlock your full film'));
+        await _settle(tester);
+        await tester.tap(find.byKey(const Key('film-options-buy')));
+        await _settle(tester);
+        expect(
+          find.byKey(const Key('film-options-confirming')),
+          findsOneWidget,
+        );
+
+        // Not now: back to the frozen frame and its card.
+        await tester.tap(find.text('Not now').last);
+        await _settle(tester);
+        expect(find.byKey(const Key('film-preview-end-card')), findsOneWidget);
+
+        // The webhook lands: the second look finds the credit.
+        purchases.creditLooks = [
+          null,
+          const FilmPurchaseDone(isPro: false, passes: 0, filmUnlocked: true),
+        ];
+        await tester.pump(const Duration(seconds: 3));
+        await tester.pump();
+        expect(find.byKey(const Key('film-preview-end-card')), findsOneWidget);
+        await tester.pump(const Duration(seconds: 5));
+        await tester.pump();
+        expect(purchases.checks.length, 2);
         expect(find.byKey(const Key('film-preview-end-card')), findsNothing);
         expect(find.text('✓ Your full film is unlocked'), findsOneWidget);
         await tester.pump(const Duration(seconds: 3));

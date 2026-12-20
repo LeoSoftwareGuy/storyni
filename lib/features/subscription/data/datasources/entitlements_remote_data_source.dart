@@ -8,4 +8,9 @@ abstract interface class EntitlementsRemoteDataSource {
   /// Asks `sync_entitlement` (#267) to pull the caller's live state from
   /// RevenueCat and repair the row if it's stale, then returns the row.
   Future<EntitlementModel> syncEntitlement();
+
+  /// The same sync (#600): it also credits every Film pass purchase
+  /// RevenueCat lists, and answers the pass balance (null from a server
+  /// that doesn't count passes yet).
+  Future<({EntitlementModel entitlement, int? passes})> syncWithPasses();
 }

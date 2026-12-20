@@ -3,6 +3,7 @@ import 'package:fpdart/fpdart.dart';
 import '../../../../core/errors/exceptions.dart';
 import '../../../../core/errors/failures.dart';
 import '../../domain/entities/film_access_entity.dart';
+import '../../domain/entities/film_plan_entity.dart';
 import '../../domain/repositories/film_access_repository.dart';
 import '../datasources/film_access_remote_data_source.dart';
 
@@ -24,9 +25,10 @@ class FilmAccessRepositoryImpl implements FilmAccessRepository {
   Future<Either<Failure, FilmAccessEntity>> unlockFilm(String tripId) =>
       _run(() => _remote.unlockFilm(tripId));
 
-  Future<Either<Failure, FilmAccessEntity>> _run(
-    Future<FilmAccessEntity> Function() call,
-  ) async {
+  @override
+  Future<Either<Failure, FilmPlanEntity>> filmPlan() => _run(_remote.filmPlan);
+
+  Future<Either<Failure, T>> _run<T>(Future<T> Function() call) async {
     try {
       return Right(await call());
     } on AppException catch (e) {

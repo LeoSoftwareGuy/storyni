@@ -1,4 +1,5 @@
 import '../models/film_access_model.dart';
+import '../models/film_plan_model.dart';
 
 /// The film-pass RPCs (#600), over `supabase_flutter`. Each answers the
 /// memory's access after the call.
@@ -14,4 +15,7 @@ abstract interface class FilmAccessRemoteDataSource {
   /// Unlocks [tripId]'s film with Pro or one Film pass, atomically. Throws
   /// [NoFilmPassException] with neither.
   Future<FilmAccessModel> unlockFilm(String tripId);
+
+  /// The account's passes, Pro and first free film (`film_plan()`).
+  Future<FilmPlanModel> filmPlan();
 }
