@@ -1,3 +1,4 @@
+import 'film_preview_days.dart';
 import 'package:equatable/equatable.dart';
 
 import 'film_clock.dart';
@@ -45,6 +46,8 @@ class WrapUpEntity extends Equatable {
     this.sunkissed,
     this.clock = FilmClock.phone,
     this.refreshCapped = false,
+    this.previewDays,
+    this.isPreview = false,
   });
 
   /// Each photo's and note's place clock (#461); the phone's for a film
@@ -107,6 +110,15 @@ class WrapUpEntity extends Equatable {
   /// in tomorrow. Never stored; false for kept films.
   final bool refreshCapped;
 
+  /// Film passes (#600): the days the preview's end card names, from
+  /// `content.preview`; null on films kept before it.
+  final FilmPreviewDays? previewDays;
+
+  /// Film passes (#600): generate_wrap_up read this memory's film as a
+  /// preview (locked). The player confirms with start_film as it starts.
+  /// Never stored; false for kept films, which are always unlocked.
+  final bool isPreview;
+
   bool get isPublished => publishedAt != null;
 
   /// Pre-#151 wrap-ups carry no resolved Flurry lists, so the player keeps
@@ -149,6 +161,8 @@ class WrapUpEntity extends Equatable {
     sunkissed: sunkissed,
     clock: clock,
     refreshCapped: refreshCapped,
+    previewDays: previewDays,
+    isPreview: isPreview,
   );
 
   @override
@@ -174,5 +188,7 @@ class WrapUpEntity extends Equatable {
     sunkissed,
     clock,
     refreshCapped,
+    previewDays,
+    isPreview,
   ];
 }

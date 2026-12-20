@@ -25,6 +25,8 @@ import 'neon_reading_time.dart';
 import 'neon_scene_painter.dart';
 import 'neon_tokens.dart';
 import 'neon_track.dart';
+import '../preview/film_preview_cut.dart';
+import '../preview/film_preview_gate.dart';
 
 /// The Neon Night film (#363): one 1080 × 1920 composition on one looping
 /// clock, like `GoldenVowsCanvas`, painted in the spec's layer order
@@ -41,6 +43,7 @@ class NeonNightCanvas extends StatefulWidget {
     this.music,
     this.muted = false,
     this.onFailure,
+    this.preview,
     super.key,
   });
 
@@ -166,6 +169,10 @@ class NeonNightCanvas extends StatefulWidget {
   /// goes black, and the caller can play something else.
   final void Function(Object error, StackTrace stack)? onFailure;
 
+  /// A locked memory's preview (#600): stops the film at the end of
+  /// chapter 1 until it's unlocked. Null plays the whole film.
+  final FilmPreviewGate? preview;
+
   @override
   State<NeonNightCanvas> createState() => _NeonNightCanvasState();
 }
@@ -278,6 +285,12 @@ class _NeonNightCanvasState extends State<NeonNightCanvas>
       ..stop()
       ..duration = Duration(milliseconds: (timeline.total * 1000).round())
       ..value = 0;
+    widget.preview?.attach(
+      controller: _controller,
+      total: timeline.total,
+      stopAt: FilmPreviewCut.neonNight(timeline),
+      music: _music,
+    );
     _play();
   }
 
@@ -352,6 +365,7 @@ class _NeonNightCanvasState extends State<NeonNightCanvas>
     unawaited(_music?.dispose());
     _loops.dispose();
     _clock.dispose();
+    widget.preview?.detach(_controller);
     _controller.dispose();
     super.dispose();
   }

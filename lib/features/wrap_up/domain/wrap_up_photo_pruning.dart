@@ -75,5 +75,7 @@ WrapUpEntity pruneMissingPhotos(
     sunkissed: wrapUp.sunkissed,
     clock: wrapUp.clock,
     refreshCapped: wrapUp.refreshCapped,
+    previewDays: wrapUp.previewDays,
+    isPreview: wrapUp.isPreview,
   );
 }

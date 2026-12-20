@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:audio_session/audio_session.dart';
 import 'package:flutter/foundation.dart';
@@ -127,6 +128,17 @@ class FilmMusic {
   double _lastT = 0;
   double? _lastSeekAt;
 
+  /// The preview's fades (#600): a gain over the film's own volume, and
+  /// whether the music keeps playing while the picture holds.
+  double _gain = 1;
+  bool _fadingOut = false;
+  Timer? _fade;
+
+  /// How the preview's music fades when the film freezes, and comes back
+  /// when it's unlocked (FILM_PASSES.md §4).
+  static const freezeFade = Duration(milliseconds: 600);
+  static const thawFade = Duration(milliseconds: 400);
+
   /// Whether the track failed and the film is silent.
   bool get failed => _failed;
 
@@ -174,6 +186,8 @@ class FilmMusic {
     _lastT = t;
     _applyVolume(t);
     if (!running) {
+      // The preview's freeze: the picture holds, the music fades out.
+      if (_fadingOut) return;
       if (_playing) {
         _playing = false;
         _guard('pause', _player.pause());
@@ -204,8 +218,68 @@ class FilmMusic {
     }
   }
 
+  /// The preview reached its stop (#600): the music fades to silence with
+  /// an equal-power curve over [freezeFade] while the picture holds, then
+  /// pauses. It plays again with the film, after [thaw].
+  void freeze() {
+    _fade?.cancel();
+    if (_disposed || _failed || !_loaded || !_playing) {
+      _gain = 0;
+      return;
+    }
+    _fadingOut = true;
+    _runFade(freezeFade, (p) => math.cos(p * math.pi / 2), () {
+      _fadingOut = false;
+      pause();
+    });
+  }
+
+  /// The film was unlocked and plays on (#600): the music comes back in
+  /// over [thawFade] as the film runs again.
+  void thaw() {
+    _fade?.cancel();
+    _fadingOut = false;
+    _gain = 0;
+    _runFade(thawFade, (p) => math.sin(p * math.pi / 2), () {});
+  }
+
+  void _runFade(
+    Duration length,
+    double Function(double p) curve,
+    void Function() done,
+  ) {
+    // Timed by the timer's own ticks, so a test's fake clock drives it.
+    const tick = Duration(milliseconds: 16);
+    var ticks = 0;
+    void step() {
+      final p = (ticks * tick.inMicroseconds / length.inMicroseconds).clamp(
+        0.0,
+        1.0,
+      );
+      _gain = curve(p);
+      _applyVolume(_lastT);
+      if (p >= 1) {
+        _fade?.cancel();
+        _fade = null;
+        done();
+      }
+    }
+
+    _fade = Timer.periodic(tick, (_) {
+      ticks++;
+      step();
+    });
+    step();
+  }
+
   /// Stops the music until the film runs again (the app was hidden).
   void pause() {
+    if (_fadingOut) {
+      _fade?.cancel();
+      _fade = null;
+      _fadingOut = false;
+      _gain = 0;
+    }
     if (_disposed || _failed || !_loaded || !_playing) return;
     _playing = false;
     _guard('pause', _player.pause());
@@ -221,7 +295,7 @@ class FilmMusic {
 
   void _applyVolume(double t) {
     if (_disposed || _failed || !_loaded) return;
-    final volume = _muted ? 0.0 : volumeAt(t, filmLength);
+    final volume = _muted ? 0.0 : volumeAt(t, filmLength) * _gain;
     if ((volume - _volume).abs() < 0.01 &&
         !(volume == 0 && _volume != 0) &&
         !(volume == 1 && _volume != 1)) {
@@ -238,6 +312,7 @@ class FilmMusic {
   Future<void> dispose() async {
     if (_disposed) return;
     _disposed = true;
+    _fade?.cancel();
     try {
       await _player.dispose();
     } catch (e) {

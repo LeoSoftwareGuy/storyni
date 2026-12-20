@@ -19,6 +19,8 @@ import 'golden_vows_intro_painter.dart';
 import 'golden_vows_story.dart';
 import 'golden_vows_texts.dart';
 import 'golden_vows_timeline.dart';
+import '../preview/film_preview_cut.dart';
+import '../preview/film_preview_gate.dart';
 
 /// The Golden Vows film (#346): one 1080×1920 composition on one looping
 /// clock, like `SkyStoryCanvas`, painted in the spec's layer order:
@@ -32,6 +34,7 @@ class GoldenVowsCanvas extends StatefulWidget {
     this.music,
     this.muted = false,
     this.onFailure,
+    this.preview,
     super.key,
   });
 
@@ -65,6 +68,10 @@ class GoldenVowsCanvas extends StatefulWidget {
   /// throws: the film stops and goes blank, and the caller can play
   /// something else.
   final void Function(Object error, StackTrace stack)? onFailure;
+
+  /// A locked memory's preview (#600): stops the film at the end of
+  /// chapter 1 until it's unlocked. Null plays the whole film.
+  final FilmPreviewGate? preview;
 
   @override
   State<GoldenVowsCanvas> createState() => _GoldenVowsCanvasState();
@@ -142,6 +149,12 @@ class _GoldenVowsCanvasState extends State<GoldenVowsCanvas>
         ? null
         : (FilmMusic(player, filmLength: _timeline.total)
             ..muted = widget.muted);
+    widget.preview?.attach(
+      controller: _controller,
+      total: _timeline.total,
+      stopAt: FilmPreviewCut.goldenVows(_timeline, widget.story),
+      music: _music,
+    );
     final images = _images = SkyPhotoImages(widget.photo)
       ..load(widget.story.albumPhotoIds);
     final heartImages = _heartImages = SkyPhotoImages((id) {
@@ -221,6 +234,7 @@ class _GoldenVowsCanvasState extends State<GoldenVowsCanvas>
     unawaited(_music?.dispose());
     _loops.dispose();
     _clock.dispose();
+    widget.preview?.detach(_controller);
     _controller.dispose();
     super.dispose();
   }

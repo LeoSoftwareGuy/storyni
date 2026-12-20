@@ -3,14 +3,22 @@ import 'dart:ui' as ui;
 
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
+import '../../../../core/config/router/route_constants.dart';
 import '../../../../core/errors/failure_message.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_motion.dart';
+import '../../../../core/theme/app_radius.dart';
+import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/theme/app_typography.dart';
 import '../../../../core/utils/storage_cache_key.dart';
 import '../../../../core/widgets/async_error_retry_scaffold.dart';
+import '../../../../core/widgets/show_failure_snackbar.dart';
+import '../../../subscription/presentation/providers/subscription_providers.dart';
 import '../../../settings/presentation/controllers/reduce_flashing_controller.dart';
 import '../../../trip/presentation/providers/cover_image_url_provider.dart';
 import '../../../trip/presentation/widgets/cover_options.dart';
@@ -39,6 +47,9 @@ import '../film/wrap_up_film_canvas.dart';
 import '../film/wrap_up_film_hud.dart';
 import '../film/wrap_up_film_photo.dart';
 import '../film/wrap_up_film_photo_pins.dart';
+import '../film/preview/film_preview_end_card.dart';
+import '../film/preview/film_preview_freeze.dart';
+import '../film/preview/film_preview_gate.dart';
 import '../widgets/wrap_up_generating_view.dart';
 import '../../../../core/l10n/context_l10n.dart';
 
@@ -90,6 +101,11 @@ class WrapUpPage extends ConsumerStatefulWidget {
 /// fade out after [AppMotion.filmHudHideDelay] and come back on a tap or
 /// when a pass of the film ends (#479); the status bar goes with them. With
 /// VoiceOver / TalkBack on they always stay.
+/// The end card's side inset and the unlocked pill's top (FILM_PASSES.md
+/// §4: 14 pt, 126 pt).
+const _endCardInset = 14.0;
+const _unlockedPillTop = 126.0;
+
 class _WrapUpPageState extends ConsumerState<WrapUpPage> {
   bool _goldenVowsFailed = false;
   bool _neonNightFailed = false;
@@ -99,6 +115,18 @@ class _WrapUpPageState extends ConsumerState<WrapUpPage> {
   bool _skyFailed = false;
   bool _muted = false;
 
+  /// Film passes (#600): stops a locked memory's film at the end of
+  /// chapter 1. Made with the first film state; start_film confirms it.
+  FilmPreviewGate? _gate;
+  bool _filmStarted = false;
+  bool _hasPasses = false;
+  bool _spendingPass = false;
+  bool _showUnlocked = false;
+  Timer? _unlockedTimer;
+
+  /// How long "✓ Your full film is unlocked" stays (FILM_PASSES.md §4).
+  static const _unlockedPillFor = Duration(milliseconds: 2200);
+
   bool _hudVisible = true;
   bool _hudArmed = false;
   Timer? _hudTimer;
@@ -106,6 +134,10 @@ class _WrapUpPageState extends ConsumerState<WrapUpPage> {
   @override
   void dispose() {
     _hudTimer?.cancel();
+    _unlockedTimer?.cancel();
+    _gate
+      ?..removeListener(_onGate)
+      ..dispose();
     // Back to the app's normal status bar, whatever the film left.
     unawaited(SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge));
     super.dispose();
@@ -137,6 +169,83 @@ class _WrapUpPageState extends ConsumerState<WrapUpPage> {
       if (!MediaQuery.accessibleNavigationOf(context)) _setHudVisible(false);
     } else {
       _showHudBriefly();
+    }
+  }
+
+  /// The film's gate, made once: a preview when generate_wrap_up read the
+  /// memory as locked (a kept film never is). The film then tells the
+  /// server it started (start_film), which grants the first free film or
+  /// records Pro, and its answer settles the gate.
+  FilmPreviewGate _gateFor(WrapUpState state) {
+    final existing = _gate;
+    if (existing != null) return existing;
+    final gate = _gate = FilmPreviewGate(isPreview: state.wrapUp.isPreview)
+      ..addListener(_onGate);
+    if (!_filmStarted && !state.wrapUp.isPublished) {
+      _filmStarted = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) => _startFilm());
+    }
+    return gate;
+  }
+
+  /// The gate can change while a film builds (a template attaching its
+  /// clock): the rebuild then waits for the frame.
+  void _onGate() {
+    if (!mounted) return;
+    if (SchedulerBinding.instance.schedulerPhase ==
+        SchedulerPhase.persistentCallbacks) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) setState(() {});
+      });
+    } else {
+      setState(() {});
+    }
+  }
+
+  Future<void> _startFilm() async {
+    final result = await ref
+        .read(filmAccessRepositoryProvider)
+        .startFilm(widget.tripId);
+    if (!mounted) return;
+    result.fold(
+      // Offline or failed: the film plays as the server first read it.
+      (failure) => debugPrint('start_film failed: ${failure.message}'),
+      (access) {
+        _hasPasses = access.hasPasses;
+        _gate?.confirm(isFull: access.isFull);
+        setState(() {});
+      },
+    );
+  }
+
+  /// "Use 1 Film pass" (FILM_PASSES.md §4): spends a pass at once, no
+  /// confirmation; the film plays on from the end of chapter 1.
+  Future<void> _usePass() async {
+    if (_spendingPass) return;
+    setState(() => _spendingPass = true);
+    final result = await ref
+        .read(filmAccessRepositoryProvider)
+        .unlockFilm(widget.tripId);
+    if (!mounted) return;
+    setState(() => _spendingPass = false);
+    result.fold((failure) => showFailureSnackbar(context, failure), (access) {
+      _hasPasses = access.hasPasses;
+      if (!access.isFull) return;
+      _gate?.unlock();
+      setState(() => _showUnlocked = true);
+      _unlockedTimer?.cancel();
+      _unlockedTimer = Timer(_unlockedPillFor, () {
+        if (mounted) setState(() => _showUnlocked = false);
+      });
+    });
+  }
+
+  /// "Not now": back to the journal, nothing changes.
+  void _closeFilm() {
+    if (context.canPop()) {
+      context.pop();
+    } else {
+      context.goNamed(RouteNames.home);
     }
   }
 
@@ -174,76 +283,87 @@ class _WrapUpPageState extends ConsumerState<WrapUpPage> {
           }
           final hudShown =
               _hudVisible || MediaQuery.accessibleNavigationOf(context);
+          final gate = _gateFor(state);
           return Stack(
             children: [
               Positioned.fill(
-                child: GestureDetector(
-                  key: const Key('wrap-up-film-tap'),
-                  behavior: HitTestBehavior.opaque,
-                  onTap: _toggleHud,
-                  child: NotificationListener<FilmLoopNotification>(
-                    onNotification: _onFilmLoop,
-                    child: goldenVows != null
-                        ? _GoldenVowsFilm(
-                            state: state,
-                            story: goldenVows,
-                            music: widget.goldenVowsMusic,
-                            muted: _muted,
-                            onFailure: () =>
-                                setState(() => _goldenVowsFailed = true),
-                          )
-                        : neonNight != null
-                        ? _NeonNightFilm(
-                            state: state,
-                            story: neonNight,
-                            music: widget.neonNightMusic,
-                            muted: _muted,
-                            onFailure: () =>
-                                setState(() => _neonNightFailed = true),
-                          )
-                        : fieldNotes != null
-                        ? _FieldNotesFilm(
-                            state: state,
-                            story: fieldNotes,
-                            music: widget.fieldNotesMusic,
-                            muted: _muted,
-                            onFailure: () =>
-                                setState(() => _fieldNotesFailed = true),
-                          )
-                        : firstSnow != null
-                        ? _FirstSnowFilm(
-                            state: state,
-                            story: firstSnow,
-                            music: widget.firstSnowMusic,
-                            muted: _muted,
-                            onFailure: () =>
-                                setState(() => _firstSnowFailed = true),
-                          )
-                        : sunkissed != null
-                        ? _SunkissedFilm(
-                            state: state,
-                            plan: sunkissed,
-                            music: widget.sunkissedMusic,
-                            muted: _muted,
-                            onFailure: () =>
-                                setState(() => _sunkissedFailed = true),
-                          )
-                        : skyStory != null
-                        ? _SkyStoryFilm(
-                            state: state,
-                            story: skyStory,
-                            music: widget.skyMusic,
-                            muted: _muted,
-                            onFailure: () => setState(() => _skyFailed = true),
-                          )
-                        : _WrapUpFilmReady(
-                            // Keyed on generatedAt (stable across a "Keep
-                            // forever" publish) so asset prep — signed cover
-                            // URL, precache, grain generation — runs once per
-                            // wrap-up, not on every state change.
-                            key: ValueKey(state.wrapUp.generatedAt),
-                            state: state,
-                          ),
+                child: FilmPreviewFreeze(
+                  gate: gate,
+                  child: GestureDetector(
+                    key: const Key('wrap-up-film-tap'),
+                    behavior: HitTestBehavior.opaque,
+                    onTap: _toggleHud,
+                    child: NotificationListener<FilmLoopNotification>(
+                      onNotification: _onFilmLoop,
+                      child: goldenVows != null
+                          ? _GoldenVowsFilm(
+                              preview: gate,
+                              state: state,
+                              story: goldenVows,
+                              music: widget.goldenVowsMusic,
+                              muted: _muted,
+                              onFailure: () =>
+                                  setState(() => _goldenVowsFailed = true),
+                            )
+                          : neonNight != null
+                          ? _NeonNightFilm(
+                              preview: gate,
+                              state: state,
+                              story: neonNight,
+                              music: widget.neonNightMusic,
+                              muted: _muted,
+                              onFailure: () =>
+                                  setState(() => _neonNightFailed = true),
+                            )
+                          : fieldNotes != null
+                          ? _FieldNotesFilm(
+                              preview: gate,
+                              state: state,
+                              story: fieldNotes,
+                              music: widget.fieldNotesMusic,
+                              muted: _muted,
+                              onFailure: () =>
+                                  setState(() => _fieldNotesFailed = true),
+                            )
+                          : firstSnow != null
+                          ? _FirstSnowFilm(
+                              preview: gate,
+                              state: state,
+                              story: firstSnow,
+                              music: widget.firstSnowMusic,
+                              muted: _muted,
+                              onFailure: () =>
+                                  setState(() => _firstSnowFailed = true),
+                            )
+                          : sunkissed != null
+                          ? _SunkissedFilm(
+                              preview: gate,
+                              state: state,
+                              plan: sunkissed,
+                              music: widget.sunkissedMusic,
+                              muted: _muted,
+                              onFailure: () =>
+                                  setState(() => _sunkissedFailed = true),
+                            )
+                          : skyStory != null
+                          ? _SkyStoryFilm(
+                              preview: gate,
+                              state: state,
+                              story: skyStory,
+                              music: widget.skyMusic,
+                              muted: _muted,
+                              onFailure: () =>
+                                  setState(() => _skyFailed = true),
+                            )
+                          : _WrapUpFilmReady(
+                              // Keyed on generatedAt (stable across a "Keep
+                              // forever" publish) so asset prep — signed cover
+                              // URL, precache, grain generation — runs once per
+                              // wrap-up, not on every state change.
+                              key: ValueKey(state.wrapUp.generatedAt),
+                              state: state,
+                            ),
+                    ),
                   ),
                 ),
               ),
@@ -263,6 +383,8 @@ class _WrapUpPageState extends ConsumerState<WrapUpPage> {
                     openedFromMemory: widget.openedFromMemory,
                     isOutOfDate: state.isOutOfDate,
                     refreshCapped: state.wrapUp.refreshCapped,
+                    isPreview: gate.isPreview,
+                    showsPreviewEnd: gate.reached,
                     muted: _muted,
                     onToggleMute:
                         // The classic film has no music to mute.
@@ -274,6 +396,55 @@ class _WrapUpPageState extends ConsumerState<WrapUpPage> {
                             sunkissed == null
                         ? null
                         : () => setState(() => _muted = !_muted),
+                  ),
+                ),
+              ),
+              if (gate.reached)
+                Positioned(
+                  left: _endCardInset,
+                  right: _endCardInset,
+                  bottom: MediaQuery.paddingOf(context).bottom + AppSpacing.xl,
+                  child: FilmPreviewEndCard(
+                    dataLine: filmPreviewDataLine(
+                      context.l10n,
+                      state.wrapUp.previewDays,
+                      gate.remainingSeconds,
+                    ),
+                    hasPasses: _hasPasses,
+                    isBusy: _spendingPass,
+                    onUsePass: _usePass,
+                    onNotNow: _closeFilm,
+                  ),
+                ),
+              Positioned(
+                top: _unlockedPillTop,
+                left: 0,
+                right: 0,
+                child: IgnorePointer(
+                  child: AnimatedOpacity(
+                    opacity: _showUnlocked ? 1 : 0,
+                    duration: MediaQuery.disableAnimationsOf(context)
+                        ? Duration.zero
+                        : AppMotion.filmHudFade,
+                    child: Center(
+                      child: DecoratedBox(
+                        key: const Key('film-preview-unlocked-pill'),
+                        decoration: const BoxDecoration(
+                          color: AppColors.scrim,
+                          borderRadius: AppRadius.pillRadius,
+                        ),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: AppSpacing.base,
+                            vertical: AppSpacing.sm,
+                          ),
+                          child: Text(
+                            context.l10n.filmPreview_unlocked,
+                            style: AppTypography.bodyEmphasis,
+                          ),
+                        ),
+                      ),
+                    ),
                   ),
                 ),
               ),
@@ -290,6 +461,7 @@ class _WrapUpPageState extends ConsumerState<WrapUpPage> {
 /// pinned up empty. It holds still while the phone reduces motion.
 class _FieldNotesFilm extends StatefulWidget {
   const _FieldNotesFilm({
+    required this.preview,
     required this.state,
     required this.story,
     required this.music,
@@ -302,6 +474,7 @@ class _FieldNotesFilm extends StatefulWidget {
   final FilmMusicPlayer Function() music;
   final bool muted;
   final VoidCallback onFailure;
+  final FilmPreviewGate preview;
 
   @override
   State<_FieldNotesFilm> createState() => _FieldNotesFilmState();
@@ -326,6 +499,7 @@ class _FieldNotesFilmState extends State<_FieldNotesFilm> {
       music: widget.music,
       muted: widget.muted,
       onFailure: (_, _) => widget.onFailure(),
+      preview: widget.preview,
     );
   }
 }
@@ -335,6 +509,7 @@ class _FieldNotesFilmState extends State<_FieldNotesFilm> {
 /// track's clock (92 bpm). It holds still while the phone reduces motion.
 class _FirstSnowFilm extends StatefulWidget {
   const _FirstSnowFilm({
+    required this.preview,
     required this.state,
     required this.story,
     required this.music,
@@ -347,6 +522,7 @@ class _FirstSnowFilm extends StatefulWidget {
   final FilmMusicPlayer Function() music;
   final bool muted;
   final VoidCallback onFailure;
+  final FilmPreviewGate preview;
 
   @override
   State<_FirstSnowFilm> createState() => _FirstSnowFilmState();
@@ -371,6 +547,7 @@ class _FirstSnowFilmState extends State<_FirstSnowFilm> {
       music: widget.music,
       muted: widget.muted,
       onFailure: (_, _) => widget.onFailure(),
+      preview: widget.preview,
     );
   }
 }
@@ -381,6 +558,7 @@ class _FirstSnowFilmState extends State<_FirstSnowFilm> {
 /// parks the balloon and turns every cut into a half-beat crossfade.
 class _SunkissedFilm extends StatefulWidget {
   const _SunkissedFilm({
+    required this.preview,
     required this.state,
     required this.plan,
     required this.music,
@@ -393,6 +571,7 @@ class _SunkissedFilm extends StatefulWidget {
   final FilmMusicPlayer Function() music;
   final bool muted;
   final VoidCallback onFailure;
+  final FilmPreviewGate preview;
 
   @override
   State<_SunkissedFilm> createState() => _SunkissedFilmState();
@@ -415,6 +594,7 @@ class _SunkissedFilmState extends State<_SunkissedFilm> {
       music: widget.music,
       muted: widget.muted,
       onFailure: (_, _) => widget.onFailure(),
+      preview: widget.preview,
     );
   }
 }
@@ -424,6 +604,7 @@ class _SunkissedFilmState extends State<_SunkissedFilm> {
 /// decoded no bigger than the film can show.
 class _SkyStoryFilm extends StatefulWidget {
   const _SkyStoryFilm({
+    required this.preview,
     required this.state,
     required this.story,
     required this.music,
@@ -436,6 +617,7 @@ class _SkyStoryFilm extends StatefulWidget {
   final FilmMusicPlayer Function() music;
   final bool muted;
   final VoidCallback onFailure;
+  final FilmPreviewGate preview;
 
   @override
   State<_SkyStoryFilm> createState() => _SkyStoryFilmState();
@@ -457,6 +639,7 @@ class _SkyStoryFilmState extends State<_SkyStoryFilm> {
       music: widget.music,
       muted: widget.muted,
       onFailure: (_, _) => widget.onFailure(),
+      preview: widget.preview,
     );
   }
 }
@@ -466,6 +649,7 @@ class _SkyStoryFilmState extends State<_SkyStoryFilm> {
 /// print.
 class _GoldenVowsFilm extends StatefulWidget {
   const _GoldenVowsFilm({
+    required this.preview,
     required this.state,
     required this.story,
     required this.music,
@@ -478,6 +662,7 @@ class _GoldenVowsFilm extends StatefulWidget {
   final FilmMusicPlayer Function() music;
   final bool muted;
   final VoidCallback onFailure;
+  final FilmPreviewGate preview;
 
   @override
   State<_GoldenVowsFilm> createState() => _GoldenVowsFilmState();
@@ -499,6 +684,7 @@ class _GoldenVowsFilmState extends State<_GoldenVowsFilm> {
       music: widget.music,
       muted: widget.muted,
       onFailure: (_, _) => widget.onFailure(),
+      preview: widget.preview,
     );
   }
 }
@@ -508,6 +694,7 @@ class _GoldenVowsFilmState extends State<_GoldenVowsFilm> {
 /// the softer version under Reduce flashing or the phone's reduced motion.
 class _NeonNightFilm extends ConsumerStatefulWidget {
   const _NeonNightFilm({
+    required this.preview,
     required this.state,
     required this.story,
     required this.music,
@@ -520,6 +707,7 @@ class _NeonNightFilm extends ConsumerStatefulWidget {
   final FilmMusicPlayer Function() music;
   final bool muted;
   final VoidCallback onFailure;
+  final FilmPreviewGate preview;
 
   @override
   ConsumerState<_NeonNightFilm> createState() => _NeonNightFilmState();
@@ -543,6 +731,7 @@ class _NeonNightFilmState extends ConsumerState<_NeonNightFilm> {
       music: widget.music,
       muted: widget.muted,
       onFailure: (_, _) => widget.onFailure(),
+      preview: widget.preview,
     );
   }
 }
