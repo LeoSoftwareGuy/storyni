@@ -1324,7 +1324,8 @@ in: "Watch the whole film", the data line ("Days 2–6 · 52 more seconds";
 "Day 6 · …"; only the time for a single-day memory or a one-chapter film;
 "1 min 12 s more" from 60 s), "Use 1 Film pass" when the user has passes
 and "Not now" (closes the film, as the close button does). Using a pass
-spends it at once; the freeze clears and the music comes back in (400 ms),
+spends it at once, on the server only: offline it shows "You're offline.
+Connect to unlock your film." and nothing is spent; the freeze clears and the music comes back in (400 ms),
 the film plays on from the same frame and "✓ Your full film is unlocked"
 shows for 2.2 s. A replay or resumed clock never gets past the stop while
 locked. A film of one chapter stops at its last scene boundary up to

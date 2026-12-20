@@ -107,7 +107,7 @@ freeze    filter: blur(14px) brightness(.62) saturate(.9); scale 1.06
 | Headline | Fraunces 27 (24 SE) | Watch the whole film | Смотреть фильм целиком |
 | Data line | Roboto 500 13, fg2 | Days 2–6 · 52 more seconds | Дни 2–6 · ещё 52 секунды |
 | Data line, single-day memory | same | 52 more seconds | Ещё 52 секунды |
-| Primary (has passes) | 54 pt, amber | Use 1 Film pass | Использовать 1 проходку на фильм |
+| Primary (has passes) | 54 pt, amber | Use 1 Film pass | Использовать 1 пропуск |
 | Primary (no passes) | 54 pt, amber | Unlock your full film | Открыть весь фильм |
 | Quiet | 44 pt, text only, fg2 | Not now | Не сейчас |
 
@@ -123,7 +123,7 @@ freeze    filter: blur(14px) brightness(.62) saturate(.9); scale 1.06
 **Actions**
 
 - **Unlock your full film** opens the options sheet (§5) over the frozen frame. The card hides while the sheet is up and comes back if the sheet closes without a purchase.
-- **Use 1 Film pass** spends a pass immediately: no sheet, no store, no confirmation step. The spend can't fail offline: queue it and sync later.
+- **Use 1 Film pass** spends a pass immediately: no sheet, no store, no confirmation step. Spending is server-authoritative: there is no offline queue. Offline, the button shows "You're offline. Connect to unlock your film." / «Нет сети. Подключитесь, чтобы открыть фильм.» and nothing is spent (Leo, #602).
 - **Not now** closes the player and returns to the journal. Nothing changes; the Film button still reads Preview.
 - The close button (top left) behaves like Not now.
 - **After unlocking** (§6), the freeze filter animates back to none over 400 ms and the music fades back in over 400 ms. Playback resumes at `chapters[0].end` and chapter 2 begins.
@@ -226,7 +226,7 @@ This replaces the Subscription section (the "Storyni Pro" card, its meters, and 
 - Badge column and price are `nowrap`; the card line wraps instead.
 - The footer wraps to two lines.
 - Checked on iPhone SE in frames 6e–6j: the preview ending (also with passes and for a single-day memory), the options sheet with Pro selected (the worst case) and the plan card.
-- «Использовать 1 проходку на фильм» wraps to two lines on SE; the button grows to fit.
+- «Использовать 1 пропуск» fits on one line on SE; the button still grows to fit if needed. Russian says «пропуск» everywhere (end card, options sheet, Profile; Leo, #602).
 
 **Plurals:** use ICU rules for пропуск (1 пропуск / 2–4 пропуска / 5+ пропусков) and глава. Format dates with `Date.FormatStyle` (`12 мар 2027`). Prices come from StoreKit; never write "€" by hand.
 
