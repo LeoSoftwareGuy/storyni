@@ -21,6 +21,7 @@ import '../../../../core/widgets/app_snackbar.dart';
 import '../../../../core/widgets/async_error_retry_scaffold.dart';
 import '../../../../core/widgets/show_failure_snackbar.dart';
 import '../../../subscription/presentation/providers/subscription_providers.dart';
+import '../../../subscription/presentation/widgets/film_options_sheet.dart';
 import '../../../settings/presentation/controllers/reduce_flashing_controller.dart';
 import '../../../trip/presentation/providers/cover_image_url_provider.dart';
 import '../../../trip/presentation/widgets/cover_options.dart';
@@ -124,6 +125,9 @@ class _WrapUpPageState extends ConsumerState<WrapUpPage> {
   bool _hasPasses = false;
   bool _spendingPass = false;
   bool _showUnlocked = false;
+
+  /// The options sheet is up: the end card hides under it (§4).
+  bool _optionsOpen = false;
   Timer? _unlockedTimer;
 
   /// How long "✓ Your full film is unlocked" stays (FILM_PASSES.md §4).
@@ -251,6 +255,34 @@ class _WrapUpPageState extends ConsumerState<WrapUpPage> {
         });
       },
     );
+  }
+
+  /// "Unlock your full film" (no passes): the options sheet, over the
+  /// frozen frame. A purchase that unlocks the film plays it on; closing
+  /// without one brings the card back.
+  Future<void> _openOptions(WrapUpState state) async {
+    final gate = _gate;
+    if (gate == null || _optionsOpen) return;
+    setState(() => _optionsOpen = true);
+    final keepsake = state.wrapUp.keepsake;
+    final outcome = await FilmOptionsSheet.show(
+      context,
+      tripId: widget.tripId,
+      filmLine: FilmOptionsFilmLine(
+        name:
+            state.wrapUp.sky?.title ??
+            '${keepsake.titleLine1} ${keepsake.titleLine2}'.trim(),
+        chapters: state.wrapUp.previewDays?.chapters ?? 0,
+        seconds: gate.stopAt + gate.remainingSeconds,
+      ),
+    );
+    if (!mounted) return;
+    setState(() => _optionsOpen = false);
+    if (outcome == null) return;
+    _hasPasses = outcome.passes > 0;
+    // The sheet already said so: the film just plays on.
+    if (outcome.filmUnlocked) gate.unlock();
+    setState(() {});
   }
 
   /// "Not now": back to the journal, nothing changes.
@@ -412,7 +444,7 @@ class _WrapUpPageState extends ConsumerState<WrapUpPage> {
                   ),
                 ),
               ),
-              if (gate.reached)
+              if (gate.reached && !_optionsOpen)
                 Positioned(
                   left: _endCardInset,
                   right: _endCardInset,
@@ -426,6 +458,7 @@ class _WrapUpPageState extends ConsumerState<WrapUpPage> {
                     hasPasses: _hasPasses,
                     isBusy: _spendingPass,
                     onUsePass: _usePass,
+                    onUnlockOptions: () => _openOptions(state),
                     onNotNow: _closeFilm,
                   ),
                 ),
