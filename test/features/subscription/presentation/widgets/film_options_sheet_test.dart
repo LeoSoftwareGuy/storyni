@@ -219,6 +219,77 @@ void main() {
     expect(find.byKey(const Key('film-options-confirming')), findsOneWidget);
   });
 
+  group('the credit lands later (#603)', () {
+    const wait = FilmCreditWait(kind: FilmOptionKind.filmPass, tripId: 't1');
+
+    testWidgets('"Almost there", then the delayed credit unlocks with no tap', (
+      tester,
+    ) async {
+      repo
+        ..buyResult = const Right(
+          FilmPurchaseDone(
+            isPro: false,
+            passes: 0,
+            confirmed: false,
+            wait: wait,
+          ),
+        )
+        // Not yet at 3 s, credited at 8 s.
+        ..creditLooks = [
+          null,
+          const FilmPurchaseDone(isPro: false, passes: 0, filmUnlocked: true),
+        ];
+      await open(tester);
+      await tester.tap(find.byKey(const Key('film-options-buy')));
+      await tester.pump();
+      await tester.pump();
+      expect(find.byKey(const Key('film-options-confirming')), findsOneWidget);
+
+      await tester.pump(const Duration(seconds: 3));
+      expect(repo.checks, [wait]);
+      expect(find.byKey(const Key('film-options-confirming')), findsOneWidget);
+
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pump();
+      expect(repo.checks.length, 2);
+      expect(find.text('Your full film is unlocked'), findsOneWidget);
+      await tester.pump(FilmOptionsSheet.successHold);
+      await tester.pumpAndSettle();
+      expect(outcomes, [
+        const FilmOptionsOutcome(filmUnlocked: true, isPro: false, passes: 0),
+      ]);
+    });
+
+    testWidgets('Ask to Buy: approval unlocks with no tap', (tester) async {
+      repo
+        ..buyResult = const Right(FilmPurchasePending(wait: wait))
+        ..creditLooks = [
+          const FilmPurchaseDone(isPro: false, passes: 0, filmUnlocked: true),
+        ];
+      await open(tester);
+      await tester.tap(find.byKey(const Key('film-options-buy')));
+      await tester.pump();
+      await tester.pump();
+      expect(find.text('Waiting for approval'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 3));
+      await tester.pump();
+      expect(find.text('Your full film is unlocked'), findsOneWidget);
+      await tester.pump(FilmOptionsSheet.successHold);
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('closing stops the sheet looking', (tester) async {
+      repo.buyResult = const Right(FilmPurchasePending(wait: wait));
+      await open(tester);
+      await tester.tap(find.byKey(const Key('film-options-buy')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('film-options-close')));
+      await tester.pumpAndSettle();
+      await tester.pump(const Duration(seconds: 30));
+      expect(repo.checks, isEmpty);
+    });
+  });
+
   testWidgets('restore, nothing found: the inline line', (tester) async {
     await open(tester);
     await tester.tap(find.byKey(const Key('film-options-restore')));

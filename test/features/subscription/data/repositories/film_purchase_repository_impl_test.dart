@@ -102,9 +102,51 @@ void main() {
         result.getOrElse((_) => const FilmPurchaseCancelled()),
         isA<FilmPurchaseDone>()
             .having((d) => d.confirmed, 'confirmed', false)
-            .having((d) => d.filmUnlocked, 'unlocked', false),
+            .having((d) => d.filmUnlocked, 'unlocked', false)
+            .having(
+              (d) => d.wait,
+              'wait',
+              const FilmCreditWait(kind: FilmOptionKind.filmPass, tripId: 't1'),
+            ),
       );
     });
+
+    test(
+      'a later look finishes the unlock once the credit lands (#603)',
+      () async {
+        access.unlockResults = [
+          const NoFilmPassException(message: 'no pass'),
+          const FilmAccessModel(isFull: true, passes: 0),
+        ];
+        const wait = FilmCreditWait(
+          kind: FilmOptionKind.filmPass,
+          tripId: 't1',
+        );
+        expect((await repo.checkCredit(wait)).getOrElse((_) => null), isNull);
+        expect(
+          (await repo.checkCredit(wait)).getOrElse((_) => null),
+          const FilmPurchaseDone(isPro: false, passes: 0, filmUnlocked: true),
+        );
+        expect(access.unlockCalls, ['t1', 't1']);
+      },
+    );
+
+    test(
+      'from Profile, a look waits for the pack on top of the old balance',
+      () async {
+        entitlements.passes = [1, 4];
+        const wait = FilmCreditWait(
+          kind: FilmOptionKind.threePasses,
+          passesBefore: 1,
+        );
+        expect((await repo.checkCredit(wait)).getOrElse((_) => null), isNull);
+        expect(
+          (await repo.checkCredit(wait)).getOrElse((_) => null),
+          const FilmPurchaseDone(isPro: false, passes: 4),
+        );
+        expect(access.unlockCalls, isEmpty);
+      },
+    );
 
     test('Pro unlocks the film', () async {
       entitlements.results = [_proRow];
@@ -139,7 +181,9 @@ void main() {
     final result = await repo.buy(_pass, tripId: 't1');
     expect(
       result.getOrElse((_) => const FilmPurchaseCancelled()),
-      const FilmPurchasePending(),
+      const FilmPurchasePending(
+        wait: FilmCreditWait(kind: FilmOptionKind.filmPass, tripId: 't1'),
+      ),
     );
     expect(access.unlockCalls, isEmpty);
   });

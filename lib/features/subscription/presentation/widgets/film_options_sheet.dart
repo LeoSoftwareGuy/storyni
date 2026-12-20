@@ -13,6 +13,7 @@ import '../../../../core/widgets/bottom_sheet_chrome.dart';
 import '../../../journal/presentation/widgets/note_page/hand_drawn_balloon.dart';
 import '../../domain/entities/film_option_entity.dart';
 import '../../domain/entities/film_purchase_result.dart';
+import '../controllers/film_credit_watch.dart';
 import '../providers/subscription_providers.dart';
 import 'film_option_card.dart';
 
@@ -76,12 +77,18 @@ class FilmOptionsSheet extends ConsumerStatefulWidget {
     this.tripId,
     this.fromProfile = false,
     this.filmLine,
+    this.onAwaitingCredit,
     super.key,
   });
 
   final String? tripId;
   final bool fromProfile;
   final FilmOptionsFilmLine? filmLine;
+
+  /// A purchase the server hasn't credited yet (Ask to Buy, or "Almost
+  /// there"). The sheet keeps looking while it's open; the caller keeps
+  /// looking once it's closed, so the film still unlocks without a tap.
+  final void Function(FilmCreditWait wait)? onAwaitingCredit;
 
   /// How long the success frame shows before the sheet drops.
   static const successHold = Duration(milliseconds: 1200);
@@ -91,6 +98,7 @@ class FilmOptionsSheet extends ConsumerStatefulWidget {
     String? tripId,
     bool fromProfile = false,
     FilmOptionsFilmLine? filmLine,
+    void Function(FilmCreditWait wait)? onAwaitingCredit,
   }) => showAppBottomSheet<FilmOptionsOutcome>(
     context: context,
     topGap: 60,
@@ -98,6 +106,7 @@ class FilmOptionsSheet extends ConsumerStatefulWidget {
       tripId: tripId,
       fromProfile: fromProfile,
       filmLine: filmLine,
+      onAwaitingCredit: onAwaitingCredit,
     ),
   );
 
@@ -114,6 +123,7 @@ class _FilmOptionsSheetState extends ConsumerState<FilmOptionsSheet> {
   bool _restoring = false;
   bool _restoreNone = false;
   Timer? _close;
+  FilmCreditWatch? _watch;
 
   @override
   void initState() {
@@ -124,7 +134,30 @@ class _FilmOptionsSheetState extends ConsumerState<FilmOptionsSheet> {
   @override
   void dispose() {
     _close?.cancel();
+    _watch?.stop();
     super.dispose();
+  }
+
+  /// Keep looking for the credit while the sheet is open (#603).
+  void _await(_Phase phase, FilmCreditWait? wait) {
+    setState(() => _phase = phase);
+    if (wait == null) return;
+    widget.onAwaitingCredit?.call(wait);
+    final repo = ref.read(filmPurchaseRepositoryProvider);
+    _watch?.stop();
+    _watch = FilmCreditWatch(
+      check: () async => (await repo.checkCredit(wait)).getOrElse((_) => null),
+      onCredited: (done) {
+        if (!mounted) return;
+        _succeed(
+          FilmOptionsOutcome(
+            filmUnlocked: done.filmUnlocked,
+            isPro: done.isPro,
+            passes: done.passes,
+          ),
+        );
+      },
+    )..start();
   }
 
   Future<void> _loadOptions() async {
@@ -180,9 +213,10 @@ class _FilmOptionsSheetState extends ConsumerState<FilmOptionsSheet> {
       (_) => setState(() => _phase = _Phase.failed),
       (r) => switch (r) {
         FilmPurchaseCancelled() => setState(() => _phase = _Phase.options),
-        FilmPurchasePending() => setState(() => _phase = _Phase.pending),
-        FilmPurchaseDone(confirmed: false) => setState(
-          () => _phase = _Phase.confirming,
+        FilmPurchasePending(:final wait) => _await(_Phase.pending, wait),
+        FilmPurchaseDone(confirmed: false, :final wait) => _await(
+          _Phase.confirming,
+          wait,
         ),
         FilmPurchaseDone() => _succeed(
           FilmOptionsOutcome(

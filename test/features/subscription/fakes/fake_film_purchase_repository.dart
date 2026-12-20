@@ -31,6 +31,11 @@ class FakeFilmPurchaseRepository implements FilmPurchaseRepository {
     FilmRestoreResult(found: false, isPro: false, passes: 0),
   );
 
+  /// Successive answers of [checkCredit], one per look: null until the
+  /// credit lands (a delayed webhook). Repeats the last once exhausted.
+  List<FilmPurchaseDone?> creditLooks = [null];
+  final checks = <FilmCreditWait>[];
+
   /// Set to hold a purchase open (the store sheet is up).
   Completer<void>? hold;
   final bought = <(FilmOptionKind, String?)>[];
@@ -48,6 +53,17 @@ class FakeFilmPurchaseRepository implements FilmPurchaseRepository {
     bought.add((option.kind, tripId));
     await hold?.future;
     return buyResult;
+  }
+
+  @override
+  Future<Either<Failure, FilmPurchaseDone?>> checkCredit(
+    FilmCreditWait wait,
+  ) async {
+    final i = checks.length < creditLooks.length
+        ? checks.length
+        : creditLooks.length - 1;
+    checks.add(wait);
+    return Right(creditLooks[i]);
   }
 
   @override

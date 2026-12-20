@@ -1,5 +1,31 @@
 import 'package:equatable/equatable.dart';
 
+import 'film_option_entity.dart';
+
+/// A purchase the store took that our server hasn't credited yet: Ask to
+/// Buy waiting for approval, or charged with the webhook still on its way.
+/// The app keeps looking (`FilmPurchaseRepository.checkCredit`) while the
+/// user is on that preview, and finishes the unlock when it lands (#603).
+class FilmCreditWait extends Equatable {
+  const FilmCreditWait({
+    required this.kind,
+    this.tripId,
+    this.passesBefore = 0,
+  });
+
+  final FilmOptionKind kind;
+
+  /// The film it was bought for, from a preview.
+  final String? tripId;
+
+  /// The balance before the purchase: from Profile, the passes have landed
+  /// once the balance reaches this plus the pack's.
+  final int passesBefore;
+
+  @override
+  List<Object?> get props => [kind, tripId, passesBefore];
+}
+
 /// How a purchase from the options sheet ended (#600, FILM_PASSES.md §6).
 sealed class FilmPurchaseResult extends Equatable {
   const FilmPurchaseResult();
@@ -16,7 +42,12 @@ class FilmPurchaseCancelled extends FilmPurchaseResult {
 /// Ask to Buy: waiting for approval. The pass (or Pro) arrives with the
 /// transaction, through the webhook.
 class FilmPurchasePending extends FilmPurchaseResult {
-  const FilmPurchasePending();
+  const FilmPurchasePending({this.wait});
+
+  final FilmCreditWait? wait;
+
+  @override
+  List<Object?> get props => [wait];
 }
 
 /// Bought. [filmUnlocked]: the film it was bought for is now full (a pass
@@ -29,6 +60,7 @@ class FilmPurchaseDone extends FilmPurchaseResult {
     required this.passes,
     this.filmUnlocked = false,
     this.confirmed = true,
+    this.wait,
   });
 
   final bool isPro;
@@ -36,8 +68,11 @@ class FilmPurchaseDone extends FilmPurchaseResult {
   final bool filmUnlocked;
   final bool confirmed;
 
+  /// Set when not [confirmed]: what to keep looking for.
+  final FilmCreditWait? wait;
+
   @override
-  List<Object?> get props => [isPro, passes, filmUnlocked, confirmed];
+  List<Object?> get props => [isPro, passes, filmUnlocked, confirmed, wait];
 }
 
 /// What Restore found (FILM_PASSES.md §6): Pro, or passes the server

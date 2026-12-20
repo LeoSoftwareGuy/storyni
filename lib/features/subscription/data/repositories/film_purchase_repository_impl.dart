@@ -57,55 +57,72 @@ class FilmPurchaseRepositoryImpl implements FilmPurchaseRepository {
       final store = await _purchases.purchaseFilmOption(
         option.packageIdentifier,
       );
+      final wait = FilmCreditWait(
+        kind: option.kind,
+        tripId: tripId,
+        passesBefore: before ?? 0,
+      );
       switch (store.outcome) {
         case FilmStoreOutcome.cancelled:
           return const Right(FilmPurchaseCancelled());
         case FilmStoreOutcome.pending:
-          return const Right(FilmPurchasePending());
+          return Right(FilmPurchasePending(wait: wait));
         case FilmStoreOutcome.purchased:
           break;
       }
-      var passes = before ?? 0;
-      var isPro = false;
       for (var attempt = 0; attempt < _attempts; attempt++) {
         if (attempt > 0) await Future<void>.delayed(_delay);
-        final synced = await _syncOrNull();
-        if (synced != null) {
-          passes = synced.passes ?? passes;
-          isPro = synced.entitlement.tier == SubscriptionTier.pro;
-        }
-        if (tripId != null) {
-          final unlocked = await _unlockOrNull(tripId);
-          if (unlocked != null) {
-            return Right(
-              FilmPurchaseDone(
-                isPro: unlocked.isPro,
-                passes: unlocked.passes,
-                filmUnlocked: true,
-              ),
-            );
-          }
-          continue;
-        }
-        final arrived = option.kind == FilmOptionKind.pro
-            ? isPro
-            : synced?.passes != null &&
-                  passes >= (before ?? 0) + option.kind.passes;
-        if (arrived) {
-          return Right(FilmPurchaseDone(isPro: isPro, passes: passes));
-        }
+        final done = await _look(wait);
+        if (done != null) return Right(done);
       }
-      // Charged, not credited yet: the webhook will credit it.
+      // Charged, not credited yet: the webhook will credit it, and the app
+      // keeps looking while the user is on the preview.
       return Right(
         FilmPurchaseDone(
-          isPro: isPro || store.isPro,
-          passes: passes,
+          isPro: store.isPro,
+          passes: before ?? 0,
           confirmed: false,
+          wait: wait,
         ),
       );
     } on AppException catch (e) {
       return Left(_map(e));
     }
+  }
+
+  @override
+  Future<Either<Failure, FilmPurchaseDone?>> checkCredit(
+    FilmCreditWait wait,
+  ) async {
+    try {
+      return Right(await _look(wait));
+    } on AppException catch (e) {
+      return Left(_map(e));
+    }
+  }
+
+  /// Sync, then: from a preview, unlock the film; from Profile, compare the
+  /// balance. Null: not credited yet.
+  Future<FilmPurchaseDone?> _look(FilmCreditWait wait) async {
+    final synced = await _syncOrNull();
+    final tripId = wait.tripId;
+    if (tripId != null) {
+      final unlocked = await _unlockOrNull(tripId);
+      if (unlocked == null) return null;
+      return FilmPurchaseDone(
+        isPro: unlocked.isPro,
+        passes: unlocked.passes,
+        filmUnlocked: true,
+      );
+    }
+    if (synced == null) return null;
+    final isPro = synced.entitlement.tier == SubscriptionTier.pro;
+    final passes = synced.passes ?? wait.passesBefore;
+    final arrived = wait.kind == FilmOptionKind.pro
+        ? isPro
+        : synced.passes != null &&
+              passes >= wait.passesBefore + wait.kind.passes;
+    return arrived ? FilmPurchaseDone(isPro: isPro, passes: passes) : null;
   }
 
   @override

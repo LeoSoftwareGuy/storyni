@@ -14,6 +14,8 @@ import 'package:traviato/core/theme/app_motion.dart';
 import 'package:traviato/core/theme/app_theme.dart';
 import 'package:traviato/features/photo/presentation/providers/photo_providers.dart';
 import 'package:traviato/features/subscription/domain/entities/film_access_entity.dart';
+import 'package:traviato/features/subscription/domain/entities/film_option_entity.dart';
+import 'package:traviato/features/subscription/domain/entities/film_purchase_result.dart';
 import 'package:traviato/features/subscription/presentation/providers/subscription_providers.dart';
 import 'package:traviato/features/trip/presentation/providers/trip_providers.dart';
 import 'package:traviato/features/subscription/data/film_pass_links.dart';
@@ -712,6 +714,66 @@ void main() {
         await _settle(tester);
         expect(find.text('Unlock your film'), findsNothing);
         expect(find.byKey(const Key('film-preview-end-card')), findsNothing);
+        await tester.pump(const Duration(seconds: 3));
+        await tester.pumpWidget(const SizedBox());
+      });
+
+      testWidgets('closed while the credit is on its way: it lands on the '
+          'frozen frame and the film plays on with no tap (#603)', (
+        tester,
+      ) async {
+        const wait = FilmCreditWait(
+          kind: FilmOptionKind.filmPass,
+          tripId: 't1',
+        );
+        final purchases = FakeFilmPurchaseRepository()
+          ..buyResult = const Right(
+            FilmPurchaseDone(
+              isPro: false,
+              passes: 0,
+              confirmed: false,
+              wait: wait,
+            ),
+          );
+        await _pump(
+          tester,
+          wrapUpRepo: preview(),
+          photoRepo: photos,
+          filmAccessRepo: FakeFilmAccessRepository()
+            ..startResult = const Right(FilmAccessEntity(isFull: false)),
+          filmPurchaseRepo: purchases,
+        );
+        await _settle(tester);
+        for (var i = 0; i < 40; i++) {
+          await tester.pump(const Duration(milliseconds: 500));
+        }
+        await tester.tap(find.text('Unlock your full film'));
+        await _settle(tester);
+        await tester.tap(find.byKey(const Key('film-options-buy')));
+        await _settle(tester);
+        expect(
+          find.byKey(const Key('film-options-confirming')),
+          findsOneWidget,
+        );
+
+        // Not now: back to the frozen frame and its card.
+        await tester.tap(find.text('Not now').last);
+        await _settle(tester);
+        expect(find.byKey(const Key('film-preview-end-card')), findsOneWidget);
+
+        // The webhook lands: the second look finds the credit.
+        purchases.creditLooks = [
+          null,
+          const FilmPurchaseDone(isPro: false, passes: 0, filmUnlocked: true),
+        ];
+        await tester.pump(const Duration(seconds: 3));
+        await tester.pump();
+        expect(find.byKey(const Key('film-preview-end-card')), findsOneWidget);
+        await tester.pump(const Duration(seconds: 5));
+        await tester.pump();
+        expect(purchases.checks.length, 2);
+        expect(find.byKey(const Key('film-preview-end-card')), findsNothing);
+        expect(find.text('✓ Your full film is unlocked'), findsOneWidget);
         await tester.pump(const Duration(seconds: 3));
         await tester.pumpWidget(const SizedBox());
       });
