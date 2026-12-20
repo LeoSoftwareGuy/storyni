@@ -24,6 +24,9 @@ import 'package:traviato/features/photo/domain/entities/photo_entity.dart';
 import 'package:traviato/features/photo/presentation/providers/photo_providers.dart';
 import 'package:traviato/features/quest/domain/entities/quest_entity.dart';
 import 'package:traviato/features/quest/presentation/providers/quest_providers.dart';
+import 'package:traviato/features/subscription/domain/entities/film_access_entity.dart';
+import 'package:traviato/features/subscription/domain/entities/film_plan_entity.dart';
+import 'package:traviato/features/subscription/presentation/controllers/second_memory_note_controller.dart';
 import 'package:traviato/features/subscription/presentation/providers/subscription_providers.dart';
 import 'package:traviato/features/trip/presentation/providers/trip_providers.dart';
 
@@ -34,6 +37,7 @@ import '../../../wrap_up/fakes/fake_wrap_up_repository.dart';
 import '../../../home/fakes/fake_profile_stats_repository.dart';
 import '../../../photo/fakes/fake_photo_repository.dart';
 import '../../../quest/fakes/fake_quest_repository.dart';
+import '../../../subscription/fakes/fake_film_access_repository.dart';
 import '../../../subscription/fakes/fake_subscription_repository.dart';
 import '../../../trip/fakes/fake_trip_repository.dart';
 import '../../fakes/fake_journal_note_repository.dart';
@@ -53,6 +57,8 @@ Future<void> _pump(
   FakeSubscriptionRepository? subscriptionRepo,
   FakeExpenseRepository? expenseRepo,
   StoredFilmRoute? filmRoute,
+  FakeFilmAccessRepository? filmAccessRepo,
+  bool showsSecondMemoryNote = false,
 }) async {
   // A tall phone, so a whole day's timeline is laid out (#401).
   tester.view
@@ -98,10 +104,34 @@ Future<void> _pump(
         expenseRepositoryProvider.overrideWithValue(
           expenseRepo ?? FakeExpenseRepository(),
         ),
+        filmAccessRepositoryProvider.overrideWithValue(
+          filmAccessRepo ?? FakeFilmAccessRepository(),
+        ),
+        secondMemoryNoteControllerProvider.overrideWith(
+          () => _FixedSecondMemoryNote(showsSecondMemoryNote),
+        ),
       ],
       child: MaterialApp.router(theme: AppTheme.dark, routerConfig: router),
     ),
   );
+}
+
+/// The second-memory card's rules are tested on their controller; here it
+/// is just on or off.
+class _FixedSecondMemoryNote extends SecondMemoryNoteController {
+  _FixedSecondMemoryNote(this._shows);
+
+  final bool _shows;
+  var dismissed = false;
+
+  @override
+  Future<bool> build() async => _shows && !dismissed;
+
+  @override
+  Future<void> dismiss() async {
+    dismissed = true;
+    state = const AsyncData(false);
+  }
 }
 
 void main() {
@@ -113,6 +143,8 @@ void main() {
       required DateTime end,
       DateTime? keptAt,
       int photos = 15,
+      FakeFilmAccessRepository? filmAccessRepo,
+      bool showsSecondMemoryNote = false,
     }) async {
       final trip = buildTripCard(
         id: 't1',
@@ -137,9 +169,52 @@ void main() {
           ..notesForTripResult = Right([
             buildJournalNoteEntity(id: 'n1', dayDate: _today),
           ]),
+        filmAccessRepo: filmAccessRepo,
+        showsSecondMemoryNote: showsSecondMemoryNote,
       );
       await tester.pumpAndSettle();
     }
+
+    testWidgets('a locked film after the first free one reads Preview (#600)', (
+      tester,
+    ) async {
+      await pumpWith(
+        tester,
+        end: _today,
+        filmAccessRepo: FakeFilmAccessRepository()
+          ..accessResult = const Right(FilmAccessEntity(isFull: false))
+          ..planResult = const Right(FilmPlanEntity(firstFilmUsed: true)),
+      );
+      expect(find.text('Preview'), findsOneWidget);
+    });
+
+    testWidgets('the first free film still reads Film (#600)', (tester) async {
+      await pumpWith(
+        tester,
+        end: _today,
+        filmAccessRepo: FakeFilmAccessRepository()
+          ..accessResult = const Right(FilmAccessEntity(isFull: false)),
+      );
+      expect(find.text('Film'), findsOneWidget);
+      expect(find.text('Preview'), findsNothing);
+    });
+
+    testWidgets('the second-memory card shows, Got it hides it (#600)', (
+      tester,
+    ) async {
+      await pumpWith(tester, end: _today, showsSecondMemoryNote: true);
+      expect(find.byKey(const Key('second-memory-note')), findsOneWidget);
+      expect(
+        find.text(
+          'Your journal is always free. Next films unlock with a Film pass '
+          'or Pro.',
+        ),
+        findsOneWidget,
+      );
+      await tester.tap(find.byKey(const Key('second-memory-note-got-it')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('second-memory-note')), findsNothing);
+    });
 
     testWidgets('a planned memory has no Film action', (tester) async {
       await pumpWith(tester, end: _today.add(const Duration(days: 3)));

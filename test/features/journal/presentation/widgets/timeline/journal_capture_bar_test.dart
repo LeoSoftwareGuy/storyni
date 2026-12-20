@@ -12,6 +12,7 @@ Future<void> _pump(
   VoidCallback? onFilmTap,
   bool isFilmKept = false,
   bool isFilmDimmed = false,
+  bool isFilmPreview = false,
   Locale locale = const Locale('en'),
 }) {
   return tester.pumpWidget(
@@ -28,6 +29,7 @@ Future<void> _pump(
               onFilmTap: onFilmTap,
               isFilmKept: isFilmKept,
               isFilmDimmed: isFilmDimmed,
+              isFilmPreview: isFilmPreview,
             ),
           ),
         ),
@@ -73,6 +75,42 @@ void main() {
             .opacity,
         lessThan(1),
       );
+    });
+
+    testWidgets('a preview reads "Preview", same amber pill (#600)', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      var taps = 0;
+      await _pump(tester, onFilmTap: () => taps++, isFilmPreview: true);
+
+      expect(find.text('Preview'), findsOneWidget);
+      expect(find.text('Film'), findsNothing);
+      expect(find.bySemanticsLabel('Preview film'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('capture-film')));
+      expect(taps, 1);
+      handle.dispose();
+    });
+
+    testWidgets('a kept film never reads Preview', (tester) async {
+      await _pump(
+        tester,
+        onFilmTap: () {},
+        isFilmKept: true,
+        isFilmPreview: true,
+      );
+      expect(find.text('Watch again'), findsOneWidget);
+      expect(find.text('Preview'), findsNothing);
+    });
+
+    testWidgets('Russian: «Превью»', (tester) async {
+      await _pump(
+        tester,
+        onFilmTap: () {},
+        isFilmPreview: true,
+        locale: const Locale('ru'),
+      );
+      expect(find.text('Превью'), findsOneWidget);
     });
 
     testWidgets('a kept film reads "Watch again"', (tester) async {

@@ -9,6 +9,9 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/config/router/route_constants.dart';
 import '../../../expense/presentation/expense_sheet/expense_sheet.dart';
 import '../../../expense/presentation/providers/expense_providers.dart';
+import '../../../subscription/presentation/controllers/second_memory_note_controller.dart';
+import '../../../subscription/presentation/providers/subscription_providers.dart';
+import '../../../subscription/presentation/widgets/second_memory_note.dart';
 import '../../../quest/presentation/widgets/manage_memory_sheet.dart';
 import '../../../trip/domain/entities/trip_card_entity.dart';
 import '../../../../core/errors/failure_message.dart';
@@ -231,6 +234,17 @@ class _JournalContentState extends ConsumerState<_JournalContent> {
                   isDayEmpty: state.isDayEmpty,
                 ),
                 const SizedBox(height: AppSpacing.base),
+                if (ref.watch(secondMemoryNoteControllerProvider).value ??
+                    false) ...[
+                  SecondMemoryNote(
+                    onDismiss: () => unawaited(
+                      ref
+                          .read(secondMemoryNoteControllerProvider.notifier)
+                          .dismiss(),
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.base),
+                ],
                 if (isEmptyDay)
                   EmptyDayNotebook(
                     stamp: noteDayStamp(context, state, currentDay),
@@ -291,6 +305,10 @@ class _JournalContentState extends ConsumerState<_JournalContent> {
               onFilmTap: state.showsFilmEntry ? () => _openFilm(state) : null,
               isFilmKept: state.trip.isKeptForever,
               isFilmDimmed: !state.trip.isKeptForever && !state.wrapReady,
+              isFilmPreview:
+                  state.showsFilmEntry &&
+                  !state.trip.isKeptForever &&
+                  (ref.watch(filmIsPreviewProvider(_tripId)).value ?? false),
             ),
           ),
       ],
