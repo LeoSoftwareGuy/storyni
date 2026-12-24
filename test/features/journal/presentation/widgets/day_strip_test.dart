@@ -227,4 +227,62 @@ void main() {
     // `past` only: today isn't empty, the locked future day never shows it.
     expect(find.byKey(const Key('empty-day-dot')), findsOneWidget);
   });
+
+  // #613: the strip sits in the Journal's ListView, which drops it once it
+  // is 250 px off screen and builds it again on the way back. Its initial
+  // centring used Scrollable.ensureVisible, which also scrolled the page:
+  // scrolled to the end and back up in 60 px steps, the page jumped from
+  // 507 to 0 by itself.
+  testWidgets('rebuilt while scrolling back up, it never moves the page', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(393, 852) * 3;
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    final days = [for (var i = 0; i < 8; i++) DateTime(2026, 7, 1 + i)];
+    final page = ScrollController();
+    addTearDown(page.dispose);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: ListView(
+            controller: page,
+            children: [
+              const SizedBox(height: 120),
+              DayStrip(
+                days: days,
+                selectedDay: days.last,
+                thumbnailForDay: (_) => null,
+                onSelect: (_) {},
+                isDayLocked: (_) => false,
+              ),
+              for (var i = 0; i < 30; i++)
+                SizedBox(height: 120, child: Text('row $i')),
+            ],
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(page.offset, 0);
+    // The selected (last) day is still brought into its own row.
+    expect(
+      tester.getRect(find.byKey(_tab(days.last))).right,
+      lessThanOrEqualTo(393),
+    );
+
+    page.jumpTo(page.position.maxScrollExtent);
+    await tester.pumpAndSettle();
+    expect(find.byType(DayStrip), findsNothing, reason: 'dropped off screen');
+
+    var target = page.offset;
+    while (target > 0) {
+      target = (target - 60).clamp(0.0, double.infinity);
+      page.jumpTo(target);
+      await tester.pump();
+      await tester.pump();
+      expect(page.offset, closeTo(target, 1), reason: 'asked for $target');
+    }
+    expect(find.byType(DayStrip), findsOneWidget);
+  });
 }
