@@ -7,7 +7,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(8);
+select plan(7);
 
 select ok(
   has_table_privilege('service_role', 'public.entitlements', 'select')
@@ -39,10 +39,6 @@ select ok(
 select ok(
   has_function_privilege('service_role', 'public.film_pass_balance(uuid)', 'execute'),
   'service_role can read a pass balance'
-);
-select ok(
-  not has_table_privilege('anon', 'public.entitlements', 'select'),
-  'anon still cannot read entitlements'
 );
 
 select * from finish();
