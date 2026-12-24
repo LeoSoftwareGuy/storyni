@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -5,22 +7,18 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
-import 'package:traviato/features/trip/presentation/journey/journey_choreography.dart';
-import 'package:traviato/features/journal/presentation/pages/note_page.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:traviato/features/trip/domain/entities/trip_card_entity.dart';
-import 'package:traviato/features/wrap_up/domain/film_template.dart';
-import 'package:traviato/features/wrap_up/domain/entities/stored_film_route.dart';
-import 'package:traviato/features/wrap_up/presentation/providers/wrap_up_providers.dart';
 import 'package:traviato/core/config/router/route_constants.dart';
 import 'package:traviato/core/errors/failures.dart';
 import 'package:traviato/core/theme/app_theme.dart';
 import 'package:traviato/core/widgets/app_bottom_nav_bar.dart';
+import 'package:traviato/core/widgets/balloon/inline_balloon.dart';
 import 'package:traviato/features/home/domain/entities/profile_stats_entity.dart';
 import 'package:traviato/features/home/presentation/providers/profile_stats_provider.dart';
 import 'package:traviato/features/journal/presentation/pages/journal_page.dart';
-import 'package:traviato/features/journal/presentation/widgets/journal_action_buttons.dart';
+import 'package:traviato/features/journal/presentation/pages/note_page.dart';
 import 'package:traviato/features/journal/presentation/providers/journal_note_providers.dart';
+import 'package:traviato/features/journal/presentation/widgets/journal_action_buttons.dart';
 import 'package:traviato/features/photo/domain/entities/photo_entity.dart';
 import 'package:traviato/features/photo/presentation/providers/photo_providers.dart';
 import 'package:traviato/features/quest/domain/entities/quest_entity.dart';
@@ -29,7 +27,13 @@ import 'package:traviato/features/subscription/domain/entities/film_access_entit
 import 'package:traviato/features/subscription/domain/entities/film_plan_entity.dart';
 import 'package:traviato/features/subscription/presentation/controllers/second_memory_note_controller.dart';
 import 'package:traviato/features/subscription/presentation/providers/subscription_providers.dart';
+import 'package:traviato/features/trip/domain/entities/trip_card_entity.dart';
+import 'package:traviato/features/trip/presentation/journey/journey_choreography.dart';
 import 'package:traviato/features/trip/presentation/providers/trip_providers.dart';
+import 'package:traviato/features/wrap_up/domain/entities/stored_film_route.dart';
+import 'package:traviato/features/wrap_up/domain/film_template.dart';
+import 'package:traviato/features/wrap_up/presentation/controllers/film_build_controller.dart';
+import 'package:traviato/features/wrap_up/presentation/providers/wrap_up_providers.dart';
 
 import 'package:traviato/features/expense/presentation/providers/expense_providers.dart';
 
@@ -62,6 +66,7 @@ Future<void> _pump(
   FakeFilmAccessRepository? filmAccessRepo,
   bool showsSecondMemoryNote = false,
   FakeWhoosh? whoosh,
+  FakeWrapUpRepository? wrapUpRepo,
 }) async {
   // A tall phone, so a whole day's timeline is laid out (#401).
   tester.view
@@ -102,7 +107,7 @@ Future<void> _pump(
           subscriptionRepo ?? FakeSubscriptionRepository(),
         ),
         wrapUpRepositoryProvider.overrideWithValue(
-          FakeWrapUpRepository()..filmRoute = filmRoute,
+          (wrapUpRepo ?? FakeWrapUpRepository())..filmRoute = filmRoute,
         ),
         expenseRepositoryProvider.overrideWithValue(
           expenseRepo ?? FakeExpenseRepository(),
@@ -153,6 +158,7 @@ void main() {
       FakeFilmAccessRepository? filmAccessRepo,
       bool showsSecondMemoryNote = false,
       FakeWhoosh? whoosh,
+      FakeWrapUpRepository? wrapUpRepo,
     }) async {
       final trip = buildTripCard(
         id: 't1',
@@ -180,6 +186,7 @@ void main() {
         filmAccessRepo: filmAccessRepo,
         showsSecondMemoryNote: showsSecondMemoryNote,
         whoosh: whoosh,
+        wrapUpRepo: wrapUpRepo,
       );
       await tester.pumpAndSettle();
     }
@@ -250,6 +257,69 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Wrap-up'), findsOneWidget);
+    });
+
+    group('a film building with its screen closed (#618)', () {
+      Future<void> startBuild(WidgetTester tester) async {
+        final container = ProviderScope.containerOf(
+          tester.element(find.byType(JournalPage)),
+        );
+        unawaited(
+          container
+              .read(filmBuildControllerProvider('t1').notifier)
+              .wait(language: 'en'),
+        );
+        await tester.pump();
+        await tester.pump();
+      }
+
+      testWidgets('Film reads "Making…", reopens, then "Film" when done', (
+        tester,
+      ) async {
+        await pumpWith(
+          tester,
+          end: _today,
+          wrapUpRepo: FakeWrapUpRepository()
+            ..delay = const Duration(seconds: 2),
+        );
+        await startBuild(tester);
+        expect(find.text('Making…'), findsOneWidget);
+        expect(find.byType(InlineBalloon), findsOneWidget);
+
+        await tester.pump(const Duration(seconds: 3));
+        expect(find.text('Making…'), findsNothing);
+        expect(find.text('Film'), findsOneWidget);
+      });
+
+      testWidgets('a tap while making reopens the film', (tester) async {
+        await pumpWith(
+          tester,
+          end: _today,
+          wrapUpRepo: FakeWrapUpRepository()
+            ..delay = const Duration(seconds: 2),
+        );
+        await startBuild(tester);
+        await tester.tap(find.byKey(const Key('capture-film')));
+        await tester.pump();
+        await tester.pump(const Duration(seconds: 1));
+        expect(find.text('Wrap-up'), findsOneWidget);
+        await tester.pump(const Duration(seconds: 2));
+      });
+
+      testWidgets('a failed build puts it back to "Film"', (tester) async {
+        await pumpWith(
+          tester,
+          end: _today,
+          wrapUpRepo: FakeWrapUpRepository()
+            ..delay = const Duration(seconds: 2)
+            ..getOrGenerateResult = const Left(NetworkFailure()),
+        );
+        await startBuild(tester);
+        expect(find.text('Making…'), findsOneWidget);
+        await tester.pump(const Duration(seconds: 3));
+        expect(find.text('Making…'), findsNothing);
+        expect(find.text('Film'), findsOneWidget);
+      });
     });
 
     testWidgets('a kept film says Watch again', (tester) async {

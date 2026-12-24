@@ -3398,6 +3398,14 @@
   "@timeline_filmPreview": {
     "description": "The Film pill on a memory whose film plays as a preview (#600, FILM_PASSES.md §8)."
   },
+  "timeline_filmMaking": "Making…",
+  "@timeline_filmMaking": {
+    "description": "The Film pill while the film builds in the background, next to a small balloon; a tap reopens the building screen (#618)."
+  },
+  "timeline_filmMakingSemantics": "Making your film",
+  "@timeline_filmMakingSemantics": {
+    "description": "Screen-reader label of the Film pill while the film builds (#618)."
+  },
   "timeline_filmPreviewSemantics": "Preview film",
   "@timeline_filmPreviewSemantics": {
     "description": "Screen-reader label of the Film pill on a preview (#600)."

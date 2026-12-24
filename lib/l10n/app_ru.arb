@@ -3671,6 +3671,14 @@
   "@timeline_filmPreview": {
     "x-review": "pending"
   },
+  "timeline_filmMaking": "Собираем…",
+  "@timeline_filmMaking": {
+    "x-review": "pending"
+  },
+  "timeline_filmMakingSemantics": "Собираем ваш фильм",
+  "@timeline_filmMakingSemantics": {
+    "x-review": "pending"
+  },
   "timeline_filmPreviewSemantics": "Предпоказ фильма",
   "@timeline_filmPreviewSemantics": {
     "x-review": "pending"

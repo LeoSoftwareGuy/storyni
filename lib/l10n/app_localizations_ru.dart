@@ -3694,6 +3694,12 @@ class AppLocalizationsRu extends AppLocalizations {
   String get timeline_filmPreview => 'Предпоказ';
 
   @override
+  String get timeline_filmMaking => 'Собираем…';
+
+  @override
+  String get timeline_filmMakingSemantics => 'Собираем ваш фильм';
+
+  @override
   String get timeline_filmPreviewSemantics => 'Предпоказ фильма';
 
   @override

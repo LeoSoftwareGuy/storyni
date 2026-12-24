@@ -3610,6 +3610,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get timeline_filmPreview => 'Preview';
 
   @override
+  String get timeline_filmMaking => 'Making…';
+
+  @override
+  String get timeline_filmMakingSemantics => 'Making your film';
+
+  @override
   String get timeline_filmPreviewSemantics => 'Preview film';
 
   @override

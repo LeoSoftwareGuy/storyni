@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:traviato/core/widgets/app_bottom_nav_bar.dart';
+import 'package:traviato/core/widgets/balloon/inline_balloon.dart';
 import 'package:traviato/features/journal/presentation/widgets/timeline/journal_capture_bar.dart';
 
 import '../../../../../helpers/localized_app.dart';
@@ -13,6 +14,7 @@ Future<void> _pump(
   bool isFilmKept = false,
   bool isFilmDimmed = false,
   bool isFilmPreview = false,
+  bool isFilmMaking = false,
   Locale locale = const Locale('en'),
 }) {
   return tester.pumpWidget(
@@ -30,6 +32,7 @@ Future<void> _pump(
               isFilmKept: isFilmKept,
               isFilmDimmed: isFilmDimmed,
               isFilmPreview: isFilmPreview,
+              isFilmMaking: isFilmMaking,
             ),
           ),
         ),
@@ -118,6 +121,62 @@ void main() {
 
       expect(find.text('Watch again'), findsOneWidget);
       expect(find.text('Film'), findsNothing);
+    });
+
+    group('a film building in the background (#618)', () {
+      testWidgets('reads "Making…" beside a small balloon and reopens', (
+        tester,
+      ) async {
+        final handle = tester.ensureSemantics();
+        var taps = 0;
+        await _pump(
+          tester,
+          onFilmTap: () => taps++,
+          isFilmMaking: true,
+          isFilmPreview: true,
+        );
+
+        expect(find.text('Making…'), findsOneWidget);
+        expect(find.text('Preview'), findsNothing);
+        expect(find.byType(InlineBalloon), findsOneWidget);
+        expect(find.byIcon(Icons.play_arrow_rounded), findsNothing);
+        expect(find.bySemanticsLabel('Making your film'), findsOneWidget);
+        // Never dimmed, and the same 52 pt pill.
+        expect(
+          tester
+              .widget<Opacity>(find.byKey(const Key('capture-film-opacity')))
+              .opacity,
+          1,
+        );
+        expect(
+          tester.getSize(find.byKey(const Key('capture-film'))).height,
+          52,
+        );
+        await tester.tap(find.byKey(const Key('capture-film')));
+        expect(taps, 1);
+        handle.dispose();
+        await tester.pumpWidget(const SizedBox());
+      });
+
+      for (final locale in [const Locale('en'), const Locale('ru')]) {
+        testWidgets('fits an iPhone SE, ${locale.languageCode}', (
+          tester,
+        ) async {
+          setScreenSize(tester, width: 320, height: 568);
+          await _pump(
+            tester,
+            onFilmTap: () {},
+            isFilmMaking: true,
+            locale: locale,
+          );
+          expect(tester.takeException(), isNull);
+          expect(
+            find.text(locale.languageCode == 'ru' ? 'Собираем…' : 'Making…'),
+            findsOneWidget,
+          );
+          await tester.pumpWidget(const SizedBox());
+        });
+      }
     });
 
     testWidgets('Photo and Note still work beside it', (tester) async {
