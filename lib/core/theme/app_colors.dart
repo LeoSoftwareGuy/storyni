@@ -151,6 +151,23 @@ abstract class AppColors {
   /// The burner's light on the envelope's underside (alpha set per frame).
   static const Color balloonGlow = Color(0xFFFFC46E);
 
+  // The film-building screen's night sky (#618, BALLOON-LOADING.md §0).
+  static const Color buildSkyTop = Color(0xFF14123A);
+  static const Color buildSkyBottom = Color(0xFF1C1850);
+
+  /// Clouds, drawn at 7–16 %.
+  static const Color buildCloud = Color(0xFFC4BEE8);
+
+  /// The blank polaroids the balloon collects, and their window.
+  static const Color buildPolaroid = Color(0xFFF4EBDD);
+  static const Color buildPolaroidWindow = Color(0xFFD9CCB8);
+
+  /// The polaroids' soft shadow: black at 25 %.
+  static const Color buildCardShadow = Color(0x40000000);
+
+  /// The close button's fill on the sky: navy at 45 %.
+  static const Color buildCloseFill = Color(0x730C0F27);
+
   /// Tints an accent [color] to the given [opacity] (0–1) for icon-chip
   /// fills, card washes and borders — the 10–18% alpha fills used throughout
   /// the redesign (e.g. `AppColors.tint(AppColors.primary, .16)`).

@@ -1678,10 +1678,54 @@
     }
   },
   "wrapUp_footnoteClosing": "None of which is the reason you'll remember it.",
-  "wrapUp_generating1": "Reliving your memory…",
-  "wrapUp_generating2": "Finding the best moments…",
-  "wrapUp_generating3": "Writing the story…",
-  "wrapUp_generating4": "Almost ready…",
+  "filmBuild_headline": "Making your film",
+  "@filmBuild_headline": {
+    "description": "The film-building screen's headline (#618)."
+  },
+  "filmBuild_linePhotos": "Gathering your photos",
+  "@filmBuild_linePhotos": {
+    "description": "Building screen: small line 1 of 5, rotates every 4 s (#618)."
+  },
+  "filmBuild_lineNotes": "Reading your notes",
+  "@filmBuild_lineNotes": {
+    "description": "Building screen: small line 2 of 5 (#618)."
+  },
+  "filmBuild_lineMoments": "Choosing the best moments",
+  "@filmBuild_lineMoments": {
+    "description": "Building screen: small line 3 of 5 (#618)."
+  },
+  "filmBuild_lineScenes": "Setting the scenes",
+  "@filmBuild_lineScenes": {
+    "description": "Building screen: small line 4 of 5 (#618)."
+  },
+  "filmBuild_lineMusic": "Adding the music",
+  "@filmBuild_lineMusic": {
+    "description": "Building screen: small line 5 of 5 (#618)."
+  },
+  "filmBuild_lineAlmost": "Almost ready",
+  "@filmBuild_lineAlmost": {
+    "description": "Building screen: the server has answered and the phone is composing the film (#618)."
+  },
+  "filmBuild_lineLong": "Taking a little longer than usual",
+  "@filmBuild_lineLong": {
+    "description": "Building screen: after 45 s, fixed (#618)."
+  },
+  "filmBuild_failHeadline": "We couldn’t make your film",
+  "@filmBuild_failHeadline": {
+    "description": "Building screen: the build failed (#618)."
+  },
+  "filmBuild_failLine": "Check your connection and try again.",
+  "@filmBuild_failLine": {
+    "description": "Building screen: the build failed because the phone is offline; not shown for other failures (#618)."
+  },
+  "filmBuild_tryAgain": "Try again",
+  "@filmBuild_tryAgain": {
+    "description": "Building screen: restarts the build (#618)."
+  },
+  "filmBuild_close": "Close",
+  "@filmBuild_close": {
+    "description": "Screen-reader label of the building screen's × (#618); the build keeps going."
+  },
   "settings_header": "Settings",
   "@settings_header": {
     "description": "Mono header on You, uppercased in code."

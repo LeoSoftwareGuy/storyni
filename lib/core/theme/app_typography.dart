@@ -187,6 +187,19 @@ abstract class AppTypography {
     color: AppColors.textPrimary,
   );
 
+  /// The film-building screen's headline (#618): Fraunces 28/1.15, cream
+  /// (Russian falls back to Literata).
+  static TextStyle get filmBuildHeadline =>
+      serif(fontSize: 28, height: 1.15, color: AppColors.textPrimary);
+
+  /// The film-building screen's small line (#618): Roboto 14/1.45.
+  static TextStyle get filmBuildLine => GoogleFonts.roboto(
+    fontSize: 14,
+    height: 1.45,
+    fontWeight: FontWeight.w400,
+    color: AppColors.textSecondary,
+  );
+
   static TextStyle get buttonLabel => GoogleFonts.roboto(
     fontSize: 15,
     height: 18 / 15,

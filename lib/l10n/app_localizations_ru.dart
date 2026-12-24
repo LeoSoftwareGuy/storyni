@@ -1930,16 +1930,40 @@ class AppLocalizationsRu extends AppLocalizations {
   String get wrapUp_footnoteClosing => 'Но запомните вы её совсем не поэтому.';
 
   @override
-  String get wrapUp_generating1 => 'Переживаем событие заново…';
+  String get filmBuild_headline => 'Собираем ваш фильм';
 
   @override
-  String get wrapUp_generating2 => 'Ищем лучшие моменты…';
+  String get filmBuild_linePhotos => 'Отбираем фотографии';
 
   @override
-  String get wrapUp_generating3 => 'Пишем историю…';
+  String get filmBuild_lineNotes => 'Читаем ваши заметки';
 
   @override
-  String get wrapUp_generating4 => 'Почти готово…';
+  String get filmBuild_lineMoments => 'Выбираем лучшие моменты';
+
+  @override
+  String get filmBuild_lineScenes => 'Расставляем сцены';
+
+  @override
+  String get filmBuild_lineMusic => 'Добавляем музыку';
+
+  @override
+  String get filmBuild_lineAlmost => 'Почти готово';
+
+  @override
+  String get filmBuild_lineLong => 'Чуть дольше обычного';
+
+  @override
+  String get filmBuild_failHeadline => 'Не получилось собрать фильм';
+
+  @override
+  String get filmBuild_failLine => 'Проверьте интернет и попробуйте снова.';
+
+  @override
+  String get filmBuild_tryAgain => 'Попробовать снова';
+
+  @override
+  String get filmBuild_close => 'Закрыть';
 
   @override
   String get settings_header => 'Настройки';
