@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-110 -80 220 150" width="220" height="150">
+  <!-- The cloud puff used by all three parallax layers: 5 circles, base radius 50. Scale to the layer radius (0.054W / 0.072W / 0.096W) and set fill opacity per layer (.07 / .11 / .15). Colour rgb(196,190,232). -->
+  <g fill="#C4BEE8">
+    <circle cx="0" cy="0" r="50"/>
+    <circle cx="-45" cy="12.5" r="35"/>
+    <circle cx="45" cy="10" r="37.5"/>
+    <circle cx="17.5" cy="-17.5" r="32.5"/>
+    <circle cx="-20" cy="-12.5" r="27.5"/>
+  </g>
+</svg>

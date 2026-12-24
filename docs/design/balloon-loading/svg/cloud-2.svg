@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 380" width="390" height="380">
+  <!-- Low cloud bank under the balloon in the failure state. Radial, centre (0.5W, 0.66H), radius 0.55W, cloud colour at 16% fading to 0. Shown here at 390 wide. -->
+  <defs>
+    <radialGradient id="bank" cx="195" cy="177" r="214.5" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#C4BEE8" stop-opacity=".16"/>
+      <stop offset="1" stop-color="#C4BEE8" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="390" height="380" fill="url(#bank)"/>
+</svg>

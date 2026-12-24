@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 84" width="60" height="84">
+  <!-- Burner flame at full height (f = 1): tip at y 57.5, base at y 67.5. The tip sits at y 66.5 − (3 + 6f); scaling Y by (4 + 6f) / 10 about the base matches it closely; opacity = min(1, 1.4f); hide when f < 0.05. -->
+  <g id="burner-flame" opacity="1">
+    <path d="M30 57.5Q33 64 30 67.5Q27 64 30 57.5z" fill="#FFC15A"/>
+  </g>
+</svg>
