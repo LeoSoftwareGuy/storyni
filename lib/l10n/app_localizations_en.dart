@@ -1874,16 +1874,40 @@ class AppLocalizationsEn extends AppLocalizations {
       'None of which is the reason you\'ll remember it.';
 
   @override
-  String get wrapUp_generating1 => 'Reliving your memory…';
+  String get filmBuild_headline => 'Making your film';
 
   @override
-  String get wrapUp_generating2 => 'Finding the best moments…';
+  String get filmBuild_linePhotos => 'Gathering your photos';
 
   @override
-  String get wrapUp_generating3 => 'Writing the story…';
+  String get filmBuild_lineNotes => 'Reading your notes';
 
   @override
-  String get wrapUp_generating4 => 'Almost ready…';
+  String get filmBuild_lineMoments => 'Choosing the best moments';
+
+  @override
+  String get filmBuild_lineScenes => 'Setting the scenes';
+
+  @override
+  String get filmBuild_lineMusic => 'Adding the music';
+
+  @override
+  String get filmBuild_lineAlmost => 'Almost ready';
+
+  @override
+  String get filmBuild_lineLong => 'Taking a little longer than usual';
+
+  @override
+  String get filmBuild_failHeadline => 'We couldn’t make your film';
+
+  @override
+  String get filmBuild_failLine => 'Check your connection and try again.';
+
+  @override
+  String get filmBuild_tryAgain => 'Try again';
+
+  @override
+  String get filmBuild_close => 'Close';
 
   @override
   String get settings_header => 'Settings';
@@ -3584,6 +3608,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get timeline_filmPreview => 'Preview';
+
+  @override
+  String get timeline_filmMaking => 'Making…';
+
+  @override
+  String get timeline_filmMakingSemantics => 'Making your film';
 
   @override
   String get timeline_filmPreviewSemantics => 'Preview film';

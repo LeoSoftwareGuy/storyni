@@ -148,4 +148,45 @@ void main() {
     controller.stop();
     await music.dispose();
   });
+
+  testWidgets('holdStart parks the film on its first frame until released '
+      '(#618)', (tester) async {
+    await pumpClock(tester);
+    final gate = FilmPreviewGate(isPreview: false, holdStart: true)
+      ..attach(controller: controller, total: _total, stopAt: _stop);
+    addTearDown(gate.dispose);
+    expect(gate.firstFrameReady, isFalse);
+
+    // The template starts its clock once its photos are in.
+    unawaited(controller.repeat());
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 2));
+    expect(gate.firstFrameReady, isTrue);
+    expect(gate.isHoldingStart, isTrue);
+    expect(controller.isAnimating, isFalse);
+    expect(controller.value, 0);
+
+    gate.releaseStart();
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 2));
+    expect(gate.isHoldingStart, isFalse);
+    expect(controller.isAnimating, isTrue);
+    expect(controller.value * _total, closeTo(2, 0.1));
+    controller.stop();
+  });
+
+  testWidgets('released before its photos are in, the film starts by itself '
+      '(#618)', (tester) async {
+    await pumpClock(tester);
+    final gate = FilmPreviewGate(isPreview: false, holdStart: true)
+      ..attach(controller: controller, total: _total, stopAt: _stop)
+      ..releaseStart();
+    addTearDown(gate.dispose);
+
+    unawaited(controller.repeat());
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(controller.isAnimating, isTrue);
+    controller.stop();
+  });
 }

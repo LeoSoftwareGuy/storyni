@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/animation.dart';
 import 'package:flutter/foundation.dart';
 
@@ -13,10 +15,20 @@ import '../film_music.dart';
 /// tick past the stop is pulled back to it while the film is locked, so
 /// a replay, a resumed clock or a scrub never gets further (§4: "clamped
 /// there"). An unlocked film's gate does nothing.
+///
+/// It also holds the film on its first frame while the building screen is
+/// up (#618, BALLOON-LOADING.md §2.5): with [holdStart], the first tick of
+/// the attached clock (the template starts it once its photos are in)
+/// marks [firstFrameReady] and parks the film at 0 with its music silent,
+/// until [releaseStart] after the lift-off.
 class FilmPreviewGate extends ChangeNotifier {
-  FilmPreviewGate({required bool isPreview}) : _isPreview = isPreview;
+  FilmPreviewGate({required bool isPreview, bool holdStart = false})
+    : _isPreview = isPreview,
+      _holding = holdStart;
 
   bool _isPreview;
+  bool _holding;
+  bool _firstFrameReady = false;
   bool _unlocked = false;
   bool _reached = false;
   AnimationController? _controller;
@@ -26,6 +38,13 @@ class FilmPreviewGate extends ChangeNotifier {
 
   /// Whether the film still stops at the end of chapter 1.
   bool get isPreview => _isPreview;
+
+  /// Whether the film is held on its first frame (building screen up).
+  bool get isHoldingStart => _holding;
+
+  /// Whether the playing template has its first frame ready: its clock
+  /// started, so its photos are in.
+  bool get firstFrameReady => _firstFrameReady;
 
   /// Whether the preview is holding at its stop (the end card shows).
   bool get reached => _reached;
@@ -52,10 +71,38 @@ class FilmPreviewGate extends ChangeNotifier {
     _stopAt = stopAt;
     _music = music;
     controller.addListener(_check);
-    if (_reached) {
+    // A template taking over shows its own first frame.
+    final wasReady = _firstFrameReady;
+    if (_holding) _firstFrameReady = false;
+    if (_reached || wasReady != _firstFrameReady) {
       _reached = false;
       notifyListeners();
     }
+    _check();
+  }
+
+  /// The building screen is gone: the held film plays from its first
+  /// frame (unless it hasn't one yet: it then plays as soon as it starts).
+  void releaseStart() {
+    if (!_holding) return;
+    _holding = false;
+    final c = _controller;
+    if (_firstFrameReady && c != null && !c.isAnimating) {
+      unawaited(c.repeat());
+    }
+  }
+
+  /// Parks a started clock at 0 while the building screen is up.
+  bool _holdFirstFrame(AnimationController c) {
+    if (!_holding) return false;
+    if (!c.isAnimating) return true;
+    c.stop();
+    if (c.value != 0) c.value = 0;
+    if (!_firstFrameReady) {
+      _firstFrameReady = true;
+      notifyListeners();
+    }
+    return true;
   }
 
   /// [music] replaced the attached template's track (a restart).
@@ -71,7 +118,8 @@ class FilmPreviewGate extends ChangeNotifier {
 
   void _check() {
     final c = _controller;
-    if (!_isPreview || c == null || _total <= 0) return;
+    if (c == null || _holdFirstFrame(c)) return;
+    if (!_isPreview || _total <= 0) return;
     if (c.value * _total < _stopAt - 1e-6) return;
     // Marked first: setting the value below runs the clock's listeners
     // again, this one and the music's sync. The music starts its fade

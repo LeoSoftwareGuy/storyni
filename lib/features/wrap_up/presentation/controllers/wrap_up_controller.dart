@@ -21,6 +21,7 @@ import '../film/sky_story/sky_story.dart';
 import '../film/sky_story/sky_story_from_wrap_up.dart';
 import '../film/sunkissed/sunkissed_story.dart';
 import '../providers/wrap_up_providers.dart';
+import 'film_build_controller.dart';
 import 'wrap_up_state.dart';
 
 part 'wrap_up_controller.g.dart';
@@ -38,7 +39,6 @@ class WrapUpController extends _$WrapUpController {
     });
     ref.onDispose(sub.cancel);
 
-    final wrapUpRepo = ref.watch(wrapUpRepositoryProvider);
     final photoRepo = ref.watch(photoRepositoryProvider);
     final tripRepo = ref.watch(tripRepositoryProvider);
 
@@ -50,8 +50,11 @@ class WrapUpController extends _$WrapUpController {
     // single-day fix.
     // Read, not watched: switching language mid-film mustn't spend an AI
     // call; the next open writes in the new language (#250).
-    final wrapUpFuture = wrapUpRepo.getOrGenerate(
-      tripId,
+    // Through the memory's film build (#618), which outlives this screen:
+    // closing the building screen doesn't cancel it, and a film built in
+    // the background plays at once.
+    final build = ref.read(filmBuildControllerProvider(tripId).notifier);
+    final wrapUpFuture = build.wait(
       language: ref.read(resolvedAppLanguageProvider).code!,
     );
     final photosFuture = photoRepo.getPhotosForTrip(tripId);
@@ -61,6 +64,9 @@ class WrapUpController extends _$WrapUpController {
       (failure) => throw PresentationFailureException(failure),
       (w) => w,
     );
+    // Taken only by a player still open; one closed while it waited leaves
+    // the film ready for the next open.
+    if (ref.mounted) build.consume();
     // The function may have routed the film just now (#507): the Journal's
     // "Film style" line reads the stored route again.
     ref.invalidate(storedFilmRouteProvider(tripId));

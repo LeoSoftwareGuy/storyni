@@ -251,7 +251,7 @@ set. Mockup copy showing other numbers is adjusted at implementation.
   day shows a notebook page with "Write the first note ✦1". The Journal
   opens on the logical today (after midnight, the evening before).
   photos strip ("TODAY'S PHOTOS · N", **add tile awards ✦2** on successful photo,
-  tiles → the photo view (the floating bar's third action, **Film** / **Watch again** once kept / **Preview** while the film plays as a preview (#600), opens the film for any past memory, #577); no time label or badge on a tile; a photo set to
+  tiles → the photo view (the floating bar's third action, **Film** / **Watch again** once kept / **Preview** while the film plays as a preview (#600) / **Making…** with a small balloon while the film builds after its building screen was closed (#618), opens the film for any past memory, #577); no time label or badge on a tile; a photo set to
   "Don't show" is dimmed with an eye-slash mark (#577); long-press a timeline
   photo (450 ms) → a sheet with its preview and Delete photo → "Delete this photo?" confirm, then it folds
   away like a note (#424). The **photo view** (#577,
@@ -434,6 +434,25 @@ set. Mockup copy showing other numbers is adjusted at implementation.
   journal" / "Keep forever".
 - Generation pipeline unchanged: edge function → Anthropic → screenplay JSONB in
   `wrap_ups.content`; app renders live; MP4 export post-MVP.
+- **Building screen (#618, `docs/design/balloon-loading/`):** while the
+  film is made, the player opens on a night sky with the app's balloon
+  climbing past clouds and catching polaroids, "Making your film" and a
+  small line that changes every 4 s (Gathering your photos → Reading your
+  notes → Choosing the best moments → Setting the scenes → Adding the
+  music), "Taking a little longer than usual" from 45 s, and "Almost ready"
+  only once the server has answered and the phone is preparing the film.
+  No percentage. The film loads behind it, held on its first frame; once
+  its photos are in (and at least 1.2 s after the tap, so it never
+  flashes) the balloon lifts off and the film starts from its first frame.
+  Under Reduce Motion the balloon breathes in place and the handoff is a
+  0.4 s crossfade. **×** closes it without cancelling: the build carries
+  on, reopening picks up where it is, and a film that finished while
+  closed opens straight into the film (for 15 minutes, or until the memory
+  or its photos change). A failed build brings the balloon down onto a
+  cloud bank with "We couldn't make your film" and **Try again**; "Check
+  your connection and try again." shows only when the phone is offline.
+  A film already loaded (Kept Memory's "Play the film") opens with no
+  building screen.
 - **Refresh rules (#596, `docs/film-refresh-rules.md`, the source of
   truth):** a draft is rebuilt by code on every open (free: new photos,
   deletions, time changes and "Don't show" show at once). The director (AI)
@@ -1336,7 +1355,12 @@ film plays as a preview reads **Preview** («Предпоказ»; same amber pi
 first free film is used (`film_plan`). Before the first free film is used
 the next film played is the free one, so it still reads **Film**. A kept
 film reads **Watch again**. The label is read again after a film starts,
-is unlocked or bought.
+is unlocked or bought. While a film builds with its building screen closed
+(#618), the pill turns navy with an amber border, a 24 pt balloon and
+**Making…** («Собираем…»; screen reader "Making your film"), whatever it
+read before; a tap reopens the building screen where the build is. When
+the build finishes it reads as before and the next tap opens the film
+directly; a failed build also puts it back, and the next tap starts over.
 
 **The second-memory card.** On the first journal opened once the user has
 2+ memories (and isn't Pro), a card under the day strip: balloon, "Your

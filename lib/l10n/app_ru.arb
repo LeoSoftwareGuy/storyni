@@ -1922,20 +1922,52 @@
   "@wrapUp_footnoteClosing": {
     "x-review": "pending"
   },
-  "wrapUp_generating1": "Переживаем событие заново…",
-  "@wrapUp_generating1": {
+  "filmBuild_headline": "Собираем ваш фильм",
+  "@filmBuild_headline": {
     "x-review": "pending"
   },
-  "wrapUp_generating2": "Ищем лучшие моменты…",
-  "@wrapUp_generating2": {
+  "filmBuild_linePhotos": "Отбираем фотографии",
+  "@filmBuild_linePhotos": {
     "x-review": "pending"
   },
-  "wrapUp_generating3": "Пишем историю…",
-  "@wrapUp_generating3": {
+  "filmBuild_lineNotes": "Читаем ваши заметки",
+  "@filmBuild_lineNotes": {
     "x-review": "pending"
   },
-  "wrapUp_generating4": "Почти готово…",
-  "@wrapUp_generating4": {
+  "filmBuild_lineMoments": "Выбираем лучшие моменты",
+  "@filmBuild_lineMoments": {
+    "x-review": "pending"
+  },
+  "filmBuild_lineScenes": "Расставляем сцены",
+  "@filmBuild_lineScenes": {
+    "x-review": "pending"
+  },
+  "filmBuild_lineMusic": "Добавляем музыку",
+  "@filmBuild_lineMusic": {
+    "x-review": "pending"
+  },
+  "filmBuild_lineAlmost": "Почти готово",
+  "@filmBuild_lineAlmost": {
+    "x-review": "pending"
+  },
+  "filmBuild_lineLong": "Чуть дольше обычного",
+  "@filmBuild_lineLong": {
+    "x-review": "pending"
+  },
+  "filmBuild_failHeadline": "Не получилось собрать фильм",
+  "@filmBuild_failHeadline": {
+    "x-review": "pending"
+  },
+  "filmBuild_failLine": "Проверьте интернет и попробуйте снова.",
+  "@filmBuild_failLine": {
+    "x-review": "pending"
+  },
+  "filmBuild_tryAgain": "Попробовать снова",
+  "@filmBuild_tryAgain": {
+    "x-review": "pending"
+  },
+  "filmBuild_close": "Закрыть",
+  "@filmBuild_close": {
     "x-review": "pending"
   },
   "settings_header": "Настройки",
@@ -3637,6 +3669,14 @@
   },
   "timeline_filmPreview": "Предпоказ",
   "@timeline_filmPreview": {
+    "x-review": "pending"
+  },
+  "timeline_filmMaking": "Собираем…",
+  "@timeline_filmMaking": {
+    "x-review": "pending"
+  },
+  "timeline_filmMakingSemantics": "Собираем ваш фильм",
+  "@timeline_filmMakingSemantics": {
     "x-review": "pending"
   },
   "timeline_filmPreviewSemantics": "Предпоказ фильма",

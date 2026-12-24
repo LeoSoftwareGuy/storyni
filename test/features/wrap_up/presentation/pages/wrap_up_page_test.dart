@@ -58,6 +58,7 @@ Future<void> _pump(
   FakeFilmAccessRepository? filmAccessRepo,
   FakeFilmPurchaseRepository? filmPurchaseRepo,
   String initialLocation = '/wrap-up',
+  bool building = false,
 }) async {
   final router = GoRouter(
     initialLocation: initialLocation,
@@ -72,6 +73,7 @@ Future<void> _pump(
           fieldNotesMusic: FakeFilmMusicPlayer.new,
           firstSnowMusic: FakeFilmMusicPlayer.new,
           sunkissedMusic: FakeFilmMusicPlayer.new,
+          showsBuildingScreen: building,
           openedFromMemory:
               state.uri.queryParameters[RouteQuery.from] ==
               RouteQuery.fromMemory,
@@ -162,19 +164,167 @@ double _hudOpacity(WidgetTester tester) => tester
     .opacity;
 
 void main() {
-  testWidgets('shows the generating view while loading, then the HUD', (
-    tester,
-  ) async {
-    final wrapUpRepo = FakeWrapUpRepository()
-      ..delay = const Duration(milliseconds: 500);
-    await _pump(tester, wrapUpRepo: wrapUpRepo);
+  // First in the file (as the old generating view's test was): the first
+  // test to draw the serif takes google_fonts' failed fetch in tests.
+  group('the building screen (#618)', () {
+    final sky = WrapUpSky(
+      isFromDirector: true,
+      title: 'Lisbon',
+      firstName: 'Jonas',
+      pages: [
+        WrapUpSkyPage(
+          firstDay: 1,
+          date: DateTime(2026, 6, 12),
+          photoCount: 1,
+          heroPhotoId: 'hero',
+          note: 'A note.',
+        ),
+      ],
+    );
+    final photos = FakePhotoRepository()
+      ..photosResult = Right([
+        buildPhotoEntity(id: 'hero', imageUrl: 'https://x/hero.jpg'),
+      ]);
+    FakeWrapUpRepository skyRepo() =>
+        FakeWrapUpRepository()
+          ..getOrGenerateResult = Right(
+            buildWrapUpEntity(coverPhoto: const WrapUpCoverPhoto(), sky: sky),
+          );
+    final headline = find.byKey(const Key('film-building-headline'));
 
-    await tester.pump();
-    expect(find.text('Reliving your memory…'), findsOneWidget);
+    Future<void> pumpFor(WidgetTester tester, Duration d) async {
+      for (
+        var t = Duration.zero;
+        t < d;
+        t += const Duration(milliseconds: 50)
+      ) {
+        await tester.pump(const Duration(milliseconds: 50));
+      }
+    }
 
-    await tester.pump(const Duration(milliseconds: 500));
-    await _settle(tester);
-    expect(find.text('Keep forever'), findsOneWidget);
+    testWidgets('it stays at least 1.2 s, then lifts off into the film', (
+      tester,
+    ) async {
+      final filmAccess = FakeFilmAccessRepository();
+      await _pump(
+        tester,
+        wrapUpRepo: skyRepo()..delay = const Duration(milliseconds: 300),
+        photoRepo: photos,
+        filmAccessRepo: filmAccess,
+        building: true,
+      );
+      await tester.pump();
+      expect(find.text('Making your film'), findsOneWidget);
+      expect(find.text('Gathering your photos'), findsOneWidget);
+      // The film is in behind it at 0.3 s, held on its first frame; the
+      // controls and start_film wait for the handoff.
+      await pumpFor(tester, const Duration(milliseconds: 600));
+      expect(find.byType(SkyStoryCanvas), findsOneWidget);
+      expect(headline, findsOneWidget);
+      // The controls are built under it, hidden.
+      expect(find.text('Keep forever').hitTestable(), findsNothing);
+      expect(filmAccess.startCalls, isEmpty);
+
+      await pumpFor(tester, const Duration(milliseconds: 1600));
+      expect(headline, findsNothing);
+      expect(find.text('Keep forever').hitTestable(), findsOneWidget);
+      expect(filmAccess.startCalls, hasLength(1));
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('offline: it comes down and says to check the connection', (
+      tester,
+    ) async {
+      final repo = FakeWrapUpRepository()
+        ..getOrGenerateResult = const Left(NetworkFailure());
+      await _pump(tester, wrapUpRepo: repo, building: true);
+      await pumpFor(tester, const Duration(seconds: 3));
+      expect(find.text('We couldn’t make your film'), findsOneWidget);
+      expect(
+        find.text('Check your connection and try again.'),
+        findsOneWidget,
+      );
+
+      // Try again starts a new build.
+      repo.getOrGenerateResult = null;
+      await tester.tap(find.byKey(const Key('film-building-try-again')));
+      await tester.pump();
+      expect(repo.getOrGenerateCallCount, 2);
+      expect(find.text('Making your film'), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('any other failure: the headline and Try again alone', (
+      tester,
+    ) async {
+      final repo = FakeWrapUpRepository()
+        ..getOrGenerateResult = const Left(
+          ServerFailure(message: 'Boom.'),
+        );
+      await _pump(tester, wrapUpRepo: repo, building: true);
+      await pumpFor(tester, const Duration(seconds: 3));
+      expect(find.text('We couldn’t make your film'), findsOneWidget);
+      expect(find.text('Check your connection and try again.'), findsNothing);
+      expect(find.text('Boom.'), findsNothing);
+      expect(find.byKey(const Key('film-building-try-again')), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('Close leaves without cancelling; reopening picks it up', (
+      tester,
+    ) async {
+      final repo = skyRepo()..delay = const Duration(seconds: 3);
+      await _pump(
+        tester,
+        wrapUpRepo: repo,
+        photoRepo: photos,
+        initialLocation: '/opener',
+        building: true,
+      );
+      await tester.tap(find.text('Opener'));
+      await pumpFor(tester, const Duration(milliseconds: 500));
+      expect(find.text('Making your film'), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('film-building-close')));
+      await pumpFor(tester, const Duration(milliseconds: 500));
+      expect(find.text('Opener'), findsOneWidget);
+
+      // Back before it's done: the same build, not a second one.
+      await tester.tap(find.text('Opener'));
+      await pumpFor(tester, const Duration(milliseconds: 500));
+      expect(find.text('Making your film'), findsOneWidget);
+      expect(repo.getOrGenerateCallCount, 1);
+
+      await pumpFor(tester, const Duration(seconds: 4));
+      expect(find.text('Keep forever'), findsOneWidget);
+      expect(repo.getOrGenerateCallCount, 1);
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('a film finished while closed opens straight into the film', (
+      tester,
+    ) async {
+      final repo = skyRepo()..delay = const Duration(seconds: 1);
+      await _pump(
+        tester,
+        wrapUpRepo: repo,
+        photoRepo: photos,
+        initialLocation: '/opener',
+        building: true,
+      );
+      await tester.tap(find.text('Opener'));
+      await pumpFor(tester, const Duration(milliseconds: 300));
+      await tester.tap(find.byKey(const Key('film-building-close')));
+      // Finishes in the background.
+      await pumpFor(tester, const Duration(seconds: 2));
+
+      await tester.tap(find.text('Opener'));
+      await tester.pump();
+      await tester.pump();
+      expect(headline, findsNothing);
+      expect(repo.getOrGenerateCallCount, 1);
+      await tester.pumpWidget(const SizedBox());
+    });
   });
 
   testWidgets(
@@ -466,7 +616,9 @@ void main() {
     expect(find.text('Journal'), findsOneWidget);
   });
 
-  testWidgets('shows a retry scaffold on failure', (tester) async {
+  testWidgets('a failure shows Try again on the building screen', (
+    tester,
+  ) async {
     final wrapUpRepo = FakeWrapUpRepository()
       ..getOrGenerateResult = const Left(
         AuthenticationFailure(message: 'Session expired.'),
@@ -474,8 +626,10 @@ void main() {
     await _pump(tester, wrapUpRepo: wrapUpRepo);
     await _settle(tester);
 
-    expect(find.text('Session expired.'), findsOneWidget);
-    expect(find.text('Retry'), findsOneWidget);
+    // The building screen's failure (#618), with no server wording.
+    expect(find.text('We couldn’t make your film'), findsOneWidget);
+    expect(find.text('Session expired.'), findsNothing);
+    expect(find.text('Try again'), findsOneWidget);
   });
 
   group('Photos changed · Rebuild film (#294)', () {

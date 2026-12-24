@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 84" width="60" height="84">
+  <!-- Burner light on the envelope underside, at full strength (f = 1). Clipped to the envelope. Animate opacity = f (see flicker() in the spec). -->
+  <defs>
+    <clipPath id="envClip"><path d="M30 3C14.5 3 5 13.5 5 27c0 11.5 8.5 19.5 14.5 28.5h21C46.5 46.5 55 38.5 55 27 55 13.5 45.5 3 30 3z"/></clipPath>
+    <radialGradient id="glow" cx="30" cy="60" r="36" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFC46E" stop-opacity=".6"/>
+      <stop offset="1" stop-color="#FFC46E" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <g id="burner-glow" clip-path="url(#envClip)" opacity="1">
+    <rect x="0" y="20" width="60" height="40" fill="url(#glow)"/>
+  </g>
+</svg>
