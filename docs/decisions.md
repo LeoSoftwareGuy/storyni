@@ -5,6 +5,7 @@ If an issue, spec or design disagrees with a line here, **this file wins**: ask 
 
 ## 2026-12
 
+- 2026-12-24 · purchases · The service role can read `entitlements` (migration `20261224111937`): `sync_entitlement` reads the row back after crediting, and without select every call returned 500, so Restore purchases failed and passes were credited only by the webhook. A pgTAP test now checks the service role's grants on what `sync_entitlement` and the webhook touch (#606).
 - 2026-12-20 · process · Film passes are tested on a phone with `docs/film-passes-sandbox-testing.md`: a fresh Storyni account per run, StoreKit Configuration None, read-only SQL checks of the ledger, unlocks and entitlements; Ask to Buy and pass refunds can't be tested end to end in sandbox (#600, PR 5).
 - 2026-12-20 · l10n · The Film button on a preview reads «Предпоказ» in Russian (screen reader «Предпоказ фильма»); existing users with 2+ memories see the second-memory card once after the update (Leo, #604).
 - 2026-12-20 · films · The journal's Film button reads **Preview** when the film is a preview and the first free film is already used; before that the next film played is the free one, so it reads **Film** (spec §8 option A; proposed by Claude, #600 PR 4).
