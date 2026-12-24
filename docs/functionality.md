@@ -251,7 +251,7 @@ set. Mockup copy showing other numbers is adjusted at implementation.
   day shows a notebook page with "Write the first note ✦1". The Journal
   opens on the logical today (after midnight, the evening before).
   photos strip ("TODAY'S PHOTOS · N", **add tile awards ✦2** on successful photo,
-  tiles → the photo view (the floating bar's third action, **Film** / **Watch again** once kept / **Preview** while the film plays as a preview (#600), opens the film for any past memory, #577); no time label or badge on a tile; a photo set to
+  tiles → the photo view (the floating bar's third action, **Film** / **Watch again** once kept / **Preview** while the film plays as a preview (#600) / **Making…** with a small balloon while the film builds after its building screen was closed (#618), opens the film for any past memory, #577); no time label or badge on a tile; a photo set to
   "Don't show" is dimmed with an eye-slash mark (#577); long-press a timeline
   photo (450 ms) → a sheet with its preview and Delete photo → "Delete this photo?" confirm, then it folds
   away like a note (#424). The **photo view** (#577,
@@ -1355,7 +1355,12 @@ film plays as a preview reads **Preview** («Предпоказ»; same amber pi
 first free film is used (`film_plan`). Before the first free film is used
 the next film played is the free one, so it still reads **Film**. A kept
 film reads **Watch again**. The label is read again after a film starts,
-is unlocked or bought.
+is unlocked or bought. While a film builds with its building screen closed
+(#618), the pill turns navy with an amber border, a 24 pt balloon and
+**Making…** («Собираем…»; screen reader "Making your film"), whatever it
+read before; a tap reopens the building screen where the build is. When
+the build finishes it reads as before and the next tap opens the film
+directly; a failed build also puts it back, and the next tap starts over.
 
 **The second-memory card.** On the first journal opened once the user has
 2+ memories (and isn't Pro), a card under the day strip: balloon, "Your
