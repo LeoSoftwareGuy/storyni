@@ -299,6 +299,8 @@ class _FilmOptionsSheetState extends ConsumerState<FilmOptionsSheet> {
       ),
       _Phase.options || _Phase.buying => _optionsFrame(l10n),
     };
+    // Full width, so the close button keeps to the sheet's corner when the
+    // frame is only a few centred lines (#610).
     return Stack(
       children: [
         Padding(
@@ -308,7 +310,7 @@ class _FilmOptionsSheetState extends ConsumerState<FilmOptionsSheet> {
             AppSpacing.lg,
             AppSpacing.lg,
           ),
-          child: body,
+          child: SizedBox(width: double.infinity, child: body),
         ),
         // Always reachable, also while the store is open.
         Positioned(
@@ -532,7 +534,9 @@ class _FilmOptionsSheetState extends ConsumerState<FilmOptionsSheet> {
     );
     return Padding(
       key: const Key('film-options-success'),
-      padding: const EdgeInsets.symmetric(vertical: AppSpacing.xl),
+      // The sheet's own bottom padding and the home indicator's inset sit
+      // below; no more, so the frame isn't bottom-heavy (#610).
+      padding: const EdgeInsets.only(top: AppSpacing.base),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
