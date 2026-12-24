@@ -911,7 +911,9 @@ ceiling (TRV03) stays.
   set when that memory is deleted), `first_film_at` (not null = the first
   free film is used), `pro_ended_at`, `last_event_at` (the newest
   RevenueCat event applied). Accounts with a memory at the migration have
-  their first film used.
+  their first film used. Grants: owner select (`authenticated`); the
+  service role selects, inserts and updates (`sync_entitlement` reads the
+  row back; select was missing until #606).
 - **`revenuecat_events`**: `id PK (RevenueCat event id), type,
   app_user_id, received_at`: deliveries already handled. Service role only.
 
