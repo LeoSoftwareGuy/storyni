@@ -37,32 +37,40 @@ class BottomSheetChrome extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return RiseIn(
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          gradient: _sheetGradient,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(topRadius)),
-          border: Border(
-            top: BorderSide(color: AppColors.tint(AppColors.primary, .35)),
+      // Material 3 hands a sheet loose width (up to 640), so a sheet of
+      // short, centred lines shrank to their width (#610): the chrome
+      // always takes the full width it's given.
+      child: SizedBox(
+        width: double.infinity,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: _sheetGradient,
+            borderRadius: BorderRadius.vertical(
+              top: Radius.circular(topRadius),
+            ),
+            border: Border(
+              top: BorderSide(color: AppColors.tint(AppColors.primary, .35)),
+            ),
           ),
-        ),
-        child: SafeArea(
-          top: false,
-          child: Padding(
-            padding: const EdgeInsets.only(top: AppSpacing.sm),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Container(
-                  width: grabberWidth,
-                  height: 4,
-                  decoration: const BoxDecoration(
-                    color: AppColors.surfaceBorder,
-                    borderRadius: AppRadius.pillRadius,
+          child: SafeArea(
+            top: false,
+            child: Padding(
+              padding: const EdgeInsets.only(top: AppSpacing.sm),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    width: grabberWidth,
+                    height: 4,
+                    decoration: const BoxDecoration(
+                      color: AppColors.surfaceBorder,
+                      borderRadius: AppRadius.pillRadius,
+                    ),
                   ),
-                ),
-                const SizedBox(height: AppSpacing.md),
-                Flexible(child: child),
-              ],
+                  const SizedBox(height: AppSpacing.md),
+                  Flexible(child: child),
+                ],
+              ),
             ),
           ),
         ),

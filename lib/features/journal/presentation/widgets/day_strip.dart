@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 
 import '../../../../core/l10n/context_l10n.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -39,6 +42,7 @@ class DayStrip extends StatefulWidget {
 class _DayStripState extends State<DayStrip> {
   static const _heroHeight = 110.0;
   final _selectedKey = GlobalKey();
+  final _scroll = ScrollController();
 
   @override
   void initState() {
@@ -56,23 +60,43 @@ class _DayStripState extends State<DayStrip> {
     }
   }
 
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  /// Centres the selected day in this row only. Never
+  /// `Scrollable.ensureVisible`: it scrolls every scrollable above too, so
+  /// the strip, rebuilt as it scrolled back into the Journal's list, pulled
+  /// the whole page back up to it (#613).
   void _centre({bool animate = true}) {
-    final context = _selectedKey.currentContext;
-    if (!mounted || context == null) return;
-    final reduce = MediaQuery.disableAnimationsOf(this.context);
-    Scrollable.ensureVisible(
-      context,
-      alignment: 0.5,
-      duration: animate && !reduce
-          ? const Duration(milliseconds: 250)
-          : Duration.zero,
-      curve: Curves.easeOutCubic,
-    );
+    final box = _selectedKey.currentContext?.findRenderObject();
+    if (!mounted || box == null || !_scroll.hasClients) return;
+    final viewport = RenderAbstractViewport.maybeOf(box);
+    if (viewport == null) return;
+    final position = _scroll.position;
+    final target = viewport
+        .getOffsetToReveal(box, 0.5)
+        .offset
+        .clamp(position.minScrollExtent, position.maxScrollExtent);
+    if (!animate || MediaQuery.disableAnimationsOf(context)) {
+      _scroll.jumpTo(target);
+    } else {
+      unawaited(
+        _scroll.animateTo(
+          target,
+          duration: const Duration(milliseconds: 250),
+          curve: Curves.easeOutCubic,
+        ),
+      );
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     return SingleChildScrollView(
+      controller: _scroll,
       scrollDirection: Axis.horizontal,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.end,

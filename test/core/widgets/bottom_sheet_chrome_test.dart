@@ -41,6 +41,32 @@ void main() {
     expect(find.byType(BottomSheetChrome), findsOneWidget);
   });
 
+  // #610: Material 3 loosens a sheet's width; a sheet of one short line
+  // still spans the screen.
+  testWidgets('a sheet of one short line is full width', (tester) async {
+    tester.view.physicalSize = const Size(440, 956) * 3;
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: ElevatedButton(
+              onPressed: () => showAppBottomSheet(
+                context: context,
+                builder: (_) => const Text('ok'),
+              ),
+              child: const Text('open'),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    expect(tester.getSize(find.byType(BottomSheetChrome)).width, 440);
+  });
+
   // #499: a tall sheet stops below the status bar / Dynamic Island plus the
   // gap; a short one keeps its height.
   for (final (name, size, top) in [

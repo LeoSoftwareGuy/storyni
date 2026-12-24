@@ -391,8 +391,10 @@ class _WrapUpPageState extends ConsumerState<WrapUpPage> {
             _hudArmed = true;
             _showHudBriefly();
           }
+          // Nothing of the player's shows over the options sheet (#610).
           final hudShown =
-              _hudVisible || MediaQuery.accessibleNavigationOf(context);
+              !_optionsOpen &&
+              (_hudVisible || MediaQuery.accessibleNavigationOf(context));
           final gate = _gateFor(state);
           return Stack(
             children: [

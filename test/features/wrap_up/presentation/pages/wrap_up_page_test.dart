@@ -703,8 +703,9 @@ void main() {
         await tester.tap(find.text('Unlock your full film'));
         await _settle(tester);
         expect(find.text('Unlock your film'), findsOneWidget);
-        // The card hides under the sheet.
+        // The card hides under the sheet, and so do the controls (#610).
         expect(find.byKey(const Key('film-preview-end-card')), findsNothing);
+        expect(_hudOpacity(tester), 0);
 
         await tester.tap(find.byKey(const Key('film-options-buy')));
         await tester.pump();

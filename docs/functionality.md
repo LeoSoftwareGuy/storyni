@@ -1373,8 +1373,10 @@ locked. Reduce Motion: the frame is shown already frozen and the card
 appears in place. A preview has no Keep forever.
 
 **The options sheet.** Opened by **Unlock your full film** over the frozen
-frame (the card hides under it and comes back if the sheet closes without a
-purchase), and by Profile's See options / Buy more. It shows:
+frame (the card and the player's controls hide under it; the card comes
+back if the sheet closes without a purchase), and by Profile's See options /
+Buy more. It is a full-width bottom sheet in every state, like every app
+sheet (#610). It shows:
 - the title "Unlock your film" ("Unlock your films" from Profile);
 - the film line ("LAPLAND TRIP · 5 CHAPTERS · 1:19"; not from Profile);
 - three cards, each with the store's own price from the RevenueCat offering
