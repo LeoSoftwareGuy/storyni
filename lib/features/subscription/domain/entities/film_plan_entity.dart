@@ -8,7 +8,6 @@ class FilmPlanEntity extends Equatable {
     this.passes = 0,
     this.isProActive = false,
     this.proExpiresAt,
-    this.proEndedAt,
     this.firstFilmUsed = false,
   });
 
@@ -16,7 +15,6 @@ class FilmPlanEntity extends Equatable {
   final int passes;
   final bool isProActive;
   final DateTime? proExpiresAt;
-  final DateTime? proEndedAt;
   final bool firstFilmUsed;
 
   @override
@@ -24,7 +22,6 @@ class FilmPlanEntity extends Equatable {
     passes,
     isProActive,
     proExpiresAt,
-    proEndedAt,
     firstFilmUsed,
   ];
 }

@@ -3681,19 +3681,6 @@
     },
     "x-review": "pending"
   },
-  "plan_endedTitle": "Открытые фильмы остаются с вами",
-  "@plan_endedTitle": {
-    "x-review": "pending"
-  },
-  "plan_endedSub": "Pro закончился {date}",
-  "@plan_endedSub": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    },
-    "x-review": "pending"
-  },
   "plan_seeOptions": "Варианты",
   "@plan_seeOptions": {
     "x-review": "pending"

@@ -909,7 +909,8 @@ ceiling (TRV03) stays.
   Owner select; written only by the functions below.
 - **`entitlements`** (Pro, #137) gains `first_film_trip_id` (no FK: stays
   set when that memory is deleted), `first_film_at` (not null = the first
-  free film is used), `pro_ended_at`, `last_event_at` (the newest
+  free film is used), `pro_ended_at` (when Pro last ended; kept as history
+  after a resubscribe, and not read by the app since #608), `last_event_at` (the newest
   RevenueCat event applied). Accounts with a memory at the migration have
   their first film used. Grants: owner select (`authenticated`); the
   service role selects, inserts and updates (`sync_entitlement` reads the

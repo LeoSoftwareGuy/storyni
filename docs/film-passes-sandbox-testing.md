@@ -106,9 +106,9 @@ The issue's second acceptance.
 3. Profile: **"Pro · renews {date}"** · **Manage subscription ↗** opens the App Store's subscriptions page.
 4. Make memory **C** while Pro: its Film button reads **Film** and it plays whole.
    - Server: C is `pro` in `film_unlocks` (recorded when it was created, or when it first played).
-5. Cancel the subscription in the App Store page (or wait for sandbox to stop renewing), and wait past `expires_at`.
+5. Cancel the subscription under Settings → Developer → Sandbox Apple Account → Manage (Apple's subscriptions page, which Manage subscription ↗ opens, lists only the real Apple Account's subscriptions, never sandbox ones), or wait for sandbox to stop renewing, and wait past `expires_at`.
    - Server: an `EXPIRATION` event; `entitlements.tier = 'free'` and `pro_ended_at` set. You can open the app to have `sync_entitlement` repair it if the webhook is late.
-6. Profile reads **"Your unlocked films stay yours"** · "Pro ended {date}" · See options.
+6. Profile shows the plan card of an account without Pro (#608): **"Unlock films with a Film pass or Pro"** · See options with no passes, **"N Film passes"** with some.
 7. **B and C still play whole** (their `film_unlocks` rows stay). A new memory **D** is a preview, and its Film button reads **Preview**.
 
 ### Run C · Store states

@@ -3,24 +3,22 @@ import 'package:flutter/material.dart';
 import '../../../../core/l10n/context_l10n.dart';
 import '../../../../core/l10n/l10n_dates.dart';
 import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../journal/presentation/widgets/note_page/hand_drawn_balloon.dart';
 import '../../domain/entities/film_plan_entity.dart';
 import 'pass_counter.dart';
 
-/// Which plan card shows (#600, FILM_PASSES.md §2 `planCard`).
+/// Which plan card shows (#600, FILM_PASSES.md §2 `planCard`). There is no
+/// "Pro ended" card (#608): once Pro ends, passes show when there are any,
+/// else the first-film or free card, like any account without Pro.
 enum PlanCardState {
   first,
   free,
   passes,
-  pro,
-  ended;
+  pro;
 
   static PlanCardState of(FilmPlanEntity plan) => plan.isProActive
       ? pro
-      : plan.proEndedAt != null
-      ? ended
       : plan.passes > 0
       ? passes
       : !plan.firstFilmUsed
@@ -30,7 +28,7 @@ enum PlanCardState {
 
 /// Profile · Your plan (#600, FILM_PASSES.md §7): one row, the state's
 /// title (Fraunces 21, wraps) and its action. Amber .07 with an amber .30
-/// border for First, Passes and Pro; the plain surface for Free and Ended.
+/// border for First, Passes and Pro; the plain surface for Free.
 class PlanCard extends StatelessWidget {
   const PlanCard({
     required this.plan,
@@ -56,7 +54,7 @@ class PlanCard extends StatelessWidget {
     final date = L10nDates.dayMonthYear(l10n.localeName);
     final amber = switch (state) {
       PlanCardState.first || PlanCardState.passes || PlanCardState.pro => true,
-      PlanCardState.free || PlanCardState.ended => false,
+      PlanCardState.free => false,
     };
     final title = switch (state) {
       PlanCardState.first => l10n.plan_first,
@@ -66,12 +64,10 @@ class PlanCard extends StatelessWidget {
         plan.proExpiresAt == null
             ? l10n.filmOptions_proTitle
             : l10n.plan_proRenews(date.format(plan.proExpiresAt!.toLocal())),
-      PlanCardState.ended => l10n.plan_endedTitle,
     };
     final action = switch (state) {
       PlanCardState.first => null,
-      PlanCardState.free ||
-      PlanCardState.ended => (l10n.plan_seeOptions, onSeeOptions),
+      PlanCardState.free => (l10n.plan_seeOptions, onSeeOptions),
       PlanCardState.passes => (l10n.plan_buyMore, onSeeOptions),
       PlanCardState.pro => (l10n.plan_manage, onManage),
     };
@@ -102,30 +98,13 @@ class PlanCard extends StatelessWidget {
         children: [
           if (leading != null) ...[leading, const SizedBox(width: 14)],
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  title,
-                  style: AppTypography.serif(
-                    fontSize: 21,
-                    height: 1.2,
-                    color: AppColors.textPrimary,
-                  ),
-                ),
-                if (state == PlanCardState.ended) ...[
-                  const SizedBox(height: AppSpacing.xs),
-                  Text(
-                    l10n.plan_endedSub(date.format(plan.proEndedAt!.toLocal())),
-                    style: AppTypography.caption.copyWith(
-                      fontSize: 12,
-                      letterSpacing: 0,
-                      color: AppColors.textSecondary,
-                    ),
-                  ),
-                ],
-              ],
+            child: Text(
+              title,
+              style: AppTypography.serif(
+                fontSize: 21,
+                height: 1.2,
+                color: AppColors.textPrimary,
+              ),
             ),
           ),
           if (action != null) ...[

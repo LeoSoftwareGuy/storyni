@@ -16,6 +16,7 @@ import 'package:traviato/features/profile/presentation/pages/profile_page.dart';
 import 'package:traviato/features/profile/presentation/providers/profile_providers.dart';
 import 'package:traviato/features/subscription/data/film_pass_links.dart';
 import 'package:traviato/features/subscription/domain/entities/film_option_entity.dart';
+import 'package:traviato/features/subscription/data/models/film_plan_model.dart';
 import 'package:traviato/features/subscription/domain/entities/film_plan_entity.dart';
 import 'package:traviato/features/subscription/domain/entities/film_purchase_result.dart';
 import 'package:traviato/features/subscription/presentation/providers/subscription_providers.dart';
@@ -543,18 +544,34 @@ void main() {
       );
     });
 
-    testWidgets('Pro ended: the films stay, with the end date', (
+    testWidgets('after Pro ends, bought passes show (#608)', (tester) async {
+      await pumpPlan(
+        tester,
+        FilmPlanModel.fromJson(const {
+          'passes': 2,
+          'pro_active': false,
+          'pro_ended_at': '2027-03-12T12:00:00Z',
+          'first_film_used': true,
+        }),
+      );
+      expect(find.text('2 Film passes'), findsOneWidget);
+      expect(find.byKey(const Key('plan-card-passes')), findsOneWidget);
+      expect(find.text('Your unlocked films stay yours'), findsNothing);
+    });
+
+    testWidgets('after Pro ends with no passes, the free card shows (#608)', (
       tester,
     ) async {
       await pumpPlan(
         tester,
-        FilmPlanEntity(
-          firstFilmUsed: true,
-          proEndedAt: DateTime(2027, 3, 12, 12),
-        ),
+        FilmPlanModel.fromJson(const {
+          'passes': 0,
+          'pro_active': false,
+          'pro_ended_at': '2027-03-12T12:00:00Z',
+          'first_film_used': true,
+        }),
       );
-      expect(find.text('Your unlocked films stay yours'), findsOneWidget);
-      expect(find.text('Pro ended 12 Mar 2027'), findsOneWidget);
+      expect(find.byKey(const Key('plan-card-free')), findsOneWidget);
       expect(find.text('See options'), findsOneWidget);
     });
 
@@ -595,21 +612,19 @@ void main() {
       expect(find.text('Log out'), findsOneWidget);
     });
 
-    test('the plan card state follows §2', () {
+    test('the plan card state follows §2, with no Pro-ended card (#608)', () {
       expect(
         [
           const FilmPlanEntity(),
           const FilmPlanEntity(firstFilmUsed: true),
           const FilmPlanEntity(passes: 1, firstFilmUsed: true),
           const FilmPlanEntity(isProActive: true, passes: 3),
-          FilmPlanEntity(proEndedAt: DateTime(2027), passes: 2),
         ].map(PlanCardState.of),
         [
           PlanCardState.first,
           PlanCardState.free,
           PlanCardState.passes,
           PlanCardState.pro,
-          PlanCardState.ended,
         ],
       );
     });

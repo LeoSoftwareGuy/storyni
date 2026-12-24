@@ -3707,14 +3707,6 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get plan_endedTitle => 'Открытые фильмы остаются с вами';
-
-  @override
-  String plan_endedSub(String date) {
-    return 'Pro закончился $date';
-  }
-
-  @override
   String get plan_seeOptions => 'Варианты';
 
   @override

@@ -3621,14 +3621,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get plan_endedTitle => 'Your unlocked films stay yours';
-
-  @override
-  String plan_endedSub(String date) {
-    return 'Pro ended $date';
-  }
-
-  @override
   String get plan_seeOptions => 'See options';
 
   @override

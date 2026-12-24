@@ -3396,19 +3396,6 @@
       }
     }
   },
-  "plan_endedTitle": "Your unlocked films stay yours",
-  "@plan_endedTitle": {
-    "description": "Plan card: Pro ended (#600)."
-  },
-  "plan_endedSub": "Pro ended {date}",
-  "@plan_endedSub": {
-    "description": "Plan card: under the Pro-ended title (#600).",
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
   "plan_seeOptions": "See options",
   "@plan_seeOptions": {
     "description": "Plan card: opens the options sheet (#600)."
