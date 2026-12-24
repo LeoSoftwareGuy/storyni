@@ -5,6 +5,7 @@ import '../../../../../core/l10n/context_l10n.dart';
 import '../../../../../core/theme/app_colors.dart';
 import '../../../../../core/theme/app_spacing.dart';
 import '../../../../../core/theme/app_typography.dart';
+import '../../../../../core/widgets/balloon/inline_balloon.dart';
 import '../../../../../core/widgets/app_bottom_nav_bar.dart';
 
 /// The Journal day's floating Photo · Note bar — the Journal's only bottom
@@ -22,6 +23,7 @@ class JournalCaptureBar extends StatelessWidget {
     this.isFilmKept = false,
     this.isFilmDimmed = false,
     this.isFilmPreview = false,
+    this.isFilmMaking = false,
     super.key,
   });
 
@@ -41,6 +43,11 @@ class JournalCaptureBar extends StatelessWidget {
   /// The film plays as a preview until it's unlocked: the pill reads
   /// "Preview", same amber and ▶ (#600, FILM_PASSES.md §8 option A).
   final bool isFilmPreview;
+
+  /// The film is being made in the background (#618, spec §4): the pill
+  /// turns navy with an amber border, a small balloon and "Making…"; a tap
+  /// reopens the building screen where the build is.
+  final bool isFilmMaking;
 
   /// Roughly the bar's height, for the list's bottom padding.
   static const double height = 76;
@@ -132,12 +139,17 @@ class JournalCaptureBar extends StatelessWidget {
                 child: _FilmPill(
                   isKept: isFilmKept,
                   isDimmed: isFilmDimmed,
-                  label: isFilmKept
+                  isMaking: isFilmMaking,
+                  label: isFilmMaking
+                      ? l10n.timeline_filmMaking
+                      : isFilmKept
                       ? l10n.timeline_filmWatchAgain
                       : isFilmPreview
                       ? l10n.timeline_filmPreview
                       : l10n.timeline_filmEntry,
-                  semanticLabel: !isFilmKept && isFilmPreview
+                  semanticLabel: isFilmMaking
+                      ? l10n.timeline_filmMakingSemantics
+                      : !isFilmKept && isFilmPreview
                       ? l10n.timeline_filmPreviewSemantics
                       : null,
                   onTap: () {
@@ -160,6 +172,7 @@ class _FilmPill extends StatelessWidget {
   const _FilmPill({
     required this.isKept,
     required this.isDimmed,
+    required this.isMaking,
     required this.label,
     required this.onTap,
     this.semanticLabel,
@@ -167,23 +180,38 @@ class _FilmPill extends StatelessWidget {
 
   final bool isKept;
   final bool isDimmed;
+  final bool isMaking;
   final String label;
   final String? semanticLabel;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final foreground = isKept ? AppColors.primary : AppColors.background;
+    final foreground = isMaking
+        ? AppColors.textPrimary
+        : isKept
+        ? AppColors.primary
+        : AppColors.background;
     return Opacity(
       key: const Key('capture-film-opacity'),
-      opacity: isDimmed ? .55 : 1,
+      opacity: isDimmed && !isMaking ? .55 : 1,
       child: Padding(
         padding: const EdgeInsets.only(left: AppSpacing.xs),
         child: Material(
-          color: isKept
+          color: isMaking
+              ? AppColors.filmMakingFill
+              : isKept
               ? AppColors.tint(AppColors.primary, .14)
               : AppColors.primary,
-          borderRadius: BorderRadius.circular(26),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(26),
+            side: isMaking
+                ? BorderSide(
+                    color: AppColors.tint(AppColors.primary, .6),
+                    width: 1.5,
+                  )
+                : BorderSide.none,
+          ),
           child: InkWell(
             key: const Key('capture-film'),
             borderRadius: BorderRadius.circular(26),
@@ -193,7 +221,17 @@ class _FilmPill extends StatelessWidget {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(Icons.play_arrow_rounded, size: 18, color: foreground),
+                  if (isMaking)
+                    const InlineBalloon(
+                      key: Key('capture-film-balloon'),
+                      size: 24,
+                    )
+                  else
+                    Icon(
+                      Icons.play_arrow_rounded,
+                      size: 18,
+                      color: foreground,
+                    ),
                   const SizedBox(width: 4),
                   Flexible(
                     child: Text(

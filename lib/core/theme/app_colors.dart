@@ -168,6 +168,11 @@ abstract class AppColors {
   /// The close button's fill on the sky: navy at 45 %.
   static const Color buildCloseFill = Color(0x730C0F27);
 
+  /// The journal's Film pill while a film builds in the background (#618,
+  /// spec §4): navy surface `rgba(19,23,54,.95)`, so the amber balloon
+  /// shows on it.
+  static const Color filmMakingFill = Color(0xF2131736);
+
   /// Tints an accent [color] to the given [opacity] (0–1) for icon-chip
   /// fills, card washes and borders — the 10–18% alpha fills used throughout
   /// the redesign (e.g. `AppColors.tint(AppColors.primary, .16)`).

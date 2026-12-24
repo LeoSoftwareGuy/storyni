@@ -12,6 +12,7 @@ import '../../../expense/presentation/providers/expense_providers.dart';
 import '../../../subscription/presentation/controllers/second_memory_note_controller.dart';
 import '../../../subscription/presentation/providers/subscription_providers.dart';
 import '../../../subscription/presentation/widgets/second_memory_note.dart';
+import '../../../wrap_up/presentation/controllers/film_build_controller.dart';
 import '../../../quest/presentation/widgets/manage_memory_sheet.dart';
 import '../../../trip/domain/entities/trip_card_entity.dart';
 import '../../../trip/presentation/journey/journey_choreography.dart';
@@ -305,6 +306,10 @@ class _JournalContentState extends ConsumerState<_JournalContent> {
                   state.showsFilmEntry &&
                   !state.trip.isKeptForever &&
                   (ref.watch(filmIsPreviewProvider(_tripId)).value ?? false),
+              // A build carrying on after its screen was closed (#618).
+              isFilmMaking: ref
+                  .watch(filmBuildControllerProvider(_tripId))
+                  .isBuilding,
             ),
           ),
       ],

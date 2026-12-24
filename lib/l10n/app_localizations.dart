@@ -5395,6 +5395,18 @@ abstract class AppLocalizations {
   /// **'Preview'**
   String get timeline_filmPreview;
 
+  /// The Film pill while the film builds in the background, next to a small balloon; a tap reopens the building screen (#618).
+  ///
+  /// In en, this message translates to:
+  /// **'Making…'**
+  String get timeline_filmMaking;
+
+  /// Screen-reader label of the Film pill while the film builds (#618).
+  ///
+  /// In en, this message translates to:
+  /// **'Making your film'**
+  String get timeline_filmMakingSemantics;
+
   /// Screen-reader label of the Film pill on a preview (#600).
   ///
   /// In en, this message translates to:
