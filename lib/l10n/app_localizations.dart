@@ -2875,29 +2875,77 @@ abstract class AppLocalizations {
   /// **'None of which is the reason you\'ll remember it.'**
   String get wrapUp_footnoteClosing;
 
-  /// No description provided for @wrapUp_generating1.
+  /// The film-building screen's headline (#618).
   ///
   /// In en, this message translates to:
-  /// **'Reliving your memory…'**
-  String get wrapUp_generating1;
+  /// **'Making your film'**
+  String get filmBuild_headline;
 
-  /// No description provided for @wrapUp_generating2.
+  /// Building screen: small line 1 of 5, rotates every 4 s (#618).
   ///
   /// In en, this message translates to:
-  /// **'Finding the best moments…'**
-  String get wrapUp_generating2;
+  /// **'Gathering your photos'**
+  String get filmBuild_linePhotos;
 
-  /// No description provided for @wrapUp_generating3.
+  /// Building screen: small line 2 of 5 (#618).
   ///
   /// In en, this message translates to:
-  /// **'Writing the story…'**
-  String get wrapUp_generating3;
+  /// **'Reading your notes'**
+  String get filmBuild_lineNotes;
 
-  /// No description provided for @wrapUp_generating4.
+  /// Building screen: small line 3 of 5 (#618).
   ///
   /// In en, this message translates to:
-  /// **'Almost ready…'**
-  String get wrapUp_generating4;
+  /// **'Choosing the best moments'**
+  String get filmBuild_lineMoments;
+
+  /// Building screen: small line 4 of 5 (#618).
+  ///
+  /// In en, this message translates to:
+  /// **'Setting the scenes'**
+  String get filmBuild_lineScenes;
+
+  /// Building screen: small line 5 of 5 (#618).
+  ///
+  /// In en, this message translates to:
+  /// **'Adding the music'**
+  String get filmBuild_lineMusic;
+
+  /// Building screen: the server has answered and the phone is composing the film (#618).
+  ///
+  /// In en, this message translates to:
+  /// **'Almost ready'**
+  String get filmBuild_lineAlmost;
+
+  /// Building screen: after 45 s, fixed (#618).
+  ///
+  /// In en, this message translates to:
+  /// **'Taking a little longer than usual'**
+  String get filmBuild_lineLong;
+
+  /// Building screen: the build failed (#618).
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn’t make your film'**
+  String get filmBuild_failHeadline;
+
+  /// Building screen: the build failed because the phone is offline; not shown for other failures (#618).
+  ///
+  /// In en, this message translates to:
+  /// **'Check your connection and try again.'**
+  String get filmBuild_failLine;
+
+  /// Building screen: restarts the build (#618).
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get filmBuild_tryAgain;
+
+  /// Screen-reader label of the building screen's × (#618); the build keeps going.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get filmBuild_close;
 
   /// Mono header on You, uppercased in code.
   ///
