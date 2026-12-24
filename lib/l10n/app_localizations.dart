@@ -5395,18 +5395,6 @@ abstract class AppLocalizations {
   /// **'Pro · renews {date}'**
   String plan_proRenews(String date);
 
-  /// Plan card: Pro ended (#600).
-  ///
-  /// In en, this message translates to:
-  /// **'Your unlocked films stay yours'**
-  String get plan_endedTitle;
-
-  /// Plan card: under the Pro-ended title (#600).
-  ///
-  /// In en, this message translates to:
-  /// **'Pro ended {date}'**
-  String plan_endedSub(String date);
-
   /// Plan card: opens the options sheet (#600).
   ///
   /// In en, this message translates to:

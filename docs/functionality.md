@@ -1430,8 +1430,9 @@ found for this Apple ID." under the footer.
   Store's subscriptions page; RevenueCat's Flutter SDK has no in-app
   sheet). Old `traviato_pro_*` subscribers show here too until theirs
   expires; hand-granted Pro has no date.
-- Pro ended: "Your unlocked films stay yours", "Pro ended {date}" · **See
-  options**.
+- After Pro ends there's no card of its own (#608): passes show when the
+  balance is above 0, else the first-film or free card, like any account
+  without Pro. The films unlocked during Pro stay full.
 
 A centred "Restore purchases" sits under the card ("Purchases restored" or
 "No purchases found for this Apple ID."). A failed plan read shows
