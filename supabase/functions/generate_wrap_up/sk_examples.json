@@ -1,2366 +1,2366 @@
 [
- {
-  "name": "n5",
-  "content": {
-   "sk_version": 1,
-   "source": "code",
-   "bpm": 86,
-   "title": "Sunny trip",
-   "language": "en",
-   "dates": "11 – 13 JUL 2026",
-   "start_date": "2026-07-11",
-   "end_date": "2026-07-13",
-   "quests": [
-    "Quest 0",
-    "Quest 1",
-    "Quest 2"
-   ],
-   "note": null,
-   "scenes": [
-    {
-     "type": "opening",
-     "chapter": null,
-     "photo_ids": [
-      "p00"
-     ],
-     "carry_in": null,
-     "beats": 8,
-     "balloon": true,
-     "balloon_carry": false,
-     "transition_in": null,
-     "day": 1,
-     "hours": [
-      9
-     ],
-     "seconds": 5.5813953488372094,
-     "note": null,
-     "line": null,
-     "days": [],
-     "part": null,
-     "title": null,
-     "lines": [],
-     "captions": {}
-    },
-    {
-     "type": "quest",
-     "chapter": null,
-     "photo_ids": [],
-     "carry_in": null,
-     "beats": 7,
-     "balloon": true,
-     "balloon_carry": false,
-     "transition_in": "leak",
-     "day": 1,
-     "hours": [],
-     "seconds": 4.883720930232558,
-     "note": null,
-     "line": null,
-     "days": [],
-     "part": null,
-     "title": null,
-     "lines": [],
-     "captions": {}
-    },
-    {
-     "type": "day",
-     "chapter": 0,
-     "photo_ids": [
-      "p01"
-     ],
-     "carry_in": null,
-     "beats": 7,
-     "balloon": true,
-     "balloon_carry": false,
-     "transition_in": "flare",
-     "day": 1,
-     "hours": [
-      20.016666666662786
-     ],
-     "seconds": 4.883720930232558,
-     "note": null,
-     "line": null,
-     "days": [
-      1
-     ],
-     "part": null,
-     "title": null,
-     "lines": [
-      {
-       "note_id": "n1",
-       "text": "We swam all afternoon and it was perfect.",
-       "by": "code"
+  {
+    "name": "n5",
+    "content": {
+      "sk_version": 1,
+      "source": "code",
+      "bpm": 86,
+      "title": "Sunny trip",
+      "language": "en",
+      "dates": "11 – 13 JUL 2026",
+      "start_date": "2026-07-11",
+      "end_date": "2026-07-13",
+      "quests": [
+        "Quest 0",
+        "Quest 1",
+        "Quest 2"
+      ],
+      "note": null,
+      "scenes": [
+        {
+          "type": "opening",
+          "chapter": null,
+          "photo_ids": [
+            "p00"
+          ],
+          "carry_in": null,
+          "beats": 8,
+          "balloon": true,
+          "balloon_carry": false,
+          "transition_in": null,
+          "day": 1,
+          "hours": [
+            9
+          ],
+          "seconds": 5.5813953488372094,
+          "note": null,
+          "line": null,
+          "days": [],
+          "part": null,
+          "title": null,
+          "lines": [],
+          "captions": {}
+        },
+        {
+          "type": "quest",
+          "chapter": null,
+          "photo_ids": [],
+          "carry_in": null,
+          "beats": 7,
+          "balloon": true,
+          "balloon_carry": false,
+          "transition_in": "leak",
+          "day": 1,
+          "hours": [],
+          "seconds": 4.883720930232558,
+          "note": null,
+          "line": null,
+          "days": [],
+          "part": null,
+          "title": null,
+          "lines": [],
+          "captions": {}
+        },
+        {
+          "type": "day",
+          "chapter": 0,
+          "photo_ids": [
+            "p01"
+          ],
+          "carry_in": null,
+          "beats": 7,
+          "balloon": true,
+          "balloon_carry": false,
+          "transition_in": "flare",
+          "day": 1,
+          "hours": [
+            20.016666666662786
+          ],
+          "seconds": 4.883720930232558,
+          "note": null,
+          "line": null,
+          "days": [
+            1
+          ],
+          "part": null,
+          "title": null,
+          "lines": [
+            {
+              "note_id": "n1",
+              "text": "We swam all afternoon and it was perfect.",
+              "by": "code"
+            }
+          ],
+          "captions": {}
+        },
+        {
+          "type": "hero",
+          "chapter": 0,
+          "photo_ids": [],
+          "carry_in": null,
+          "beats": 8,
+          "balloon": false,
+          "balloon_carry": false,
+          "transition_in": "leak",
+          "day": 1,
+          "hours": [],
+          "seconds": 5.5813953488372094,
+          "note": null,
+          "line": null,
+          "days": [],
+          "part": null,
+          "title": null,
+          "lines": [],
+          "captions": {}
+        },
+        {
+          "type": "day",
+          "chapter": 1,
+          "photo_ids": [
+            "p02"
+          ],
+          "carry_in": null,
+          "beats": 7,
+          "balloon": true,
+          "balloon_carry": false,
+          "transition_in": "flare",
+          "day": 2,
+          "hours": [
+            20.033333333325572
+          ],
+          "seconds": 4.883720930232558,
+          "note": null,
+          "line": null,
+          "days": [
+            2
+          ],
+          "part": null,
+          "title": null,
+          "lines": [],
+          "captions": {}
+        },
+        {
+          "type": "night",
+          "chapter": 1,
+          "photo_ids": [
+            "p02",
+            "p03"
+          ],
+          "carry_in": "p02",
+          "beats": 9,
+          "balloon": true,
+          "balloon_carry": false,
+          "transition_in": "leak",
+          "day": 2,
+          "hours": [
+            20.033333333325572,
+            20.04999999998836
+          ],
+          "seconds": 6.279069767441861,
+          "note": null,
+          "line": null,
+          "days": [],
+          "part": null,
+          "title": null,
+          "lines": [],
+          "captions": {}
+        },
+        {
+          "type": "day",
+          "chapter": 2,
+          "photo_ids": [
+            "p04"
+          ],
+          "carry_in": null,
+          "beats": 7,
+          "balloon": true,
+          "balloon_carry": false,
+          "transition_in": "flare",
+          "day": 3,
+          "hours": [
+            20.066666666651145
+          ],
+          "seconds": 4.883720930232558,
+          "note": null,
+          "line": null,
+          "days": [
+            3
+          ],
+          "part": null,
+          "title": null,
+          "lines": [],
+          "captions": {}
+        },
+        {
+          "type": "finale",
+          "chapter": null,
+          "photo_ids": [
+            "p04",
+            "p00",
+            "p01",
+            "p02",
+            "p03",
+            "p00"
+          ],
+          "carry_in": "p04",
+          "beats": 12,
+          "balloon": true,
+          "balloon_carry": false,
+          "transition_in": "leak",
+          "day": 3,
+          "hours": [
+            20.066666666651145,
+            9,
+            20.016666666662786,
+            20.033333333325572,
+            20.04999999998836,
+            9
+          ],
+          "seconds": 8.372093023255815,
+          "note": null,
+          "line": null,
+          "days": [],
+          "part": null,
+          "title": null,
+          "lines": [],
+          "captions": {}
+        },
+        {
+          "type": "ending",
+          "chapter": null,
+          "photo_ids": [],
+          "carry_in": null,
+          "beats": 7,
+          "balloon": true,
+          "balloon_carry": true,
+          "transition_in": "flare",
+          "day": 1,
+          "hours": [],
+          "seconds": 4.883720930232558,
+          "note": null,
+          "line": null,
+          "days": [],
+          "part": null,
+          "title": null,
+          "lines": [],
+          "captions": {}
+        }
+      ],
+      "chapters": [
+        {
+          "days": [
+            1
+          ],
+          "part": false,
+          "stretch": null
+        },
+        {
+          "days": [
+            2
+          ],
+          "part": false,
+          "stretch": null
+        },
+        {
+          "days": [
+            3
+          ],
+          "part": false,
+          "stretch": null
+        }
+      ],
+      "photos": {
+        "p00": {
+          "caption": null,
+          "place": null,
+          "hour": 9,
+          "orientation": "landscape"
+        },
+        "p01": {
+          "caption": null,
+          "place": null,
+          "hour": 20.02,
+          "orientation": "landscape"
+        },
+        "p02": {
+          "caption": null,
+          "place": null,
+          "hour": 20.03,
+          "orientation": "landscape"
+        },
+        "p03": {
+          "caption": null,
+          "place": null,
+          "hour": 20.05,
+          "orientation": "landscape"
+        },
+        "p04": {
+          "caption": null,
+          "place": null,
+          "hour": 20.07,
+          "orientation": "landscape"
+        }
+      },
+      "counts": {
+        "photos": 5,
+        "days": 3,
+        "places": 1
+      },
+      "seconds": 50.23255813953489,
+      "checks": [
+        {
+          "rule": "chapters in day order",
+          "ok": true,
+          "note": "Day 1, Day 2, Day 3"
+        },
+        {
+          "rule": "one day page per chapter",
+          "ok": true
+        },
+        {
+          "rule": "every scene shows its chapter's days, carries too",
+          "ok": true
+        },
+        {
+          "rule": "no scene type twice in a row",
+          "ok": true
+        },
+        {
+          "rule": "each scene type once (day pages aside, up to 2 note pages)",
+          "ok": true
+        },
+        {
+          "rule": "note pages at least 3 scenes apart",
+          "ok": true,
+          "note": "0 note page(s)"
+        },
+        {
+          "rule": "at most 3 reveals, never adjacent",
+          "ok": true,
+          "note": "1 reveals"
+        },
+        {
+          "rule": "photo bands alternate",
+          "ok": false,
+          "note": "solo solo solo small solo crowd"
+        },
+        {
+          "rule": "at least half the cuts carried (chapter openers aside)",
+          "ok": true,
+          "note": "3 of 6"
+        },
+        {
+          "rule": "a photo crosses at most one cut",
+          "ok": true
+        },
+        {
+          "rule": "balloon in at least 5 scenes",
+          "ok": true,
+          "note": "8 scenes"
+        },
+        {
+          "rule": "every photo shown",
+          "ok": true,
+          "note": "5 / 5"
+        },
+        {
+          "rule": "length within 42–75 s",
+          "ok": true,
+          "note": "50.2 s"
+        },
+        {
+          "rule": "no transition twice in a row",
+          "ok": true
+        }
+      ],
+      "features": {
+        "note": "no note line fits the page: no note scene",
+        "night": "2 photos from 19:00 in Day 2",
+        "chapters": "3 chapter(s): Day 1, Day 2, Day 3"
       }
-     ],
-     "captions": {}
     },
-    {
-     "type": "hero",
-     "chapter": 0,
-     "photo_ids": [],
-     "carry_in": null,
-     "beats": 8,
-     "balloon": false,
-     "balloon_carry": false,
-     "transition_in": "leak",
-     "day": 1,
-     "hours": [],
-     "seconds": 5.5813953488372094,
-     "note": null,
-     "line": null,
-     "days": [],
-     "part": null,
-     "title": null,
-     "lines": [],
-     "captions": {}
-    },
-    {
-     "type": "day",
-     "chapter": 1,
-     "photo_ids": [
-      "p02"
-     ],
-     "carry_in": null,
-     "beats": 7,
-     "balloon": true,
-     "balloon_carry": false,
-     "transition_in": "flare",
-     "day": 2,
-     "hours": [
-      20.033333333325572
-     ],
-     "seconds": 4.883720930232558,
-     "note": null,
-     "line": null,
-     "days": [
-      2
-     ],
-     "part": null,
-     "title": null,
-     "lines": [],
-     "captions": {}
-    },
-    {
-     "type": "night",
-     "chapter": 1,
-     "photo_ids": [
-      "p02",
-      "p03"
-     ],
-     "carry_in": "p02",
-     "beats": 9,
-     "balloon": true,
-     "balloon_carry": false,
-     "transition_in": "leak",
-     "day": 2,
-     "hours": [
-      20.033333333325572,
-      20.04999999998836
-     ],
-     "seconds": 6.279069767441861,
-     "note": null,
-     "line": null,
-     "days": [],
-     "part": null,
-     "title": null,
-     "lines": [],
-     "captions": {}
-    },
-    {
-     "type": "day",
-     "chapter": 2,
-     "photo_ids": [
-      "p04"
-     ],
-     "carry_in": null,
-     "beats": 7,
-     "balloon": true,
-     "balloon_carry": false,
-     "transition_in": "flare",
-     "day": 3,
-     "hours": [
-      20.066666666651145
-     ],
-     "seconds": 4.883720930232558,
-     "note": null,
-     "line": null,
-     "days": [
-      3
-     ],
-     "part": null,
-     "title": null,
-     "lines": [],
-     "captions": {}
-    },
-    {
-     "type": "finale",
-     "chapter": null,
-     "photo_ids": [
-      "p04",
-      "p00",
-      "p01",
-      "p02",
-      "p03",
-      "p00"
-     ],
-     "carry_in": "p04",
-     "beats": 12,
-     "balloon": true,
-     "balloon_carry": false,
-     "transition_in": "leak",
-     "day": 3,
-     "hours": [
-      20.066666666651145,
-      9,
-      20.016666666662786,
-      20.033333333325572,
-      20.04999999998836,
-      9
-     ],
-     "seconds": 8.372093023255815,
-     "note": null,
-     "line": null,
-     "days": [],
-     "part": null,
-     "title": null,
-     "lines": [],
-     "captions": {}
-    },
-    {
-     "type": "ending",
-     "chapter": null,
-     "photo_ids": [],
-     "carry_in": null,
-     "beats": 7,
-     "balloon": true,
-     "balloon_carry": true,
-     "transition_in": "flare",
-     "day": 1,
-     "hours": [],
-     "seconds": 4.883720930232558,
-     "note": null,
-     "line": null,
-     "days": [],
-     "part": null,
-     "title": null,
-     "lines": [],
-     "captions": {}
-    }
-   ],
-   "chapters": [
-    {
-     "days": [
-      1
-     ],
-     "part": false,
-     "stretch": null
-    },
-    {
-     "days": [
-      2
-     ],
-     "part": false,
-     "stretch": null
-    },
-    {
-     "days": [
-      3
-     ],
-     "part": false,
-     "stretch": null
-    }
-   ],
-   "photos": {
-    "p00": {
-     "caption": null,
-     "place": null,
-     "hour": 9,
-     "orientation": "landscape"
-    },
-    "p01": {
-     "caption": null,
-     "place": null,
-     "hour": 20.02,
-     "orientation": "landscape"
-    },
-    "p02": {
-     "caption": null,
-     "place": null,
-     "hour": 20.03,
-     "orientation": "landscape"
-    },
-    "p03": {
-     "caption": null,
-     "place": null,
-     "hour": 20.05,
-     "orientation": "landscape"
-    },
-    "p04": {
-     "caption": null,
-     "place": null,
-     "hour": 20.07,
-     "orientation": "landscape"
-    }
-   },
-   "counts": {
-    "photos": 5,
-    "days": 3,
-    "places": 1
-   },
-   "seconds": 50.23255813953489,
-   "checks": [
-    {
-     "rule": "chapters in day order",
-     "ok": true,
-     "note": "Day 1, Day 2, Day 3"
-    },
-    {
-     "rule": "one day page per chapter",
-     "ok": true
-    },
-    {
-     "rule": "every scene shows its chapter's days, carries too",
-     "ok": true
-    },
-    {
-     "rule": "no scene type twice in a row",
-     "ok": true
-    },
-    {
-     "rule": "each scene type once (day pages aside, up to 2 note pages)",
-     "ok": true
-    },
-    {
-     "rule": "note pages at least 3 scenes apart",
-     "ok": true,
-     "note": "0 note page(s)"
-    },
-    {
-     "rule": "at most 3 reveals, never adjacent",
-     "ok": true,
-     "note": "1 reveals"
-    },
-    {
-     "rule": "photo bands alternate",
-     "ok": false,
-     "note": "solo solo solo small solo crowd"
-    },
-    {
-     "rule": "at least half the cuts carried (chapter openers aside)",
-     "ok": true,
-     "note": "3 of 6"
-    },
-    {
-     "rule": "a photo crosses at most one cut",
-     "ok": true
-    },
-    {
-     "rule": "balloon in at least 5 scenes",
-     "ok": true,
-     "note": "8 scenes"
-    },
-    {
-     "rule": "every photo shown",
-     "ok": true,
-     "note": "5 / 5"
-    },
-    {
-     "rule": "length within 42–75 s",
-     "ok": true,
-     "note": "50.2 s"
-    },
-    {
-     "rule": "no transition twice in a row",
-     "ok": true
-    }
-   ],
-   "features": {
-    "note": "no note line fits the page: no note scene",
-    "night": "2 photos from 19:00 in Day 2",
-    "chapters": "3 chapter(s): Day 1, Day 2, Day 3"
-   }
+    "photos": [
+      {
+        "id": "p00"
+      },
+      {
+        "id": "p01"
+      },
+      {
+        "id": "p02"
+      },
+      {
+        "id": "p03"
+      },
+      {
+        "id": "p04"
+      }
+    ]
   },
-  "photos": [
-   {
-    "id": "p00"
-   },
-   {
-    "id": "p01"
-   },
-   {
-    "id": "p02"
-   },
-   {
-    "id": "p03"
-   },
-   {
-    "id": "p04"
-   }
-  ]
- },
- {
-  "name": "n12",
-  "content": {
-   "sk_version": 1,
-   "source": "code",
-   "bpm": 86,
-   "title": "Sunny trip",
-   "language": "en",
-   "dates": "11 – 13 JUL 2026",
-   "start_date": "2026-07-11",
-   "end_date": "2026-07-13",
-   "quests": [
-    "Quest 0",
-    "Quest 1",
-    "Quest 2"
-   ],
-   "note": {
-    "note_id": "n1",
-    "text": "We swam all afternoon and it was perfect.",
-    "by": "code"
-   },
-   "scenes": [
-    {
-     "type": "opening",
-     "chapter": null,
-     "photo_ids": [
-      "p00"
-     ],
-     "carry_in": null,
-     "beats": 8,
-     "balloon": true,
-     "balloon_carry": false,
-     "transition_in": null,
-     "day": 1,
-     "hours": [
-      9
-     ],
-     "seconds": 5.5813953488372094,
-     "note": null,
-     "line": null,
-     "days": [],
-     "part": null,
-     "title": null,
-     "lines": [],
-     "captions": {}
+  {
+    "name": "n12",
+    "content": {
+      "sk_version": 1,
+      "source": "code",
+      "bpm": 86,
+      "title": "Sunny trip",
+      "language": "en",
+      "dates": "11 – 13 JUL 2026",
+      "start_date": "2026-07-11",
+      "end_date": "2026-07-13",
+      "quests": [
+        "Quest 0",
+        "Quest 1",
+        "Quest 2"
+      ],
+      "note": {
+        "note_id": "n1",
+        "text": "We swam all afternoon and it was perfect.",
+        "by": "code"
+      },
+      "scenes": [
+        {
+          "type": "opening",
+          "chapter": null,
+          "photo_ids": [
+            "p00"
+          ],
+          "carry_in": null,
+          "beats": 8,
+          "balloon": true,
+          "balloon_carry": false,
+          "transition_in": null,
+          "day": 1,
+          "hours": [
+            9
+          ],
+          "seconds": 5.5813953488372094,
+          "note": null,
+          "line": null,
+          "days": [],
+          "part": null,
+          "title": null,
+          "lines": [],
+          "captions": {}
+        },
+        {
+          "type": "quest",
+          "chapter": null,
+          "photo_ids": [],
+          "carry_in": null,
+          "beats": 7,
+          "balloon": true,
+          "balloon_carry": false,
+          "transition_in": "leak",
+          "day": 1,
+          "hours": [],
+          "seconds": 4.883720930232558,
+          "note": null,
+          "line": null,
+          "days": [],
+          "part": null,
+          "title": null,
+          "lines": [],
+          "captions": {}
+        },
+        {
+          "type": "day",
+          "chapter": 0,
+          "photo_ids": [
+            "p01",
+            "p02"
+          ],
+          "carry_in": null,
+          "beats": 7,
+          "balloon": true,
+          "balloon_carry": false,
+          "transition_in": "flare",
+          "day": 1,
+          "hours": [
+            10.016666666662786,
+            11.033333333325572
+          ],
+          "seconds": 4.883720930232558,
+          "note": null,
+          "line": null,
+          "days": [
+            1
+          ],
+          "part": null,
+          "title": null,
+          "lines": [],
+          "captions": {}
+        },
+        {
+          "type": "water",
+          "chapter": 0,
+          "photo_ids": [
+            "p02",
+            "p03"
+          ],
+          "carry_in": "p02",
+          "beats": 9,
+          "balloon": true,
+          "balloon_carry": false,
+          "transition_in": "splash",
+          "day": 1,
+          "hours": [
+            11.033333333325572,
+            12.049999999988358
+          ],
+          "seconds": 6.279069767441861,
+          "note": null,
+          "line": null,
+          "days": [],
+          "part": null,
+          "title": null,
+          "lines": [],
+          "captions": {}
+        },
+        {
+          "type": "note",
+          "chapter": 0,
+          "photo_ids": [
+            "p03"
+          ],
+          "carry_in": "p03",
+          "beats": 8,
+          "balloon": false,
+          "balloon_carry": false,
+          "transition_in": "leak",
+          "day": 1,
+          "hours": [
+            12.049999999988358
+          ],
+          "seconds": 5.5813953488372094,
+          "note": {
+            "note_id": "n1",
+            "text": "We swam all afternoon and it was perfect.",
+            "by": "code"
+          },
+          "line": null,
+          "days": [],
+          "part": null,
+          "title": null,
+          "lines": [],
+          "captions": {}
+        },
+        {
+          "type": "day",
+          "chapter": 1,
+          "photo_ids": [
+            "p04",
+            "p05"
+          ],
+          "carry_in": null,
+          "beats": 7,
+          "balloon": true,
+          "balloon_carry": false,
+          "transition_in": "flare",
+          "day": 2,
+          "hours": [
+            13.066666666651145,
+            14.08333333331393
+          ],
+          "seconds": 4.883720930232558,
+          "note": null,
+          "line": null,
+          "days": [
+            2
+          ],
+          "part": null,
+          "title": null,
+          "lines": [],
+          "captions": {}
+        },
+        {
+          "type": "pair",
+          "chapter": 1,
+          "photo_ids": [
+            "p05",
+            "p06",
+            "p07"
+          ],
+          "carry_in": "p05",
+          "beats": 8,
+          "balloon": false,
+          "balloon_carry": false,
+          "transition_in": "leak",
+          "day": 2,
+          "hours": [
+            14.08333333331393,
+            15.099999999976717,
+            16.116666666639503
+          ],
+          "seconds": 5.5813953488372094,
+          "note": null,
+          "line": null,
+          "days": [],
+          "part": null,
+          "title": null,
+          "lines": [],
+          "captions": {}
+        },
+        {
+          "type": "day",
+          "chapter": 2,
+          "photo_ids": [
+            "p08",
+            "p09",
+            "p10"
+          ],
+          "carry_in": null,
+          "beats": 7,
+          "balloon": true,
+          "balloon_carry": false,
+          "transition_in": "flare",
+          "day": 3,
+          "hours": [
+            20.133333333360497,
+            20.150000000023283,
+            20.16666666668607
+          ],
+          "seconds": 4.883720930232558,
+          "note": null,
+          "line": null,
+          "days": [
+            3
+          ],
+          "part": null,
+          "title": null,
+          "lines": [],
+          "captions": {}
+        },
+        {
+          "type": "hero",
+          "chapter": 2,
+          "photo_ids": [
+            "p11"
+          ],
+          "carry_in": null,
+          "beats": 8,
+          "balloon": false,
+          "balloon_carry": false,
+          "transition_in": "leak",
+          "day": 3,
+          "hours": [
+            20.183333333348855
+          ],
+          "seconds": 5.5813953488372094,
+          "note": null,
+          "line": null,
+          "days": [],
+          "part": null,
+          "title": null,
+          "lines": [],
+          "captions": {}
+        },
+        {
+          "type": "finale",
+          "chapter": null,
+          "photo_ids": [
+            "p11",
+            "p00",
+            "p01",
+            "p02",
+            "p03",
+            "p04",
+            "p05"
+          ],
+          "carry_in": "p11",
+          "beats": 12,
+          "balloon": true,
+          "balloon_carry": false,
+          "transition_in": "flare",
+          "day": 3,
+          "hours": [
+            20.183333333348855,
+            9,
+            10.016666666662786,
+            11.033333333325572,
+            12.049999999988358,
+            13.066666666651145,
+            14.08333333331393
+          ],
+          "seconds": 8.372093023255815,
+          "note": null,
+          "line": null,
+          "days": [],
+          "part": null,
+          "title": null,
+          "lines": [],
+          "captions": {}
+        },
+        {
+          "type": "ending",
+          "chapter": null,
+          "photo_ids": [],
+          "carry_in": null,
+          "beats": 7,
+          "balloon": true,
+          "balloon_carry": true,
+          "transition_in": "leak",
+          "day": 1,
+          "hours": [],
+          "seconds": 4.883720930232558,
+          "note": null,
+          "line": null,
+          "days": [],
+          "part": null,
+          "title": null,
+          "lines": [],
+          "captions": {}
+        }
+      ],
+      "chapters": [
+        {
+          "days": [
+            1
+          ],
+          "part": false,
+          "stretch": null
+        },
+        {
+          "days": [
+            2
+          ],
+          "part": false,
+          "stretch": null
+        },
+        {
+          "days": [
+            3
+          ],
+          "part": false,
+          "stretch": null
+        }
+      ],
+      "photos": {
+        "p00": {
+          "caption": null,
+          "place": null,
+          "hour": 9,
+          "orientation": "landscape"
+        },
+        "p01": {
+          "caption": null,
+          "place": null,
+          "hour": 10.02,
+          "orientation": "landscape"
+        },
+        "p02": {
+          "caption": null,
+          "place": null,
+          "hour": 11.03,
+          "orientation": "landscape"
+        },
+        "p03": {
+          "caption": null,
+          "place": null,
+          "hour": 12.05,
+          "orientation": "landscape"
+        },
+        "p04": {
+          "caption": null,
+          "place": null,
+          "hour": 13.07,
+          "orientation": "landscape"
+        },
+        "p05": {
+          "caption": null,
+          "place": null,
+          "hour": 14.08,
+          "orientation": "landscape"
+        },
+        "p06": {
+          "caption": null,
+          "place": null,
+          "hour": 15.1,
+          "orientation": "landscape"
+        },
+        "p07": {
+          "caption": null,
+          "place": null,
+          "hour": 16.12,
+          "orientation": "landscape"
+        },
+        "p08": {
+          "caption": null,
+          "place": null,
+          "hour": 20.13,
+          "orientation": "landscape"
+        },
+        "p09": {
+          "caption": null,
+          "place": null,
+          "hour": 20.15,
+          "orientation": "landscape"
+        },
+        "p10": {
+          "caption": null,
+          "place": null,
+          "hour": 20.17,
+          "orientation": "landscape"
+        },
+        "p11": {
+          "caption": null,
+          "place": null,
+          "hour": 20.18,
+          "orientation": "landscape"
+        }
+      },
+      "counts": {
+        "photos": 12,
+        "days": 3,
+        "places": 1
+      },
+      "seconds": 61.395348837209305,
+      "checks": [
+        {
+          "rule": "chapters in day order",
+          "ok": true,
+          "note": "Day 1, Day 2, Day 3"
+        },
+        {
+          "rule": "one day page per chapter",
+          "ok": true
+        },
+        {
+          "rule": "every scene shows its chapter's days, carries too",
+          "ok": true
+        },
+        {
+          "rule": "no scene type twice in a row",
+          "ok": true
+        },
+        {
+          "rule": "each scene type once (day pages aside, up to 2 note pages)",
+          "ok": true
+        },
+        {
+          "rule": "note pages at least 3 scenes apart",
+          "ok": true,
+          "note": "1 note page(s)"
+        },
+        {
+          "rule": "at most 3 reveals, never adjacent",
+          "ok": true,
+          "note": "2 reveals"
+        },
+        {
+          "rule": "photo bands alternate",
+          "ok": false,
+          "note": "solo small small solo small small small solo crowd"
+        },
+        {
+          "rule": "at least half the cuts carried (chapter openers aside)",
+          "ok": true,
+          "note": "5 of 8"
+        },
+        {
+          "rule": "a photo crosses at most one cut",
+          "ok": true
+        },
+        {
+          "rule": "balloon in at least 5 scenes",
+          "ok": true,
+          "note": "8 scenes"
+        },
+        {
+          "rule": "every photo shown",
+          "ok": true,
+          "note": "12 / 12"
+        },
+        {
+          "rule": "length within 42–75 s",
+          "ok": true,
+          "note": "61.4 s"
+        },
+        {
+          "rule": "no transition twice in a row",
+          "ok": true
+        }
+      ],
+      "features": {
+        "note": "1 note page(s), each in its note's chapter",
+        "water": "4 photos show water in Day 1",
+        "chapters": "3 chapter(s): Day 1, Day 2, Day 3"
+      }
     },
-    {
-     "type": "quest",
-     "chapter": null,
-     "photo_ids": [],
-     "carry_in": null,
-     "beats": 7,
-     "balloon": true,
-     "balloon_carry": false,
-     "transition_in": "leak",
-     "day": 1,
-     "hours": [],
-     "seconds": 4.883720930232558,
-     "note": null,
-     "line": null,
-     "days": [],
-     "part": null,
-     "title": null,
-     "lines": [],
-     "captions": {}
-    },
-    {
-     "type": "day",
-     "chapter": 0,
-     "photo_ids": [
-      "p01",
-      "p02"
-     ],
-     "carry_in": null,
-     "beats": 7,
-     "balloon": true,
-     "balloon_carry": false,
-     "transition_in": "flare",
-     "day": 1,
-     "hours": [
-      10.016666666662786,
-      11.033333333325572
-     ],
-     "seconds": 4.883720930232558,
-     "note": null,
-     "line": null,
-     "days": [
-      1
-     ],
-     "part": null,
-     "title": null,
-     "lines": [],
-     "captions": {}
-    },
-    {
-     "type": "water",
-     "chapter": 0,
-     "photo_ids": [
-      "p02",
-      "p03"
-     ],
-     "carry_in": "p02",
-     "beats": 9,
-     "balloon": true,
-     "balloon_carry": false,
-     "transition_in": "splash",
-     "day": 1,
-     "hours": [
-      11.033333333325572,
-      12.049999999988358
-     ],
-     "seconds": 6.279069767441861,
-     "note": null,
-     "line": null,
-     "days": [],
-     "part": null,
-     "title": null,
-     "lines": [],
-     "captions": {}
-    },
-    {
-     "type": "note",
-     "chapter": 0,
-     "photo_ids": [
-      "p03"
-     ],
-     "carry_in": "p03",
-     "beats": 8,
-     "balloon": false,
-     "balloon_carry": false,
-     "transition_in": "leak",
-     "day": 1,
-     "hours": [
-      12.049999999988358
-     ],
-     "seconds": 5.5813953488372094,
-     "note": {
-      "note_id": "n1",
-      "text": "We swam all afternoon and it was perfect.",
-      "by": "code"
-     },
-     "line": null,
-     "days": [],
-     "part": null,
-     "title": null,
-     "lines": [],
-     "captions": {}
-    },
-    {
-     "type": "day",
-     "chapter": 1,
-     "photo_ids": [
-      "p04",
-      "p05"
-     ],
-     "carry_in": null,
-     "beats": 7,
-     "balloon": true,
-     "balloon_carry": false,
-     "transition_in": "flare",
-     "day": 2,
-     "hours": [
-      13.066666666651145,
-      14.08333333331393
-     ],
-     "seconds": 4.883720930232558,
-     "note": null,
-     "line": null,
-     "days": [
-      2
-     ],
-     "part": null,
-     "title": null,
-     "lines": [],
-     "captions": {}
-    },
-    {
-     "type": "pair",
-     "chapter": 1,
-     "photo_ids": [
-      "p05",
-      "p06",
-      "p07"
-     ],
-     "carry_in": "p05",
-     "beats": 8,
-     "balloon": false,
-     "balloon_carry": false,
-     "transition_in": "leak",
-     "day": 2,
-     "hours": [
-      14.08333333331393,
-      15.099999999976717,
-      16.116666666639503
-     ],
-     "seconds": 5.5813953488372094,
-     "note": null,
-     "line": null,
-     "days": [],
-     "part": null,
-     "title": null,
-     "lines": [],
-     "captions": {}
-    },
-    {
-     "type": "day",
-     "chapter": 2,
-     "photo_ids": [
-      "p08",
-      "p09",
-      "p10"
-     ],
-     "carry_in": null,
-     "beats": 7,
-     "balloon": true,
-     "balloon_carry": false,
-     "transition_in": "flare",
-     "day": 3,
-     "hours": [
-      20.133333333360497,
-      20.150000000023283,
-      20.16666666668607
-     ],
-     "seconds": 4.883720930232558,
-     "note": null,
-     "line": null,
-     "days": [
-      3
-     ],
-     "part": null,
-     "title": null,
-     "lines": [],
-     "captions": {}
-    },
-    {
-     "type": "hero",
-     "chapter": 2,
-     "photo_ids": [
-      "p11"
-     ],
-     "carry_in": null,
-     "beats": 8,
-     "balloon": false,
-     "balloon_carry": false,
-     "transition_in": "leak",
-     "day": 3,
-     "hours": [
-      20.183333333348855
-     ],
-     "seconds": 5.5813953488372094,
-     "note": null,
-     "line": null,
-     "days": [],
-     "part": null,
-     "title": null,
-     "lines": [],
-     "captions": {}
-    },
-    {
-     "type": "finale",
-     "chapter": null,
-     "photo_ids": [
-      "p11",
-      "p00",
-      "p01",
-      "p02",
-      "p03",
-      "p04",
-      "p05"
-     ],
-     "carry_in": "p11",
-     "beats": 12,
-     "balloon": true,
-     "balloon_carry": false,
-     "transition_in": "flare",
-     "day": 3,
-     "hours": [
-      20.183333333348855,
-      9,
-      10.016666666662786,
-      11.033333333325572,
-      12.049999999988358,
-      13.066666666651145,
-      14.08333333331393
-     ],
-     "seconds": 8.372093023255815,
-     "note": null,
-     "line": null,
-     "days": [],
-     "part": null,
-     "title": null,
-     "lines": [],
-     "captions": {}
-    },
-    {
-     "type": "ending",
-     "chapter": null,
-     "photo_ids": [],
-     "carry_in": null,
-     "beats": 7,
-     "balloon": true,
-     "balloon_carry": true,
-     "transition_in": "leak",
-     "day": 1,
-     "hours": [],
-     "seconds": 4.883720930232558,
-     "note": null,
-     "line": null,
-     "days": [],
-     "part": null,
-     "title": null,
-     "lines": [],
-     "captions": {}
-    }
-   ],
-   "chapters": [
-    {
-     "days": [
-      1
-     ],
-     "part": false,
-     "stretch": null
-    },
-    {
-     "days": [
-      2
-     ],
-     "part": false,
-     "stretch": null
-    },
-    {
-     "days": [
-      3
-     ],
-     "part": false,
-     "stretch": null
-    }
-   ],
-   "photos": {
-    "p00": {
-     "caption": null,
-     "place": null,
-     "hour": 9,
-     "orientation": "landscape"
-    },
-    "p01": {
-     "caption": null,
-     "place": null,
-     "hour": 10.02,
-     "orientation": "landscape"
-    },
-    "p02": {
-     "caption": null,
-     "place": null,
-     "hour": 11.03,
-     "orientation": "landscape"
-    },
-    "p03": {
-     "caption": null,
-     "place": null,
-     "hour": 12.05,
-     "orientation": "landscape"
-    },
-    "p04": {
-     "caption": null,
-     "place": null,
-     "hour": 13.07,
-     "orientation": "landscape"
-    },
-    "p05": {
-     "caption": null,
-     "place": null,
-     "hour": 14.08,
-     "orientation": "landscape"
-    },
-    "p06": {
-     "caption": null,
-     "place": null,
-     "hour": 15.1,
-     "orientation": "landscape"
-    },
-    "p07": {
-     "caption": null,
-     "place": null,
-     "hour": 16.12,
-     "orientation": "landscape"
-    },
-    "p08": {
-     "caption": null,
-     "place": null,
-     "hour": 20.13,
-     "orientation": "landscape"
-    },
-    "p09": {
-     "caption": null,
-     "place": null,
-     "hour": 20.15,
-     "orientation": "landscape"
-    },
-    "p10": {
-     "caption": null,
-     "place": null,
-     "hour": 20.17,
-     "orientation": "landscape"
-    },
-    "p11": {
-     "caption": null,
-     "place": null,
-     "hour": 20.18,
-     "orientation": "landscape"
-    }
-   },
-   "counts": {
-    "photos": 12,
-    "days": 3,
-    "places": 1
-   },
-   "seconds": 61.395348837209305,
-   "checks": [
-    {
-     "rule": "chapters in day order",
-     "ok": true,
-     "note": "Day 1, Day 2, Day 3"
-    },
-    {
-     "rule": "one day page per chapter",
-     "ok": true
-    },
-    {
-     "rule": "every scene shows its chapter's days, carries too",
-     "ok": true
-    },
-    {
-     "rule": "no scene type twice in a row",
-     "ok": true
-    },
-    {
-     "rule": "each scene type once (day pages aside, up to 2 note pages)",
-     "ok": true
-    },
-    {
-     "rule": "note pages at least 3 scenes apart",
-     "ok": true,
-     "note": "1 note page(s)"
-    },
-    {
-     "rule": "at most 3 reveals, never adjacent",
-     "ok": true,
-     "note": "2 reveals"
-    },
-    {
-     "rule": "photo bands alternate",
-     "ok": false,
-     "note": "solo small small solo small small small solo crowd"
-    },
-    {
-     "rule": "at least half the cuts carried (chapter openers aside)",
-     "ok": true,
-     "note": "5 of 8"
-    },
-    {
-     "rule": "a photo crosses at most one cut",
-     "ok": true
-    },
-    {
-     "rule": "balloon in at least 5 scenes",
-     "ok": true,
-     "note": "8 scenes"
-    },
-    {
-     "rule": "every photo shown",
-     "ok": true,
-     "note": "12 / 12"
-    },
-    {
-     "rule": "length within 42–75 s",
-     "ok": true,
-     "note": "61.4 s"
-    },
-    {
-     "rule": "no transition twice in a row",
-     "ok": true
-    }
-   ],
-   "features": {
-    "note": "1 note page(s), each in its note's chapter",
-    "water": "4 photos show water in Day 1",
-    "chapters": "3 chapter(s): Day 1, Day 2, Day 3"
-   }
+    "photos": [
+      {
+        "id": "p00"
+      },
+      {
+        "id": "p01"
+      },
+      {
+        "id": "p02"
+      },
+      {
+        "id": "p03"
+      },
+      {
+        "id": "p04"
+      },
+      {
+        "id": "p05"
+      },
+      {
+        "id": "p06"
+      },
+      {
+        "id": "p07"
+      },
+      {
+        "id": "p08"
+      },
+      {
+        "id": "p09"
+      },
+      {
+        "id": "p10"
+      },
+      {
+        "id": "p11"
+      }
+    ]
   },
-  "photos": [
-   {
-    "id": "p00"
-   },
-   {
-    "id": "p01"
-   },
-   {
-    "id": "p02"
-   },
-   {
-    "id": "p03"
-   },
-   {
-    "id": "p04"
-   },
-   {
-    "id": "p05"
-   },
-   {
-    "id": "p06"
-   },
-   {
-    "id": "p07"
-   },
-   {
-    "id": "p08"
-   },
-   {
-    "id": "p09"
-   },
-   {
-    "id": "p10"
-   },
-   {
-    "id": "p11"
-   }
-  ]
- },
- {
-  "name": "n18",
-  "content": {
-   "sk_version": 1,
-   "source": "code",
-   "bpm": 86,
-   "title": "Sunny trip",
-   "language": "en",
-   "dates": "11 – 13 JUL 2026",
-   "start_date": "2026-07-11",
-   "end_date": "2026-07-13",
-   "quests": [
-    "Quest 0",
-    "Quest 1",
-    "Quest 2"
-   ],
-   "note": {
-    "note_id": "n1",
-    "text": "We swam all afternoon and it was perfect.",
-    "by": "code"
-   },
-   "scenes": [
-    {
-     "type": "opening",
-     "chapter": null,
-     "photo_ids": [
-      "p00"
-     ],
-     "carry_in": null,
-     "beats": 8,
-     "balloon": true,
-     "balloon_carry": false,
-     "transition_in": null,
-     "day": 1,
-     "hours": [
-      9
-     ],
-     "seconds": 5.5813953488372094,
-     "note": null,
-     "line": null,
-     "days": [],
-     "part": null,
-     "title": null,
-     "lines": [],
-     "captions": {}
+  {
+    "name": "n18",
+    "content": {
+      "sk_version": 1,
+      "source": "code",
+      "bpm": 86,
+      "title": "Sunny trip",
+      "language": "en",
+      "dates": "11 – 13 JUL 2026",
+      "start_date": "2026-07-11",
+      "end_date": "2026-07-13",
+      "quests": [
+        "Quest 0",
+        "Quest 1",
+        "Quest 2"
+      ],
+      "note": {
+        "note_id": "n1",
+        "text": "We swam all afternoon and it was perfect.",
+        "by": "code"
+      },
+      "scenes": [
+        {
+          "type": "opening",
+          "chapter": null,
+          "photo_ids": [
+            "p00"
+          ],
+          "carry_in": null,
+          "beats": 8,
+          "balloon": true,
+          "balloon_carry": false,
+          "transition_in": null,
+          "day": 1,
+          "hours": [
+            9
+          ],
+          "seconds": 5.5813953488372094,
+          "note": null,
+          "line": null,
+          "days": [],
+          "part": null,
+          "title": null,
+          "lines": [],
+          "captions": {}
+        },
+        {
+          "type": "quest",
+          "chapter": null,
+          "photo_ids": [],
+          "carry_in": null,
+          "beats": 7,
+          "balloon": true,
+          "balloon_carry": false,
+          "transition_in": "leak",
+          "day": 1,
+          "hours": [],
+          "seconds": 4.883720930232558,
+          "note": null,
+          "line": null,
+          "days": [],
+          "part": null,
+          "title": null,
+          "lines": [],
+          "captions": {}
+        },
+        {
+          "type": "day",
+          "chapter": 0,
+          "photo_ids": [
+            "p01"
+          ],
+          "carry_in": null,
+          "beats": 7,
+          "balloon": true,
+          "balloon_carry": false,
+          "transition_in": "flare",
+          "day": 1,
+          "hours": [
+            10.016666666662786
+          ],
+          "seconds": 4.883720930232558,
+          "note": null,
+          "line": null,
+          "days": [
+            1
+          ],
+          "part": null,
+          "title": null,
+          "lines": [],
+          "captions": {}
+        },
+        {
+          "type": "rack",
+          "chapter": 0,
+          "photo_ids": [
+            "p01",
+            "p02",
+            "p03",
+            "p04",
+            "p05"
+          ],
+          "carry_in": "p01",
+          "beats": 13,
+          "balloon": true,
+          "balloon_carry": false,
+          "transition_in": "leak",
+          "day": 1,
+          "hours": [
+            10.016666666662786,
+            11.033333333325572,
+            12.049999999988358,
+            13.066666666651145,
+            14.08333333331393
+          ],
+          "seconds": 9.069767441860465,
+          "note": null,
+          "line": null,
+          "days": [],
+          "part": null,
+          "title": null,
+          "lines": [],
+          "captions": {}
+        },
+        {
+          "type": "hero",
+          "chapter": 0,
+          "photo_ids": [],
+          "carry_in": null,
+          "beats": 7,
+          "balloon": false,
+          "balloon_carry": false,
+          "transition_in": "flare",
+          "day": 1,
+          "hours": [],
+          "seconds": 4.883720930232558,
+          "note": null,
+          "line": null,
+          "days": [],
+          "part": null,
+          "title": null,
+          "lines": [],
+          "captions": {}
+        },
+        {
+          "type": "note",
+          "chapter": 0,
+          "photo_ids": [],
+          "carry_in": null,
+          "beats": 8,
+          "balloon": false,
+          "balloon_carry": false,
+          "transition_in": "leak",
+          "day": 1,
+          "hours": [],
+          "seconds": 5.5813953488372094,
+          "note": {
+            "note_id": "n1",
+            "text": "We swam all afternoon and it was perfect.",
+            "by": "code"
+          },
+          "line": null,
+          "days": [],
+          "part": null,
+          "title": null,
+          "lines": [],
+          "captions": {}
+        },
+        {
+          "type": "day",
+          "chapter": 1,
+          "photo_ids": [
+            "p08"
+          ],
+          "carry_in": null,
+          "beats": 7,
+          "balloon": true,
+          "balloon_carry": false,
+          "transition_in": "flare",
+          "day": 2,
+          "hours": [
+            9.133333333360497
+          ],
+          "seconds": 4.883720930232558,
+          "note": null,
+          "line": null,
+          "days": [
+            2
+          ],
+          "part": null,
+          "title": null,
+          "lines": [],
+          "captions": {}
+        },
+        {
+          "type": "montage",
+          "chapter": 1,
+          "photo_ids": [
+            "p08",
+            "p09",
+            "p10",
+            "p11",
+            "p06",
+            "p07"
+          ],
+          "carry_in": "p08",
+          "beats": 11,
+          "balloon": false,
+          "balloon_carry": false,
+          "transition_in": "flash",
+          "day": 2,
+          "hours": [
+            9.133333333360497,
+            10.150000000023283,
+            11.16666666668607,
+            12.183333333348855,
+            15.099999999976717,
+            16.116666666639503
+          ],
+          "seconds": 7.674418604651163,
+          "note": null,
+          "line": null,
+          "days": [],
+          "part": null,
+          "title": null,
+          "lines": [],
+          "captions": {}
+        },
+        {
+          "type": "day",
+          "chapter": 2,
+          "photo_ids": [
+            "p12",
+            "p13"
+          ],
+          "carry_in": null,
+          "beats": 7,
+          "balloon": true,
+          "balloon_carry": false,
+          "transition_in": "leak",
+          "day": 3,
+          "hours": [
+            13.200000000011642,
+            14.216666666674428
+          ],
+          "seconds": 4.883720930232558,
+          "note": null,
+          "line": null,
+          "days": [
+            3
+          ],
+          "part": null,
+          "title": null,
+          "lines": [],
+          "captions": {}
+        },
+        {
+          "type": "pair",
+          "chapter": 2,
+          "photo_ids": [
+            "p13",
+            "p14",
+            "p15"
+          ],
+          "carry_in": "p13",
+          "beats": 7,
+          "balloon": false,
+          "balloon_carry": false,
+          "transition_in": "flare",
+          "day": 3,
+          "hours": [
+            14.216666666674428,
+            20.233333333337214,
+            20.25
+          ],
+          "seconds": 4.883720930232558,
+          "note": null,
+          "line": null,
+          "days": [],
+          "part": null,
+          "title": null,
+          "lines": [],
+          "captions": {}
+        },
+        {
+          "type": "night",
+          "chapter": 2,
+          "photo_ids": [
+            "p15",
+            "p16",
+            "p17"
+          ],
+          "carry_in": "p15",
+          "beats": 8,
+          "balloon": true,
+          "balloon_carry": false,
+          "transition_in": "leak",
+          "day": 3,
+          "hours": [
+            20.25,
+            20.266666666662786,
+            20.283333333325572
+          ],
+          "seconds": 5.5813953488372094,
+          "note": null,
+          "line": null,
+          "days": [],
+          "part": null,
+          "title": null,
+          "lines": [],
+          "captions": {}
+        },
+        {
+          "type": "finale",
+          "chapter": null,
+          "photo_ids": [
+            "p17",
+            "p00",
+            "p01",
+            "p02",
+            "p03",
+            "p04",
+            "p05",
+            "p08",
+            "p09"
+          ],
+          "carry_in": "p17",
+          "beats": 11,
+          "balloon": true,
+          "balloon_carry": false,
+          "transition_in": "flare",
+          "day": 3,
+          "hours": [
+            20.283333333325572,
+            9,
+            10.016666666662786,
+            11.033333333325572,
+            12.049999999988358,
+            13.066666666651145,
+            14.08333333331393,
+            9.133333333360497,
+            10.150000000023283
+          ],
+          "seconds": 7.674418604651163,
+          "note": null,
+          "line": null,
+          "days": [],
+          "part": null,
+          "title": null,
+          "lines": [],
+          "captions": {}
+        },
+        {
+          "type": "ending",
+          "chapter": null,
+          "photo_ids": [],
+          "carry_in": null,
+          "beats": 6,
+          "balloon": true,
+          "balloon_carry": true,
+          "transition_in": "leak",
+          "day": 1,
+          "hours": [],
+          "seconds": 4.186046511627907,
+          "note": null,
+          "line": null,
+          "days": [],
+          "part": null,
+          "title": null,
+          "lines": [],
+          "captions": {}
+        }
+      ],
+      "chapters": [
+        {
+          "days": [
+            1
+          ],
+          "part": false,
+          "stretch": null
+        },
+        {
+          "days": [
+            2
+          ],
+          "part": false,
+          "stretch": null
+        },
+        {
+          "days": [
+            3
+          ],
+          "part": false,
+          "stretch": null
+        }
+      ],
+      "photos": {
+        "p00": {
+          "caption": null,
+          "place": null,
+          "hour": 9,
+          "orientation": "landscape"
+        },
+        "p01": {
+          "caption": null,
+          "place": null,
+          "hour": 10.02,
+          "orientation": "landscape"
+        },
+        "p02": {
+          "caption": null,
+          "place": null,
+          "hour": 11.03,
+          "orientation": "landscape"
+        },
+        "p03": {
+          "caption": null,
+          "place": null,
+          "hour": 12.05,
+          "orientation": "landscape"
+        },
+        "p04": {
+          "caption": null,
+          "place": null,
+          "hour": 13.07,
+          "orientation": "landscape"
+        },
+        "p05": {
+          "caption": null,
+          "place": null,
+          "hour": 14.08,
+          "orientation": "landscape"
+        },
+        "p08": {
+          "caption": null,
+          "place": null,
+          "hour": 9.13,
+          "orientation": "landscape"
+        },
+        "p09": {
+          "caption": null,
+          "place": null,
+          "hour": 10.15,
+          "orientation": "landscape"
+        },
+        "p10": {
+          "caption": null,
+          "place": null,
+          "hour": 11.17,
+          "orientation": "landscape"
+        },
+        "p11": {
+          "caption": null,
+          "place": null,
+          "hour": 12.18,
+          "orientation": "landscape"
+        },
+        "p06": {
+          "caption": null,
+          "place": null,
+          "hour": 15.1,
+          "orientation": "landscape"
+        },
+        "p07": {
+          "caption": null,
+          "place": null,
+          "hour": 16.12,
+          "orientation": "landscape"
+        },
+        "p12": {
+          "caption": null,
+          "place": null,
+          "hour": 13.2,
+          "orientation": "landscape"
+        },
+        "p13": {
+          "caption": null,
+          "place": null,
+          "hour": 14.22,
+          "orientation": "landscape"
+        },
+        "p14": {
+          "caption": null,
+          "place": null,
+          "hour": 20.23,
+          "orientation": "landscape"
+        },
+        "p15": {
+          "caption": null,
+          "place": null,
+          "hour": 20.25,
+          "orientation": "landscape"
+        },
+        "p16": {
+          "caption": null,
+          "place": null,
+          "hour": 20.27,
+          "orientation": "landscape"
+        },
+        "p17": {
+          "caption": null,
+          "place": null,
+          "hour": 20.28,
+          "orientation": "landscape"
+        }
+      },
+      "counts": {
+        "photos": 18,
+        "days": 3,
+        "places": 1
+      },
+      "seconds": 74.65116279069768,
+      "checks": [
+        {
+          "rule": "chapters in day order",
+          "ok": true,
+          "note": "Day 1, Day 2, Day 3"
+        },
+        {
+          "rule": "one day page per chapter",
+          "ok": true
+        },
+        {
+          "rule": "every scene shows its chapter's days, carries too",
+          "ok": true
+        },
+        {
+          "rule": "no scene type twice in a row",
+          "ok": true
+        },
+        {
+          "rule": "each scene type once (day pages aside, up to 2 note pages)",
+          "ok": true
+        },
+        {
+          "rule": "note pages at least 3 scenes apart",
+          "ok": true,
+          "note": "1 note page(s)"
+        },
+        {
+          "rule": "at most 3 reveals, never adjacent",
+          "ok": true,
+          "note": "3 reveals"
+        },
+        {
+          "rule": "photo bands alternate",
+          "ok": false,
+          "note": "solo solo crowd solo crowd small small small crowd"
+        },
+        {
+          "rule": "at least half the cuts carried (chapter openers aside)",
+          "ok": true,
+          "note": "6 of 10"
+        },
+        {
+          "rule": "a photo crosses at most one cut",
+          "ok": true
+        },
+        {
+          "rule": "balloon in at least 5 scenes",
+          "ok": true,
+          "note": "9 scenes"
+        },
+        {
+          "rule": "every photo shown",
+          "ok": true,
+          "note": "18 / 18"
+        },
+        {
+          "rule": "length within 42–75 s",
+          "ok": true,
+          "note": "74.7 s"
+        },
+        {
+          "rule": "no transition twice in a row",
+          "ok": true
+        }
+      ],
+      "features": {
+        "note": "1 note page(s), each in its note's chapter",
+        "night": "4 photos from 19:00 in Day 3",
+        "chapters": "3 chapter(s): Day 1, Day 2, Day 3"
+      }
     },
-    {
-     "type": "quest",
-     "chapter": null,
-     "photo_ids": [],
-     "carry_in": null,
-     "beats": 7,
-     "balloon": true,
-     "balloon_carry": false,
-     "transition_in": "leak",
-     "day": 1,
-     "hours": [],
-     "seconds": 4.883720930232558,
-     "note": null,
-     "line": null,
-     "days": [],
-     "part": null,
-     "title": null,
-     "lines": [],
-     "captions": {}
-    },
-    {
-     "type": "day",
-     "chapter": 0,
-     "photo_ids": [
-      "p01"
-     ],
-     "carry_in": null,
-     "beats": 7,
-     "balloon": true,
-     "balloon_carry": false,
-     "transition_in": "flare",
-     "day": 1,
-     "hours": [
-      10.016666666662786
-     ],
-     "seconds": 4.883720930232558,
-     "note": null,
-     "line": null,
-     "days": [
-      1
-     ],
-     "part": null,
-     "title": null,
-     "lines": [],
-     "captions": {}
-    },
-    {
-     "type": "rack",
-     "chapter": 0,
-     "photo_ids": [
-      "p01",
-      "p02",
-      "p03",
-      "p04",
-      "p05"
-     ],
-     "carry_in": "p01",
-     "beats": 13,
-     "balloon": true,
-     "balloon_carry": false,
-     "transition_in": "leak",
-     "day": 1,
-     "hours": [
-      10.016666666662786,
-      11.033333333325572,
-      12.049999999988358,
-      13.066666666651145,
-      14.08333333331393
-     ],
-     "seconds": 9.069767441860465,
-     "note": null,
-     "line": null,
-     "days": [],
-     "part": null,
-     "title": null,
-     "lines": [],
-     "captions": {}
-    },
-    {
-     "type": "hero",
-     "chapter": 0,
-     "photo_ids": [],
-     "carry_in": null,
-     "beats": 7,
-     "balloon": false,
-     "balloon_carry": false,
-     "transition_in": "flare",
-     "day": 1,
-     "hours": [],
-     "seconds": 4.883720930232558,
-     "note": null,
-     "line": null,
-     "days": [],
-     "part": null,
-     "title": null,
-     "lines": [],
-     "captions": {}
-    },
-    {
-     "type": "note",
-     "chapter": 0,
-     "photo_ids": [],
-     "carry_in": null,
-     "beats": 8,
-     "balloon": false,
-     "balloon_carry": false,
-     "transition_in": "leak",
-     "day": 1,
-     "hours": [],
-     "seconds": 5.5813953488372094,
-     "note": {
-      "note_id": "n1",
-      "text": "We swam all afternoon and it was perfect.",
-      "by": "code"
-     },
-     "line": null,
-     "days": [],
-     "part": null,
-     "title": null,
-     "lines": [],
-     "captions": {}
-    },
-    {
-     "type": "day",
-     "chapter": 1,
-     "photo_ids": [
-      "p08"
-     ],
-     "carry_in": null,
-     "beats": 7,
-     "balloon": true,
-     "balloon_carry": false,
-     "transition_in": "flare",
-     "day": 2,
-     "hours": [
-      9.133333333360497
-     ],
-     "seconds": 4.883720930232558,
-     "note": null,
-     "line": null,
-     "days": [
-      2
-     ],
-     "part": null,
-     "title": null,
-     "lines": [],
-     "captions": {}
-    },
-    {
-     "type": "montage",
-     "chapter": 1,
-     "photo_ids": [
-      "p08",
-      "p09",
-      "p10",
-      "p11",
-      "p06",
-      "p07"
-     ],
-     "carry_in": "p08",
-     "beats": 11,
-     "balloon": false,
-     "balloon_carry": false,
-     "transition_in": "flash",
-     "day": 2,
-     "hours": [
-      9.133333333360497,
-      10.150000000023283,
-      11.16666666668607,
-      12.183333333348855,
-      15.099999999976717,
-      16.116666666639503
-     ],
-     "seconds": 7.674418604651163,
-     "note": null,
-     "line": null,
-     "days": [],
-     "part": null,
-     "title": null,
-     "lines": [],
-     "captions": {}
-    },
-    {
-     "type": "day",
-     "chapter": 2,
-     "photo_ids": [
-      "p12",
-      "p13"
-     ],
-     "carry_in": null,
-     "beats": 7,
-     "balloon": true,
-     "balloon_carry": false,
-     "transition_in": "leak",
-     "day": 3,
-     "hours": [
-      13.200000000011642,
-      14.216666666674428
-     ],
-     "seconds": 4.883720930232558,
-     "note": null,
-     "line": null,
-     "days": [
-      3
-     ],
-     "part": null,
-     "title": null,
-     "lines": [],
-     "captions": {}
-    },
-    {
-     "type": "pair",
-     "chapter": 2,
-     "photo_ids": [
-      "p13",
-      "p14",
-      "p15"
-     ],
-     "carry_in": "p13",
-     "beats": 7,
-     "balloon": false,
-     "balloon_carry": false,
-     "transition_in": "flare",
-     "day": 3,
-     "hours": [
-      14.216666666674428,
-      20.233333333337214,
-      20.25
-     ],
-     "seconds": 4.883720930232558,
-     "note": null,
-     "line": null,
-     "days": [],
-     "part": null,
-     "title": null,
-     "lines": [],
-     "captions": {}
-    },
-    {
-     "type": "night",
-     "chapter": 2,
-     "photo_ids": [
-      "p15",
-      "p16",
-      "p17"
-     ],
-     "carry_in": "p15",
-     "beats": 8,
-     "balloon": true,
-     "balloon_carry": false,
-     "transition_in": "leak",
-     "day": 3,
-     "hours": [
-      20.25,
-      20.266666666662786,
-      20.283333333325572
-     ],
-     "seconds": 5.5813953488372094,
-     "note": null,
-     "line": null,
-     "days": [],
-     "part": null,
-     "title": null,
-     "lines": [],
-     "captions": {}
-    },
-    {
-     "type": "finale",
-     "chapter": null,
-     "photo_ids": [
-      "p17",
-      "p00",
-      "p01",
-      "p02",
-      "p03",
-      "p04",
-      "p05",
-      "p08",
-      "p09"
-     ],
-     "carry_in": "p17",
-     "beats": 11,
-     "balloon": true,
-     "balloon_carry": false,
-     "transition_in": "flare",
-     "day": 3,
-     "hours": [
-      20.283333333325572,
-      9,
-      10.016666666662786,
-      11.033333333325572,
-      12.049999999988358,
-      13.066666666651145,
-      14.08333333331393,
-      9.133333333360497,
-      10.150000000023283
-     ],
-     "seconds": 7.674418604651163,
-     "note": null,
-     "line": null,
-     "days": [],
-     "part": null,
-     "title": null,
-     "lines": [],
-     "captions": {}
-    },
-    {
-     "type": "ending",
-     "chapter": null,
-     "photo_ids": [],
-     "carry_in": null,
-     "beats": 6,
-     "balloon": true,
-     "balloon_carry": true,
-     "transition_in": "leak",
-     "day": 1,
-     "hours": [],
-     "seconds": 4.186046511627907,
-     "note": null,
-     "line": null,
-     "days": [],
-     "part": null,
-     "title": null,
-     "lines": [],
-     "captions": {}
-    }
-   ],
-   "chapters": [
-    {
-     "days": [
-      1
-     ],
-     "part": false,
-     "stretch": null
-    },
-    {
-     "days": [
-      2
-     ],
-     "part": false,
-     "stretch": null
-    },
-    {
-     "days": [
-      3
-     ],
-     "part": false,
-     "stretch": null
-    }
-   ],
-   "photos": {
-    "p00": {
-     "caption": null,
-     "place": null,
-     "hour": 9,
-     "orientation": "landscape"
-    },
-    "p01": {
-     "caption": null,
-     "place": null,
-     "hour": 10.02,
-     "orientation": "landscape"
-    },
-    "p02": {
-     "caption": null,
-     "place": null,
-     "hour": 11.03,
-     "orientation": "landscape"
-    },
-    "p03": {
-     "caption": null,
-     "place": null,
-     "hour": 12.05,
-     "orientation": "landscape"
-    },
-    "p04": {
-     "caption": null,
-     "place": null,
-     "hour": 13.07,
-     "orientation": "landscape"
-    },
-    "p05": {
-     "caption": null,
-     "place": null,
-     "hour": 14.08,
-     "orientation": "landscape"
-    },
-    "p08": {
-     "caption": null,
-     "place": null,
-     "hour": 9.13,
-     "orientation": "landscape"
-    },
-    "p09": {
-     "caption": null,
-     "place": null,
-     "hour": 10.15,
-     "orientation": "landscape"
-    },
-    "p10": {
-     "caption": null,
-     "place": null,
-     "hour": 11.17,
-     "orientation": "landscape"
-    },
-    "p11": {
-     "caption": null,
-     "place": null,
-     "hour": 12.18,
-     "orientation": "landscape"
-    },
-    "p06": {
-     "caption": null,
-     "place": null,
-     "hour": 15.1,
-     "orientation": "landscape"
-    },
-    "p07": {
-     "caption": null,
-     "place": null,
-     "hour": 16.12,
-     "orientation": "landscape"
-    },
-    "p12": {
-     "caption": null,
-     "place": null,
-     "hour": 13.2,
-     "orientation": "landscape"
-    },
-    "p13": {
-     "caption": null,
-     "place": null,
-     "hour": 14.22,
-     "orientation": "landscape"
-    },
-    "p14": {
-     "caption": null,
-     "place": null,
-     "hour": 20.23,
-     "orientation": "landscape"
-    },
-    "p15": {
-     "caption": null,
-     "place": null,
-     "hour": 20.25,
-     "orientation": "landscape"
-    },
-    "p16": {
-     "caption": null,
-     "place": null,
-     "hour": 20.27,
-     "orientation": "landscape"
-    },
-    "p17": {
-     "caption": null,
-     "place": null,
-     "hour": 20.28,
-     "orientation": "landscape"
-    }
-   },
-   "counts": {
-    "photos": 18,
-    "days": 3,
-    "places": 1
-   },
-   "seconds": 74.65116279069768,
-   "checks": [
-    {
-     "rule": "chapters in day order",
-     "ok": true,
-     "note": "Day 1, Day 2, Day 3"
-    },
-    {
-     "rule": "one day page per chapter",
-     "ok": true
-    },
-    {
-     "rule": "every scene shows its chapter's days, carries too",
-     "ok": true
-    },
-    {
-     "rule": "no scene type twice in a row",
-     "ok": true
-    },
-    {
-     "rule": "each scene type once (day pages aside, up to 2 note pages)",
-     "ok": true
-    },
-    {
-     "rule": "note pages at least 3 scenes apart",
-     "ok": true,
-     "note": "1 note page(s)"
-    },
-    {
-     "rule": "at most 3 reveals, never adjacent",
-     "ok": true,
-     "note": "3 reveals"
-    },
-    {
-     "rule": "photo bands alternate",
-     "ok": false,
-     "note": "solo solo crowd solo crowd small small small crowd"
-    },
-    {
-     "rule": "at least half the cuts carried (chapter openers aside)",
-     "ok": true,
-     "note": "6 of 10"
-    },
-    {
-     "rule": "a photo crosses at most one cut",
-     "ok": true
-    },
-    {
-     "rule": "balloon in at least 5 scenes",
-     "ok": true,
-     "note": "9 scenes"
-    },
-    {
-     "rule": "every photo shown",
-     "ok": true,
-     "note": "18 / 18"
-    },
-    {
-     "rule": "length within 42–75 s",
-     "ok": true,
-     "note": "74.7 s"
-    },
-    {
-     "rule": "no transition twice in a row",
-     "ok": true
-    }
-   ],
-   "features": {
-    "note": "1 note page(s), each in its note's chapter",
-    "night": "4 photos from 19:00 in Day 3",
-    "chapters": "3 chapter(s): Day 1, Day 2, Day 3"
-   }
+    "photos": [
+      {
+        "id": "p00"
+      },
+      {
+        "id": "p01"
+      },
+      {
+        "id": "p02"
+      },
+      {
+        "id": "p03"
+      },
+      {
+        "id": "p04"
+      },
+      {
+        "id": "p05"
+      },
+      {
+        "id": "p06"
+      },
+      {
+        "id": "p07"
+      },
+      {
+        "id": "p08"
+      },
+      {
+        "id": "p09"
+      },
+      {
+        "id": "p10"
+      },
+      {
+        "id": "p11"
+      },
+      {
+        "id": "p12"
+      },
+      {
+        "id": "p13"
+      },
+      {
+        "id": "p14"
+      },
+      {
+        "id": "p15"
+      },
+      {
+        "id": "p16"
+      },
+      {
+        "id": "p17"
+      }
+    ]
   },
-  "photos": [
-   {
-    "id": "p00"
-   },
-   {
-    "id": "p01"
-   },
-   {
-    "id": "p02"
-   },
-   {
-    "id": "p03"
-   },
-   {
-    "id": "p04"
-   },
-   {
-    "id": "p05"
-   },
-   {
-    "id": "p06"
-   },
-   {
-    "id": "p07"
-   },
-   {
-    "id": "p08"
-   },
-   {
-    "id": "p09"
-   },
-   {
-    "id": "p10"
-   },
-   {
-    "id": "p11"
-   },
-   {
-    "id": "p12"
-   },
-   {
-    "id": "p13"
-   },
-   {
-    "id": "p14"
-   },
-   {
-    "id": "p15"
-   },
-   {
-    "id": "p16"
-   },
-   {
-    "id": "p17"
-   }
-  ]
- },
- {
-  "name": "n30",
-  "content": {
-   "sk_version": 1,
-   "source": "code",
-   "bpm": 86,
-   "title": "Sunny trip",
-   "language": "en",
-   "dates": "11 – 13 JUL 2026",
-   "start_date": "2026-07-11",
-   "end_date": "2026-07-13",
-   "quests": [
-    "Quest 0",
-    "Quest 1",
-    "Quest 2"
-   ],
-   "note": {
-    "note_id": "n1",
-    "text": "We swam all afternoon and it was perfect.",
-    "by": "code"
-   },
-   "scenes": [
-    {
-     "type": "opening",
-     "chapter": null,
-     "photo_ids": [
-      "p00"
-     ],
-     "carry_in": null,
-     "beats": 7,
-     "balloon": true,
-     "balloon_carry": false,
-     "transition_in": null,
-     "day": 1,
-     "hours": [
-      9
-     ],
-     "seconds": 4.883720930232558,
-     "note": null,
-     "line": null,
-     "days": [],
-     "part": null,
-     "title": null,
-     "lines": [],
-     "captions": {}
+  {
+    "name": "n30",
+    "content": {
+      "sk_version": 1,
+      "source": "code",
+      "bpm": 86,
+      "title": "Sunny trip",
+      "language": "en",
+      "dates": "11 – 13 JUL 2026",
+      "start_date": "2026-07-11",
+      "end_date": "2026-07-13",
+      "quests": [
+        "Quest 0",
+        "Quest 1",
+        "Quest 2"
+      ],
+      "note": {
+        "note_id": "n1",
+        "text": "We swam all afternoon and it was perfect.",
+        "by": "code"
+      },
+      "scenes": [
+        {
+          "type": "opening",
+          "chapter": null,
+          "photo_ids": [
+            "p00"
+          ],
+          "carry_in": null,
+          "beats": 7,
+          "balloon": true,
+          "balloon_carry": false,
+          "transition_in": null,
+          "day": 1,
+          "hours": [
+            9
+          ],
+          "seconds": 4.883720930232558,
+          "note": null,
+          "line": null,
+          "days": [],
+          "part": null,
+          "title": null,
+          "lines": [],
+          "captions": {}
+        },
+        {
+          "type": "quest",
+          "chapter": null,
+          "photo_ids": [],
+          "carry_in": null,
+          "beats": 6,
+          "balloon": true,
+          "balloon_carry": false,
+          "transition_in": "leak",
+          "day": 1,
+          "hours": [],
+          "seconds": 4.186046511627907,
+          "note": null,
+          "line": null,
+          "days": [],
+          "part": null,
+          "title": null,
+          "lines": [],
+          "captions": {}
+        },
+        {
+          "type": "route",
+          "chapter": 0,
+          "photo_ids": [
+            "p08",
+            "p09",
+            "p04",
+            "p05"
+          ],
+          "carry_in": null,
+          "beats": 9,
+          "balloon": true,
+          "balloon_carry": false,
+          "transition_in": "flare",
+          "day": 1,
+          "hours": [
+            9.133333333360497,
+            10.150000000023283,
+            13.066666666651145,
+            14.08333333331393
+          ],
+          "seconds": 6.279069767441861,
+          "note": null,
+          "line": null,
+          "days": [
+            1
+          ],
+          "part": null,
+          "title": {
+            "note_id": null,
+            "text": "Town 0",
+            "by": "code"
+          },
+          "lines": [],
+          "captions": {}
+        },
+        {
+          "type": "pair",
+          "chapter": 0,
+          "photo_ids": [
+            "p05",
+            "p01",
+            "p02"
+          ],
+          "carry_in": "p05",
+          "beats": 7,
+          "balloon": false,
+          "balloon_carry": false,
+          "transition_in": "leak",
+          "day": 1,
+          "hours": [
+            14.08333333331393,
+            10.016666666662786,
+            11.033333333325572
+          ],
+          "seconds": 4.883720930232558,
+          "note": null,
+          "line": null,
+          "days": [],
+          "part": null,
+          "title": null,
+          "lines": [],
+          "captions": {}
+        },
+        {
+          "type": "water",
+          "chapter": 0,
+          "photo_ids": [
+            "p02",
+            "p03"
+          ],
+          "carry_in": "p02",
+          "beats": 8,
+          "balloon": true,
+          "balloon_carry": false,
+          "transition_in": "splash",
+          "day": 1,
+          "hours": [
+            11.033333333325572,
+            12.049999999988358
+          ],
+          "seconds": 5.5813953488372094,
+          "note": null,
+          "line": null,
+          "days": [],
+          "part": null,
+          "title": null,
+          "lines": [],
+          "captions": {}
+        },
+        {
+          "type": "note",
+          "chapter": 0,
+          "photo_ids": [
+            "p03"
+          ],
+          "carry_in": "p03",
+          "beats": 8,
+          "balloon": false,
+          "balloon_carry": false,
+          "transition_in": "flare",
+          "day": 1,
+          "hours": [
+            12.049999999988358
+          ],
+          "seconds": 5.5813953488372094,
+          "note": {
+            "note_id": "n1",
+            "text": "We swam all afternoon and it was perfect.",
+            "by": "code"
+          },
+          "line": null,
+          "days": [],
+          "part": null,
+          "title": null,
+          "lines": [],
+          "captions": {}
+        },
+        {
+          "type": "route",
+          "chapter": 1,
+          "photo_ids": [
+            "p16",
+            "p17",
+            "p10"
+          ],
+          "carry_in": null,
+          "beats": 9,
+          "balloon": true,
+          "balloon_carry": false,
+          "transition_in": "leak",
+          "day": 2,
+          "hours": [
+            9.266666666662786,
+            10.283333333325572,
+            11.16666666668607
+          ],
+          "seconds": 6.279069767441861,
+          "note": null,
+          "line": null,
+          "days": [
+            2
+          ],
+          "part": null,
+          "title": {
+            "note_id": null,
+            "text": "Town 1",
+            "by": "code"
+          },
+          "lines": [],
+          "captions": {}
+        },
+        {
+          "type": "montage",
+          "chapter": 1,
+          "photo_ids": [
+            "p10",
+            "p18",
+            "p11",
+            "p19",
+            "p12",
+            "p13"
+          ],
+          "carry_in": "p10",
+          "beats": 9,
+          "balloon": false,
+          "balloon_carry": false,
+          "transition_in": "flash",
+          "day": 2,
+          "hours": [
+            11.16666666668607,
+            11.299999999988358,
+            12.183333333348855,
+            12.316666666651145,
+            13.200000000011642,
+            14.216666666674428
+          ],
+          "seconds": 6.279069767441861,
+          "note": null,
+          "line": null,
+          "days": [],
+          "part": null,
+          "title": null,
+          "lines": [],
+          "captions": {}
+        },
+        {
+          "type": "route",
+          "chapter": 2,
+          "photo_ids": [
+            "p24",
+            "p25"
+          ],
+          "carry_in": null,
+          "beats": 9,
+          "balloon": true,
+          "balloon_carry": false,
+          "transition_in": "flare",
+          "day": 3,
+          "hours": [
+            9.400000000023283,
+            10.41666666668607
+          ],
+          "seconds": 6.279069767441861,
+          "note": null,
+          "line": null,
+          "days": [
+            3
+          ],
+          "part": "afternoon",
+          "title": {
+            "note_id": null,
+            "text": "Town 2",
+            "by": "code"
+          },
+          "lines": [],
+          "captions": {}
+        },
+        {
+          "type": "rack",
+          "chapter": 2,
+          "photo_ids": [
+            "p25",
+            "p20",
+            "p21",
+            "p22"
+          ],
+          "carry_in": "p25",
+          "beats": 10,
+          "balloon": true,
+          "balloon_carry": false,
+          "transition_in": "leak",
+          "day": 3,
+          "hours": [
+            10.41666666668607,
+            13.33333333331393,
+            14.349999999976717,
+            15.366666666639503
+          ],
+          "seconds": 6.976744186046512,
+          "note": null,
+          "line": null,
+          "days": [],
+          "part": null,
+          "title": null,
+          "lines": [],
+          "captions": {}
+        },
+        {
+          "type": "route",
+          "chapter": 3,
+          "photo_ids": [
+            "p26",
+            "p27",
+            "p28"
+          ],
+          "carry_in": null,
+          "beats": 8,
+          "balloon": true,
+          "balloon_carry": false,
+          "transition_in": "flare",
+          "day": 3,
+          "hours": [
+            20.433333333348855,
+            20.45000000001164,
+            20.466666666674428
+          ],
+          "seconds": 5.5813953488372094,
+          "note": null,
+          "line": null,
+          "days": [
+            3
+          ],
+          "part": "evening",
+          "title": null,
+          "lines": [],
+          "captions": {}
+        },
+        {
+          "type": "finale",
+          "chapter": null,
+          "photo_ids": [
+            "p28",
+            "p06",
+            "p07",
+            "p14",
+            "p15",
+            "p23",
+            "p29",
+            "p00",
+            "p08",
+            "p01",
+            "p09",
+            "p02"
+          ],
+          "carry_in": "p28",
+          "beats": 11,
+          "balloon": true,
+          "balloon_carry": false,
+          "transition_in": "leak",
+          "day": 3,
+          "hours": [
+            20.466666666674428,
+            15.099999999976717,
+            16.116666666639503,
+            15.233333333337214,
+            16.25,
+            16.383333333360497,
+            20.483333333337214,
+            9,
+            9.133333333360497,
+            10.016666666662786,
+            10.150000000023283,
+            11.033333333325572
+          ],
+          "seconds": 7.674418604651163,
+          "note": null,
+          "line": null,
+          "days": [],
+          "part": null,
+          "title": null,
+          "lines": [],
+          "captions": {}
+        },
+        {
+          "type": "ending",
+          "chapter": null,
+          "photo_ids": [],
+          "carry_in": null,
+          "beats": 6,
+          "balloon": true,
+          "balloon_carry": true,
+          "transition_in": "flare",
+          "day": 1,
+          "hours": [],
+          "seconds": 4.186046511627907,
+          "note": null,
+          "line": null,
+          "days": [],
+          "part": null,
+          "title": null,
+          "lines": [],
+          "captions": {}
+        }
+      ],
+      "chapters": [
+        {
+          "days": [
+            1
+          ],
+          "part": false,
+          "stretch": null
+        },
+        {
+          "days": [
+            2
+          ],
+          "part": false,
+          "stretch": null
+        },
+        {
+          "days": [
+            3
+          ],
+          "part": false,
+          "stretch": "afternoon"
+        },
+        {
+          "days": [
+            3
+          ],
+          "part": true,
+          "stretch": "evening"
+        }
+      ],
+      "photos": {
+        "p00": {
+          "caption": null,
+          "place": "Town 0",
+          "hour": 9,
+          "orientation": "landscape"
+        },
+        "p08": {
+          "caption": null,
+          "place": "Town 2",
+          "hour": 9.13,
+          "orientation": "landscape"
+        },
+        "p01": {
+          "caption": null,
+          "place": "Town 1",
+          "hour": 10.02,
+          "orientation": "landscape"
+        },
+        "p09": {
+          "caption": null,
+          "place": "Town 0",
+          "hour": 10.15,
+          "orientation": "landscape"
+        },
+        "p02": {
+          "caption": null,
+          "place": "Town 2",
+          "hour": 11.03,
+          "orientation": "landscape"
+        },
+        "p03": {
+          "caption": null,
+          "place": "Town 0",
+          "hour": 12.05,
+          "orientation": "landscape"
+        },
+        "p04": {
+          "caption": null,
+          "place": "Town 1",
+          "hour": 13.07,
+          "orientation": "landscape"
+        },
+        "p05": {
+          "caption": null,
+          "place": "Town 2",
+          "hour": 14.08,
+          "orientation": "landscape"
+        },
+        "p06": {
+          "caption": null,
+          "place": "Town 0",
+          "hour": 15.1,
+          "orientation": "landscape"
+        },
+        "p07": {
+          "caption": null,
+          "place": "Town 1",
+          "hour": 16.12,
+          "orientation": "landscape"
+        },
+        "p16": {
+          "caption": null,
+          "place": "Town 1",
+          "hour": 9.27,
+          "orientation": "landscape"
+        },
+        "p17": {
+          "caption": null,
+          "place": "Town 2",
+          "hour": 10.28,
+          "orientation": "landscape"
+        },
+        "p10": {
+          "caption": null,
+          "place": "Town 1",
+          "hour": 11.17,
+          "orientation": "landscape"
+        },
+        "p18": {
+          "caption": null,
+          "place": "Town 0",
+          "hour": 11.3,
+          "orientation": "landscape"
+        },
+        "p11": {
+          "caption": null,
+          "place": "Town 2",
+          "hour": 12.18,
+          "orientation": "landscape"
+        },
+        "p19": {
+          "caption": null,
+          "place": "Town 1",
+          "hour": 12.32,
+          "orientation": "landscape"
+        },
+        "p12": {
+          "caption": null,
+          "place": "Town 0",
+          "hour": 13.2,
+          "orientation": "landscape"
+        },
+        "p13": {
+          "caption": null,
+          "place": "Town 1",
+          "hour": 14.22,
+          "orientation": "landscape"
+        },
+        "p14": {
+          "caption": null,
+          "place": "Town 2",
+          "hour": 15.23,
+          "orientation": "landscape"
+        },
+        "p15": {
+          "caption": null,
+          "place": "Town 0",
+          "hour": 16.25,
+          "orientation": "landscape"
+        },
+        "p24": {
+          "caption": null,
+          "place": "Town 0",
+          "hour": 9.4,
+          "orientation": "landscape"
+        },
+        "p25": {
+          "caption": null,
+          "place": "Town 1",
+          "hour": 10.42,
+          "orientation": "landscape"
+        },
+        "p20": {
+          "caption": null,
+          "place": "Town 2",
+          "hour": 13.33,
+          "orientation": "landscape"
+        },
+        "p21": {
+          "caption": null,
+          "place": "Town 0",
+          "hour": 14.35,
+          "orientation": "landscape"
+        },
+        "p22": {
+          "caption": null,
+          "place": "Town 1",
+          "hour": 15.37,
+          "orientation": "landscape"
+        },
+        "p23": {
+          "caption": null,
+          "place": "Town 2",
+          "hour": 16.38,
+          "orientation": "landscape"
+        },
+        "p26": {
+          "caption": null,
+          "place": "Town 2",
+          "hour": 20.43,
+          "orientation": "landscape"
+        },
+        "p27": {
+          "caption": null,
+          "place": "Town 0",
+          "hour": 20.45,
+          "orientation": "landscape"
+        },
+        "p28": {
+          "caption": null,
+          "place": "Town 1",
+          "hour": 20.47,
+          "orientation": "landscape"
+        },
+        "p29": {
+          "caption": null,
+          "place": "Town 2",
+          "hour": 20.48,
+          "orientation": "landscape"
+        }
+      },
+      "counts": {
+        "photos": 30,
+        "days": 3,
+        "places": 3
+      },
+      "seconds": 74.65116279069768,
+      "checks": [
+        {
+          "rule": "chapters in day order",
+          "ok": true,
+          "note": "Day 1, Day 2, Day 3, Day 3"
+        },
+        {
+          "rule": "one day page per chapter",
+          "ok": true
+        },
+        {
+          "rule": "every scene shows its chapter's days, carries too",
+          "ok": true
+        },
+        {
+          "rule": "no scene type twice in a row",
+          "ok": true
+        },
+        {
+          "rule": "each scene type once (day pages aside, up to 2 note pages)",
+          "ok": true
+        },
+        {
+          "rule": "note pages at least 3 scenes apart",
+          "ok": true,
+          "note": "1 note page(s)"
+        },
+        {
+          "rule": "at most 3 reveals, never adjacent",
+          "ok": true,
+          "note": "2 reveals"
+        },
+        {
+          "rule": "photo bands alternate",
+          "ok": false,
+          "note": "solo crowd small small solo small crowd small crowd small crowd"
+        },
+        {
+          "rule": "at least half the cuts carried (chapter openers aside)",
+          "ok": true,
+          "note": "7 of 9"
+        },
+        {
+          "rule": "a photo crosses at most one cut",
+          "ok": true
+        },
+        {
+          "rule": "balloon in at least 5 scenes",
+          "ok": true,
+          "note": "10 scenes"
+        },
+        {
+          "rule": "at least 70 % shown",
+          "ok": true,
+          "note": "30 / 30"
+        },
+        {
+          "rule": "length within 42–75 s",
+          "ok": true,
+          "note": "74.7 s"
+        },
+        {
+          "rule": "no transition twice in a row",
+          "ok": true
+        }
+      ],
+      "features": {
+        "note": "1 note page(s), each in its note's chapter",
+        "water": "4 photos show water in Day 1",
+        "night": "no time for it within 75 s",
+        "hero": "no time for it within 75 s",
+        "chapters": "4 chapter(s): Day 1, Day 2, Day 3, Day 3"
+      }
     },
-    {
-     "type": "quest",
-     "chapter": null,
-     "photo_ids": [],
-     "carry_in": null,
-     "beats": 6,
-     "balloon": true,
-     "balloon_carry": false,
-     "transition_in": "leak",
-     "day": 1,
-     "hours": [],
-     "seconds": 4.186046511627907,
-     "note": null,
-     "line": null,
-     "days": [],
-     "part": null,
-     "title": null,
-     "lines": [],
-     "captions": {}
-    },
-    {
-     "type": "route",
-     "chapter": 0,
-     "photo_ids": [
-      "p08",
-      "p09",
-      "p04",
-      "p05"
-     ],
-     "carry_in": null,
-     "beats": 9,
-     "balloon": true,
-     "balloon_carry": false,
-     "transition_in": "flare",
-     "day": 1,
-     "hours": [
-      9.133333333360497,
-      10.150000000023283,
-      13.066666666651145,
-      14.08333333331393
-     ],
-     "seconds": 6.279069767441861,
-     "note": null,
-     "line": null,
-     "days": [
-      1
-     ],
-     "part": null,
-     "title": {
-      "note_id": null,
-      "text": "Town 0",
-      "by": "code"
-     },
-     "lines": [],
-     "captions": {}
-    },
-    {
-     "type": "pair",
-     "chapter": 0,
-     "photo_ids": [
-      "p05",
-      "p01",
-      "p02"
-     ],
-     "carry_in": "p05",
-     "beats": 7,
-     "balloon": false,
-     "balloon_carry": false,
-     "transition_in": "leak",
-     "day": 1,
-     "hours": [
-      14.08333333331393,
-      10.016666666662786,
-      11.033333333325572
-     ],
-     "seconds": 4.883720930232558,
-     "note": null,
-     "line": null,
-     "days": [],
-     "part": null,
-     "title": null,
-     "lines": [],
-     "captions": {}
-    },
-    {
-     "type": "water",
-     "chapter": 0,
-     "photo_ids": [
-      "p02",
-      "p03"
-     ],
-     "carry_in": "p02",
-     "beats": 8,
-     "balloon": true,
-     "balloon_carry": false,
-     "transition_in": "splash",
-     "day": 1,
-     "hours": [
-      11.033333333325572,
-      12.049999999988358
-     ],
-     "seconds": 5.5813953488372094,
-     "note": null,
-     "line": null,
-     "days": [],
-     "part": null,
-     "title": null,
-     "lines": [],
-     "captions": {}
-    },
-    {
-     "type": "note",
-     "chapter": 0,
-     "photo_ids": [
-      "p03"
-     ],
-     "carry_in": "p03",
-     "beats": 8,
-     "balloon": false,
-     "balloon_carry": false,
-     "transition_in": "flare",
-     "day": 1,
-     "hours": [
-      12.049999999988358
-     ],
-     "seconds": 5.5813953488372094,
-     "note": {
-      "note_id": "n1",
-      "text": "We swam all afternoon and it was perfect.",
-      "by": "code"
-     },
-     "line": null,
-     "days": [],
-     "part": null,
-     "title": null,
-     "lines": [],
-     "captions": {}
-    },
-    {
-     "type": "route",
-     "chapter": 1,
-     "photo_ids": [
-      "p16",
-      "p17",
-      "p10"
-     ],
-     "carry_in": null,
-     "beats": 9,
-     "balloon": true,
-     "balloon_carry": false,
-     "transition_in": "leak",
-     "day": 2,
-     "hours": [
-      9.266666666662786,
-      10.283333333325572,
-      11.16666666668607
-     ],
-     "seconds": 6.279069767441861,
-     "note": null,
-     "line": null,
-     "days": [
-      2
-     ],
-     "part": null,
-     "title": {
-      "note_id": null,
-      "text": "Town 1",
-      "by": "code"
-     },
-     "lines": [],
-     "captions": {}
-    },
-    {
-     "type": "montage",
-     "chapter": 1,
-     "photo_ids": [
-      "p10",
-      "p18",
-      "p11",
-      "p19",
-      "p12",
-      "p13"
-     ],
-     "carry_in": "p10",
-     "beats": 9,
-     "balloon": false,
-     "balloon_carry": false,
-     "transition_in": "flash",
-     "day": 2,
-     "hours": [
-      11.16666666668607,
-      11.299999999988358,
-      12.183333333348855,
-      12.316666666651145,
-      13.200000000011642,
-      14.216666666674428
-     ],
-     "seconds": 6.279069767441861,
-     "note": null,
-     "line": null,
-     "days": [],
-     "part": null,
-     "title": null,
-     "lines": [],
-     "captions": {}
-    },
-    {
-     "type": "route",
-     "chapter": 2,
-     "photo_ids": [
-      "p24",
-      "p25"
-     ],
-     "carry_in": null,
-     "beats": 9,
-     "balloon": true,
-     "balloon_carry": false,
-     "transition_in": "flare",
-     "day": 3,
-     "hours": [
-      9.400000000023283,
-      10.41666666668607
-     ],
-     "seconds": 6.279069767441861,
-     "note": null,
-     "line": null,
-     "days": [
-      3
-     ],
-     "part": "afternoon",
-     "title": {
-      "note_id": null,
-      "text": "Town 2",
-      "by": "code"
-     },
-     "lines": [],
-     "captions": {}
-    },
-    {
-     "type": "rack",
-     "chapter": 2,
-     "photo_ids": [
-      "p25",
-      "p20",
-      "p21",
-      "p22"
-     ],
-     "carry_in": "p25",
-     "beats": 10,
-     "balloon": true,
-     "balloon_carry": false,
-     "transition_in": "leak",
-     "day": 3,
-     "hours": [
-      10.41666666668607,
-      13.33333333331393,
-      14.349999999976717,
-      15.366666666639503
-     ],
-     "seconds": 6.976744186046512,
-     "note": null,
-     "line": null,
-     "days": [],
-     "part": null,
-     "title": null,
-     "lines": [],
-     "captions": {}
-    },
-    {
-     "type": "route",
-     "chapter": 3,
-     "photo_ids": [
-      "p26",
-      "p27",
-      "p28"
-     ],
-     "carry_in": null,
-     "beats": 8,
-     "balloon": true,
-     "balloon_carry": false,
-     "transition_in": "flare",
-     "day": 3,
-     "hours": [
-      20.433333333348855,
-      20.45000000001164,
-      20.466666666674428
-     ],
-     "seconds": 5.5813953488372094,
-     "note": null,
-     "line": null,
-     "days": [
-      3
-     ],
-     "part": "evening",
-     "title": null,
-     "lines": [],
-     "captions": {}
-    },
-    {
-     "type": "finale",
-     "chapter": null,
-     "photo_ids": [
-      "p28",
-      "p06",
-      "p07",
-      "p14",
-      "p15",
-      "p23",
-      "p29",
-      "p00",
-      "p08",
-      "p01",
-      "p09",
-      "p02"
-     ],
-     "carry_in": "p28",
-     "beats": 11,
-     "balloon": true,
-     "balloon_carry": false,
-     "transition_in": "leak",
-     "day": 3,
-     "hours": [
-      20.466666666674428,
-      15.099999999976717,
-      16.116666666639503,
-      15.233333333337214,
-      16.25,
-      16.383333333360497,
-      20.483333333337214,
-      9,
-      9.133333333360497,
-      10.016666666662786,
-      10.150000000023283,
-      11.033333333325572
-     ],
-     "seconds": 7.674418604651163,
-     "note": null,
-     "line": null,
-     "days": [],
-     "part": null,
-     "title": null,
-     "lines": [],
-     "captions": {}
-    },
-    {
-     "type": "ending",
-     "chapter": null,
-     "photo_ids": [],
-     "carry_in": null,
-     "beats": 6,
-     "balloon": true,
-     "balloon_carry": true,
-     "transition_in": "flare",
-     "day": 1,
-     "hours": [],
-     "seconds": 4.186046511627907,
-     "note": null,
-     "line": null,
-     "days": [],
-     "part": null,
-     "title": null,
-     "lines": [],
-     "captions": {}
-    }
-   ],
-   "chapters": [
-    {
-     "days": [
-      1
-     ],
-     "part": false,
-     "stretch": null
-    },
-    {
-     "days": [
-      2
-     ],
-     "part": false,
-     "stretch": null
-    },
-    {
-     "days": [
-      3
-     ],
-     "part": false,
-     "stretch": "afternoon"
-    },
-    {
-     "days": [
-      3
-     ],
-     "part": true,
-     "stretch": "evening"
-    }
-   ],
-   "photos": {
-    "p00": {
-     "caption": null,
-     "place": "Town 0",
-     "hour": 9,
-     "orientation": "landscape"
-    },
-    "p08": {
-     "caption": null,
-     "place": "Town 2",
-     "hour": 9.13,
-     "orientation": "landscape"
-    },
-    "p01": {
-     "caption": null,
-     "place": "Town 1",
-     "hour": 10.02,
-     "orientation": "landscape"
-    },
-    "p09": {
-     "caption": null,
-     "place": "Town 0",
-     "hour": 10.15,
-     "orientation": "landscape"
-    },
-    "p02": {
-     "caption": null,
-     "place": "Town 2",
-     "hour": 11.03,
-     "orientation": "landscape"
-    },
-    "p03": {
-     "caption": null,
-     "place": "Town 0",
-     "hour": 12.05,
-     "orientation": "landscape"
-    },
-    "p04": {
-     "caption": null,
-     "place": "Town 1",
-     "hour": 13.07,
-     "orientation": "landscape"
-    },
-    "p05": {
-     "caption": null,
-     "place": "Town 2",
-     "hour": 14.08,
-     "orientation": "landscape"
-    },
-    "p06": {
-     "caption": null,
-     "place": "Town 0",
-     "hour": 15.1,
-     "orientation": "landscape"
-    },
-    "p07": {
-     "caption": null,
-     "place": "Town 1",
-     "hour": 16.12,
-     "orientation": "landscape"
-    },
-    "p16": {
-     "caption": null,
-     "place": "Town 1",
-     "hour": 9.27,
-     "orientation": "landscape"
-    },
-    "p17": {
-     "caption": null,
-     "place": "Town 2",
-     "hour": 10.28,
-     "orientation": "landscape"
-    },
-    "p10": {
-     "caption": null,
-     "place": "Town 1",
-     "hour": 11.17,
-     "orientation": "landscape"
-    },
-    "p18": {
-     "caption": null,
-     "place": "Town 0",
-     "hour": 11.3,
-     "orientation": "landscape"
-    },
-    "p11": {
-     "caption": null,
-     "place": "Town 2",
-     "hour": 12.18,
-     "orientation": "landscape"
-    },
-    "p19": {
-     "caption": null,
-     "place": "Town 1",
-     "hour": 12.32,
-     "orientation": "landscape"
-    },
-    "p12": {
-     "caption": null,
-     "place": "Town 0",
-     "hour": 13.2,
-     "orientation": "landscape"
-    },
-    "p13": {
-     "caption": null,
-     "place": "Town 1",
-     "hour": 14.22,
-     "orientation": "landscape"
-    },
-    "p14": {
-     "caption": null,
-     "place": "Town 2",
-     "hour": 15.23,
-     "orientation": "landscape"
-    },
-    "p15": {
-     "caption": null,
-     "place": "Town 0",
-     "hour": 16.25,
-     "orientation": "landscape"
-    },
-    "p24": {
-     "caption": null,
-     "place": "Town 0",
-     "hour": 9.4,
-     "orientation": "landscape"
-    },
-    "p25": {
-     "caption": null,
-     "place": "Town 1",
-     "hour": 10.42,
-     "orientation": "landscape"
-    },
-    "p20": {
-     "caption": null,
-     "place": "Town 2",
-     "hour": 13.33,
-     "orientation": "landscape"
-    },
-    "p21": {
-     "caption": null,
-     "place": "Town 0",
-     "hour": 14.35,
-     "orientation": "landscape"
-    },
-    "p22": {
-     "caption": null,
-     "place": "Town 1",
-     "hour": 15.37,
-     "orientation": "landscape"
-    },
-    "p23": {
-     "caption": null,
-     "place": "Town 2",
-     "hour": 16.38,
-     "orientation": "landscape"
-    },
-    "p26": {
-     "caption": null,
-     "place": "Town 2",
-     "hour": 20.43,
-     "orientation": "landscape"
-    },
-    "p27": {
-     "caption": null,
-     "place": "Town 0",
-     "hour": 20.45,
-     "orientation": "landscape"
-    },
-    "p28": {
-     "caption": null,
-     "place": "Town 1",
-     "hour": 20.47,
-     "orientation": "landscape"
-    },
-    "p29": {
-     "caption": null,
-     "place": "Town 2",
-     "hour": 20.48,
-     "orientation": "landscape"
-    }
-   },
-   "counts": {
-    "photos": 30,
-    "days": 3,
-    "places": 3
-   },
-   "seconds": 74.65116279069768,
-   "checks": [
-    {
-     "rule": "chapters in day order",
-     "ok": true,
-     "note": "Day 1, Day 2, Day 3, Day 3"
-    },
-    {
-     "rule": "one day page per chapter",
-     "ok": true
-    },
-    {
-     "rule": "every scene shows its chapter's days, carries too",
-     "ok": true
-    },
-    {
-     "rule": "no scene type twice in a row",
-     "ok": true
-    },
-    {
-     "rule": "each scene type once (day pages aside, up to 2 note pages)",
-     "ok": true
-    },
-    {
-     "rule": "note pages at least 3 scenes apart",
-     "ok": true,
-     "note": "1 note page(s)"
-    },
-    {
-     "rule": "at most 3 reveals, never adjacent",
-     "ok": true,
-     "note": "2 reveals"
-    },
-    {
-     "rule": "photo bands alternate",
-     "ok": false,
-     "note": "solo crowd small small solo small crowd small crowd small crowd"
-    },
-    {
-     "rule": "at least half the cuts carried (chapter openers aside)",
-     "ok": true,
-     "note": "7 of 9"
-    },
-    {
-     "rule": "a photo crosses at most one cut",
-     "ok": true
-    },
-    {
-     "rule": "balloon in at least 5 scenes",
-     "ok": true,
-     "note": "10 scenes"
-    },
-    {
-     "rule": "at least 70 % shown",
-     "ok": true,
-     "note": "30 / 30"
-    },
-    {
-     "rule": "length within 42–75 s",
-     "ok": true,
-     "note": "74.7 s"
-    },
-    {
-     "rule": "no transition twice in a row",
-     "ok": true
-    }
-   ],
-   "features": {
-    "note": "1 note page(s), each in its note's chapter",
-    "water": "4 photos show water in Day 1",
-    "night": "no time for it within 75 s",
-    "hero": "no time for it within 75 s",
-    "chapters": "4 chapter(s): Day 1, Day 2, Day 3, Day 3"
-   }
-  },
-  "photos": [
-   {
-    "id": "p00"
-   },
-   {
-    "id": "p01"
-   },
-   {
-    "id": "p02"
-   },
-   {
-    "id": "p03"
-   },
-   {
-    "id": "p04"
-   },
-   {
-    "id": "p05"
-   },
-   {
-    "id": "p06"
-   },
-   {
-    "id": "p07"
-   },
-   {
-    "id": "p08"
-   },
-   {
-    "id": "p09"
-   },
-   {
-    "id": "p10"
-   },
-   {
-    "id": "p11"
-   },
-   {
-    "id": "p12"
-   },
-   {
-    "id": "p13"
-   },
-   {
-    "id": "p14"
-   },
-   {
-    "id": "p15"
-   },
-   {
-    "id": "p16"
-   },
-   {
-    "id": "p17"
-   },
-   {
-    "id": "p18"
-   },
-   {
-    "id": "p19"
-   },
-   {
-    "id": "p20"
-   },
-   {
-    "id": "p21"
-   },
-   {
-    "id": "p22"
-   },
-   {
-    "id": "p23"
-   },
-   {
-    "id": "p24"
-   },
-   {
-    "id": "p25"
-   },
-   {
-    "id": "p26"
-   },
-   {
-    "id": "p27"
-   },
-   {
-    "id": "p28"
-   },
-   {
-    "id": "p29"
-   }
-  ]
- }
+    "photos": [
+      {
+        "id": "p00"
+      },
+      {
+        "id": "p01"
+      },
+      {
+        "id": "p02"
+      },
+      {
+        "id": "p03"
+      },
+      {
+        "id": "p04"
+      },
+      {
+        "id": "p05"
+      },
+      {
+        "id": "p06"
+      },
+      {
+        "id": "p07"
+      },
+      {
+        "id": "p08"
+      },
+      {
+        "id": "p09"
+      },
+      {
+        "id": "p10"
+      },
+      {
+        "id": "p11"
+      },
+      {
+        "id": "p12"
+      },
+      {
+        "id": "p13"
+      },
+      {
+        "id": "p14"
+      },
+      {
+        "id": "p15"
+      },
+      {
+        "id": "p16"
+      },
+      {
+        "id": "p17"
+      },
+      {
+        "id": "p18"
+      },
+      {
+        "id": "p19"
+      },
+      {
+        "id": "p20"
+      },
+      {
+        "id": "p21"
+      },
+      {
+        "id": "p22"
+      },
+      {
+        "id": "p23"
+      },
+      {
+        "id": "p24"
+      },
+      {
+        "id": "p25"
+      },
+      {
+        "id": "p26"
+      },
+      {
+        "id": "p27"
+      },
+      {
+        "id": "p28"
+      },
+      {
+        "id": "p29"
+      }
+    ]
+  }
 ]

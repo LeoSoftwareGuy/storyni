@@ -42,6 +42,9 @@ export interface RefreshBudget {
   }): Promise<RefreshClaim>;
   // Frees the lock once the run is over (also after a failed run).
   release(tripId: string): Promise<void>;
+  // Gives back a counted refresh whose run failed (#622): no AI picks, or
+  // it threw. A failed refund is logged and the refresh stays counted.
+  refund(args: { tripId: string; userId: string; day: string }): Promise<void>;
 }
 
 // The user's local day, 'YYYY-MM-DD', from the app's UTC offset (minutes);
@@ -59,7 +62,7 @@ type SupabaseClient = any;
 const CLAIMS: readonly string[] = ["ok", "locked", "memory_cap", "user_cap"];
 
 // The budget on the database (claim_director_refresh /
-// release_director_lock). A failed claim fails closed (Leo, #597): no AI
+// release_director_lock, refund_director_refresh). A failed claim fails closed (Leo, #597): no AI
 // run, the film plays by code, and it is logged.
 export function rpcRefreshBudget(
   client: SupabaseClient,
@@ -88,6 +91,21 @@ export function rpcRefreshBudget(
           detail: (err as Error).message,
         });
         return "unavailable";
+      }
+    },
+    async refund({ tripId, userId, day }) {
+      try {
+        const { error } = await client.rpc("refund_director_refresh", {
+          p_trip_id: tripId,
+          p_user_id: userId,
+          p_day: day,
+        });
+        if (error) throw new Error(error.message);
+      } catch (err) {
+        logEvent(log, "director_refund_failed", {
+          trip_id: tripId,
+          detail: (err as Error).message,
+        });
       }
     },
     async release(tripId) {

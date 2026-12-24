@@ -93,3 +93,23 @@ Deno.test("release frees the lock; a failure is only logged", async () => {
   ).release("trip-1");
   assert(logs[0].includes("director_lock_not_released"));
 });
+
+Deno.test("refund gives back that memory's refresh; a failure is only logged (#622)", async () => {
+  const rpc = fakeRpc({ data: true, error: null });
+  await rpcRefreshBudget(rpc.client).refund({
+    tripId: "trip-1",
+    userId: "user-1",
+    day: "2026-12-19",
+  });
+  assertEquals(rpc.calls, [{
+    fn: "refund_director_refresh",
+    args: { p_trip_id: "trip-1", p_user_id: "user-1", p_day: "2026-12-19" },
+  }]);
+
+  const logs: string[] = [];
+  await rpcRefreshBudget(
+    fakeRpc({ data: null, error: { message: "down" } }).client,
+    (l) => logs.push(l),
+  ).refund({ tripId: "trip-1", userId: "user-1", day: "2026-12-19" });
+  assert(logs[0].includes("director_refund_failed"));
+});

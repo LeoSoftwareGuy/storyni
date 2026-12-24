@@ -14,6 +14,7 @@ import type { AiGeneratedFields } from "./classic_lines.ts";
 import { validAiFields, validWrapUpContent } from "./test_fixtures.ts";
 import {
   DIRECTOR_VERSION,
+  directorGavePicks,
   directorInputsOf,
   type DirectorRecord,
 } from "./director.ts";
@@ -774,6 +775,7 @@ function fakeBudget(answer: RefreshClaim = "ok") {
     counted: boolean;
   }[] = [];
   const released: string[] = [];
+  const refunds: { tripId: string; userId: string; day: string }[] = [];
   const budget: RefreshBudget = {
     claim: (args) => {
       claims.push(args);
@@ -783,8 +785,12 @@ function fakeBudget(answer: RefreshClaim = "ok") {
       released.push(tripId);
       return Promise.resolve();
     },
+    refund: (args) => {
+      refunds.push(args);
+      return Promise.resolve();
+    },
   };
-  return { budget, claims, released };
+  return { budget, claims, released, refunds };
 }
 
 // A draft whose director record is stale: a new note since it ran.
@@ -803,8 +809,9 @@ function staleDraftClient() {
 function budgetDeps(
   client: ReturnType<typeof fakeSupabaseClient>,
   answer: RefreshClaim,
+  record: DirectorRecord = plannedRecord(),
 ) {
-  const { runs, deps } = directorDeps(client);
+  const { runs, deps } = directorDeps(client, { record });
   const fake = fakeBudget(answer);
   const logs: string[] = [];
   return {
@@ -822,7 +829,7 @@ function budgetDeps(
 
 Deno.test("refresh: a stale draft claims a counted refresh on the user's day, runs, frees the lock", async () => {
   const client = staleDraftClient();
-  const { runs, claims, released, deps } = budgetDeps(client, "ok");
+  const { runs, claims, released, refunds, deps } = budgetDeps(client, "ok");
 
   const res = await handleRequest(
     request({ trip_id: TRIP_ID, utc_offset_minutes: 120 }),
@@ -839,6 +846,8 @@ Deno.test("refresh: a stale draft claims a counted refresh on the user's day, ru
     counted: true,
   }]);
   assertEquals(released, [TRIP_ID]);
+  // It gave the film picks: the refresh stays counted (#622).
+  assertEquals(refunds, []);
   assertEquals("refresh_capped" in json, false);
   // What it could choose from is stored, so the next open doesn't run.
   assertEquals(
@@ -1028,6 +1037,70 @@ Deno.test("refresh: the lock is freed when the run fails", async () => {
   }
   assert(failed);
   assertEquals(fake.released, [TRIP_ID]);
+  // A run that threw gives its refresh back (#622).
+  assertEquals(fake.refunds.length, 1);
+  assertEquals(fake.refunds[0].tripId, TRIP_ID);
+  assertEquals(fake.refunds[0].userId, OWNER_ID);
+});
+
+Deno.test("refresh: a run that gave no AI picks gives its refresh back, the film plays code's words (#622)", async () => {
+  const client = staleDraftClient();
+  const failedRun: DirectorRecord = {
+    ...plannedRecord(),
+    status: "fallback",
+    sky: null,
+    problems: ["sky_story call failed: overloaded"],
+  };
+  const { runs, released, refunds, logs, deps } = budgetDeps(
+    client,
+    "ok",
+    failedRun,
+  );
+
+  const res = await handleRequest(
+    request({ trip_id: TRIP_ID, utc_offset_minutes: 120 }),
+    deps,
+  );
+
+  assertEquals(res.status, 200);
+  assertEquals(runs, [TRIP_ID]);
+  assertEquals(refunds, [{
+    tripId: TRIP_ID,
+    userId: OWNER_ID,
+    day: "2026-12-20",
+  }]);
+  assertEquals(released, [TRIP_ID]);
+  assert(logs.some((l) => l.includes("director_refresh_refunded")));
+  // Its inputs are still stored: the next open doesn't run it again
+  // until something changes.
+  assertEquals(
+    client.writes[0].values.director.inputs,
+    directorInputsOf(directorTripData()),
+  );
+});
+
+Deno.test("directorGavePicks reads the played film's own source (#622)", () => {
+  for (
+    const [template, field] of [
+      ["golden_vows", "golden_vows_source"],
+      ["neon_night", "neon_night_source"],
+      ["field_notes", "field_notes_source"],
+      ["first_snow", "first_snow_source"],
+      ["sunkissed", "sunkissed_source"],
+    ] as const
+  ) {
+    const picked = {
+      ...plannedRecord(),
+      template,
+      sky: null,
+      [field]: "director",
+    };
+    assertEquals(directorGavePicks(picked as DirectorRecord), true, template);
+    const code = { ...plannedRecord(), template, sky: null, [field]: "code" };
+    assertEquals(directorGavePicks(code as DirectorRecord), false, template);
+  }
+  assertEquals(directorGavePicks(plannedRecord()), true);
+  assertEquals(directorGavePicks({ ...plannedRecord(), sky: null }), false);
 });
 
 Deno.test("refresh: a dev rerun is never counted, and is refused while locked", async () => {
@@ -1047,6 +1120,16 @@ Deno.test("refresh: a dev rerun is never counted, and is refused while locked", 
   assertEquals(ok.runs, [TRIP_ID]);
   assertEquals(ok.claims.map((c) => c.counted), [false]);
   assertEquals(ok.released, [TRIP_ID]);
+
+  // Never counted, so a rerun with no picks has nothing to give back
+  // (#622).
+  const noPicks = budgetDeps(draft(), "ok", { ...plannedRecord(), sky: null });
+  await handleRequest(
+    request({ trip_id: TRIP_ID, director: "rerun" }),
+    noPicks.deps,
+  );
+  assertEquals(noPicks.runs, [TRIP_ID]);
+  assertEquals(noPicks.refunds, []);
 
   const busy = budgetDeps(draft(), "locked");
   const res = await handleRequest(

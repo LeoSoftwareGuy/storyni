@@ -81,6 +81,7 @@ import {
   currentNeonNight,
   currentSkyStory,
   currentSunkissed,
+  directorGavePicks,
   directorInputsOf,
   directorIsStale,
   type DirectorRecord,
@@ -312,10 +313,28 @@ export async function handleRequest(
         (!isDirectorRecord(director) ||
           directorIsStale(director, tripData, playedOf(route)))))
   ) {
-    const claim = await claimRefresh(deps, tripId, userId, utcOffset, {
-      counted: !directorRerun,
-    });
+    const counted = !directorRerun;
+    const { claim, day } = await claimRefresh(
+      deps,
+      tripId,
+      userId,
+      utcOffset,
+      { counted },
+    );
     if (claim === "ok") {
+      // A counted run that fails gives its refresh back (#622): it threw,
+      // or no AI call gave the film any picks. The lock is freed either
+      // way.
+      const refund = async (reason: string) => {
+        if (!counted || !deps.budget) return;
+        await deps.budget.refund({ tripId, userId, day });
+        logEvent(deps.log ?? console.error, "director_refresh_refunded", {
+          trip_id: tripId,
+          user_id: userId,
+          day,
+          reason,
+        });
+      };
       try {
         director = await runCounted(
           deps,
@@ -326,8 +345,14 @@ export async function handleRequest(
           route,
           { reroute: routed.fresh },
         );
+      } catch (err) {
+        await refund("threw");
+        throw err;
       } finally {
         await deps.budget?.release(tripId);
+      }
+      if (!directorGavePicks(director as DirectorRecord)) {
+        await refund("no_picks");
       }
       directorRan = true;
       if (routed.fresh) {
@@ -463,9 +488,9 @@ async function claimRefresh(
   userId: string,
   utcOffset: number | undefined,
   { counted }: { counted: boolean },
-): Promise<RefreshClaim> {
-  if (!deps.budget) return "ok";
+): Promise<{ claim: RefreshClaim; day: string }> {
   const day = localDay(deps.now?.() ?? new Date(), utcOffset);
+  if (!deps.budget) return { claim: "ok", day };
   const claim = await deps.budget.claim({ tripId, userId, day, counted });
   if (claim === "memory_cap" || claim === "user_cap") {
     logEvent(deps.log ?? console.error, "director_cap_reached", {
@@ -475,7 +500,7 @@ async function claimRefresh(
       cap: claim,
     });
   }
-  return claim;
+  return { claim, day };
 }
 
 // The photos the film may show (#596): every photo but "Don't show" ones.
@@ -545,7 +570,7 @@ async function rerunKeptDirector(
     }, 500);
   }
   // A dev rerun is never counted, but waits for the lock (#596).
-  const claim = await claimRefresh(deps, tripId, userId, utcOffset, {
+  const { claim } = await claimRefresh(deps, tripId, userId, utcOffset, {
     counted: false,
   });
   if (claim === "unavailable") {
