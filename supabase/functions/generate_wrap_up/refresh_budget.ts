@@ -19,6 +19,7 @@ import { logEvent, type LogLike } from "./anthropic.ts";
 export const FILM_REFRESH_LIMITS: Readonly<{
   aiRefreshesPerMemoryPerDay: number;
   aiRefreshesPerUserPerDay: number;
+  failedRunRefundsPerMemoryPerDay: number;
   lockSeconds: number;
 }> = Object.freeze({ ...limits });
 
@@ -42,6 +43,13 @@ export interface RefreshBudget {
   }): Promise<RefreshClaim>;
   // Frees the lock once the run is over (also after a failed run).
   release(tripId: string): Promise<void>;
+  // Gives back a counted refresh whose run failed (#622), at most
+  // failedRunRefundsPerMemoryPerDay times a memory a day; past that the
+  // failed run counts. Whether it was given back; a failed refund is
+  // logged and the refresh stays counted.
+  refund(
+    args: { tripId: string; userId: string; day: string },
+  ): Promise<boolean>;
 }
 
 // The user's local day, 'YYYY-MM-DD', from the app's UTC offset (minutes);
@@ -59,7 +67,7 @@ type SupabaseClient = any;
 const CLAIMS: readonly string[] = ["ok", "locked", "memory_cap", "user_cap"];
 
 // The budget on the database (claim_director_refresh /
-// release_director_lock). A failed claim fails closed (Leo, #597): no AI
+// release_director_lock, refund_director_refresh). A failed claim fails closed (Leo, #597): no AI
 // run, the film plays by code, and it is logged.
 export function rpcRefreshBudget(
   client: SupabaseClient,
@@ -88,6 +96,24 @@ export function rpcRefreshBudget(
           detail: (err as Error).message,
         });
         return "unavailable";
+      }
+    },
+    async refund({ tripId, userId, day }) {
+      try {
+        const { data, error } = await client.rpc("refund_director_refresh", {
+          p_trip_id: tripId,
+          p_user_id: userId,
+          p_day: day,
+          p_refund_cap: FILM_REFRESH_LIMITS.failedRunRefundsPerMemoryPerDay,
+        });
+        if (error) throw new Error(error.message);
+        return data === true;
+      } catch (err) {
+        logEvent(log, "director_refund_failed", {
+          trip_id: tripId,
+          detail: (err as Error).message,
+        });
+        return false;
       }
     },
     async release(tripId) {

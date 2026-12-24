@@ -804,6 +804,44 @@ export async function runDirector(
   return record;
 }
 
+// Whether a run gave the film it plays any AI picks (#622): a run that
+// didn't (every call failed or came back unusable, too few analysed
+// photos, or it failed outright) gives its daily refresh back. The film
+// then plays code's words, as it did.
+export function directorGavePicks(record: DirectorRecord): boolean {
+  switch (record.template) {
+    case "golden_vows":
+      return record.golden_vows_source === "director";
+    case "neon_night":
+      return record.neon_night_source === "director";
+    case "field_notes":
+      return record.field_notes_source === "director";
+    case "first_snow":
+      return record.first_snow_source === "director";
+    case "sunkissed":
+      return record.sunkissed_source === "director";
+    default:
+      // Sky Story (and records from before templates were stored).
+      return record.sky != null;
+  }
+}
+
+// Why a run gave the film no picks (#622, logged so analysis problems
+// show): it failed outright, too few photos were analysed to plan, or no
+// pick call came back usable. Null when it gave picks.
+export type DirectorFailure = "crash" | "too_few_photos" | "no_word_picks";
+
+export function directorFailure(
+  record: DirectorRecord,
+): DirectorFailure | null {
+  if (directorGavePicks(record)) return null;
+  if (record.problems.some((p) => p.startsWith("director failed:"))) {
+    return "crash";
+  }
+  if (record.photos.plannable < MIN_PLANNABLE_PHOTOS) return "too_few_photos";
+  return "no_word_picks";
+}
+
 export function isDirectorRecord(value: unknown): value is DirectorRecord {
   if (typeof value !== "object" || value === null) return false;
   const r = value as Record<string, unknown>;
