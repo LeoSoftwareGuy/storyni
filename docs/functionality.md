@@ -434,6 +434,25 @@ set. Mockup copy showing other numbers is adjusted at implementation.
   journal" / "Keep forever".
 - Generation pipeline unchanged: edge function → Anthropic → screenplay JSONB in
   `wrap_ups.content`; app renders live; MP4 export post-MVP.
+- **Building screen (#618, `docs/design/balloon-loading/`):** while the
+  film is made, the player opens on a night sky with the app's balloon
+  climbing past clouds and catching polaroids, "Making your film" and a
+  small line that changes every 4 s (Gathering your photos → Reading your
+  notes → Choosing the best moments → Setting the scenes → Adding the
+  music), "Taking a little longer than usual" from 45 s, and "Almost ready"
+  only once the server has answered and the phone is preparing the film.
+  No percentage. The film loads behind it, held on its first frame; once
+  its photos are in (and at least 1.2 s after the tap, so it never
+  flashes) the balloon lifts off and the film starts from its first frame.
+  Under Reduce Motion the balloon breathes in place and the handoff is a
+  0.4 s crossfade. **×** closes it without cancelling: the build carries
+  on, reopening picks up where it is, and a film that finished while
+  closed opens straight into the film (for 15 minutes, or until the memory
+  or its photos change). A failed build brings the balloon down onto a
+  cloud bank with "We couldn't make your film" and **Try again**; "Check
+  your connection and try again." shows only when the phone is offline.
+  A film already loaded (Kept Memory's "Play the film") opens with no
+  building screen.
 - **Refresh rules (#596, `docs/film-refresh-rules.md`, the source of
   truth):** a draft is rebuilt by code on every open (free: new photos,
   deletions, time changes and "Don't show" show at once). The director (AI)
