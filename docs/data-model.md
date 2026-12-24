@@ -883,7 +883,10 @@ client access. `claim_director_refresh(trip, user, day, memory_cap,
 user_cap, counted, lock_seconds)` takes the lock (or one past its
 `locked_until`) and, when counted, checks both caps and records the
 refresh: `ok` | `locked` | `memory_cap` | `user_cap`.
-`release_director_lock(trip)` frees it. Both execute for the service role
+`release_director_lock(trip)` frees it. `refund_director_refresh(trip,
+user, day)` (#622) deletes that memory's newest refresh for that user and
+day when the run failed (no AI picks, or it threw) and says whether one
+went; the lock is untouched. All three execute for the service role
 only. Rules: `docs/film-refresh-rules.md`.
 
 ### Film passes (#600)
