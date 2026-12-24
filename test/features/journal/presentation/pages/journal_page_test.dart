@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+import 'package:traviato/features/trip/presentation/journey/journey_choreography.dart';
 import 'package:traviato/features/journal/presentation/pages/note_page.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:traviato/features/trip/domain/entities/trip_card_entity.dart';
@@ -40,6 +41,7 @@ import '../../../quest/fakes/fake_quest_repository.dart';
 import '../../../subscription/fakes/fake_film_access_repository.dart';
 import '../../../subscription/fakes/fake_subscription_repository.dart';
 import '../../../trip/fakes/fake_trip_repository.dart';
+import '../../../trip/presentation/journey/journey_test_host.dart';
 import '../../fakes/fake_journal_note_repository.dart';
 
 DateTime get _today {
@@ -59,6 +61,7 @@ Future<void> _pump(
   StoredFilmRoute? filmRoute,
   FakeFilmAccessRepository? filmAccessRepo,
   bool showsSecondMemoryNote = false,
+  FakeWhoosh? whoosh,
 }) async {
   // A tall phone, so a whole day's timeline is laid out (#401).
   tester.view
@@ -107,6 +110,10 @@ Future<void> _pump(
         filmAccessRepositoryProvider.overrideWithValue(
           filmAccessRepo ?? FakeFilmAccessRepository(),
         ),
+        // Never the real audio plugin in a test.
+        journeyChoreographyProvider.overrideWithValue(
+          JourneyChoreography(whoosh: whoosh ?? FakeWhoosh()),
+        ),
         secondMemoryNoteControllerProvider.overrideWith(
           () => _FixedSecondMemoryNote(showsSecondMemoryNote),
         ),
@@ -145,6 +152,7 @@ void main() {
       int photos = 15,
       FakeFilmAccessRepository? filmAccessRepo,
       bool showsSecondMemoryNote = false,
+      FakeWhoosh? whoosh,
     }) async {
       final trip = buildTripCard(
         id: 't1',
@@ -171,6 +179,7 @@ void main() {
           ]),
         filmAccessRepo: filmAccessRepo,
         showsSecondMemoryNote: showsSecondMemoryNote,
+        whoosh: whoosh,
       );
       await tester.pumpAndSettle();
     }
@@ -199,10 +208,15 @@ void main() {
       expect(find.text('Preview'), findsNothing);
     });
 
-    testWidgets('the second-memory card shows, Got it hides it (#600)', (
-      tester,
-    ) async {
-      await pumpWith(tester, end: _today, showsSecondMemoryNote: true);
+    testWidgets('the second-memory card shows, Got it hides it (#600) '
+        'with the whoosh (#611)', (tester) async {
+      final whoosh = FakeWhoosh();
+      await pumpWith(
+        tester,
+        end: _today,
+        showsSecondMemoryNote: true,
+        whoosh: whoosh,
+      );
       expect(find.byKey(const Key('second-memory-note')), findsOneWidget);
       expect(
         find.text(
@@ -211,9 +225,14 @@ void main() {
         ),
         findsOneWidget,
       );
+      // A tap on the card itself does nothing.
+      await tester.tap(find.byKey(const Key('second-memory-note')));
+      await tester.pump();
+      expect(whoosh.plays, 0);
       await tester.tap(find.byKey(const Key('second-memory-note-got-it')));
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('second-memory-note')), findsNothing);
+      expect(whoosh.plays, 1);
     });
 
     testWidgets('a planned memory has no Film action', (tester) async {

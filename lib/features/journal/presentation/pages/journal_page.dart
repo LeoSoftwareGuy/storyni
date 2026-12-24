@@ -14,6 +14,7 @@ import '../../../subscription/presentation/providers/subscription_providers.dart
 import '../../../subscription/presentation/widgets/second_memory_note.dart';
 import '../../../quest/presentation/widgets/manage_memory_sheet.dart';
 import '../../../trip/domain/entities/trip_card_entity.dart';
+import '../../../trip/presentation/journey/journey_choreography.dart';
 import '../../../../core/errors/failure_message.dart';
 import '../../../../core/l10n/context_l10n.dart';
 import '../../../../core/l10n/l10n_dates.dart';
@@ -24,6 +25,7 @@ import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/async_error_retry_scaffold.dart';
 import '../../../../core/widgets/app_snackbar.dart';
 import '../../../../core/widgets/show_error_snackbar.dart';
+import '../../../../core/utils/app_haptics.dart';
 import '../../../../core/widgets/sky_time_picker/sky_time_picker.dart';
 import '../../../../core/widgets/star_award_toast.dart';
 import '../../../home/domain/entities/profile_stats_entity.dart';
@@ -236,13 +238,7 @@ class _JournalContentState extends ConsumerState<_JournalContent> {
                 const SizedBox(height: AppSpacing.base),
                 if (ref.watch(secondMemoryNoteControllerProvider).value ??
                     false) ...[
-                  SecondMemoryNote(
-                    onDismiss: () => unawaited(
-                      ref
-                          .read(secondMemoryNoteControllerProvider.notifier)
-                          .dismiss(),
-                    ),
-                  ),
+                  SecondMemoryNote(onDismiss: _dismissSecondMemoryNote),
                   const SizedBox(height: AppSpacing.base),
                 ],
                 if (isEmptyDay)
@@ -313,6 +309,15 @@ class _JournalContentState extends ConsumerState<_JournalContent> {
           ),
       ],
     );
+  }
+
+  /// Got it on the second-memory card: memory creation's whoosh and light
+  /// tap as it goes (#611). The same player, so the same rules: the silent
+  /// switch mutes it and it never interrupts other audio.
+  void _dismissSecondMemoryNote() {
+    AppHaptics.light();
+    unawaited(ref.read(journeyChoreographyProvider).whoosh.play());
+    unawaited(ref.read(secondMemoryNoteControllerProvider.notifier).dismiss());
   }
 
   /// The capture bar's Film action (#577): the existing wrap-up player.
