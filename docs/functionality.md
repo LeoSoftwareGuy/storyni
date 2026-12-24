@@ -1341,7 +1341,9 @@ is unlocked or bought.
 **The second-memory card.** On the first journal opened once the user has
 2+ memories (and isn't Pro), a card under the day strip: balloon, "Your
 journal is always free. Next films unlock with a Film pass or Pro." and
-**Got it**. Got it hides it for good on that device, per account; a
+**Got it**. Got it plays memory creation's whoosh and light tap (#611; the
+silent switch mutes it) and hides the card for good on that device, per
+account; a tap elsewhere on the card does nothing. A
 reinstall shows it once more. Existing users with 2+ memories see it once
 after the update.
 
