@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 84" width="60" height="84">
+  <!-- Thin warm-orange band. Stack above the envelope. -->
+  <g id="band">
+    <path d="M6.6 34.5c14 4.2 32.8 4.2 46.8 0" fill="none" stroke="#E8692E" stroke-width="2.6" stroke-linecap="round"/>
+  </g>
+</svg>
