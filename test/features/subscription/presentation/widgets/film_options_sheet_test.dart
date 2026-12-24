@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:traviato/core/errors/failures.dart';
+import 'package:traviato/core/widgets/bottom_sheet_chrome.dart';
 import 'package:traviato/features/subscription/data/film_pass_links.dart';
 import 'package:traviato/features/subscription/domain/entities/film_option_entity.dart';
 import 'package:traviato/features/subscription/domain/entities/film_purchase_result.dart';
@@ -130,6 +131,13 @@ void main() {
     await tester.pump();
     expect(find.text('Your full film is unlocked'), findsOneWidget);
     expect(find.text('Picking up at chapter 2…'), findsOneWidget);
+    // Full width, the close button in its corner, though the frame is a
+    // few centred lines (#610).
+    expect(tester.getSize(find.byType(BottomSheetChrome)).width, 393);
+    expect(
+      tester.getTopRight(find.byKey(const Key('film-options-close'))).dx,
+      closeTo(391, 1),
+    );
     expect(repo.bought, [(FilmOptionKind.filmPass, 't1')]);
     await tester.pump(FilmOptionsSheet.successHold);
     await tester.pumpAndSettle();
