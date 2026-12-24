@@ -12,6 +12,8 @@ import {
 Deno.test("the limits are 3 a memory and 12 a user a day", () => {
   assertEquals(FILM_REFRESH_LIMITS.aiRefreshesPerMemoryPerDay, 3);
   assertEquals(FILM_REFRESH_LIMITS.aiRefreshesPerUserPerDay, 12);
+  // At most 3 failed runs a memory a day give their refresh back (#622).
+  assertEquals(FILM_REFRESH_LIMITS.failedRunRefundsPerMemoryPerDay, 3);
   assert(FILM_REFRESH_LIMITS.lockSeconds > 0);
 });
 
@@ -96,15 +98,29 @@ Deno.test("release frees the lock; a failure is only logged", async () => {
 
 Deno.test("refund gives back that memory's refresh; a failure is only logged (#622)", async () => {
   const rpc = fakeRpc({ data: true, error: null });
-  await rpcRefreshBudget(rpc.client).refund({
-    tripId: "trip-1",
-    userId: "user-1",
-    day: "2026-12-19",
-  });
+  assertEquals(
+    await rpcRefreshBudget(rpc.client).refund({
+      tripId: "trip-1",
+      userId: "user-1",
+      day: "2026-12-19",
+    }),
+    true,
+  );
   assertEquals(rpc.calls, [{
     fn: "refund_director_refresh",
-    args: { p_trip_id: "trip-1", p_user_id: "user-1", p_day: "2026-12-19" },
+    args: {
+      p_trip_id: "trip-1",
+      p_user_id: "user-1",
+      p_day: "2026-12-19",
+      p_refund_cap: 3,
+    },
   }]);
+  // Past the day's 3 refunds the database says no: the run counts.
+  assertEquals(
+    await rpcRefreshBudget(fakeRpc({ data: false, error: null }).client)
+      .refund({ tripId: "trip-1", userId: "user-1", day: "2026-12-19" }),
+    false,
+  );
 
   const logs: string[] = [];
   await rpcRefreshBudget(

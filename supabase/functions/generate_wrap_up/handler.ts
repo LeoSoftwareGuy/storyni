@@ -81,7 +81,8 @@ import {
   currentNeonNight,
   currentSkyStory,
   currentSunkissed,
-  directorGavePicks,
+  type DirectorFailure,
+  directorFailure,
   directorInputsOf,
   directorIsStale,
   type DirectorRecord,
@@ -322,17 +323,20 @@ export async function handleRequest(
       { counted },
     );
     if (claim === "ok") {
-      // A counted run that fails gives its refresh back (#622): it threw,
-      // or no AI call gave the film any picks. The lock is freed either
-      // way.
-      const refund = async (reason: string) => {
-        if (!counted || !deps.budget) return;
-        await deps.budget.refund({ tripId, userId, day });
-        logEvent(deps.log ?? console.error, "director_refresh_refunded", {
+      // A failed run (#622) is logged with its reason, and a counted one
+      // gives its refresh back, at most 3 times a memory a day (past that
+      // it counts). The lock is freed either way.
+      const failed = async (reason: DirectorFailure) => {
+        const refunded = counted && deps.budget
+          ? await deps.budget.refund({ tripId, userId, day })
+          : false;
+        logEvent(deps.log ?? console.error, "director_run_failed", {
           trip_id: tripId,
           user_id: userId,
           day,
           reason,
+          counted,
+          refunded,
         });
       };
       try {
@@ -346,14 +350,13 @@ export async function handleRequest(
           { reroute: routed.fresh },
         );
       } catch (err) {
-        await refund("threw");
+        await failed("crash");
         throw err;
       } finally {
         await deps.budget?.release(tripId);
       }
-      if (!directorGavePicks(director as DirectorRecord)) {
-        await refund("no_picks");
-      }
+      const failure = directorFailure(director as DirectorRecord);
+      if (failure) await failed(failure);
       directorRan = true;
       if (routed.fresh) {
         // Its photo analysis is new: the winter facts read it (#507). The

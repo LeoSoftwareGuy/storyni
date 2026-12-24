@@ -826,6 +826,22 @@ export function directorGavePicks(record: DirectorRecord): boolean {
   }
 }
 
+// Why a run gave the film no picks (#622, logged so analysis problems
+// show): it failed outright, too few photos were analysed to plan, or no
+// pick call came back usable. Null when it gave picks.
+export type DirectorFailure = "crash" | "too_few_photos" | "no_word_picks";
+
+export function directorFailure(
+  record: DirectorRecord,
+): DirectorFailure | null {
+  if (directorGavePicks(record)) return null;
+  if (record.problems.some((p) => p.startsWith("director failed:"))) {
+    return "crash";
+  }
+  if (record.photos.plannable < MIN_PLANNABLE_PHOTOS) return "too_few_photos";
+  return "no_word_picks";
+}
+
 export function isDirectorRecord(value: unknown): value is DirectorRecord {
   if (typeof value !== "object" || value === null) return false;
   const r = value as Record<string, unknown>;

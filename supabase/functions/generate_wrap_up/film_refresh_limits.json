@@ -1,5 +1,6 @@
 {
   "aiRefreshesPerMemoryPerDay": 3,
   "aiRefreshesPerUserPerDay": 12,
+  "failedRunRefundsPerMemoryPerDay": 3,
   "lockSeconds": 300
 }

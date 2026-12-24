@@ -14,6 +14,7 @@ import type { AiGeneratedFields } from "./classic_lines.ts";
 import { validAiFields, validWrapUpContent } from "./test_fixtures.ts";
 import {
   DIRECTOR_VERSION,
+  directorFailure,
   directorGavePicks,
   directorInputsOf,
   type DirectorRecord,
@@ -767,7 +768,7 @@ Deno.test("the director runs again when photo days changed, and counts the run",
 
 // --- Film refresh rules (#596, docs/film-refresh-rules.md) ---
 
-function fakeBudget(answer: RefreshClaim = "ok") {
+function fakeBudget(answer: RefreshClaim = "ok", refundGiven = true) {
   const claims: {
     tripId: string;
     userId: string;
@@ -787,7 +788,7 @@ function fakeBudget(answer: RefreshClaim = "ok") {
     },
     refund: (args) => {
       refunds.push(args);
-      return Promise.resolve();
+      return Promise.resolve(refundGiven);
     },
   };
   return { budget, claims, released, refunds };
@@ -1020,9 +1021,11 @@ Deno.test("film passes: the content says where chapter 2 starts (#600)", async (
 Deno.test("refresh: the lock is freed when the run fails", async () => {
   const client = staleDraftClient();
   const fake = fakeBudget("ok");
+  const logs: string[] = [];
   const deps: Deps = {
     ...baseDeps({ serviceClient: client }),
     budget: fake.budget,
+    log: (line: string) => logs.push(line),
     director: {
       isEnabledFor: () => true,
       run: () => Promise.reject(new Error("boom")),
@@ -1041,6 +1044,9 @@ Deno.test("refresh: the lock is freed when the run fails", async () => {
   assertEquals(fake.refunds.length, 1);
   assertEquals(fake.refunds[0].tripId, TRIP_ID);
   assertEquals(fake.refunds[0].userId, OWNER_ID);
+  const line = logs.find((l) => l.includes("director_run_failed"));
+  assert(line?.includes('"reason":"crash"'), line);
+  assert(line?.includes('"refunded":true'), line);
 });
 
 Deno.test("refresh: a run that gave no AI picks gives its refresh back, the film plays code's words (#622)", async () => {
@@ -1070,12 +1076,79 @@ Deno.test("refresh: a run that gave no AI picks gives its refresh back, the film
     day: "2026-12-20",
   }]);
   assertEquals(released, [TRIP_ID]);
-  assert(logs.some((l) => l.includes("director_refresh_refunded")));
+  const line = logs.find((l) => l.includes("director_run_failed"));
+  assert(line?.includes('"reason":"no_word_picks"'), line);
+  assert(line?.includes('"refunded":true'), line);
   // Its inputs are still stored: the next open doesn't run it again
   // until something changes.
   assertEquals(
     client.writes[0].values.director.inputs,
     directorInputsOf(directorTripData()),
+  );
+});
+
+Deno.test("refresh: too few analysed photos to plan is a failed run, refunded (#622)", async () => {
+  const client = staleDraftClient();
+  const tooFew: DirectorRecord = {
+    ...plannedRecord(),
+    status: "fallback",
+    sky: null,
+    problems: ["only 3 analysed photos, a plan needs at least 6"],
+    photos: { plannable: 3, analysed_now: 3, cached: 0, failed: 9 },
+  };
+  const { refunds, logs, deps } = budgetDeps(client, "ok", tooFew);
+
+  await handleRequest(request({ trip_id: TRIP_ID }), deps);
+
+  assertEquals(refunds.length, 1);
+  const line = logs.find((l) => l.includes("director_run_failed"));
+  assert(line?.includes('"reason":"too_few_photos"'), line);
+});
+
+Deno.test("refresh: past the day's 3 refunds a failed run counts, and says so (#622)", async () => {
+  const client = staleDraftClient();
+  const { runs, deps } = directorDeps(client, {
+    record: { ...plannedRecord(), sky: null },
+  });
+  const fake = fakeBudget("ok", false);
+  const logs: string[] = [];
+
+  const res = await handleRequest(request({ trip_id: TRIP_ID }), {
+    ...deps,
+    budget: fake.budget,
+    log: (line: string) => logs.push(line),
+  });
+
+  assertEquals(res.status, 200);
+  assertEquals(runs, [TRIP_ID]);
+  // It asked; the database said no (the day's refunds are used).
+  assertEquals(fake.refunds.length, 1);
+  assertEquals(fake.released, [TRIP_ID]);
+  const line = logs.find((l) => l.includes("director_run_failed"));
+  assert(line?.includes('"refunded":false'), line);
+});
+
+Deno.test("directorFailure names why a run gave no picks (#622)", () => {
+  assertEquals(directorFailure(plannedRecord()), null);
+  assertEquals(
+    directorFailure({ ...plannedRecord(), sky: null }),
+    "no_word_picks",
+  );
+  assertEquals(
+    directorFailure({
+      ...plannedRecord(),
+      sky: null,
+      photos: { plannable: 2, analysed_now: 2, cached: 0, failed: 8 },
+    }),
+    "too_few_photos",
+  );
+  assertEquals(
+    directorFailure({
+      ...plannedRecord(),
+      sky: null,
+      problems: ["director failed: boom"],
+    }),
+    "crash",
   );
 });
 

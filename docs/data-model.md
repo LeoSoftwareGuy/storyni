@@ -875,8 +875,9 @@ service-role writes.
 
 ### `director_refreshes` / `director_locks` (#596)
 `director_refreshes`: `id PK, trip_id FK trips cascade, user_id FK
-auth.users cascade, day date (the user's local day), created_at`, one row
-per counted AI refresh of a draft. Owner select only (`user_id =
+auth.users cascade, day date (the user's local day), created_at,
+refunded_at` (#622: set when a failed run gave it back), one row per
+claimed AI refresh of a draft; only rows with no `refunded_at` count. Owner select only (`user_id =
 auth.uid()`), service-role writes. `director_locks`: `trip_id PK/FK trips
 cascade, locked_until`, one row while a director run is under way; no
 client access. `claim_director_refresh(trip, user, day, memory_cap,
@@ -884,10 +885,12 @@ user_cap, counted, lock_seconds)` takes the lock (or one past its
 `locked_until`) and, when counted, checks both caps and records the
 refresh: `ok` | `locked` | `memory_cap` | `user_cap`.
 `release_director_lock(trip)` frees it. `refund_director_refresh(trip,
-user, day)` (#622) deletes that memory's newest refresh for that user and
-day when the run failed (no AI picks, or it threw) and says whether one
-went; the lock is untouched. All three execute for the service role
-only. Rules: `docs/film-refresh-rules.md`.
+user, day, refund_cap)` (#622) marks that memory's newest counted refresh
+for that user and day as given back (`director_refreshes.refunded_at`)
+when the run failed, unless the memory already had `refund_cap` (3)
+refunds that day; it says whether it did. Refunded rows don't count
+toward either cap; the lock is untouched. All three execute for the
+service role only. Rules: `docs/film-refresh-rules.md`.
 
 ### Film passes (#600)
 Rules: `docs/pricing-model.md`; screens: `docs/design/film-passes/`.

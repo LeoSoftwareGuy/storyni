@@ -19,7 +19,8 @@ A **draft** film is rebuilt **by code on every open**. That's free, and new phot
 - Developer Plan inspector re-runs **don't** count against the limits.
 - A **lock** stops two opens at the same moment from both calling the AI.
 - The first AI run of a film counts as one of the day's 3 (Leo, #597).
-- A **failed** AI run doesn't count (Leo, #622): when the run throws, or no AI call gives the film any picks (it plays code's words), its refresh is given back. The lock and fail-closed behaviour are unchanged; if the refund itself fails it's logged (`director_refund_failed`) and the run stays counted. A failed run still stores what it looked at, so it isn't retried on every open, only on the next change.
+- A **failed** AI run doesn't count (Leo, #622, #623): its refresh is given back when the run crashes, when no AI call gives the film any word picks, or when too few photos were analysed to plan (the film plays code's words). **At most 3 failed runs a memory a day** are given back (`failedRunRefundsPerMemoryPerDay` in `film_refresh_limits.json`); after that a failed run counts like any other, so a memory stuck failing can't spend AI on every edit.
+- Every failed run is logged as `director_run_failed` with its reason (`crash`, `no_word_picks` or `too_few_photos`), whether it was counted, and whether its refresh was given back, so analysis problems show in the logs. The lock and fail-closed behaviour are unchanged; if the refund itself fails it's logged (`director_refund_failed`) and the run stays counted. A failed run still stores what it looked at, so it isn't retried on every open, only on the next change.
 - If the limits check itself fails, the AI **doesn't** run (fail closed): the film plays by code, and the failure is logged (Leo, #597).
 
 ## What makes the AI look again (on the next open)
