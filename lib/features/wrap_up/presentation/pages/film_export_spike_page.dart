@@ -54,9 +54,11 @@ class FilmExportSpikePage extends StatefulWidget {
 
 class _FilmExportSpikePageState extends State<FilmExportSpikePage> {
   static const _bitrates = [6, 8, 12];
+  static const _frameRates = [30, 60];
   static const _encoder = FilmVideoEncoder();
 
   int _mbps = 8;
+  int _fps = 30;
   FilmExportSpike? _running;
   int _done = 0;
   int _total = 0;
@@ -98,8 +100,16 @@ class _FilmExportSpikePageState extends State<FilmExportSpikePage> {
   }
 
   Future<void> _start() async {
-    final spike = FilmExportSpike(widget.source, bitrate: _mbps * 1000000);
-    final path = '${Directory.systemTemp.path}/storyni_export_spike.mp4';
+    final spike = FilmExportSpike(
+      widget.source,
+      bitrate: _mbps * 1000000,
+      fps: _fps,
+    );
+    // Each film and setting keeps its own file, so several exports can be
+    // copied off the phone and compared.
+    final path =
+        '${Directory.systemTemp.path}/storyni_export_'
+        '${widget.source.template}_${_fps}fps_${_mbps}mbps.mp4';
     setState(() {
       _running = spike;
       _report = null;
@@ -185,7 +195,7 @@ class _FilmExportSpikePageState extends State<FilmExportSpikePage> {
           Text(
             '${widget.source.template} · '
             '${widget.source.length.toStringAsFixed(1)} s · 1080×1920 · '
-            '30 fps · H.264 + AAC',
+            '$_fps fps · H.264 + AAC',
             style: AppTypography.bodyEmphasis,
           ),
           const SizedBox(height: AppSpacing.md),
@@ -197,6 +207,17 @@ class _FilmExportSpikePageState extends State<FilmExportSpikePage> {
             selected: {_mbps},
             onSelectionChanged: running == null
                 ? (s) => setState(() => _mbps = s.first)
+                : null,
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          SegmentedButton<int>(
+            segments: [
+              for (final f in _frameRates)
+                ButtonSegment(value: f, label: Text('$f fps')),
+            ],
+            selected: {_fps},
+            onSelectionChanged: running == null
+                ? (s) => setState(() => _fps = s.first)
                 : null,
           ),
           const SizedBox(height: AppSpacing.md),

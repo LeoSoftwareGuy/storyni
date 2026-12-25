@@ -116,6 +116,30 @@ void main() {
     expect(result.text, contains('Music: sky_story_upbeat.m4a'));
   });
 
+  testWidgets('at 60 fps, twice the frames at half the step (#617)', (
+    tester,
+  ) async {
+    final painted = <double>[];
+    final encoder = _FakeEncoder();
+    final source = FilmFrameSource(
+      template: 'test',
+      length: 2,
+      paint: (_, t) => painted.add(t),
+    );
+    final result = await tester.runAsync(
+      () => FilmExportSpike(
+        source,
+        bitrate: 12000000,
+        fps: 60,
+        encoder: encoder,
+      ).run(path: '/tmp/x.mp4'),
+    );
+
+    expect(encoder.frames, hasLength(120));
+    expect(painted[1], closeTo(1 / 60, 1e-9));
+    expect(result!.text, contains('120 frames @ 60 fps'));
+  });
+
   testWidgets('a film in smaller units fills the whole frame (#617)', (
     tester,
   ) async {

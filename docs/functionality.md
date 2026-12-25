@@ -502,7 +502,8 @@ set. Mockup copy showing other numbers is adjusted at implementation.
   The Plan inspector shows the film, who planned it and every repair.
   In the same builds (debug and `PLAN_INSPECTOR`), on iOS, the player's
   **Export test** button (#617 spike) exports the playing film to a
-  1080 × 1920, 30 fps H.264 MP4 (6 / 8 / 12 Mbps) with the film's music
+  1080 × 1920 H.264 MP4 at 30 or 60 fps (6 / 8 / 12 Mbps; 60 fps is
+  a test, the decision is 30), one file per film and setting, with the film's music
   as AAC (128 kbps, faded as on screen) and reports
   the export time, time per stage, heat, memory, file size and the
   memory's photo sizes, with Copy report and Save to Photos. Every film
