@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../film_loop.dart';
+import '../export/film_frame_source.dart';
 import '../film_music.dart';
 import '../sky_story/guarded_painter.dart';
 import 'sk_film.dart';
@@ -70,7 +71,7 @@ abstract interface class SunkissedPlayback {
 }
 
 class _SunkissedCanvasState extends State<SunkissedCanvas>
-    with SingleTickerProviderStateMixin
+    with SingleTickerProviderStateMixin, FilmFrameOffer
     implements SunkissedPlayback {
   @override
   Duration get playLength => _controller.duration ?? Duration.zero;
@@ -111,6 +112,7 @@ class _SunkissedCanvasState extends State<SunkissedCanvas>
       _music?.sync(_clock.value, running: _controller.isAnimating);
 
   void _start() {
+    withdrawFrames();
     _plan = _playing;
     unawaited(_music?.dispose());
     final player = widget.music?.call();
@@ -174,6 +176,7 @@ class _SunkissedCanvasState extends State<SunkissedCanvas>
   void _fail(Object error, StackTrace stack) {
     if (_failed) return;
     _failed = true;
+    withdrawFrames();
     debugPrint('Sunkissed failed; the film stops: $error\n$stack');
     _music?.pause();
     _controller.stop();
@@ -186,6 +189,7 @@ class _SunkissedCanvasState extends State<SunkissedCanvas>
 
   @override
   void dispose() {
+    withdrawFrames();
     _loop.dispose();
     _lifecycle.dispose();
     _clock.removeListener(_syncMusic);
@@ -203,6 +207,23 @@ class _SunkissedCanvasState extends State<SunkissedCanvas>
     if (_failed || !_ready || images == null) {
       return const ColoredBox(color: Color(0xFFF3DFC0));
     }
+    // A video export (#617): the film as planned (never Reduce Motion's
+    // held cameras), on the full particle tier.
+    final plan = widget.plan;
+    offerFrames(
+      () => FilmFrameSource(
+        template: 'sunkissed',
+        length: plan.total,
+        paint: (canvas, t) => SkFilm.paint(
+          canvas,
+          plan,
+          t,
+          images,
+          lowTier: false,
+          reduced: false,
+        ),
+      ),
+    );
     return ColoredBox(
       color: Colors.black,
       child: FittedBox(

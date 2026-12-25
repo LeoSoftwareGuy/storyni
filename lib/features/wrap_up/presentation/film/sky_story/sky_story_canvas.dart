@@ -11,6 +11,7 @@ import 'sky_photo_images.dart';
 import 'sky_scene_spec.dart';
 import 'sky_story.dart';
 import 'sky_story_copy.dart';
+import '../export/film_frame_source.dart';
 import '../film_music.dart';
 import '../film_loop.dart';
 import 'sky_story_texts.dart';
@@ -62,7 +63,7 @@ class SkyStoryCanvas extends StatefulWidget {
 }
 
 class _SkyStoryCanvasState extends State<SkyStoryCanvas>
-    with SingleTickerProviderStateMixin {
+    with SingleTickerProviderStateMixin, FilmFrameOffer {
   late final AnimationController _controller = AnimationController(
     vsync: this,
   );
@@ -98,6 +99,7 @@ class _SkyStoryCanvasState extends State<SkyStoryCanvas>
 
   /// (Re)starts the film for the widget's story, from the top.
   void _start() {
+    withdrawFrames();
     final timeline = SkyStoryTimeline.forStory(widget.story);
     _world = SkyWorld(timeline);
     _clock.total = timeline.total;
@@ -135,6 +137,37 @@ class _SkyStoryCanvasState extends State<SkyStoryCanvas>
   ImageProvider? _tilePhoto(String id) {
     final full = widget.photo(id);
     return full == null ? null : ResizeImage(full, width: 96);
+  }
+
+  /// The film for a video export (#617): the same layers on their own
+  /// clock, once every photo is in.
+  FilmFrameSource _exportFrames(SkyStoryTexts texts) {
+    final clock = ValueNotifier<double>(0);
+    final world = SkyWorldPainter(world: _world, time: clock);
+    final pages = SkyPagesPainter(
+      world: _world,
+      story: widget.story,
+      texts: texts,
+      images: _images,
+      outro: _outro,
+      time: clock,
+    );
+    final images = _images;
+    final outro = _outro;
+    return FilmFrameSource(
+      template: 'sky_story',
+      length: _clock.total,
+      ready: () => Future.wait([
+        images.ready,
+        outro.tiles.ready,
+        outro.icon.ready,
+      ]),
+      paint: (canvas, t) {
+        clock.value = t;
+        world.paint(canvas, FilmFrameSource.size);
+        pages.paint(canvas, FilmFrameSource.size);
+      },
+    );
   }
 
   void _disposeOutro() {
@@ -176,6 +209,7 @@ class _SkyStoryCanvasState extends State<SkyStoryCanvas>
         Localizations.localeOf(context).toLanguageTag(),
       );
       if (copy == _copy) return;
+      withdrawFrames();
       _copy = copy;
       _texts?.dispose();
       _texts = SkyStoryTexts(copy);
@@ -189,6 +223,7 @@ class _SkyStoryCanvasState extends State<SkyStoryCanvas>
   void _fail(Object error, StackTrace stack) {
     if (_failed) return;
     _failed = true;
+    withdrawFrames();
     debugPrint('Sky Story failed; the film stops: $error\n$stack');
     _music?.pause();
     _controller.stop();
@@ -201,6 +236,7 @@ class _SkyStoryCanvasState extends State<SkyStoryCanvas>
 
   @override
   void dispose() {
+    withdrawFrames();
     _texts?.dispose();
     _images.dispose();
     _disposeOutro();
@@ -220,6 +256,7 @@ class _SkyStoryCanvasState extends State<SkyStoryCanvas>
     if (_failed || texts == null) {
       return const ColoredBox(color: Colors.black);
     }
+    offerFrames(() => _exportFrames(texts));
     return ColoredBox(
       color: Colors.black,
       child: FittedBox(

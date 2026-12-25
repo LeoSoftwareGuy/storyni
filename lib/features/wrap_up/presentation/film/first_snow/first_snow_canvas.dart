@@ -3,6 +3,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 
+import '../export/film_frame_source.dart';
 import '../film_loop.dart';
 import '../film_music.dart';
 import '../sky_story/guarded_painter.dart';
@@ -90,7 +91,7 @@ abstract interface class FirstSnowPlayback {
 }
 
 class _FirstSnowCanvasState extends State<FirstSnowCanvas>
-    with SingleTickerProviderStateMixin
+    with SingleTickerProviderStateMixin, FilmFrameOffer
     implements FirstSnowPlayback {
   @override
   Duration get playLength => _controller.duration ?? Duration.zero;
@@ -127,6 +128,7 @@ class _FirstSnowCanvasState extends State<FirstSnowCanvas>
   }
 
   void _load() {
+    withdrawFrames();
     _images?.dispose();
     _ready = false;
     final images = _images = FsImages(widget.photo, story: _story);
@@ -148,20 +150,33 @@ class _FirstSnowCanvasState extends State<FirstSnowCanvas>
 
   /// The film's painter at the tier the caller gave, else the device's.
   FsFilmPainter _painterFor(FsImages images) {
-    FsFilmPainter build(FsQuality q) => FsFilmPainter(
-      story: _story,
-      timeline: _timeline,
-      images: images,
-      text: _text,
-      grain: _grain,
-      quality: q,
-    );
+    FsFilmPainter build(FsQuality q) => _painterAt(images, q);
     final given = widget.quality;
     if (given != null) return build(given);
     final full = build(FsQuality.full);
     return FsQualityProbe.pick(full, _timeline) == FsQuality.full
         ? full
         : build(FsQuality.light);
+  }
+
+  FsFilmPainter _painterAt(FsImages images, FsQuality quality) => FsFilmPainter(
+    story: _story,
+    timeline: _timeline,
+    images: images,
+    text: _text,
+    grain: _grain,
+    quality: quality,
+  );
+
+  /// The film for a video export (#617): always the full particle tier,
+  /// never Reduce Motion's stills.
+  FilmFrameSource _exportFrames(FsImages images) {
+    final painter = _painterAt(images, FsQuality.full);
+    return FilmFrameSource(
+      template: 'first_snow',
+      length: _timeline.total,
+      paint: (canvas, t) => painter.paint(canvas, t, reduce: false),
+    );
   }
 
   void _syncMusic() =>
@@ -232,6 +247,7 @@ class _FirstSnowCanvasState extends State<FirstSnowCanvas>
   void _fail(Object error, StackTrace stack) {
     if (_failed) return;
     _failed = true;
+    withdrawFrames();
     debugPrint('First Snow failed; the film stops: $error\n$stack');
     _music?.pause();
     _controller.stop();
@@ -244,6 +260,7 @@ class _FirstSnowCanvasState extends State<FirstSnowCanvas>
 
   @override
   void dispose() {
+    withdrawFrames();
     _loop.dispose();
     _lifecycle.dispose();
     _clock.removeListener(_syncMusic);
@@ -259,9 +276,11 @@ class _FirstSnowCanvasState extends State<FirstSnowCanvas>
   @override
   Widget build(BuildContext context) {
     final painter = _painter;
-    if (_failed || !_ready || painter == null) {
+    final images = _images;
+    if (_failed || !_ready || painter == null || images == null) {
       return const ColoredBox(color: FsColors.base);
     }
+    offerFrames(() => _exportFrames(images));
     return ColoredBox(
       color: Colors.black,
       child: FittedBox(
