@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/experimental/mutation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -13,8 +15,10 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/show_error_snackbar.dart';
 import '../mutations/wrap_up_mutations.dart';
+import '../pages/film_export_spike_page.dart';
 import '../widgets/film_out_of_date_chip.dart';
 import '../widgets/keep_film_confirm_sheet.dart';
+import 'export/film_frame_source.dart';
 
 /// The film itself is an ambient, non-interactive loop (docs/design/
 /// WRAP_UP_FILM_FLUTTER_SPEC.md has no CTAs at all) — this is a persistent overlay
@@ -43,6 +47,8 @@ class WrapUpFilmHud extends ConsumerWidget {
     this.onToggleMute,
     this.isPreview = false,
     this.showsPreviewEnd = false,
+    this.exportTap,
+    this.photoUrls = const [],
     super.key,
   });
 
@@ -65,6 +71,12 @@ class WrapUpFilmHud extends ConsumerWidget {
 
   /// The preview reached its end card: the bottom controls give it room.
   final bool showsPreviewEnd;
+
+  /// The playing film's frames, for the export test (#617 spike).
+  final FilmFrameTap? exportTap;
+
+  /// Every photo of the memory, for the export test's photo sizes.
+  final List<String> photoUrls;
 
   /// Back to wherever the film was opened from (#279) — Home when there's
   /// nothing to pop (e.g. a deep link).
@@ -158,6 +170,28 @@ class WrapUpFilmHud extends ConsumerWidget {
                       onPressed: () => context.pushNamed(
                         RouteNames.tripFilmPlan,
                         pathParameters: {'tripId': tripId},
+                      ),
+                    ),
+                  ),
+                ],
+                // The video export spike (#617): the same builds, iOS only
+                // (the encoder is AVAssetWriter).
+                if (hasPlanInspector &&
+                    exportTap != null &&
+                    Platform.isIOS) ...[
+                  const SizedBox(width: AppSpacing.sm),
+                  _HudScrim(
+                    child: IconButton(
+                      key: const Key('wrap-up-hud-export-test'),
+                      tooltip: 'Export test',
+                      icon: const Icon(
+                        Icons.movie_creation_outlined,
+                        color: AppColors.textOnPhoto,
+                      ),
+                      onPressed: () => FilmExportSpikePage.open(
+                        context,
+                        tap: exportTap!,
+                        photoUrls: photoUrls,
                       ),
                     ),
                   ),
