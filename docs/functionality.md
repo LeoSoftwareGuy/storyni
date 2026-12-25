@@ -502,12 +502,15 @@ set. Mockup copy showing other numbers is adjusted at implementation.
   The Plan inspector shows the film, who planned it and every repair.
   In the same builds (debug and `PLAN_INSPECTOR`), on iOS, the player's
   **Export test** button (#617 spike) exports the playing film to a
-  1080 × 1920, 30 fps H.264 MP4 (video only, 6 / 8 / 12 Mbps) and reports
+  1080 × 1920, 30 fps H.264 MP4 (6 / 8 / 12 Mbps) with the film's music
+  as AAC (128 kbps, faded as on screen) and reports
   the export time, time per stage, heat, memory, file size and the
   memory's photo sizes, with Copy report and Save to Photos. Every film
   offers its frames for it (`FilmFrameSource`): any frame at film time
   `t`, painted on its own, with the full particle tier and no Reduce
-  Motion. Users can't save a film yet.
+  Motion, plus its track; an export waits up to 5 min for every photo
+  (the film on screen starts after 5–8 s without late ones). Users can't
+  save a film yet.
   Kept films keep their film. The notes below describe each film; where
   they say "the director reads the memory as …", the vibes decide since
   #433.

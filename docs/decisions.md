@@ -5,6 +5,8 @@ If an issue, spec or design disagrees with a line here, **this file wins**: ask 
 
 ## 2026-12
 
+- 2026-12-25 · export · A saved video's music is the film's own track as it plays on screen: from film time 0 to the film's last frame, at the film's speed with its pitch kept, fading in over 0.4 s and out over the last 2.5 s (`FilmMusic`), AAC 128 kbps stereo, mixed in the same AVAssetWriter pass as the frames (no second encode). Checked in the Simulator: Sky Story, 56.3 s, H.264 7.5 Mbps + AAC 126 kbps, audio exactly the film's length (proposed by Claude, #617 PR 2).
+- 2026-12-25 · export · An export waits up to 5 min for every photo of the film; the film on screen still starts after its 5–8 s cap without late ones, but a saved video never keeps a placeholder for a photo that was still downloading (proposed by Claude, #617 PR 2). The templates' painters have no unseeded randomness or wall-clock reads, so a frame depends only on film time.
 - 2026-12-25 · export · Save video (#617) has one quality for everyone: 1080 × 1920, 30 fps, H.264 + AAC. No 720p option and no Pro-only quality (Leo; replaces the Nov note's "720p default, 1080p possibly Pro").
 - 2026-12-25 · export · A film is rendered to video only when the user taps Save video, never pre-rendered after unlocking (Leo, #617; replaces the Nov note's automatic pre-render).
 - 2026-12-25 · export · #617 starts with a spike PR that measures export time, heat and file size for a 60 s film on Leo's iPhone and the oldest supported iPhone, and checks the photos are ≥ 1080 px wide and what that means for download size. The rest of Save video waits for those numbers (Leo).
