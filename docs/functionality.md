@@ -508,9 +508,13 @@ set. Mockup copy showing other numbers is adjusted at implementation.
   memory's photo sizes, with Copy report and Save to Photos. Every film
   offers its frames for it (`FilmFrameSource`): any frame at film time
   `t`, painted on its own, with the full particle tier and no Reduce
-  Motion, plus its track; an export waits up to 5 min for every photo
-  (the film on screen starts after 5–8 s without late ones). Users can't
-  save a film yet.
+  Motion, plus its track, scaled from the film's own units to the whole
+  1080 × 1920 frame; an export waits up to 5 min for every photo
+  (the film on screen starts after 5–8 s without late ones). A step that
+  goes 30 s without progress stops the export, deletes the partial file
+  and names the step in the report ("Stalled: the music reader …"); the
+  report also gives the longest encoder wait. Users can't save a film
+  yet.
   Kept films keep their film. The notes below describe each film; where
   they say "the director reads the memory as …", the vibes decide since
   #433.
