@@ -12,6 +12,7 @@ class FilmFrameSource {
     required this.template,
     required this.length,
     required this.paint,
+    this.track,
     Future<void> Function()? ready,
   }) : ready = ready ?? _now;
 
@@ -26,6 +27,11 @@ class FilmFrameSource {
   /// The film's length, s.
   final double length;
 
+  /// How long an export waits for the film's photos (#617). A film on
+  /// screen starts after a few seconds without the late ones; a saved video
+  /// waits for every photo that is coming.
+  static const photoWait = Duration(minutes: 5);
+
   /// Paints the frame at film time `t` (s) onto a [size] canvas.
   final void Function(Canvas canvas, double t) paint;
 
@@ -33,6 +39,20 @@ class FilmFrameSource {
   /// film that streams its photos in while it plays (Sky Story) offers its
   /// frames before then; an export waits for this first.
   final Future<void> Function() ready;
+
+  /// The film's music, or null for a silent film.
+  final FilmTrack? track;
+}
+
+/// A film's music as an export mixes it (#617): the bundled track from
+/// film time 0, [speed] times as fast (film time t is track time
+/// t · speed, as `FilmMusic`), with the player's fades.
+class FilmTrack {
+  const FilmTrack(this.asset, {this.speed = 1});
+
+  /// The bundled track, e.g. `assets/audio/sky_story_upbeat.m4a`.
+  final String asset;
+  final double speed;
 }
 
 /// Where the playing film offers its frames (#617). The film offers them

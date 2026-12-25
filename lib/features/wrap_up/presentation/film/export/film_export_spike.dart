@@ -13,7 +13,7 @@ import 'film_video_encoder.dart';
 
 /// The #617 spike: exports one film to an MP4 and measures it, so the
 /// rest of Save video is built on real numbers (time, heat, file size).
-/// Video only: the music mux comes with the real export (PR 2).
+/// With the film's music mixed in as AAC (PR 2).
 ///
 /// Each frame is painted on a [ui.PictureRecorder] at film time
 /// `t = i / fps`, rasterised, read back as RGBA and sent to the encoder.
@@ -63,6 +63,8 @@ class FilmExportSpike {
       height: height,
       fps: fps,
       bitrate: bitrate,
+      length: source.length,
+      track: source.track,
     );
 
     var paint = Duration.zero;
@@ -141,6 +143,7 @@ class FilmExportSpike {
 
     return FilmExportSpikeResult(
       template: source.template,
+      music: source.track?.asset.split('/').last,
       length: source.length,
       frames: frames,
       fps: fps,
@@ -168,6 +171,7 @@ class FilmExportSpike {
 class FilmExportSpikeResult {
   const FilmExportSpikeResult({
     required this.template,
+    required this.music,
     required this.length,
     required this.frames,
     required this.fps,
@@ -190,6 +194,9 @@ class FilmExportSpikeResult {
   });
 
   final String template;
+
+  /// The track's file name, or null for a silent film.
+  final String? music;
   final double length;
   final int frames;
   final int fps;
@@ -221,7 +228,8 @@ class FilmExportSpikeResult {
       'Film: $template · ${length.toStringAsFixed(1)} s · $frames frames '
           '@ $fps fps · $width×$height',
       'Bitrate: ${bitrate ~/ 1000000} Mbps → ${mb.toStringAsFixed(1)} MB '
-          '(${actualMbps.toStringAsFixed(1)} Mbps actual, video only)',
+          '(${actualMbps.toStringAsFixed(1)} Mbps actual, with music)',
+      'Music: ${music ?? 'none'}',
       'Export: ${seconds.toStringAsFixed(1)} s '
           '(${(seconds / length).toStringAsFixed(2)}× the film) · '
           '${(frames / seconds).toStringAsFixed(1)} frames/s',

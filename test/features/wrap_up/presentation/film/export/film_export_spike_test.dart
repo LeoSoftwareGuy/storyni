@@ -20,7 +20,16 @@ class _FakeEncoder implements FilmVideoEncoder {
     required int height,
     required int fps,
     required int bitrate,
-  }) async => started = true;
+    required double length,
+    FilmTrack? track,
+  }) async {
+    started = true;
+    this.track = track;
+    this.length = length;
+  }
+
+  FilmTrack? track;
+  double? length;
 
   @override
   Future<void> addFrame(ByteData rgba) async {
@@ -58,6 +67,7 @@ void main() {
     final source = FilmFrameSource(
       template: 'test',
       length: 2,
+      track: const FilmTrack('assets/audio/sky_story_upbeat.m4a'),
       paint: (canvas, t) {
         painted.add(t);
         canvas.drawRect(
@@ -79,6 +89,8 @@ void main() {
 
     expect(encoder.started, isTrue);
     expect(encoder.finished, isTrue);
+    expect(encoder.track?.asset, 'assets/audio/sky_story_upbeat.m4a');
+    expect(encoder.length, 2);
     expect(encoder.frames, hasLength(60));
     expect(encoder.frames.toSet(), {1080 * 1920 * 4});
     expect(painted.first, 0);
@@ -92,6 +104,7 @@ void main() {
     expect(result.peakMemoryMb, greaterThanOrEqualTo(150));
     expect(result.text, contains('test · 2.0 s · 60 frames @ 30 fps'));
     expect(result.text, contains('worst serious'));
+    expect(result.text, contains('Music: sky_story_upbeat.m4a'));
   });
 
   testWidgets('cancelling stops and deletes the partial file', (

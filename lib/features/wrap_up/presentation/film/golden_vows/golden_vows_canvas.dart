@@ -288,6 +288,7 @@ class _GoldenVowsCanvasState extends State<GoldenVowsCanvas>
       return FilmFrameSource(
         template: 'golden_vows',
         length: _timeline.total,
+        track: const FilmTrack(JustAudioFilmMusicPlayer.goldenVowsAsset),
         ready: () => Future.wait([images.ready, heartImages.ready]),
         paint: (canvas, t) {
           clock.value = t;

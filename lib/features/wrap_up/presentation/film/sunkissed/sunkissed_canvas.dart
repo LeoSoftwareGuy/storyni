@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../film_loop.dart';
 import '../export/film_frame_source.dart';
+import 'sk_track.dart';
 import '../film_music.dart';
 import '../sky_story/guarded_painter.dart';
 import 'sk_film.dart';
@@ -214,6 +215,8 @@ class _SunkissedCanvasState extends State<SunkissedCanvas>
       () => FilmFrameSource(
         template: 'sunkissed',
         length: plan.total,
+        track: const FilmTrack(SkTrack.asset),
+        ready: () => images.ready(cap: FilmFrameSource.photoWait),
         paint: (canvas, t) => SkFilm.paint(
           canvas,
           plan,

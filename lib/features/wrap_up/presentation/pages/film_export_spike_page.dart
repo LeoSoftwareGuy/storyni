@@ -185,7 +185,7 @@ class _FilmExportSpikePageState extends State<FilmExportSpikePage> {
           Text(
             '${widget.source.template} · '
             '${widget.source.length.toStringAsFixed(1)} s · 1080×1920 · '
-            '30 fps · H.264, video only',
+            '30 fps · H.264 + AAC',
             style: AppTypography.bodyEmphasis,
           ),
           const SizedBox(height: AppSpacing.md),

@@ -33,12 +33,13 @@ class JustAudioFilmMusicPlayer implements FilmMusicPlayer {
   JustAudioFilmMusicPlayer(this.asset);
 
   /// Sky Story's track (#345).
-  static FilmMusicPlayer skyStory() =>
-      JustAudioFilmMusicPlayer('assets/audio/sky_story_upbeat.m4a');
+  static const skyStoryAsset = 'assets/audio/sky_story_upbeat.m4a';
+  static FilmMusicPlayer skyStory() => JustAudioFilmMusicPlayer(skyStoryAsset);
 
   /// Golden Vows' track (#346).
+  static const goldenVowsAsset = 'assets/audio/golden_vows_wedding.m4a';
   static FilmMusicPlayer goldenVows() =>
-      JustAudioFilmMusicPlayer('assets/audio/golden_vows_wedding.m4a');
+      JustAudioFilmMusicPlayer(goldenVowsAsset);
 
   final String asset;
   final _player = AudioPlayer(handleAudioSessionActivation: false);

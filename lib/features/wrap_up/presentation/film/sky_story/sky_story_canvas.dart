@@ -157,6 +157,7 @@ class _SkyStoryCanvasState extends State<SkyStoryCanvas>
     return FilmFrameSource(
       template: 'sky_story',
       length: _clock.total,
+      track: const FilmTrack(JustAudioFilmMusicPlayer.skyStoryAsset),
       ready: () => Future.wait([
         images.ready,
         outro.tiles.ready,

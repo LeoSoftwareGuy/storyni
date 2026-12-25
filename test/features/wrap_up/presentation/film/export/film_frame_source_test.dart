@@ -1,8 +1,14 @@
+import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:traviato/features/wrap_up/presentation/film/export/film_frame_source.dart';
+import 'package:traviato/features/wrap_up/presentation/film/field_notes/fn_track.dart';
+import 'package:traviato/features/wrap_up/presentation/film/film_music.dart';
+import 'package:traviato/features/wrap_up/presentation/film/first_snow/fs_track.dart';
+import 'package:traviato/features/wrap_up/presentation/film/neon_night/neon_track.dart';
+import 'package:traviato/features/wrap_up/presentation/film/sunkissed/sk_track.dart';
 import 'package:traviato/features/wrap_up/presentation/film/sky_story/sky_story_canvas.dart';
 import 'package:traviato/features/wrap_up/presentation/film/sky_story/sky_story_fixture.dart';
 import 'package:traviato/l10n/app_localizations.dart';
@@ -39,6 +45,19 @@ void main() {
       expect(tap.current, isNull);
     });
 
+    test('every film\'s export track is bundled (#617)', () {
+      for (final asset in [
+        JustAudioFilmMusicPlayer.skyStoryAsset,
+        JustAudioFilmMusicPlayer.goldenVowsAsset,
+        NeonTrack.asset,
+        FnTrack.asset,
+        FsTrack.asset,
+        SkTrack.asset,
+      ]) {
+        expect(File(asset).existsSync(), isTrue, reason: asset);
+      }
+    });
+
     test('a source with no ready future is ready at once', () async {
       await expectLater(_source('a').ready(), completes);
     });
@@ -55,6 +74,8 @@ void main() {
       final source = tap.current;
       expect(source, isNotNull);
       expect(source!.template, 'sky_story');
+      expect(source.track?.asset, JustAudioFilmMusicPlayer.skyStoryAsset);
+      expect(source.track?.speed, 1);
       expect(source.length, greaterThan(10));
       // Its photos aren't awaited here (asset loads don't finish on the
       // test's fake clock); a frame paints placeholders until they're in.
