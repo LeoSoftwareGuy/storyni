@@ -2,6 +2,9 @@ import 'dart:convert';
 
 import 'package:flutter/services.dart';
 
+import '../film_music.dart';
+import 'film_frame_source.dart';
+
 /// The phone's state during an export (#617 spike): heat, low power and
 /// memory, sampled while frames are encoded.
 class FilmDeviceState {
@@ -48,19 +51,34 @@ class FilmVideoEncoder {
     BinaryCodec(),
   );
 
-  /// Opens a new MP4 at [path] (an old file there is replaced).
+  /// The music's AAC bitrate, bits a second.
+  static const audioBitrate = 128000;
+
+  /// Opens a new MP4 at [path] (an old file there is replaced). With a
+  /// [track], the film's music is mixed in as AAC: from film time 0 to
+  /// [length] (s), with the player's fades ([FilmMusic.volumeAt]).
   Future<void> start({
     required String path,
     required int width,
     required int height,
     required int fps,
     required int bitrate,
+    required double length,
+    FilmTrack? track,
   }) => _control.invokeMethod<void>('start', {
     'path': path,
     'width': width,
     'height': height,
     'fps': fps,
     'bitrate': bitrate,
+    'length': length,
+    if (track != null) ...{
+      'audioAsset': track.asset,
+      'audioSpeed': track.speed,
+      'audioBitrate': audioBitrate,
+      'fadeIn': FilmMusic.fadeIn,
+      'fadeOut': FilmMusic.fadeOut,
+    },
   });
 
   /// Appends the next frame: `width × height` RGBA bytes. Completes once

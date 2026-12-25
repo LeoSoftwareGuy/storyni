@@ -6,7 +6,8 @@ import UIKit
 
 /// The film's video encoder (#617): writes an H.264 MP4 from the raw RGBA
 /// frames the Dart export paints, one frame per message, with
-/// AVAssetWriter. Frames are timed `index / fps`.
+/// AVAssetWriter. Frames are timed `index / fps`. With a track, the film's
+/// music is mixed in as AAC in the same pass ([FilmAudioMix]).
 ///
 /// `storyni/film_export` (methods): start, finish, cancel, deviceState,
 /// saveToPhotos. `storyni/film_export/frames` (binary): one frame per
@@ -29,11 +30,13 @@ final class FilmVideoEncoder: NSObject {
     frames.setMessageHandler { message, reply in
       encoder.append(message as? Data, reply: reply)
     }
+    encoder.registrar = registrar
     encoder.channels = [control, frames]
     shared = encoder
   }
 
   private var channels: [NSObject] = []
+  private var registrar: FlutterPluginRegistrar?
   private let queue = DispatchQueue(label: "storyni.film-export", qos: .userInitiated)
 
   // Touched on `queue` only.
@@ -45,6 +48,10 @@ final class FilmVideoEncoder: NSObject {
   private var height = 0
   private var fps: Int32 = 30
   private var frameIndex: Int64 = 0
+  private var audio: FilmAudioMix?
+
+  /// How far the music runs ahead of the picture in the file.
+  private static let audioLead = CMTime(value: 1, timescale: 2)
 
   private func handle(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
     let args = call.arguments as? [String: Any] ?? [:]
@@ -71,6 +78,7 @@ final class FilmVideoEncoder: NSObject {
       return
     }
     queue.async {
+      self.audio?.cancel()
       self.writer?.cancelWriting()
       let url = URL(fileURLWithPath: path)
       try? FileManager.default.removeItem(at: url)
@@ -101,10 +109,32 @@ final class FilmVideoEncoder: NSObject {
           throw NSError(domain: "FilmVideoEncoder", code: 1, userInfo: [NSLocalizedDescriptionKey: "Can't add the video input"])
         }
         writer.add(input)
+        var audio: FilmAudioMix?
+        if let asset = args["audioAsset"] as? String {
+          guard let key = self.registrar?.lookupKey(forAsset: asset),
+            let trackPath = Bundle.main.path(forResource: key, ofType: nil)
+          else {
+            throw NSError(domain: "FilmVideoEncoder", code: 3, userInfo: [NSLocalizedDescriptionKey: "No bundled track \(asset)"])
+          }
+          let mix = try FilmAudioMix(
+            trackPath: trackPath,
+            length: (args["length"] as? Double) ?? 0,
+            speed: (args["audioSpeed"] as? Double) ?? 1,
+            fadeIn: (args["fadeIn"] as? Double) ?? 0,
+            fadeOut: (args["fadeOut"] as? Double) ?? 0,
+            bitrate: (args["audioBitrate"] as? Int) ?? 128_000)
+          guard writer.canAdd(mix.input) else {
+            throw NSError(domain: "FilmVideoEncoder", code: 4, userInfo: [NSLocalizedDescriptionKey: "Can't add the audio input"])
+          }
+          writer.add(mix.input)
+          audio = mix
+        }
         guard writer.startWriting() else {
           throw writer.error ?? NSError(domain: "FilmVideoEncoder", code: 2, userInfo: nil)
         }
         writer.startSession(atSourceTime: .zero)
+        try audio?.start()
+        self.audio = audio
         self.writer = writer
         self.input = input
         self.adaptor = adaptor
@@ -144,8 +174,12 @@ final class FilmVideoEncoder: NSObject {
     guard let data = data, data.count == width * height * 4 else {
       return "Frame is \(data?.count ?? 0) bytes, expected \(width * height * 4)"
     }
+    let time = CMTime(value: frameIndex, timescale: fps)
+    let audioUntil = CMTimeAdd(time, Self.audioLead)
     var waited = 0
     while !input.isReadyForMoreMediaData {
+      // The writer interleaves: it may wait for music before more picture.
+      audio?.pump(until: audioUntil)
       if waited > 5000 { return "Encoder not ready after 5 s" }
       usleep(1000)
       waited += 1
@@ -170,11 +204,11 @@ final class FilmVideoEncoder: NSObject {
       return vImagePermuteChannels_ARGB8888(&src, &dst, map, vImage_Flags(kvImageNoFlags))
     }
     guard permuted == kvImageNoError else { return "vImage error \(permuted)" }
-    let time = CMTime(value: frameIndex, timescale: fps)
     guard adaptor.append(pixels, withPresentationTime: time) else {
       return "Append failed: \(writer.error?.localizedDescription ?? "unknown")"
     }
     frameIndex += 1
+    audio?.pump(until: audioUntil)
     return nil
   }
 
@@ -185,6 +219,15 @@ final class FilmVideoEncoder: NSObject {
         return
       }
       input.markAsFinished()
+      if let audio = self.audio, !audio.drain() {
+        writer.cancelWriting()
+        self.reset()
+        Self.onMain {
+          UIApplication.shared.isIdleTimerDisabled = false
+          result(FlutterError(code: "finish_failed", message: "The music didn't finish writing", details: nil))
+        }
+        return
+      }
       let done = DispatchSemaphore(value: 0)
       writer.finishWriting { done.signal() }
       done.wait()
@@ -204,6 +247,7 @@ final class FilmVideoEncoder: NSObject {
 
   private func cancel(result: @escaping FlutterResult) {
     queue.async {
+      self.audio?.cancel()
       self.writer?.cancelWriting()
       if let url = self.url { try? FileManager.default.removeItem(at: url) }
       self.reset()
@@ -219,6 +263,7 @@ final class FilmVideoEncoder: NSObject {
     input = nil
     adaptor = nil
     url = nil
+    audio = nil
     frameIndex = 0
   }
 
@@ -268,5 +313,148 @@ final class FilmVideoEncoder: NSObject {
     return withUnsafeBytes(of: &system.machine) { raw in
       String(decoding: raw.prefix(while: { $0 != 0 }), as: UTF8.self)
     }
+  }
+}
+
+/// A film's music for its MP4 (#617), as `FilmMusic` plays it: the bundled
+/// track from film time 0 to the film's length, `speed` times as fast with
+/// its pitch kept, fading in over `fadeIn` s and out over the last
+/// `fadeOut` s. Read as PCM through an audio mix and encoded as AAC by the
+/// video's writer, interleaved with the frames ([pump]).
+private final class FilmAudioMix {
+  let input: AVAssetWriterInput
+  private let reader: AVAssetReader
+  private let output: AVAssetReaderAudioMixOutput
+  private var pending: CMSampleBuffer?
+  private(set) var done = false
+
+  init(
+    trackPath: String, length: Double, speed: Double, fadeIn: Double,
+    fadeOut: Double, bitrate: Int
+  ) throws {
+    let asset = AVURLAsset(url: URL(fileURLWithPath: trackPath))
+    let (tracks, duration) = try Self.blocking {
+      (try await asset.loadTracks(withMediaType: .audio), try await asset.load(.duration))
+    }
+    guard let source = tracks.first, length > 0 else {
+      throw NSError(domain: "FilmAudioMix", code: 1, userInfo: [NSLocalizedDescriptionKey: "The track has no audio"])
+    }
+    let composition = AVMutableComposition()
+    guard
+      let track = composition.addMutableTrack(
+        withMediaType: .audio, preferredTrackID: kCMPersistentTrackID_Invalid)
+    else {
+      throw NSError(domain: "FilmAudioMix", code: 2, userInfo: [NSLocalizedDescriptionKey: "No composition track"])
+    }
+    let whole = CMTimeRange(start: .zero, duration: duration)
+    try track.insertTimeRange(whole, of: source, at: .zero)
+    if speed > 0 && speed != 1 {
+      track.scaleTimeRange(whole, toDuration: CMTimeMultiplyByFloat64(duration, multiplier: 1 / speed))
+    }
+
+    func at(_ seconds: Double) -> CMTime { CMTime(seconds: seconds, preferredTimescale: 44_100) }
+    let end = at(length)
+    let fadeInEnd = min(fadeIn, length / 2)
+    let fadeOutStart = max(fadeInEnd, length - fadeOut)
+    let volume = AVMutableAudioMixInputParameters(track: track)
+    if fadeInEnd > 0 {
+      volume.setVolumeRamp(
+        fromStartVolume: 0, toEndVolume: 1,
+        timeRange: CMTimeRange(start: .zero, end: at(fadeInEnd)))
+    }
+    volume.setVolumeRamp(
+      fromStartVolume: 1, toEndVolume: 0,
+      timeRange: CMTimeRange(start: at(fadeOutStart), end: end))
+    let mix = AVMutableAudioMix()
+    mix.inputParameters = [volume]
+
+    reader = try AVAssetReader(asset: composition)
+    reader.timeRange = CMTimeRange(start: .zero, end: end)
+    output = AVAssetReaderAudioMixOutput(
+      audioTracks: [track],
+      audioSettings: [
+        AVFormatIDKey: kAudioFormatLinearPCM,
+        AVSampleRateKey: 44_100,
+        AVNumberOfChannelsKey: 2,
+        AVLinearPCMBitDepthKey: 16,
+        AVLinearPCMIsFloatKey: false,
+        AVLinearPCMIsBigEndianKey: false,
+        AVLinearPCMIsNonInterleaved: false,
+      ])
+    output.audioMix = mix
+    output.audioTimePitchAlgorithm = .spectral
+    guard reader.canAdd(output) else {
+      throw NSError(domain: "FilmAudioMix", code: 3, userInfo: [NSLocalizedDescriptionKey: "Can't read the track"])
+    }
+    reader.add(output)
+
+    input = AVAssetWriterInput(
+      mediaType: .audio,
+      outputSettings: [
+        AVFormatIDKey: kAudioFormatMPEG4AAC,
+        AVSampleRateKey: 44_100,
+        AVNumberOfChannelsKey: 2,
+        AVEncoderBitRateKey: bitrate,
+      ])
+    input.expectsMediaDataInRealTime = false
+  }
+
+  /// Starts reading; after the writer started writing.
+  func start() throws {
+    guard reader.startReading() else {
+      throw reader.error ?? NSError(domain: "FilmAudioMix", code: 4, userInfo: nil)
+    }
+  }
+
+  /// Appends the music up to [time] while the writer takes it.
+  func pump(until time: CMTime) {
+    while !done && input.isReadyForMoreMediaData {
+      if pending == nil {
+        guard let next = output.copyNextSampleBuffer() else {
+          input.markAsFinished()
+          done = true
+          return
+        }
+        pending = next
+      }
+      guard let buffer = pending else { return }
+      if CMTimeCompare(CMSampleBufferGetPresentationTimeStamp(buffer), time) > 0 { return }
+      pending = nil
+      if !input.append(buffer) {
+        // The writer failed; finishing reports why.
+        done = true
+        return
+      }
+    }
+  }
+
+  /// Writes the rest of the music, once the picture is all in. False if
+  /// the writer stopped taking it.
+  func drain() -> Bool {
+    var waited = 0
+    while !done {
+      pump(until: .positiveInfinity)
+      if done { break }
+      if waited > 5000 { return false }
+      usleep(1000)
+      waited += 1
+    }
+    return true
+  }
+
+  func cancel() {
+    reader.cancelReading()
+  }
+
+  /// Runs async AVFoundation loading from the encoder's serial queue.
+  private static func blocking<T>(_ work: @escaping () async throws -> T) throws -> T {
+    let done = DispatchSemaphore(value: 0)
+    var outcome: Result<T, Error>?
+    Task.detached {
+      do { outcome = .success(try await work()) } catch { outcome = .failure(error) }
+      done.signal()
+    }
+    done.wait()
+    return try outcome!.get()
   }
 }
