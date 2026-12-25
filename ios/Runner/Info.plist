@@ -66,6 +66,8 @@
 	<string>Storyni saves where a photo was taken so it shows up in your journal and wrap-up.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Storyni uses the microphone so you can speak your journal notes instead of typing them.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Storyni saves your memory's film to your photo library.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Storyni lets you add photos from your library to your memories.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
