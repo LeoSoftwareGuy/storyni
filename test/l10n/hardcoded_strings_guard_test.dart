@@ -27,6 +27,9 @@ const _debugOnlyFiles = {
   'lib/features/wrap_up/presentation/pages/field_notes_preview_page.dart',
   // The First Snow film preview (#508), a kDebugMode route.
   'lib/features/wrap_up/presentation/pages/first_snow_preview_page.dart',
+  // The video export spike's Export test (#617), debug and PLAN_INSPECTOR
+  // builds only.
+  'lib/features/wrap_up/presentation/pages/film_export_spike_page.dart',
 };
 
 Iterable<String> _copyLiterals(String source) => _textLiteral
