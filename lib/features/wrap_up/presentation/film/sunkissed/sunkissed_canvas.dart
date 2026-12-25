@@ -215,6 +215,8 @@ class _SunkissedCanvasState extends State<SunkissedCanvas>
       () => FilmFrameSource(
         template: 'sunkissed',
         length: plan.total,
+        // Sunkissed draws in its prototype's 540 × 960.
+        design: const Size(SkFrame.width, SkFrame.height),
         track: const FilmTrack(SkTrack.asset),
         ready: () => images.ready(cap: FilmFrameSource.photoWait),
         paint: (canvas, t) => SkFilm.paint(

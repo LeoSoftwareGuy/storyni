@@ -12,14 +12,21 @@ class FilmFrameSource {
     required this.template,
     required this.length,
     required this.paint,
+    this.design = size,
     this.track,
     Future<void> Function()? ready,
   }) : ready = ready ?? _now;
 
   static Future<void> _now() async {}
 
-  /// The export's frame, in the films' design units (1:1 pixels).
+  /// The export's frame, in pixels.
   static const Size size = Size(1080, 1920);
+
+  /// The film's own drawing units: 1080 × 1920 for most films, 540 × 960
+  /// for Sunkissed (its prototype's). The film on screen is scaled to fit
+  /// the phone; an export scales [design] to [size], so every film fills
+  /// the whole video whatever its units (#617: Sunkissed filled a quarter).
+  final Size design;
 
   /// Which film this is, for the report (`first_snow`, `sunkissed`…).
   final String template;
@@ -32,8 +39,17 @@ class FilmFrameSource {
   /// waits for every photo that is coming.
   static const photoWait = Duration(minutes: 5);
 
-  /// Paints the frame at film time `t` (s) onto a [size] canvas.
+  /// Paints the frame at film time `t` (s), in [design] units.
   final void Function(Canvas canvas, double t) paint;
+
+  /// Paints the frame at `t` filling a [size] canvas.
+  void paintFrame(Canvas canvas, double t) {
+    canvas
+      ..save()
+      ..scale(size.width / design.width, size.height / design.height);
+    paint(canvas, t);
+    canvas.restore();
+  }
 
   /// Completes once every photo the film paints has loaded or failed. A
   /// film that streams its photos in while it plays (Sky Story) offers its
