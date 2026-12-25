@@ -50,9 +50,6 @@ final class FilmVideoEncoder: NSObject {
   private var frameIndex: Int64 = 0
   private var audio: FilmAudioMix?
 
-  /// How far the music runs ahead of the picture in the file.
-  private static let audioLead = CMTime(value: 1, timescale: 2)
-
   private func handle(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
     let args = call.arguments as? [String: Any] ?? [:]
     switch call.method {
@@ -175,12 +172,17 @@ final class FilmVideoEncoder: NSObject {
       return "Frame is \(data?.count ?? 0) bytes, expected \(width * height * 4)"
     }
     let time = CMTime(value: frameIndex, timescale: fps)
-    let audioUntil = CMTimeAdd(time, Self.audioLead)
     var waited = 0
     while !input.isReadyForMoreMediaData {
-      // The writer interleaves: it may wait for music before more picture.
-      audio?.pump(until: audioUntil)
-      if waited > 5000 { return "Encoder not ready after 5 s" }
+      // The writer interleaves in chunks (about 1 s): it may want more
+      // music before it takes more picture. Its readiness paces the music.
+      audio?.pump()
+      if writer.status != .writing {
+        return "Writer stopped at frame \(frameIndex): \(writer.error?.localizedDescription ?? "status \(writer.status.rawValue)")"
+      }
+      if waited > 5000 {
+        return "Encoder not ready after 5 s at frame \(frameIndex); music: \(audio?.state ?? "none")"
+      }
       usleep(1000)
       waited += 1
     }
@@ -208,7 +210,7 @@ final class FilmVideoEncoder: NSObject {
       return "Append failed: \(writer.error?.localizedDescription ?? "unknown")"
     }
     frameIndex += 1
-    audio?.pump(until: audioUntil)
+    audio?.pump()
     return nil
   }
 
@@ -327,6 +329,17 @@ private final class FilmAudioMix {
   private let output: AVAssetReaderAudioMixOutput
   private var pending: CMSampleBuffer?
   private(set) var done = false
+  private var appended = CMTime.zero
+  private var failure: String?
+
+  /// Where the music is, for an error message.
+  var state: String {
+    let next = pending.map { String(format: "%.2f", CMSampleBufferGetPresentationTimeStamp($0).seconds) } ?? "-"
+    return String(
+      format: "written to %.2f s, next %@, ready %@, done %@, reader %d%@",
+      appended.seconds, next, input.isReadyForMoreMediaData ? "yes" : "no",
+      done ? "yes" : "no", reader.status.rawValue, failure.map { ", \($0)" } ?? "")
+  }
 
   init(
     trackPath: String, length: Double, speed: Double, fadeIn: Double,
@@ -406,11 +419,17 @@ private final class FilmAudioMix {
     }
   }
 
-  /// Appends the music up to [time] while the writer takes it.
-  func pump(until time: CMTime) {
+  /// Appends music while the writer takes it. The writer's readiness keeps
+  /// it from running far ahead of the picture (it interleaves the two), so
+  /// nothing here may hold music back: the writer can wait for music
+  /// before it takes the next frame.
+  func pump() {
     while !done && input.isReadyForMoreMediaData {
       if pending == nil {
         guard let next = output.copyNextSampleBuffer() else {
+          if reader.status == .failed {
+            failure = reader.error?.localizedDescription ?? "reader failed"
+          }
           input.markAsFinished()
           done = true
           return
@@ -418,9 +437,10 @@ private final class FilmAudioMix {
         pending = next
       }
       guard let buffer = pending else { return }
-      if CMTimeCompare(CMSampleBufferGetPresentationTimeStamp(buffer), time) > 0 { return }
       pending = nil
+      appended = CMSampleBufferGetPresentationTimeStamp(buffer)
       if !input.append(buffer) {
+        failure = "append failed"
         // The writer failed; finishing reports why.
         done = true
         return
@@ -433,7 +453,7 @@ private final class FilmAudioMix {
   func drain() -> Bool {
     var waited = 0
     while !done {
-      pump(until: .positiveInfinity)
+      pump()
       if done { break }
       if waited > 5000 { return false }
       usleep(1000)
