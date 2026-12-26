@@ -205,8 +205,10 @@ class FilmExportSpike {
             worst = state;
             worstAt = i;
           }
-          onProgress?.call(i, frames);
         }
+        // 15 times a film second: Save video's balloon is updated at least
+        // 10 times a second (BALLOON-LOADING.md §3.2).
+        if (i % math.max(1, fps ~/ 15) == 0) onProgress?.call(i, frames);
       }
       await settle();
     } finally {

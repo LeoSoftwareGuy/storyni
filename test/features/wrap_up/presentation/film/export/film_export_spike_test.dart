@@ -66,6 +66,16 @@ class _FakeEncoder implements FilmVideoEncoder {
 
   @override
   Future<bool> saveToPhotos(String path) async => true;
+
+  @override
+  Future<FilmPhotoAccess> photoAccess({bool request = false}) async =>
+      FilmPhotoAccess.granted;
+
+  @override
+  Future<void> openSettings() async {}
+
+  @override
+  Future<int> freeSpace() async => 1 << 40;
 }
 
 void main() {
