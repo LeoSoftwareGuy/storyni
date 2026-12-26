@@ -302,9 +302,27 @@ void main() {
       expect(FilmSaveFiles.fileName('a/b:c'), 'Storyni – a b c.mp4');
       expect(FilmSaveFiles.fileName('  '), 'Storyni.mp4');
       expect(
+        FilmSaveFiles.fileName('Лапландия: зима/2026'),
+        'Storyni – Лапландия зима 2026.mp4',
+      );
+      expect(
+        FilmSaveFiles.fileName('a*b?c"d<e>f|g\\h\nj'),
+        'Storyni – a b c d e f g h j.mp4',
+      );
+      expect(
         FilmSaveFiles.fileName('x' * 120),
         'Storyni – ${'x' * 80}.mp4',
       );
+    });
+
+    test('a Cyrillic name makes a real file', () async {
+      final files = FilmSaveFiles(Directory('${root.path}/film_save'));
+      final path = await files.newPath('Лапландия: зима');
+      File(path).writeAsStringSync('video');
+      expect(path, endsWith('/Storyni – Лапландия зима.mp4'));
+      expect(File(path).existsSync(), isTrue);
+      await files.delete(path);
+      expect(File(path).existsSync(), isFalse);
     });
 
     test('the next launch sweeps saves left behind', () async {

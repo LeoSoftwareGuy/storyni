@@ -444,8 +444,10 @@ class _WrapUpPageState extends ConsumerState<WrapUpPage> {
   }
 
   /// Save video is iOS only for launch (#617): the encoder is
-  /// AVAssetWriter.
-  bool get _savesVideo => defaultTargetPlatform == TargetPlatform.iOS;
+  /// AVAssetWriter. The classic film (old kept films, and the last hand-over
+  /// after Sky Story fails) has no frames to save, so it offers no ⋯.
+  bool _savesVideo(WrapUpState state) =>
+      defaultTargetPlatform == TargetPlatform.iOS && _isTemplated(state);
 
   /// The film's name, for the options sheet and the saved file.
   String _filmTitle(WrapUpState state) {
@@ -537,16 +539,18 @@ class _WrapUpPageState extends ConsumerState<WrapUpPage> {
 
   /// The film behind the building screen has its first frame: a
   /// template's gate saw its clock start; the classic film its photos.
-  bool _firstFrameReady(WrapUpState state) {
-    final templated =
-        (!_goldenVowsFailed && state.goldenVows != null) ||
-        (!_neonNightFailed && state.neonNight != null) ||
-        (!_fieldNotesFailed && state.fieldNotes != null) ||
-        (!_firstSnowFailed && state.firstSnow != null) ||
-        (!_sunkissedFailed && state.sunkissed != null) ||
-        (!_skyFailed && state.skyStory != null);
-    return templated ? (_gate?.firstFrameReady ?? false) : _classicReady;
-  }
+  bool _firstFrameReady(WrapUpState state) =>
+      _isTemplated(state) ? (_gate?.firstFrameReady ?? false) : _classicReady;
+
+  /// One of the six templates plays, not the classic film: only they
+  /// offer their frames to Save video (#617).
+  bool _isTemplated(WrapUpState state) =>
+      (!_goldenVowsFailed && state.goldenVows != null) ||
+      (!_neonNightFailed && state.neonNight != null) ||
+      (!_fieldNotesFailed && state.fieldNotes != null) ||
+      (!_firstSnowFailed && state.firstSnow != null) ||
+      (!_sunkissedFailed && state.sunkissed != null) ||
+      (!_skyFailed && state.skyStory != null);
 
   Widget _filmBody(BuildContext context, WrapUpState state) {
     final tripId = widget.tripId;
@@ -685,8 +689,10 @@ class _WrapUpPageState extends ConsumerState<WrapUpPage> {
                     exportTap: _frameTap,
                     photoUrls: state.photoUrlById.values.toList(),
                     // Save video is iOS only for launch (#617).
-                    onMore: _savesVideo ? () => _openMenu(state) : null,
-                    onSaveVideo: _savesVideo ? () => _saveVideo(state) : null,
+                    onMore: _savesVideo(state) ? () => _openMenu(state) : null,
+                    onSaveVideo: _savesVideo(state)
+                        ? () => _saveVideo(state)
+                        : null,
                     showsEnding: _endedPass,
                     onToggleMute:
                         // The classic film has no music to mute.

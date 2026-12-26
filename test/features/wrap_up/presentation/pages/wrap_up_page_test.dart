@@ -1661,6 +1661,30 @@ void main() {
       debugDefaultTargetPlatformOverride = null;
     });
 
+    testWidgets('the classic film has nothing to save: no ⋯', (
+      tester,
+    ) async {
+      onIos();
+      // Kept before Sky Story: no pages.
+      await _pump(
+        tester,
+        wrapUpRepo: FakeWrapUpRepository()
+          ..getOrGenerateResult = Right(
+            buildWrapUpEntity(
+              coverPhoto: const WrapUpCoverPhoto(),
+              publishedAt: DateTime(2026, 6, 20),
+            ),
+          ),
+        photoRepo: photos,
+      );
+      await _settle(tester);
+      expect(find.byType(SkyStoryCanvas), findsNothing);
+      expect(find.byKey(const Key('wrap-up-hud-mute')), findsNothing);
+      expect(find.byKey(const Key('wrap-up-hud-more')), findsNothing);
+      await tester.pumpWidget(const SizedBox());
+      debugDefaultTargetPlatformOverride = null;
+    });
+
     testWidgets('Android: no ⋯ yet (iOS only for launch)', (tester) async {
       debugDefaultTargetPlatformOverride = TargetPlatform.android;
       await _pump(tester, wrapUpRepo: film(), photoRepo: photos);
