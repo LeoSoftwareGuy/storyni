@@ -39,9 +39,17 @@ void main() {
 
     expect(find.byType(Image), findsOneWidget);
     final image = tester.widget<Image>(find.byType(Image));
-    expect(image.image, isA<AssetImage>());
+    // Decoded at the size it's shown, not the asset's full size (#634).
+    final resized = image.image as ResizeImage;
+    expect(resized.imageProvider, isA<AssetImage>());
+    expect(resized.policy, ResizeImagePolicy.fit);
     // High filter quality on the upscaled cover (issue #82).
     expect(image.filterQuality, FilterQuality.high);
+  });
+
+  test('a cover decodes to fit twice its larger side in device pixels', () {
+    // A half-screen Home card on a 3× phone.
+    expect(TripCoverImage.decodeSideFor(const Size(180, 240), 3), 1440);
   });
 
   testWidgets('null shows the placeholder, no network', (tester) async {

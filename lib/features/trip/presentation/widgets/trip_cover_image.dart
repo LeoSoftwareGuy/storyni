@@ -1,4 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -22,10 +24,8 @@ class TripCoverImage extends ConsumerWidget {
 
     final assetPath = resolveAssetCoverPath(path);
     if (assetPath != null) {
-      return Image.asset(
-        assetPath,
-        fit: BoxFit.cover,
-        filterQuality: FilterQuality.high,
+      return _SizedCover(
+        image: (decode) => _sized(AssetImage(assetPath), decode),
       );
     }
 
@@ -33,15 +33,66 @@ class TripCoverImage extends ConsumerWidget {
     return signedUrl.when(
       loading: () => const ColoredBox(color: AppColors.surface),
       error: (_, _) => const _BrokenCover(),
-      data: (url) => CachedNetworkImage(
-        imageUrl: url,
-        cacheKey: storageCacheKey(url),
-        fit: BoxFit.cover,
-        filterQuality: FilterQuality.high,
-        placeholder: (context, url) =>
-            const ColoredBox(color: AppColors.surface),
-        errorWidget: (context, url, error) => const _BrokenCover(),
+      data: (url) => _SizedCover(
+        image: (decode) => _sized(
+          CachedNetworkImageProvider(url, cacheKey: storageCacheKey(url)),
+          decode,
+        ),
+        loading: true,
       ),
+    );
+  }
+
+  /// [provider] decoded to fit a [decode] px square (#634): a cover was
+  /// decoded at full size (a 2048 px upload is ~15 MB), six of them on
+  /// Home held 92 MB.
+  static ImageProvider _sized(ImageProvider provider, int decode) =>
+      ResizeImage(
+        provider,
+        width: decode,
+        height: decode,
+        policy: ResizeImagePolicy.fit,
+      );
+
+  /// The square a cover shown at [size] is decoded to fit: twice its
+  /// larger side in physical pixels, so [BoxFit.cover] still fills it for
+  /// photos up to 2:1 either way, never upscaled.
+  static int decodeSideFor(Size size, double devicePixelRatio) =>
+      (2 * math.max(size.width, size.height) * devicePixelRatio).ceil();
+}
+
+/// A cover filling its box, decoded at the size the box shows it.
+class _SizedCover extends StatelessWidget {
+  const _SizedCover({required this.image, this.loading = false});
+
+  final ImageProvider Function(int decodeSide) image;
+
+  /// Shows the surface colour until it arrives (a network cover).
+  final bool loading;
+
+  @override
+  Widget build(BuildContext context) {
+    final dpr = MediaQuery.devicePixelRatioOf(context);
+    final screen = MediaQuery.sizeOf(context);
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final size = Size(
+          constraints.hasBoundedWidth ? constraints.maxWidth : screen.width,
+          constraints.hasBoundedHeight ? constraints.maxHeight : screen.height,
+        );
+        return Image(
+          image: image(TripCoverImage.decodeSideFor(size, dpr)),
+          fit: BoxFit.cover,
+          filterQuality: FilterQuality.high,
+          frameBuilder: loading
+              ? (context, child, frame, wasSynchronouslyLoaded) =>
+                    wasSynchronouslyLoaded || frame != null
+                    ? child
+                    : const ColoredBox(color: AppColors.surface)
+              : null,
+          errorBuilder: (context, error, stack) => const _BrokenCover(),
+        );
+      },
     );
   }
 }
