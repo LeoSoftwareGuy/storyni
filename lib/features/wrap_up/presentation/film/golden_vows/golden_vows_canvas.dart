@@ -1,8 +1,10 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../../core/l10n/context_l10n.dart';
+import '../export/film_frame_source.dart';
 import '../film_music.dart';
 import '../film_loop.dart';
 import '../sky_story/guarded_painter.dart';
@@ -83,7 +85,7 @@ abstract interface class GoldenVowsPlayback {
 }
 
 class _GoldenVowsCanvasState extends State<GoldenVowsCanvas>
-    with SingleTickerProviderStateMixin
+    with SingleTickerProviderStateMixin, FilmFrameOffer
     implements GoldenVowsPlayback {
   @override
   Duration get playLength => _controller.duration ?? Duration.zero;
@@ -128,6 +130,7 @@ class _GoldenVowsCanvasState extends State<GoldenVowsCanvas>
       _music?.sync(_clock.value, running: _controller.isAnimating);
 
   void _start() {
+    withdrawFrames();
     _timeline = GoldenVowsTimeline.forStory(widget.story);
     _ambient = GoldenVowsAmbient(_timeline);
     _album = GoldenVowsAlbum(_timeline);
@@ -203,6 +206,7 @@ class _GoldenVowsCanvasState extends State<GoldenVowsCanvas>
     if (_texts != null && locale == _textsLocale) return;
     try {
       final texts = GoldenVowsTexts(widget.story, context.l10n);
+      withdrawFrames();
       _texts?.dispose();
       _texts = texts;
       _textsLocale = locale;
@@ -214,6 +218,7 @@ class _GoldenVowsCanvasState extends State<GoldenVowsCanvas>
   void _fail(Object error, StackTrace stack) {
     if (_failed) return;
     _failed = true;
+    withdrawFrames();
     debugPrint('Golden Vows failed; the film stops: $error\n$stack');
     _music?.pause();
     _controller.stop();
@@ -226,6 +231,7 @@ class _GoldenVowsCanvasState extends State<GoldenVowsCanvas>
 
   @override
   void dispose() {
+    withdrawFrames();
     _texts?.dispose();
     _images?.dispose();
     _heartImages?.dispose();
@@ -239,6 +245,33 @@ class _GoldenVowsCanvasState extends State<GoldenVowsCanvas>
     super.dispose();
   }
 
+  /// The film's layers on [clock], bottom to top.
+  List<CustomPainter> _layers(
+    ValueListenable<double> clock,
+    GoldenVowsTexts texts,
+    SkyPhotoImages images,
+    SkyPhotoImages heartImages,
+  ) => [
+    GoldenVowsBackPainter(ambient: _ambient, time: clock),
+    GoldenVowsIntroPainter(timeline: _timeline, texts: texts, time: clock),
+    GoldenVowsAlbumPainter(
+      album: _album,
+      story: widget.story,
+      texts: texts.album,
+      images: images,
+      time: clock,
+    ),
+    GoldenVowsHeartPainter(
+      heart: _heart,
+      photoIds: widget.story.heartPhotos,
+      images: heartImages,
+      texts: texts.album,
+      time: clock,
+    ),
+    GoldenVowsEndingPainter(ending: _ending, texts: texts.ending, time: clock),
+    GoldenVowsFrontPainter(ambient: _ambient, time: clock),
+  ];
+
   @override
   Widget build(BuildContext context) {
     final texts = _texts;
@@ -247,6 +280,21 @@ class _GoldenVowsCanvasState extends State<GoldenVowsCanvas>
     if (_failed || texts == null || images == null || heartImages == null) {
       return const ColoredBox(color: Colors.black);
     }
+    offerFrames(() {
+      // A video export (#617): the same layers on their own clock, once
+      // every photo is in.
+      final clock = ValueNotifier<double>(0);
+      final layers = _Layers(_layers(clock, texts, images, heartImages));
+      return FilmFrameSource(
+        template: 'golden_vows',
+        length: _timeline.total,
+        ready: () => Future.wait([images.ready, heartImages.ready]),
+        paint: (canvas, t) {
+          clock.value = t;
+          layers.paint(canvas, FilmFrameSource.size);
+        },
+      );
+    });
     return ColoredBox(
       color: Colors.black,
       child: FittedBox(
@@ -256,34 +304,7 @@ class _GoldenVowsCanvasState extends State<GoldenVowsCanvas>
           child: RepaintBoundary(
             child: CustomPaint(
               painter: GuardedPainter(
-                _Layers([
-                  GoldenVowsBackPainter(ambient: _ambient, time: _clock),
-                  GoldenVowsIntroPainter(
-                    timeline: _timeline,
-                    texts: texts,
-                    time: _clock,
-                  ),
-                  GoldenVowsAlbumPainter(
-                    album: _album,
-                    story: widget.story,
-                    texts: texts.album,
-                    images: images,
-                    time: _clock,
-                  ),
-                  GoldenVowsHeartPainter(
-                    heart: _heart,
-                    photoIds: widget.story.heartPhotos,
-                    images: heartImages,
-                    texts: texts.album,
-                    time: _clock,
-                  ),
-                  GoldenVowsEndingPainter(
-                    ending: _ending,
-                    texts: texts.ending,
-                    time: _clock,
-                  ),
-                  GoldenVowsFrontPainter(ambient: _ambient, time: _clock),
-                ]),
+                _Layers(_layers(_clock, texts, images, heartImages)),
                 repaint: Listenable.merge([_clock, images, heartImages]),
                 onError: _fail,
               ),

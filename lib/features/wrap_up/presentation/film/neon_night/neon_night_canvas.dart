@@ -3,10 +3,12 @@ import 'dart:math' as math;
 import 'dart:async';
 import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../../core/l10n/context_l10n.dart';
 import '../../../domain/wrap_up_limits.dart';
+import '../export/film_frame_source.dart';
 import '../film_music.dart';
 import '../film_loop.dart';
 import '../sky_story/guarded_painter.dart';
@@ -184,7 +186,7 @@ abstract interface class NeonNightPlayback {
 }
 
 class _NeonNightCanvasState extends State<NeonNightCanvas>
-    with SingleTickerProviderStateMixin
+    with SingleTickerProviderStateMixin, FilmFrameOffer
     implements NeonNightPlayback {
   @override
   Duration get playLength => _controller.duration ?? Duration.zero;
@@ -266,6 +268,7 @@ class _NeonNightCanvasState extends State<NeonNightCanvas>
   }
 
   void _start({bool restartMusic = true}) {
+    withdrawFrames();
     final timeline = _timeline = NeonNightCanvas.timelineFor(
       widget.story,
       beat: widget.beat,
@@ -335,6 +338,7 @@ class _NeonNightCanvasState extends State<NeonNightCanvas>
     if (_texts != null && locale == _textsLocale) return;
     try {
       final texts = NeonNightTexts(widget.story, context.l10n);
+      withdrawFrames();
       _texts?.dispose();
       _texts = texts;
       _textsLocale = locale;
@@ -346,6 +350,7 @@ class _NeonNightCanvasState extends State<NeonNightCanvas>
   void _fail(Object error, StackTrace stack) {
     if (_failed) return;
     _failed = true;
+    withdrawFrames();
     debugPrint('Neon Night failed; the film stops: $error\n$stack');
     _music?.pause();
     _controller.stop();
@@ -358,6 +363,7 @@ class _NeonNightCanvasState extends State<NeonNightCanvas>
 
   @override
   void dispose() {
+    withdrawFrames();
     _texts?.dispose();
     _photos?.dispose();
     _lifecycle.dispose();
@@ -370,6 +376,38 @@ class _NeonNightCanvasState extends State<NeonNightCanvas>
     super.dispose();
   }
 
+  /// The film's layers on [clock], bottom to top.
+  List<CustomPainter> _layers(
+    ValueListenable<double> clock,
+    ui.Image grain,
+    NeonNightTexts texts,
+    NeonPhotoImages photos,
+  ) => [
+    NeonBackPainter(ambient: _ambient, time: clock),
+    NeonScenePainter(
+      timeline: _timeline,
+      story: widget.story,
+      texts: texts,
+      photos: photos,
+      time: clock,
+      reducedFlashing: widget.reducedFlashing,
+    ),
+    NeonLaserPainter(ambient: _ambient, time: clock),
+    NeonBalloonPainter(balloon: _balloon, time: clock),
+    NeonTopPainter(
+      timeline: _timeline,
+      texts: texts,
+      time: clock,
+      reducedFlashing: widget.reducedFlashing,
+    ),
+    NeonFlashPainter(
+      timeline: _timeline,
+      time: clock,
+      reducedFlashing: widget.reducedFlashing,
+    ),
+    NeonFrontPainter(ambient: _ambient, grain: grain, time: clock),
+  ];
+
   @override
   Widget build(BuildContext context) {
     final grain = _grain;
@@ -378,6 +416,20 @@ class _NeonNightCanvasState extends State<NeonNightCanvas>
     if (_failed || grain == null || texts == null || photos == null) {
       return const ColoredBox(color: NeonColors.black);
     }
+    offerFrames(() {
+      // A video export (#617): the same layers on their own clock. It
+      // follows Reduce flashing as the film on screen does.
+      final clock = ValueNotifier<double>(0);
+      final layers = _Layers(_layers(clock, grain, texts, photos));
+      return FilmFrameSource(
+        template: 'neon_night',
+        length: _timeline.total,
+        paint: (canvas, t) {
+          clock.value = t;
+          layers.paint(canvas, FilmFrameSource.size);
+        },
+      );
+    });
     return ColoredBox(
       color: NeonColors.black,
       child: FittedBox(
@@ -388,35 +440,7 @@ class _NeonNightCanvasState extends State<NeonNightCanvas>
             child: RepaintBoundary(
               child: CustomPaint(
                 painter: GuardedPainter(
-                  _Layers([
-                    NeonBackPainter(ambient: _ambient, time: _clock),
-                    NeonScenePainter(
-                      timeline: _timeline,
-                      story: widget.story,
-                      texts: texts,
-                      photos: photos,
-                      time: _clock,
-                      reducedFlashing: widget.reducedFlashing,
-                    ),
-                    NeonLaserPainter(ambient: _ambient, time: _clock),
-                    NeonBalloonPainter(balloon: _balloon, time: _clock),
-                    NeonTopPainter(
-                      timeline: _timeline,
-                      texts: texts,
-                      time: _clock,
-                      reducedFlashing: widget.reducedFlashing,
-                    ),
-                    NeonFlashPainter(
-                      timeline: _timeline,
-                      time: _clock,
-                      reducedFlashing: widget.reducedFlashing,
-                    ),
-                    NeonFrontPainter(
-                      ambient: _ambient,
-                      grain: grain,
-                      time: _clock,
-                    ),
-                  ]),
+                  _Layers(_layers(_clock, grain, texts, photos)),
                   repaint: _clock,
                   onError: _fail,
                 ),

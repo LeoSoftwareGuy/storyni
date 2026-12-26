@@ -18,5 +18,9 @@ import UserNotifications
 
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
+    // The film's video export (#617).
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "FilmVideoEncoder") {
+      FilmVideoEncoder.register(with: registrar)
+    }
   }
 }

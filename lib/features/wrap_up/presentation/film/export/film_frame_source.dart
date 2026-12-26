@@ -1,0 +1,86 @@
+import 'package:flutter/widgets.dart';
+
+/// A film as a video export sees it (#617): its length and a way to paint
+/// any frame at film time `t` onto a 1080 × 1920 canvas, with no widget
+/// tree and no vsync. Every template is a pure function of film time, so an
+/// MP4 paints `t = frame / fps`.
+///
+/// Painted with the same images and words as the film on screen; the film
+/// stays mounted (covered by the export's screen) while it exports.
+class FilmFrameSource {
+  FilmFrameSource({
+    required this.template,
+    required this.length,
+    required this.paint,
+    Future<void> Function()? ready,
+  }) : ready = ready ?? _now;
+
+  static Future<void> _now() async {}
+
+  /// The export's frame, in the films' design units (1:1 pixels).
+  static const Size size = Size(1080, 1920);
+
+  /// Which film this is, for the report (`first_snow`, `sunkissed`…).
+  final String template;
+
+  /// The film's length, s.
+  final double length;
+
+  /// Paints the frame at film time `t` (s) onto a [size] canvas.
+  final void Function(Canvas canvas, double t) paint;
+
+  /// Completes once every photo the film paints has loaded or failed. A
+  /// film that streams its photos in while it plays (Sky Story) offers its
+  /// frames before then; an export waits for this first.
+  final Future<void> Function() ready;
+}
+
+/// Where the playing film offers its frames (#617). The film offers them
+/// once it is ready to paint, and withdraws them when it restarts or goes.
+class FilmFrameTap {
+  FilmFrameSource? _current;
+
+  /// The film's frames, or null while it isn't ready.
+  FilmFrameSource? get current => _current;
+
+  void offer(FilmFrameSource source) => _current = source;
+
+  void withdraw(FilmFrameSource source) {
+    if (identical(_current, source)) _current = null;
+  }
+}
+
+/// Puts a [FilmFrameTap] above the film, for an export to read from.
+class FilmExportScope extends InheritedWidget {
+  const FilmExportScope({required this.tap, required super.child, super.key});
+
+  final FilmFrameTap tap;
+
+  static FilmFrameTap? maybeOf(BuildContext context) =>
+      context.getInheritedWidgetOfExactType<FilmExportScope>()?.tap;
+
+  @override
+  bool updateShouldNotify(FilmExportScope oldWidget) => tap != oldWidget.tap;
+}
+
+/// A film canvas's side of [FilmFrameTap]: [offerFrames] from `build` once
+/// it can paint, [withdrawFrames] whenever what it paints changes, and in
+/// `dispose`.
+mixin FilmFrameOffer<T extends StatefulWidget> on State<T> {
+  FilmFrameTap? _tap;
+  FilmFrameSource? _offered;
+
+  /// Offers the film's frames to an export above it, if there is one.
+  /// [make] runs once until [withdrawFrames].
+  void offerFrames(FilmFrameSource Function() make) {
+    final tap = _tap = FilmExportScope.maybeOf(context);
+    if (tap == null) return;
+    tap.offer(_offered ??= make());
+  }
+
+  void withdrawFrames() {
+    final offered = _offered;
+    if (offered != null) _tap?.withdraw(offered);
+    _offered = null;
+  }
+}

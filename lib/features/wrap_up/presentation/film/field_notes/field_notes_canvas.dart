@@ -3,6 +3,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 
+import '../export/film_frame_source.dart';
 import '../film_music.dart';
 import '../sky_story/guarded_painter.dart';
 import 'field_notes_story.dart';
@@ -82,7 +83,7 @@ abstract interface class FieldNotesPlayback {
 }
 
 class _FieldNotesCanvasState extends State<FieldNotesCanvas>
-    with SingleTickerProviderStateMixin
+    with SingleTickerProviderStateMixin, FilmFrameOffer
     implements FieldNotesPlayback {
   @override
   Duration get playLength => _controller.duration ?? Duration.zero;
@@ -118,6 +119,7 @@ class _FieldNotesCanvasState extends State<FieldNotesCanvas>
   }
 
   void _load() {
+    withdrawFrames();
     _images?.dispose();
     _ready = false;
     final images = _images = FnImages(widget.photo, story: _story);
@@ -205,6 +207,7 @@ class _FieldNotesCanvasState extends State<FieldNotesCanvas>
   void _fail(Object error, StackTrace stack) {
     if (_failed) return;
     _failed = true;
+    withdrawFrames();
     debugPrint('Field Notes failed; the film stops: $error\n$stack');
     _music?.pause();
     _controller.stop();
@@ -217,6 +220,7 @@ class _FieldNotesCanvasState extends State<FieldNotesCanvas>
 
   @override
   void dispose() {
+    withdrawFrames();
     _text.dispose();
     _images?.dispose();
     _lifecycle.dispose();
@@ -234,6 +238,15 @@ class _FieldNotesCanvasState extends State<FieldNotesCanvas>
     if (_failed || !_ready || painter == null) {
       return const ColoredBox(color: FnColors.base);
     }
+    // A video export (#617) paints the film as it is, never Reduce
+    // Motion's stills.
+    offerFrames(
+      () => FilmFrameSource(
+        template: 'field_notes',
+        length: _timeline.total,
+        paint: (canvas, t) => painter.paint(canvas, t, reduce: false),
+      ),
+    );
     return ColoredBox(
       color: Colors.black,
       child: FittedBox(
