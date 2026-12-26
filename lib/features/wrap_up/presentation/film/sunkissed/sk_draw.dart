@@ -42,7 +42,9 @@ abstract final class SkDraw {
   /// the sprite in at [alpha] (#634): straight multiply is an advanced blend
   /// that copies the backdrop under the leaf, and the swaying 840-unit leaf
   /// took the GPU up 700–900 MB for a second each time a scene with leaves
-  /// began (the opening's 1.2 GB on Leo's iPhone).
+  /// began (the opening's 1.2 GB on Leo's iPhone). The alpha is baked into
+  /// the shade: Impeller drew a colour-filtered image as if blended
+  /// source-over, washing the plate out to white.
   static void leafShadow(
     ui.Canvas canvas,
     SkImageSource images,
@@ -55,7 +57,7 @@ abstract final class SkDraw {
   ) {
     final sprite = images.sprite(SkSprite.leaf);
     if (sprite == null) return;
-    final img = leafShade(sprite);
+    final img = leafShade(sprite, alpha);
     final a = math.sin(t * 0.9 + seed) * 0.05 + skWob(t, 0.4, seed) * 0.04;
     canvas.save();
     canvas.translate(
@@ -64,20 +66,11 @@ abstract final class SkDraw {
     );
     canvas.rotate(a + seed);
     canvas.scale(scale, scale);
-    // Multiplying by the sprite at alpha a multiplies by 1 − a·(1 − f)
-    // for its shade f: the colour filter lerps the shade from white.
-    final keep = (1 - alpha) * 255;
     canvas.drawImage(
       img,
       const ui.Offset(-300, -300),
       ui.Paint()
         ..blendMode = ui.BlendMode.modulate
-        ..colorFilter = ui.ColorFilter.matrix([
-          alpha, 0, 0, 0, keep, //
-          0, alpha, 0, 0, keep,
-          0, 0, alpha, 0, keep,
-          0, 0, 0, 1, 0,
-        ])
         ..filterQuality = ui.FilterQuality.medium,
     );
     canvas.restore();
@@ -100,16 +93,19 @@ abstract final class SkDraw {
       );
   }
 
-  static final _shades = Expando<ui.Image>();
+  static final _shades = Expando<Map<int, ui.Image>>();
 
-  /// What multiplying [sprite] in at full strength does to whatever is
-  /// under it, as an opaque image: [sprite] multiplied onto white (white
-  /// where it's transparent, so nothing changes there). Made once per
-  /// sprite image (#634).
-  static ui.Image leafShade(ui.Image sprite) =>
-      _shades[sprite] ??= _shadeOf(sprite);
+  /// What multiplying [sprite] in at [alpha] does to whatever is under
+  /// it, as an opaque image: [sprite] multiplied onto white at [alpha]
+  /// (white where it's transparent, so nothing changes there). Made once
+  /// per sprite image and alpha (#634; the scenes use four).
+  static ui.Image leafShade(ui.Image sprite, double alpha) =>
+      (_shades[sprite] ??= {})[(alpha * 1000).round()] ??= _shadeOf(
+        sprite,
+        alpha,
+      );
 
-  static ui.Image _shadeOf(ui.Image sprite) {
+  static ui.Image _shadeOf(ui.Image sprite, double alpha) {
     final rec = ui.PictureRecorder();
     final w = sprite.width;
     final h = sprite.height;
@@ -121,7 +117,9 @@ abstract final class SkDraw {
       ..drawImage(
         sprite,
         ui.Offset.zero,
-        ui.Paint()..blendMode = ui.BlendMode.multiply,
+        ui.Paint()
+          ..blendMode = ui.BlendMode.multiply
+          ..color = ui.Color.fromRGBO(0, 0, 0, alpha),
       );
     final picture = rec.endRecording();
     final image = picture.toImageSync(w, h);
