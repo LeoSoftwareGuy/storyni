@@ -149,6 +149,8 @@ class FilmExportSpike {
           await encoder.cancel();
           return null;
         }
+        // The scenes this frame paints are decoded first (#634).
+        await source.prepare(i / fps).timeout(FilmFrameSource.photoWait);
         stage
           ..reset()
           ..start();

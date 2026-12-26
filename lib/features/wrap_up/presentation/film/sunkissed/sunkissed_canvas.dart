@@ -109,8 +109,14 @@ class _SunkissedCanvasState extends State<SunkissedCanvas>
 
   SkPlan get _playing => widget.reduced ? widget.plan.asStill() : widget.plan;
 
-  void _syncMusic() =>
-      _music?.sync(_clock.value, running: _controller.isAnimating);
+  void _syncMusic() {
+    _music?.sync(_clock.value, running: _controller.isAnimating);
+    // The scenes around the one playing are decoded, the rest let go
+    // (#634). Only while it plays: an export moves them itself.
+    if (_ready && _controller.isAnimating) {
+      unawaited(_images?.prepare(_clock.value));
+    }
+  }
 
   void _start() {
     withdrawFrames();
@@ -123,13 +129,7 @@ class _SunkissedCanvasState extends State<SunkissedCanvas>
     _clock.total = _plan.total;
     _images?.dispose();
     _ready = false;
-    final images = _images = SkImages(
-      widget.photo,
-      photoIds: {
-        for (final s in widget.plan.scenes)
-          for (final p in s.photos) p.id,
-      },
-    );
+    final images = _images = SkImages(widget.photo, plan: widget.plan);
     unawaited(
       images.ready().then((_) {
         if (!mounted || _images != images) return;
@@ -219,6 +219,7 @@ class _SunkissedCanvasState extends State<SunkissedCanvas>
         design: const Size(SkFrame.width, SkFrame.height),
         track: const FilmTrack(SkTrack.asset),
         ready: () => images.ready(cap: FilmFrameSource.photoWait),
+        prepare: (t) => images.prepare(t, export: true),
         paint: (canvas, t) => SkFilm.paint(
           canvas,
           plan,
