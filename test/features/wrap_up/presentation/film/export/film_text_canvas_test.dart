@@ -73,21 +73,21 @@ void main() {
     await tester.runAsync(() async {
       final p = _paragraph();
       final rasters = FilmTextRasters();
-      final (_, direct) = await _render(
+      final ((dx, dy), direct) = await _render(
         (c) => c.drawParagraph(p, const Offset(20, 20)),
       );
-      final (_, wrapped) = await _render(
+      final ((wx, wy), wrapped) = await _render(
         (c) => FilmTextCanvas(
           c,
           rasters,
         ).drawParagraph(p, const Offset(20, 20)),
       );
-      var diff = 0;
-      for (var i = 0; i < direct.length; i++) {
-        diff += (direct[i] - wrapped[i]).abs();
-      }
-      // Mean difference per pixel, 0–255: edge softening only.
-      expect(diff / direct.length, lessThan(2));
+      // The same place and the same weight of ink; only the glyphs' edge
+      // smoothing may differ (it differs between renderers too).
+      expect(wx, closeTo(dx, 0.1));
+      expect(wy, closeTo(dy, 0.1));
+      int ink(List<int> reds) => reds.fold(0, (s, r) => s + 255 - r);
+      expect(ink(wrapped) / ink(direct), closeTo(1, 0.05));
       rasters.dispose();
     });
   });

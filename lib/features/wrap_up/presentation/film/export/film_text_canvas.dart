@@ -325,11 +325,16 @@ class FilmTextRasters {
       tallest = math.max(tallest, l.height);
     }
     final pad = math.max(8.0, tallest * 0.6);
+    // Whole multiples of 4: at any render scale (a step of 0.25) the
+    // paragraph's offset lands on a whole pixel of the render, so the words
+    // sit exactly where they'd be drawn straight, and only then move.
+    double down(double v) => (v / 4).floorToDouble() * 4;
+    double up(double v) => (v / 4).ceilToDouble() * 4;
     return ui.Rect.fromLTRB(
-      left - pad,
-      -pad,
-      right + pad,
-      p.height + pad,
+      down(left - pad),
+      down(-pad),
+      up(right + pad),
+      up(p.height + pad),
     );
   }
 }
