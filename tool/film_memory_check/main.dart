@@ -14,7 +14,9 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:traviato/features/wrap_up/data/models/wrap_up_sunkissed_model.dart';
 import 'package:traviato/features/wrap_up/presentation/film/debug/film_memory_probe.dart';
 import 'package:traviato/features/wrap_up/presentation/film/export/film_export_spike.dart';
@@ -25,6 +27,9 @@ import 'package:traviato/features/wrap_up/presentation/film/first_snow/fs_placeh
 import 'package:traviato/features/wrap_up/presentation/film/neon_night/neon_night_canvas.dart';
 import 'package:traviato/features/wrap_up/presentation/film/neon_night/neon_night_story.dart';
 import 'package:traviato/features/wrap_up/presentation/film/neon_night/neon_placeholder_photo.dart';
+import 'package:traviato/features/wrap_up/presentation/film/sky_story/sky_story.dart';
+import 'package:traviato/features/wrap_up/presentation/film/sky_story/sky_story_canvas.dart';
+import 'package:traviato/features/wrap_up/presentation/film/sky_story/sky_story_fixture.dart';
 import 'package:traviato/features/wrap_up/presentation/film/sunkissed/sk_story.dart';
 import 'package:traviato/features/wrap_up/presentation/film/sunkissed/sunkissed_canvas.dart';
 import 'package:traviato/features/wrap_up/presentation/film/sunkissed/sunkissed_story.dart';
@@ -89,6 +94,8 @@ ImageProvider? Function(String id) _photoFor(List<String> ids) {
 
 Widget _make() {
   switch (_film) {
+    case 'sky_story':
+      return SkyStoryCanvas(story: _bigSky(), photo: _skyPhoto);
     case 'neon_night':
       final nn = NeonNightFixtures.reference;
       return NeonNightCanvas(
@@ -198,4 +205,70 @@ class _PlayerState extends State<_Player> {
       ),
     ),
   );
+}
+
+/// Sky Story at full size: 5 pages of a hero and 4 extras and a mosaic of
+/// 116 photos, every id its own photo (drawn from the bundled covers).
+SkyStory _bigSky() {
+  final base = SkyStoryFixtures.lisbon;
+  var n = 0;
+  String id() => 'p${n++}';
+  return SkyStory(
+    title: base.title,
+    startDate: DateTime(2026, 6, 12),
+    endDate: DateTime(2026, 6, 16),
+    names: base.names,
+    momentCount: 240,
+    mosaicPhotoIds: [for (var i = 0; i < 116; i++) 'm$i'],
+    pages: [
+      for (var d = 0; d < 5; d++)
+        SkyPage(
+          firstDay: d + 1,
+          date: DateTime(2026, 6, 12 + d),
+          photoCount: 30,
+          headline: base.pages[d % base.pages.length].headline,
+          hero: SkyPhoto(id: id(), place: 'Alfama'),
+          extras: [for (var e = 0; e < 4; e++) SkyPhoto(id: id())],
+          note: base.pages[d % base.pages.length].note,
+          signature: base.pages[d % base.pages.length].signature,
+        ),
+    ],
+  );
+}
+
+ImageProvider? _skyPhoto(String id) {
+  final i = int.parse(id.substring(1)) + (id.startsWith('m') ? 7 : 0);
+  return _DistinctAsset(
+    'assets/images/covers/${_covers[i % _covers.length]}.jpg',
+    id,
+  );
+}
+
+/// A bundled asset under its own key, so each id decodes on its own as a
+/// real memory's photos would.
+class _DistinctAsset extends ImageProvider<_DistinctAsset> {
+  const _DistinctAsset(this.asset, this.id);
+
+  final String asset;
+  final String id;
+
+  @override
+  Future<_DistinctAsset> obtainKey(ImageConfiguration configuration) =>
+      SynchronousFuture(this);
+
+  @override
+  ImageStreamCompleter loadImage(
+    _DistinctAsset key,
+    ImageDecoderCallback decode,
+  ) => MultiFrameImageStreamCompleter(
+    codec: rootBundle.loadBuffer(asset).then(decode),
+    scale: 1,
+  );
+
+  @override
+  bool operator ==(Object other) =>
+      other is _DistinctAsset && other.id == id && other.asset == asset;
+
+  @override
+  int get hashCode => Object.hash(asset, id);
 }
