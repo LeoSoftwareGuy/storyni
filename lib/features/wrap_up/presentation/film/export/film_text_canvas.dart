@@ -1,0 +1,349 @@
+import 'dart:math' as math;
+import 'dart:typed_data';
+import 'dart:ui' as ui;
+
+/// The export's canvas (#617): every call goes to [_canvas], except text.
+///
+/// Text drawn straight onto a canvas snaps to the pixel grid: moved by a
+/// fraction of a pixel it holds still, then jumps a whole pixel (its
+/// baseline) or wobbles back and forth (its letters), while the print or
+/// label around it glides. In a 30 or 60 fps video the words jitter
+/// against their box. Here each paragraph is rendered once, on its own, as
+/// an image at the frame's scale, and the image is drawn through the
+/// canvas's transform, so it moves, tilts and fades exactly with its box.
+///
+/// Only the export uses it: the player draws text as it always has. Text
+/// recorded into a film's own pictures (Sunkissed's scenes) is drawn by
+/// that picture, not here.
+class FilmTextCanvas implements ui.Canvas {
+  FilmTextCanvas(this._canvas, this._rasters);
+
+  final ui.Canvas _canvas;
+  final FilmTextRasters _rasters;
+
+  /// Renders are made at the frame's scale rounded up to this step, so a
+  /// slow zoom doesn't render the same words on every frame.
+  static const _scaleStep = 0.25;
+
+  @override
+  void drawParagraph(ui.Paragraph paragraph, ui.Offset offset) {
+    final m = _canvas.getTransform();
+    // A perspective transform: no single scale to render at.
+    if (m[3] != 0 || m[7] != 0 || m[15] != 1) {
+      _canvas.drawParagraph(paragraph, offset);
+      return;
+    }
+    final scale = math.max(
+      math.sqrt(m[0] * m[0] + m[1] * m[1]),
+      math.sqrt(m[4] * m[4] + m[5] * m[5]),
+    );
+    if (scale <= 0) return;
+    final s = math.max(_scaleStep, (scale / _scaleStep).ceil() * _scaleStep);
+    final raster = _rasters._raster(paragraph, s, offset);
+    if (raster == null) {
+      _canvas.drawParagraph(paragraph, offset);
+      return;
+    }
+    final box = raster.bounds.shift(offset);
+    _canvas.drawImageRect(
+      raster.image,
+      ui.Rect.fromLTWH(
+        0,
+        0,
+        raster.image.width.toDouble(),
+        raster.image.height.toDouble(),
+      ),
+      ui.Rect.fromLTWH(
+        box.left,
+        box.top,
+        raster.image.width / s,
+        raster.image.height / s,
+      ),
+      _imagePaint,
+    );
+  }
+
+  static final _imagePaint = ui.Paint()
+    ..filterQuality = ui.FilterQuality.medium;
+
+  // Everything else goes straight to the canvas.
+
+  @override
+  void clipPath(ui.Path path, {bool doAntiAlias = true}) =>
+      _canvas.clipPath(path, doAntiAlias: doAntiAlias);
+
+  @override
+  void clipRRect(ui.RRect rrect, {bool doAntiAlias = true}) =>
+      _canvas.clipRRect(rrect, doAntiAlias: doAntiAlias);
+
+  @override
+  void clipRSuperellipse(
+    ui.RSuperellipse rsuperellipse, {
+    bool doAntiAlias = true,
+  }) => _canvas.clipRSuperellipse(rsuperellipse, doAntiAlias: doAntiAlias);
+
+  @override
+  void clipRect(
+    ui.Rect rect, {
+    ui.ClipOp clipOp = ui.ClipOp.intersect,
+    bool doAntiAlias = true,
+  }) => _canvas.clipRect(rect, clipOp: clipOp, doAntiAlias: doAntiAlias);
+
+  @override
+  void drawArc(
+    ui.Rect rect,
+    double startAngle,
+    double sweepAngle,
+    bool useCenter,
+    ui.Paint paint,
+  ) => _canvas.drawArc(rect, startAngle, sweepAngle, useCenter, paint);
+
+  @override
+  void drawAtlas(
+    ui.Image atlas,
+    List<ui.RSTransform> transforms,
+    List<ui.Rect> rects,
+    List<ui.Color>? colors,
+    ui.BlendMode? blendMode,
+    ui.Rect? cullRect,
+    ui.Paint paint,
+  ) => _canvas.drawAtlas(
+    atlas,
+    transforms,
+    rects,
+    colors,
+    blendMode,
+    cullRect,
+    paint,
+  );
+
+  @override
+  void drawCircle(ui.Offset c, double radius, ui.Paint paint) =>
+      _canvas.drawCircle(c, radius, paint);
+
+  @override
+  void drawColor(ui.Color color, ui.BlendMode blendMode) =>
+      _canvas.drawColor(color, blendMode);
+
+  @override
+  void drawDRRect(ui.RRect outer, ui.RRect inner, ui.Paint paint) =>
+      _canvas.drawDRRect(outer, inner, paint);
+
+  @override
+  void drawImage(ui.Image image, ui.Offset offset, ui.Paint paint) =>
+      _canvas.drawImage(image, offset, paint);
+
+  @override
+  void drawImageNine(
+    ui.Image image,
+    ui.Rect center,
+    ui.Rect dst,
+    ui.Paint paint,
+  ) => _canvas.drawImageNine(image, center, dst, paint);
+
+  @override
+  void drawImageRect(
+    ui.Image image,
+    ui.Rect src,
+    ui.Rect dst,
+    ui.Paint paint,
+  ) => _canvas.drawImageRect(image, src, dst, paint);
+
+  @override
+  void drawLine(ui.Offset p1, ui.Offset p2, ui.Paint paint) =>
+      _canvas.drawLine(p1, p2, paint);
+
+  @override
+  void drawOval(ui.Rect rect, ui.Paint paint) => _canvas.drawOval(rect, paint);
+
+  @override
+  void drawPaint(ui.Paint paint) => _canvas.drawPaint(paint);
+
+  @override
+  void drawPath(ui.Path path, ui.Paint paint) => _canvas.drawPath(path, paint);
+
+  @override
+  void drawPicture(ui.Picture picture) => _canvas.drawPicture(picture);
+
+  @override
+  void drawPoints(
+    ui.PointMode pointMode,
+    List<ui.Offset> points,
+    ui.Paint paint,
+  ) => _canvas.drawPoints(pointMode, points, paint);
+
+  @override
+  void drawRRect(ui.RRect rrect, ui.Paint paint) =>
+      _canvas.drawRRect(rrect, paint);
+
+  @override
+  void drawRSuperellipse(ui.RSuperellipse rsuperellipse, ui.Paint paint) =>
+      _canvas.drawRSuperellipse(rsuperellipse, paint);
+
+  @override
+  void drawRawAtlas(
+    ui.Image atlas,
+    Float32List rstTransforms,
+    Float32List rects,
+    Int32List? colors,
+    ui.BlendMode? blendMode,
+    ui.Rect? cullRect,
+    ui.Paint paint,
+  ) => _canvas.drawRawAtlas(
+    atlas,
+    rstTransforms,
+    rects,
+    colors,
+    blendMode,
+    cullRect,
+    paint,
+  );
+
+  @override
+  void drawRawPoints(
+    ui.PointMode pointMode,
+    Float32List points,
+    ui.Paint paint,
+  ) => _canvas.drawRawPoints(pointMode, points, paint);
+
+  @override
+  void drawRect(ui.Rect rect, ui.Paint paint) => _canvas.drawRect(rect, paint);
+
+  @override
+  void drawShadow(
+    ui.Path path,
+    ui.Color color,
+    double elevation,
+    bool transparentOccluder,
+  ) => _canvas.drawShadow(path, color, elevation, transparentOccluder);
+
+  @override
+  void drawVertices(
+    ui.Vertices vertices,
+    ui.BlendMode blendMode,
+    ui.Paint paint,
+  ) => _canvas.drawVertices(vertices, blendMode, paint);
+
+  @override
+  ui.Rect getDestinationClipBounds() => _canvas.getDestinationClipBounds();
+
+  @override
+  ui.Rect getLocalClipBounds() => _canvas.getLocalClipBounds();
+
+  @override
+  int getSaveCount() => _canvas.getSaveCount();
+
+  @override
+  Float64List getTransform() => _canvas.getTransform();
+
+  @override
+  void restore() => _canvas.restore();
+
+  @override
+  void restoreToCount(int count) => _canvas.restoreToCount(count);
+
+  @override
+  void rotate(double radians) => _canvas.rotate(radians);
+
+  @override
+  void save() => _canvas.save();
+
+  @override
+  void saveLayer(ui.Rect? bounds, ui.Paint paint) =>
+      _canvas.saveLayer(bounds, paint);
+
+  @override
+  void scale(double sx, [double? sy]) => _canvas.scale(sx, sy);
+
+  @override
+  void skew(double sx, double sy) => _canvas.skew(sx, sy);
+
+  @override
+  void transform(Float64List matrix4) => _canvas.transform(matrix4);
+
+  @override
+  void translate(double dx, double dy) => _canvas.translate(dx, dy);
+}
+
+/// The paragraphs an export has rendered ([FilmTextCanvas]), kept across
+/// its frames: the same words are rendered once, not on every frame.
+class FilmTextRasters {
+  /// Rendered paragraphs, newest last; at most [_cacheSize].
+  final _cache = <(ui.Paragraph, double), _Raster>{};
+  static const _cacheSize = 256;
+
+  /// The largest render side, px.
+  static const _maxSide = 4096;
+
+  /// How many paragraphs are kept now.
+  int get length => _cache.length;
+
+  /// Frees the rendered paragraphs.
+  void dispose() {
+    for (final r in _cache.values) {
+      r.image.dispose();
+    }
+    _cache.clear();
+  }
+
+  _Raster? _raster(ui.Paragraph p, double s, ui.Offset offset) {
+    final key = (p, s);
+    final hit = _cache.remove(key);
+    if (hit != null) return _cache[key] = hit;
+
+    final bounds = _bounds(p);
+    if (bounds == null) return null;
+    final w = (bounds.width * s).ceil(), h = (bounds.height * s).ceil();
+    if (w <= 0 || h <= 0 || w > _maxSide || h > _maxSide) return null;
+    final rec = ui.PictureRecorder();
+    // The paragraph keeps its own coordinates (a shader in its paint is
+    // placed as on screen); the render starts at its padded bounds.
+    final origin = bounds.topLeft + offset;
+    ui.Canvas(rec)
+      ..scale(s)
+      ..translate(-origin.dx, -origin.dy)
+      ..drawParagraph(p, offset);
+    final picture = rec.endRecording();
+    final image = picture.toImageSync(w, h);
+    picture.dispose();
+    if (_cache.length >= _cacheSize) {
+      final oldest = _cache.keys.first;
+      _cache.remove(oldest)!.image.dispose();
+    }
+    return _cache[key] = _Raster(image, bounds);
+  }
+
+  /// Where [p]'s glyphs can reach, relative to its offset: its lines, with
+  /// room for overhanging letters and shadows.
+  static ui.Rect? _bounds(ui.Paragraph p) {
+    final lines = p.computeLineMetrics();
+    if (lines.isEmpty) return null;
+    var left = double.infinity, right = -double.infinity, tallest = 0.0;
+    for (final l in lines) {
+      left = math.min(left, l.left);
+      right = math.max(right, l.left + l.width);
+      tallest = math.max(tallest, l.height);
+    }
+    final pad = math.max(8.0, tallest * 0.6);
+    // Whole multiples of 4: at any render scale (a step of 0.25) the
+    // paragraph's offset lands on a whole pixel of the render, so the words
+    // sit exactly where they'd be drawn straight, and only then move.
+    double down(double v) => (v / 4).floorToDouble() * 4;
+    double up(double v) => (v / 4).ceilToDouble() * 4;
+    return ui.Rect.fromLTRB(
+      down(left - pad),
+      down(-pad),
+      up(right + pad),
+      up(p.height + pad),
+    );
+  }
+}
+
+class _Raster {
+  _Raster(this.image, this.bounds);
+
+  final ui.Image image;
+
+  /// The render's area relative to the paragraph's offset, at scale 1.
+  final ui.Rect bounds;
+}

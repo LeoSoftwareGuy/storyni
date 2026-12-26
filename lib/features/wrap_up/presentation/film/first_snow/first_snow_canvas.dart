@@ -175,6 +175,11 @@ class _FirstSnowCanvasState extends State<FirstSnowCanvas>
     return FilmFrameSource(
       template: 'first_snow',
       length: _timeline.total,
+      track: FilmTrack(
+        FsTrack.asset,
+        speed: FsTrack.speedFor(_timeline.beat.bpm),
+      ),
+      ready: () => images.ready(cap: FilmFrameSource.photoWait),
       paint: (canvas, t) => painter.paint(canvas, t, reduce: false),
     );
   }

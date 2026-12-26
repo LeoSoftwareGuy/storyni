@@ -2,6 +2,9 @@ import 'dart:convert';
 
 import 'package:flutter/services.dart';
 
+import '../film_music.dart';
+import 'film_frame_source.dart';
+
 /// The phone's state during an export (#617 spike): heat, low power and
 /// memory, sampled while frames are encoded.
 class FilmDeviceState {
@@ -10,6 +13,7 @@ class FilmDeviceState {
     required this.lowPower,
     required this.memoryMb,
     required this.model,
+    this.longestWaitMs = 0,
   });
 
   factory FilmDeviceState.fromMap(Map<Object?, Object?> map) => FilmDeviceState(
@@ -17,6 +21,7 @@ class FilmDeviceState {
     lowPower: (map['lowPower'] as bool?) ?? false,
     memoryMb: ((map['memoryMb'] as num?) ?? 0).toDouble(),
     model: (map['model'] as String?) ?? '?',
+    longestWaitMs: (map['longestWaitMs'] as int?) ?? 0,
   );
 
   /// iOS `ProcessInfo.thermalState`: 0 nominal, 1 fair, 2 serious,
@@ -29,6 +34,10 @@ class FilmDeviceState {
 
   /// The hardware model, e.g. `iPhone18,2`.
   final String model;
+
+  /// The longest the encoder kept a frame (or the music) waiting since the
+  /// export started, ms.
+  final int longestWaitMs;
 
   static const _thermalNames = ['nominal', 'fair', 'serious', 'critical'];
 
@@ -48,37 +57,67 @@ class FilmVideoEncoder {
     BinaryCodec(),
   );
 
-  /// Opens a new MP4 at [path] (an old file there is replaced).
+  /// The music's AAC bitrate, bits a second.
+  static const audioBitrate = 128000;
+
+  /// Opens a new MP4 at [path] (an old file there is replaced). With a
+  /// [track], the film's music is mixed in as AAC: from film time 0 to
+  /// [length] (s), with the player's fades ([FilmMusic.volumeAt]).
   Future<void> start({
     required String path,
     required int width,
     required int height,
     required int fps,
     required int bitrate,
-  }) => _control.invokeMethod<void>('start', {
-    'path': path,
-    'width': width,
-    'height': height,
-    'fps': fps,
-    'bitrate': bitrate,
-  });
+    required double length,
+    FilmTrack? track,
+  }) => _stallAware(
+    _control.invokeMethod<void>('start', {
+      'path': path,
+      'width': width,
+      'height': height,
+      'fps': fps,
+      'bitrate': bitrate,
+      'length': length,
+      if (track != null) ...{
+        'audioAsset': track.asset,
+        'audioSpeed': track.speed,
+        'audioBitrate': audioBitrate,
+        'fadeIn': FilmMusic.fadeIn,
+        'fadeOut': FilmMusic.fadeOut,
+      },
+    }),
+  );
 
   /// Appends the next frame: `width × height` RGBA bytes. Completes once
   /// the encoder took it, so a caller never runs ahead of it.
   Future<void> addFrame(ByteData rgba) async {
     final error = await _frames.send(rgba);
     if (error != null && error.lengthInBytes > 0) {
-      throw StateError(
-        utf8.decode(
-          error.buffer.asUint8List(error.offsetInBytes, error.lengthInBytes),
-        ),
+      final message = utf8.decode(
+        error.buffer.asUint8List(error.offsetInBytes, error.lengthInBytes),
       );
+      // `stalled|<step>|<message>`: the encoder gave up and deleted the file.
+      final parts = message.split('|');
+      if (parts.length >= 3 && parts.first == 'stalled') {
+        throw FilmExportStall(parts[1], parts.sublist(2).join('|'));
+      }
+      throw StateError(message);
     }
   }
 
   /// Closes the file; its size in bytes.
   Future<int> finish() async =>
-      (await _control.invokeMethod<int>('finish')) ?? 0;
+      (await _stallAware<int?>(_control.invokeMethod<int>('finish'))) ?? 0;
+
+  /// A `stalled` platform error as a [FilmExportStall].
+  static Future<T> _stallAware<T>(Future<T> call) => call.catchError(
+    (Object error) => throw FilmExportStall(
+      ((error as PlatformException).details as String?) ?? 'encoder',
+      error.message ?? 'stalled',
+    ),
+    test: (error) => error is PlatformException && error.code == 'stalled',
+  );
 
   /// Stops and deletes the partial file.
   Future<void> cancel() => _control.invokeMethod<void>('cancel');
@@ -95,4 +134,23 @@ class FilmVideoEncoder {
   Future<bool> saveToPhotos(String path) async =>
       (await _control.invokeMethod<bool>('saveToPhotos', {'path': path})) ??
       false;
+}
+
+/// An export step that stopped advancing for [FilmExportStall.limit]: the
+/// export was cancelled and its partial file deleted (#617). The Save video
+/// sheet shows "Couldn't save the video · Try again" for it (PR 3).
+class FilmExportStall implements Exception {
+  const FilmExportStall(this.step, this.message);
+
+  /// How long a step may go without progress before it counts as stalled.
+  /// The encoder (Swift) uses the same 30 s.
+  static const limit = Duration(seconds: 30);
+
+  /// What stopped: `video encoder`, `music reader`, `music encoder`,
+  /// `video writer`, `music join`, or `frames` (no reply from the encoder).
+  final String step;
+  final String message;
+
+  @override
+  String toString() => 'FilmExportStall($step): $message';
 }

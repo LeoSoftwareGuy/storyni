@@ -4,6 +4,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 
 import '../export/film_frame_source.dart';
+import 'fn_track.dart';
 import '../film_music.dart';
 import '../sky_story/guarded_painter.dart';
 import 'field_notes_story.dart';
@@ -240,10 +241,13 @@ class _FieldNotesCanvasState extends State<FieldNotesCanvas>
     }
     // A video export (#617) paints the film as it is, never Reduce
     // Motion's stills.
+    final images = _images;
     offerFrames(
       () => FilmFrameSource(
         template: 'field_notes',
         length: _timeline.total,
+        track: const FilmTrack(FnTrack.asset),
+        ready: () async => images?.ready(cap: FilmFrameSource.photoWait),
         paint: (canvas, t) => painter.paint(canvas, t, reduce: false),
       ),
     );

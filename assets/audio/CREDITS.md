@@ -24,7 +24,8 @@
   continuous cut: from 2:07.625 (the downbeat at the owner's chosen 2:08,
   so the film's beat 0 is a kick) for 78.75 s (42 bars, longer than the
   75 s longest film), 2 ms fade in, 1.5 s fade out, re-encoded to AAC
-  128 kbps, 48 kHz. It opens with 2 quiet bars; the drop is bar 3
+  128 kbps, 44.1 kHz (was 48 kHz; converted once for the saved video,
+  #617, same length and sample-aligned). It opens with 2 quiet bars; the drop is bar 3
   (3.75 s).
 - `field_notes_folk_hip_hop.m4a` — the Field Notes film's music (#494).
   "Folk Hip Hop" by vibehorn, from Pixabay:
@@ -58,4 +59,11 @@
   than distributed on its own. 106 bpm, played at its natural speed: the
   film keeps its own 86 bpm clock (#557), so cuts aren't tied to the
   music's beats. The whole track (75.8 s, longer than the 75 s longest
-  film; it ends on its own fade), re-encoded to AAC 128 kbps, 48 kHz.
+  film; it ends on its own fade), re-encoded to AAC 128 kbps, 44.1 kHz
+  (was 48 kHz; converted once for the saved video, #617, same length and
+  sample-aligned).
+
+Every track is AAC at 44.1 kHz: a saved video's music reader hung on the
+48 kHz tracks in the iOS Simulator (#617).
+`test/features/wrap_up/presentation/film/export/film_frame_source_test.dart`
+checks every `.m4a` here.

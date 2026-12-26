@@ -8,12 +8,14 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart' show Offset;
 
 import '../../../../../core/utils/storage_cache_key.dart';
+import 'film_export_quality.dart';
 import 'film_frame_source.dart';
+import 'film_text_canvas.dart';
 import 'film_video_encoder.dart';
 
 /// The #617 spike: exports one film to an MP4 and measures it, so the
 /// rest of Save video is built on real numbers (time, heat, file size).
-/// Video only: the music mux comes with the real export (PR 2).
+/// With the film's music mixed in as AAC (PR 2).
 ///
 /// Each frame is painted on a [ui.PictureRecorder] at film time
 /// `t = i / fps`, rasterised, read back as RGBA and sent to the encoder.
@@ -21,8 +23,8 @@ import 'film_video_encoder.dart';
 class FilmExportSpike {
   FilmExportSpike(
     this.source, {
-    required this.bitrate,
-    this.fps = 30,
+    this.bitrate = FilmExportQuality.bitrate,
+    this.fps = FilmExportQuality.fps,
     this.encoder = const FilmVideoEncoder(),
   });
 
@@ -53,16 +55,68 @@ class FilmExportSpike {
     final photoWait = waitWatch.elapsed;
 
     final startState = await encoder.deviceState();
+
+    try {
+      return await _encode(
+        path: path,
+        width: width,
+        height: height,
+        frames: frames,
+        frame: frame,
+        photoWait: photoWait,
+        startState: startState,
+        onProgress: onProgress,
+      );
+    } catch (error) {
+      // Nothing half-written is kept, whatever stopped the export.
+      debugPrint('FilmExport: ${source.template} failed: $error');
+      try {
+        await encoder.cancel();
+      } catch (_) {
+        // Already cancelled by the encoder itself.
+      }
+      rethrow;
+    }
+  }
+
+  /// A backstop over the encoder's own 30 s stall guard: a call that never
+  /// answers (a hung channel) counts as a stall of [step].
+  static Future<T> _within<T>(Future<T> call, Duration limit, String step) =>
+      call.timeout(
+        limit,
+        onTimeout: () => throw FilmExportStall(
+          step,
+          'no answer from the encoder in ${limit.inSeconds} s',
+        ),
+      );
+
+  Future<FilmExportSpikeResult?> _encode({
+    required String path,
+    required int width,
+    required int height,
+    required int frames,
+    required ui.Rect frame,
+    required Duration photoWait,
+    required FilmDeviceState startState,
+    void Function(int done, int total)? onProgress,
+  }) async {
     var worst = startState;
     var worstAt = 0;
     var peakMemory = startState.memoryMb;
-
-    await encoder.start(
-      path: path,
-      width: width,
-      height: height,
-      fps: fps,
-      bitrate: bitrate,
+    // The music is rendered here (seconds); its reader and encoder have
+    // their own 30 s guards.
+    await _within(
+      encoder.start(
+        path: path,
+        width: width,
+        height: height,
+        fps: fps,
+        bitrate: bitrate,
+        length: source.length,
+        track: source.track,
+      ),
+      const Duration(minutes: 2),
+      'music render',
     );
 
     var paint = Duration.zero;
@@ -73,63 +127,92 @@ class FilmExportSpike {
     final wall = Stopwatch()..start();
     final stage = Stopwatch();
     Future<void>? pending;
+    // Text rendered once and moved as an image, so it never snaps to the
+    // pixel grid apart from its box ([FilmTextCanvas]).
+    final texts = FilmTextRasters();
+    // A frame's failure, held until the loop next waits on it: the frame
+    // is in flight while the next one paints, so its future has no
+    // listener when it fails.
+    Object? failed;
+    StackTrace? failedAt;
+    Future<void> settle() async {
+      await pending;
+      if (failed != null) Error.throwWithStackTrace(failed!, failedAt!);
+    }
 
-    for (var i = 0; i < frames; i++) {
-      if (_cancelled) {
-        await pending;
-        await encoder.cancel();
-        return null;
-      }
-      stage
-        ..reset()
-        ..start();
-      final recorder = ui.PictureRecorder();
-      final canvas = ui.Canvas(recorder, frame)
-        ..clipRect(frame)
-        ..drawColor(const ui.Color(0xFF000000), ui.BlendMode.src);
-      source.paint(canvas, i / fps);
-      final picture = recorder.endRecording();
-      paint += stage.elapsed;
-
-      stage
-        ..reset()
-        ..start();
-      final image = await picture.toImage(width, height);
-      picture.dispose();
-      raster += stage.elapsed;
-
-      stage
-        ..reset()
-        ..start();
-      final bytes = await image.toByteData();
-      image.dispose();
-      readBack += stage.elapsed;
-      if (bytes == null) throw StateError('Frame $i read back nothing');
-
-      if (pending != null) {
+    try {
+      for (var i = 0; i < frames; i++) {
+        if (_cancelled) {
+          await settle();
+          await encoder.cancel();
+          return null;
+        }
         stage
           ..reset()
           ..start();
-        await pending;
-        encodeWait += stage.elapsed;
-      }
-      final sent = Stopwatch()..start();
-      pending = encoder.addFrame(bytes).then((_) {
-        encodeRoundTrip += sent.elapsed;
-      });
+        final recorder = ui.PictureRecorder();
+        final canvas = FilmTextCanvas(ui.Canvas(recorder, frame), texts)
+          ..clipRect(frame)
+          ..drawColor(const ui.Color(0xFF000000), ui.BlendMode.src);
+        source.paintFrame(canvas, i / fps);
+        final picture = recorder.endRecording();
+        paint += stage.elapsed;
 
-      if (i % fps == 0) {
-        final state = await encoder.deviceState();
-        peakMemory = math.max(peakMemory, state.memoryMb);
-        if (state.thermal > worst.thermal) {
-          worst = state;
-          worstAt = i;
+        stage
+          ..reset()
+          ..start();
+        final image = await picture.toImage(width, height);
+        picture.dispose();
+        raster += stage.elapsed;
+
+        stage
+          ..reset()
+          ..start();
+        final bytes = await image.toByteData();
+        image.dispose();
+        readBack += stage.elapsed;
+        if (bytes == null) throw StateError('Frame $i read back nothing');
+
+        if (pending != null) {
+          stage
+            ..reset()
+            ..start();
+          await settle();
+          encodeWait += stage.elapsed;
         }
-        onProgress?.call(i, frames);
+        final sent = Stopwatch()..start();
+        pending =
+            _within(
+              encoder.addFrame(bytes),
+              FilmExportStall.limit + const Duration(seconds: 15),
+              'frames',
+            ).then(
+              (_) => encodeRoundTrip += sent.elapsed,
+              onError: (Object error, StackTrace stack) {
+                failed = error;
+                failedAt = stack;
+              },
+            );
+
+        if (i % fps == 0) {
+          final state = await encoder.deviceState();
+          peakMemory = math.max(peakMemory, state.memoryMb);
+          if (state.thermal > worst.thermal) {
+            worst = state;
+            worstAt = i;
+          }
+          onProgress?.call(i, frames);
+        }
       }
+      await settle();
+    } finally {
+      texts.dispose();
     }
-    await pending;
-    final bytes = await encoder.finish();
+    final bytes = await _within(
+      encoder.finish(),
+      const Duration(minutes: 2),
+      'finish',
+    );
     wall.stop();
     final endState = await encoder.deviceState();
     peakMemory = math.max(peakMemory, endState.memoryMb);
@@ -141,6 +224,7 @@ class FilmExportSpike {
 
     return FilmExportSpikeResult(
       template: source.template,
+      music: source.track?.asset.split('/').last,
       length: source.length,
       frames: frames,
       fps: fps,
@@ -168,6 +252,7 @@ class FilmExportSpike {
 class FilmExportSpikeResult {
   const FilmExportSpikeResult({
     required this.template,
+    required this.music,
     required this.length,
     required this.frames,
     required this.fps,
@@ -190,6 +275,9 @@ class FilmExportSpikeResult {
   });
 
   final String template;
+
+  /// The track's file name, or null for a silent film.
+  final String? music;
   final double length;
   final int frames;
   final int fps;
@@ -221,7 +309,8 @@ class FilmExportSpikeResult {
       'Film: $template · ${length.toStringAsFixed(1)} s · $frames frames '
           '@ $fps fps · $width×$height',
       'Bitrate: ${bitrate ~/ 1000000} Mbps → ${mb.toStringAsFixed(1)} MB '
-          '(${actualMbps.toStringAsFixed(1)} Mbps actual, video only)',
+          '(${actualMbps.toStringAsFixed(1)} Mbps actual, with music)',
+      'Music: ${music ?? 'none'}',
       'Export: ${seconds.toStringAsFixed(1)} s '
           '(${(seconds / length).toStringAsFixed(2)}× the film) · '
           '${(frames / seconds).toStringAsFixed(1)} frames/s',
@@ -235,6 +324,7 @@ class FilmExportSpikeResult {
           'end ${end.lowPower ? 'on' : 'off'}',
       'Memory: start ${start.memoryMb.round()} MB · '
           'peak ${peakMemoryMb.round()} MB',
+      'Longest encoder wait: ${end.longestWaitMs} ms',
     ].join('\n');
   }
 }

@@ -424,6 +424,8 @@ class _NeonNightCanvasState extends State<NeonNightCanvas>
       return FilmFrameSource(
         template: 'neon_night',
         length: _timeline.total,
+        track: const FilmTrack(NeonTrack.asset),
+        ready: () => photos.ready(cap: FilmFrameSource.photoWait),
         paint: (canvas, t) {
           clock.value = t;
           layers.paint(canvas, FilmFrameSource.size);
