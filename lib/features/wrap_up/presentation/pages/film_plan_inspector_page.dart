@@ -28,7 +28,7 @@ import '../film/neon_night/neon_track.dart';
 import '../film/sky_story/sky_story.dart';
 import '../film/sky_story/sky_story_copy.dart';
 import '../film/sky_story/sky_story_timeline.dart';
-import '../film/sunkissed/sk_quality_probe.dart';
+import '../film/film_effect_tier.dart';
 import '../film/sunkissed/sk_story.dart';
 import '../mutations/film_director_mutations.dart';
 import '../providers/film_director_providers.dart';
@@ -336,7 +336,7 @@ class _SunkissedCard extends ConsumerWidget {
         ),
         _Line(
           'Quality tier',
-          SkQualityProbe.tierLabel,
+          FilmEffectTier.label,
           key: const Key('film-plan-sk-tier'),
         ),
         for (final MapEntry(:key, :value)

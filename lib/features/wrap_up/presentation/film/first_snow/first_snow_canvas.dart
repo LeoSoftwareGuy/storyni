@@ -4,6 +4,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 
 import '../export/film_frame_source.dart';
+import '../film_effect_tier.dart';
 import '../film_loop.dart';
 import '../film_music.dart';
 import '../sky_story/guarded_painter.dart';
@@ -11,7 +12,6 @@ import 'first_snow_story.dart';
 import 'fs_images.dart';
 import 'fs_motion.dart';
 import 'fs_painter.dart';
-import 'fs_quality_probe.dart';
 import 'fs_text.dart';
 import 'fs_timeline.dart';
 import 'fs_tokens.dart';
@@ -51,9 +51,9 @@ class FirstSnowCanvas extends StatefulWidget {
   /// half speed. Follows the phone's reduce motion.
   final bool reduced;
 
-  /// How many particles it draws. Null: picked once from the device when
-  /// the film starts ([FsQualityProbe]; never per frame). An MP4 export
-  /// passes [FsQuality.full].
+  /// How many particles it draws. Null: the phone's ([FilmEffectTier],
+  /// from its memory). A saved video always draws [FsQuality.full]
+  /// ([exportFrames]).
   final FsQuality? quality;
 
   /// The film's clock: the story's tempo (92 bpm) unless given.
@@ -72,6 +72,32 @@ class FirstSnowCanvas extends StatefulWidget {
   final FilmPreviewGate? preview;
 
   /// The film as it plays [story] on [beat].
+  /// A film on [timeline] as a saved video sees it (#617): never Reduce
+  /// Motion's stills, and always the full particle tier whatever the phone
+  /// plays on screen ([FilmEffectTier.export], #634). [painterAt] makes the
+  /// film's painter at a tier.
+  static FilmFrameSource exportFrames(
+    FsTimeline timeline,
+    FsFilmPainter Function(FsQuality quality) painterAt, {
+    Future<void> Function()? ready,
+  }) {
+    final painter = painterAt(
+      FilmEffectTier.export == FilmEffects.light
+          ? FsQuality.light
+          : FsQuality.full,
+    );
+    return FilmFrameSource(
+      template: 'first_snow',
+      length: timeline.total,
+      track: FilmTrack(
+        FsTrack.asset,
+        speed: FsTrack.speedFor(timeline.beat.bpm),
+      ),
+      ready: ready,
+      paint: (canvas, t) => painter.paint(canvas, t, reduce: false),
+    );
+  }
+
   static ({FirstSnowStory story, FsTimeline timeline}) filmFor(
     FirstSnowStory story, {
     FsBeat? beat,
@@ -153,10 +179,7 @@ class _FirstSnowCanvasState extends State<FirstSnowCanvas>
     FsFilmPainter build(FsQuality q) => _painterAt(images, q);
     final given = widget.quality;
     if (given != null) return build(given);
-    final full = build(FsQuality.full);
-    return FsQualityProbe.pick(full, _timeline) == FsQuality.full
-        ? full
-        : build(FsQuality.light);
+    return build(FilmEffectTier.light ? FsQuality.light : FsQuality.full);
   }
 
   FsFilmPainter _painterAt(FsImages images, FsQuality quality) => FsFilmPainter(
@@ -168,21 +191,12 @@ class _FirstSnowCanvasState extends State<FirstSnowCanvas>
     quality: quality,
   );
 
-  /// The film for a video export (#617): always the full particle tier,
-  /// never Reduce Motion's stills.
-  FilmFrameSource _exportFrames(FsImages images) {
-    final painter = _painterAt(images, FsQuality.full);
-    return FilmFrameSource(
-      template: 'first_snow',
-      length: _timeline.total,
-      track: FilmTrack(
-        FsTrack.asset,
-        speed: FsTrack.speedFor(_timeline.beat.bpm),
-      ),
-      ready: () => images.ready(cap: FilmFrameSource.photoWait),
-      paint: (canvas, t) => painter.paint(canvas, t, reduce: false),
-    );
-  }
+  FilmFrameSource _exportFrames(FsImages images) =>
+      FirstSnowCanvas.exportFrames(
+        _timeline,
+        (quality) => _painterAt(images, quality),
+        ready: () => images.ready(cap: FilmFrameSource.photoWait),
+      );
 
   void _syncMusic() =>
       _music?.sync(_clock.value, running: _controller.isAnimating);

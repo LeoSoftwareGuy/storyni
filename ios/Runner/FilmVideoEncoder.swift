@@ -382,6 +382,7 @@ final class FilmVideoEncoder: NSObject {
       "memoryMb": memoryFootprintMb(),
       "graphicsMb": vmInfo().map { Double($0.ledger_tag_graphics_footprint) / 1e6 } ?? 0,
       "mallocMb": vmInfo().map { Double($0.internal) / 1e6 } ?? 0,
+      "physicalBytes": Int(ProcessInfo.processInfo.physicalMemory),
       "model": hardwareModel(),
       "longestWaitMs": Int(EncoderWait.longest * 1000),
     ]
