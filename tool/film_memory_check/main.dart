@@ -21,9 +21,13 @@ import 'package:traviato/features/wrap_up/data/models/wrap_up_sunkissed_model.da
 import 'package:traviato/features/wrap_up/presentation/film/debug/film_memory_probe.dart';
 import 'package:traviato/features/wrap_up/presentation/film/export/film_export_spike.dart';
 import 'package:traviato/features/wrap_up/presentation/film/export/film_frame_source.dart';
+import 'package:traviato/features/wrap_up/presentation/film/field_notes/field_notes_canvas.dart';
+import 'package:traviato/features/wrap_up/presentation/film/field_notes/fn_examples.dart';
 import 'package:traviato/features/wrap_up/presentation/film/first_snow/first_snow_canvas.dart';
 import 'package:traviato/features/wrap_up/presentation/film/first_snow/fs_examples.dart';
 import 'package:traviato/features/wrap_up/presentation/film/first_snow/fs_placeholder_photo.dart';
+import 'package:traviato/features/wrap_up/presentation/film/golden_vows/golden_vows_canvas.dart';
+import 'package:traviato/features/wrap_up/presentation/film/golden_vows/golden_vows_story.dart';
 import 'package:traviato/features/wrap_up/presentation/film/neon_night/neon_night_canvas.dart';
 import 'package:traviato/features/wrap_up/presentation/film/neon_night/neon_night_story.dart';
 import 'package:traviato/features/wrap_up/presentation/film/neon_night/neon_placeholder_photo.dart';
@@ -94,6 +98,13 @@ ImageProvider? Function(String id) _photoFor(List<String> ids) {
 
 Widget _make() {
   switch (_film) {
+    case 'golden_vows':
+      return GoldenVowsCanvas(
+        story: GoldenVowsFixtures.wedding,
+        photo: _appPhoto,
+      );
+    case 'field_notes':
+      return FieldNotesCanvas(story: FnExamples.roadtrip, photo: _appPhoto);
     case 'sky_story':
       return SkyStoryCanvas(story: _bigSky(), photo: _skyPhoto);
     case 'neon_night':
@@ -243,6 +254,18 @@ ImageProvider? _skyPhoto(String id) {
     id,
   );
 }
+
+/// Each id its own bundled cover, decoded as the app decodes a film's
+/// photos (`WrapUpFilmPhoto.providerFor`: to fit 1200 px).
+ImageProvider? _appPhoto(String id) => ResizeImage(
+  _DistinctAsset(
+    'assets/images/covers/${_covers[id.hashCode.abs() % _covers.length]}.jpg',
+    id,
+  ),
+  width: 1200,
+  height: 1200,
+  policy: ResizeImagePolicy.fit,
+);
 
 /// A bundled asset under its own key, so each id decodes on its own as a
 /// real memory's photos would.
