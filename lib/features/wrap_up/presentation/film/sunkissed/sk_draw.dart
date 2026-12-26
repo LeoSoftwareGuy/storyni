@@ -37,6 +37,12 @@ abstract final class SkDraw {
   }
 
   /// A swaying leaf shadow (multiply): the engine's `leafShadow`.
+  ///
+  /// Drawn as [leafShade] with modulate, the same pixels as multiplying
+  /// the sprite in at [alpha] (#634): straight multiply is an advanced blend
+  /// that copies the backdrop under the leaf, and the swaying 840-unit leaf
+  /// took the GPU up 700–900 MB for a second each time a scene with leaves
+  /// began (the opening's 1.2 GB on Leo's iPhone).
   static void leafShadow(
     ui.Canvas canvas,
     SkImageSource images,
@@ -47,8 +53,9 @@ abstract final class SkDraw {
     double alpha,
     int seed,
   ) {
-    final img = images.sprite(SkSprite.leaf);
-    if (img == null) return;
+    final sprite = images.sprite(SkSprite.leaf);
+    if (sprite == null) return;
+    final img = leafShade(sprite);
     final a = math.sin(t * 0.9 + seed) * 0.05 + skWob(t, 0.4, seed) * 0.04;
     canvas.save();
     canvas.translate(
@@ -57,15 +64,69 @@ abstract final class SkDraw {
     );
     canvas.rotate(a + seed);
     canvas.scale(scale, scale);
+    // Multiplying by the sprite at alpha a multiplies by 1 − a·(1 − f)
+    // for its shade f: the colour filter lerps the shade from white.
+    final keep = (1 - alpha) * 255;
     canvas.drawImage(
       img,
       const ui.Offset(-300, -300),
       ui.Paint()
-        ..blendMode = ui.BlendMode.multiply
-        ..color = ui.Color.fromRGBO(0, 0, 0, alpha)
+        ..blendMode = ui.BlendMode.modulate
+        ..colorFilter = ui.ColorFilter.matrix([
+          alpha, 0, 0, 0, keep, //
+          0, alpha, 0, 0, keep,
+          0, 0, alpha, 0, keep,
+          0, 0, 0, 1, 0,
+        ])
         ..filterQuality = ui.FilterQuality.medium,
     );
     canvas.restore();
+  }
+
+  /// Multiplying an opaque frame by [c] (at its alpha a) as one opaque
+  /// colour to draw with [ui.BlendMode.modulate]: 1 − a·(1 − c) for each
+  /// channel. The same pixels, without the backdrop copy an advanced blend
+  /// takes (#634).
+  static ui.Paint multiplyPaint(ui.Color c) {
+    final a = c.a;
+    double ch(double v) => 1 - a * (1 - v);
+    return ui.Paint()
+      ..blendMode = ui.BlendMode.modulate
+      ..color = ui.Color.from(
+        alpha: 1,
+        red: ch(c.r),
+        green: ch(c.g),
+        blue: ch(c.b),
+      );
+  }
+
+  static final _shades = Expando<ui.Image>();
+
+  /// What multiplying [sprite] in at full strength does to whatever is
+  /// under it, as an opaque image: [sprite] multiplied onto white (white
+  /// where it's transparent, so nothing changes there). Made once per
+  /// sprite image (#634).
+  static ui.Image leafShade(ui.Image sprite) =>
+      _shades[sprite] ??= _shadeOf(sprite);
+
+  static ui.Image _shadeOf(ui.Image sprite) {
+    final rec = ui.PictureRecorder();
+    final w = sprite.width;
+    final h = sprite.height;
+    ui.Canvas(rec)
+      ..drawRect(
+        ui.Rect.fromLTWH(0, 0, w.toDouble(), h.toDouble()),
+        ui.Paint()..color = const ui.Color(0xFFFFFFFF),
+      )
+      ..drawImage(
+        sprite,
+        ui.Offset.zero,
+        ui.Paint()..blendMode = ui.BlendMode.multiply,
+      );
+    final picture = rec.endRecording();
+    final image = picture.toImageSync(w, h);
+    picture.dispose();
+    return image;
   }
 
   /// [n] drifting, breathing light spots in [region] (fractions: x, y, w,
