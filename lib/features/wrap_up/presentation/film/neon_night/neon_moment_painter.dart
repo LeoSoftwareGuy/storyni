@@ -514,28 +514,73 @@ class NnMomentPainter {
     final punch = reducedFlashing ? 0.16 : 0.4;
     final opacity = (0.5 + punch * beat.beatEnv(t)) * grow * alpha;
     const pivot = NnPeakLayout.pivot;
-    final length = NnPeakLayout.beamLength * grow;
     for (var k = 0; k < NnPeakLayout.beams; k++) {
       final color = NnPeakLayout.beamColor(k);
-      final rect = Rect.fromLTWH(
-        -NnPeakLayout.beamWidth / 2,
-        -length,
-        NnPeakLayout.beamWidth,
-        length,
-      );
-      Paint beam(double o, double sigma) => Paint()
-        ..shader = ui.Gradient.linear(Offset.zero, Offset(0, -length), [
-          color.withValues(alpha: o),
-          color.withValues(alpha: 0),
-        ])
-        ..maskFilter = MaskFilter.blur(BlurStyle.normal, sigma);
       canvas
         ..save()
         ..translate(pivot.dx, pivot.dy)
         ..rotate(NnPeakLayout.beamDegrees(k) * math.pi / 180)
-        ..drawRect(rect, beam(0.6 * opacity, 15))
-        ..drawRect(rect, beam(opacity, 1.5))
-        ..restore();
+        ..scale(1, grow);
+      NnPeakBeam.draw(canvas, color, 15, 0.6 * opacity);
+      NnPeakBeam.draw(canvas, color, 1.5, opacity);
+      canvas.restore();
     }
+  }
+}
+
+/// One beam of the Peak's fan, pointing up from the origin: a rect
+/// [NnPeakLayout.beamWidth] wide and [NnPeakLayout.beamLength] long,
+/// fading out along its length, blurred by a mask filter (#634).
+///
+/// Drawn every frame, the 18 blurred beams held Neon Night ~250–450 MB
+/// higher on an iPhone through the Peak (a ~800 MB spike as they grew
+/// in). Each beam is the same picture at any time but for its opacity
+/// (and its length as it grows in), so it is drawn once per colour and
+/// blur into an image, with the same draw calls, and that image is drawn
+/// with the frame's opacity (on the phone, frames within 0.7/255 of the
+/// old drawing on average). As the fan grows in (0.6 s) the image is
+/// scaled along its length, its gradient as before; only the soft edge
+/// at the pivot scales with it.
+abstract final class NnPeakBeam {
+  static final _images = <(Color, double), ui.Image>{};
+
+  /// Draws a beam of [color], blurred by [sigma], at [opacity].
+  static void draw(Canvas canvas, Color color, double sigma, double opacity) {
+    if (opacity <= 0) return;
+    final pad = (4 * sigma).ceilToDouble();
+    final image = _images[(color, sigma)] ??= _render(color, sigma, pad);
+    canvas.drawImage(
+      image,
+      Offset(-NnPeakLayout.beamWidth / 2 - pad, -NnPeakLayout.beamLength - pad),
+      Paint()
+        ..color = Color.fromRGBO(0, 0, 0, opacity.clamp(0, 1))
+        ..filterQuality = FilterQuality.medium,
+    );
+  }
+
+  /// The beam at opacity 1, as the fan drew it, with [pad] around it for
+  /// its blur.
+  static ui.Image _render(Color color, double sigma, double pad) {
+    const width = NnPeakLayout.beamWidth;
+    const length = NnPeakLayout.beamLength;
+    final recorder = ui.PictureRecorder();
+    Canvas(recorder)
+      ..translate(width / 2 + pad, length + pad)
+      ..drawRect(
+        const Rect.fromLTWH(-width / 2, -length, width, length),
+        Paint()
+          ..shader = ui.Gradient.linear(Offset.zero, const Offset(0, -length), [
+            color,
+            color.withValues(alpha: 0),
+          ])
+          ..maskFilter = MaskFilter.blur(BlurStyle.normal, sigma),
+      );
+    final picture = recorder.endRecording();
+    final image = picture.toImageSync(
+      (width + 2 * pad).ceil(),
+      (length + 2 * pad).ceil(),
+    );
+    picture.dispose();
+    return image;
   }
 }

@@ -1175,6 +1175,21 @@ set. Mockup copy showing other numbers is adjusted at implementation.
   11, SE 2, 12, 13) the light effects, else the full ones; unknown memory
   plays the full ones. A saved video always draws the full effects, on
   every phone. The Plan inspector shows the tier and the memory.
+- **The other films' memory (#634, Leo's own largest memories on his
+  iPhone 17 Pro Max):** Golden Vows peaked at 546 MB, Field Notes at 624,
+  Neon Night at 2300 (median 1685, the GPU 1.3–2.3 GB through the whole
+  film with only 85 MB of photos), Sky Story not measured yet. Neon
+  Night's cost was drawing, not photos, so it got no scene window; three
+  drawings now give the same pictures without it: the six sweeping
+  lasers (a screen blend over blurred lines, ~1.1 GB on their own) are
+  drawn as gradient beams, their screen as modulate by 1 − s then plus
+  s; the Peak's fan of 9 blurred beams is drawn once per colour and blur
+  into an image and then drawn at the frame's opacity; the Note's
+  background photo is blurred once in place of a full-frame blurred
+  layer every frame. On the phone the sample film's frames differ from
+  the old drawing by 0.6–0.7/255 on average, and it peaked at 931 MB
+  (was 2225), median 716 (was ~1750); its last highs, half-second blips
+  of 800–930 MB, are on the chapter cards and the finale.
 - **Golden Vows: code cuts, the director picks (#458, as Neon's #454):**
   code makes the album — one chapter per day (a long day in parts at its
   2 h breaks), at most 4, never dropped (a day too small for 3 prints
