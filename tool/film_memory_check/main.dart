@@ -22,6 +22,8 @@ import 'package:traviato/features/wrap_up/presentation/film/export/film_frame_so
 import 'package:traviato/features/wrap_up/presentation/film/first_snow/first_snow_canvas.dart';
 import 'package:traviato/features/wrap_up/presentation/film/first_snow/fs_examples.dart';
 import 'package:traviato/features/wrap_up/presentation/film/first_snow/fs_placeholder_photo.dart';
+import 'package:traviato/features/wrap_up/presentation/film/neon_night/neon_night_canvas.dart';
+import 'package:traviato/features/wrap_up/presentation/film/neon_night/neon_night_story.dart';
 import 'package:traviato/features/wrap_up/presentation/film/neon_night/neon_placeholder_photo.dart';
 import 'package:traviato/features/wrap_up/presentation/film/sunkissed/sk_story.dart';
 import 'package:traviato/features/wrap_up/presentation/film/sunkissed/sunkissed_canvas.dart';
@@ -87,6 +89,12 @@ ImageProvider? Function(String id) _photoFor(List<String> ids) {
 
 Widget _make() {
   switch (_film) {
+    case 'neon_night':
+      final nn = NeonNightFixtures.reference;
+      return NeonNightCanvas(
+        story: nn,
+        photo: NeonPlaceholderPhoto.forIds(NeonNightFixtures.photoIds(nn)),
+      );
     case 'first_snow':
       final fs = FsExamples.ski;
       return FirstSnowCanvas(
