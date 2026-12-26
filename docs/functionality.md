@@ -1152,6 +1152,24 @@ set. Mockup copy showing other numbers is adjusted at implementation.
   balloon mark (`film/marks/balloon_mark.dart`, Golden Vows' end mark, in
   Sunkissed's coral and gold) rises into its place with a soft glow, and
   "made with Storyni" writes on under it.
+- **Sunkissed's memory (#634, after 1.2–1.8 GB on Leo's iPhone 17 Pro
+  Max):** a film decodes only the scenes around the one playing: the one
+  before, this one and the next two, wrapping round for the loop
+  (`SkImages.prepare`); the first frame waits for the first four only.
+  Save video awaits each frame's scenes before painting it
+  (`FilmFrameSource.prepare`) and keeps the paused film's scenes too, so
+  the film plays on at once when the sheet closes. Every film's photo
+  loader decodes at most 3 images at once. Three drawings that took the
+  GPU up 300–900 MB now draw the same pixels without it: the leaf shadows
+  (a shade baked per alpha, drawn with modulate in place of multiply), the
+  finale's horizon shimmer (sliced from one image of the band in place of
+  redrawing the backdrop ~19 times), and the note page's lens (its blurred
+  layer covers the lens, not the frame). On the phone a sample film of 30
+  photos peaked at 731 MB playing (was 1682) and 874 MB saving (was 1677);
+  First Snow at 730. Plan inspector builds log the app's memory, GPU
+  included, every 2 s (`FilmMemoryProbe`, `tmp/filmmem.log` in the app's
+  container); `tool/film_memory_check` plays or saves a sample film on a
+  phone and logs it.
 - **Golden Vows: code cuts, the director picks (#458, as Neon's #454):**
   code makes the album — one chapter per day (a long day in parts at its
   2 h breaks), at most 4, never dropped (a day too small for 3 prints
