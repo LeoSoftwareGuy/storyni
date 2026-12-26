@@ -9,6 +9,7 @@ import 'package:flutter/widgets.dart' show Offset;
 
 import '../../../../../core/utils/storage_cache_key.dart';
 import 'film_frame_source.dart';
+import 'film_text_canvas.dart';
 import 'film_video_encoder.dart';
 
 /// The #617 spike: exports one film to an MP4 and measures it, so the
@@ -125,6 +126,9 @@ class FilmExportSpike {
     final wall = Stopwatch()..start();
     final stage = Stopwatch();
     Future<void>? pending;
+    // Text rendered once and moved as an image, so it never snaps to the
+    // pixel grid apart from its box ([FilmTextCanvas]).
+    final texts = FilmTextRasters();
     // A frame's failure, held until the loop next waits on it: the frame
     // is in flight while the next one paints, so its future has no
     // listener when it fails.
@@ -135,70 +139,74 @@ class FilmExportSpike {
       if (failed != null) Error.throwWithStackTrace(failed!, failedAt!);
     }
 
-    for (var i = 0; i < frames; i++) {
-      if (_cancelled) {
-        await settle();
-        await encoder.cancel();
-        return null;
-      }
-      stage
-        ..reset()
-        ..start();
-      final recorder = ui.PictureRecorder();
-      final canvas = ui.Canvas(recorder, frame)
-        ..clipRect(frame)
-        ..drawColor(const ui.Color(0xFF000000), ui.BlendMode.src);
-      source.paintFrame(canvas, i / fps);
-      final picture = recorder.endRecording();
-      paint += stage.elapsed;
-
-      stage
-        ..reset()
-        ..start();
-      final image = await picture.toImage(width, height);
-      picture.dispose();
-      raster += stage.elapsed;
-
-      stage
-        ..reset()
-        ..start();
-      final bytes = await image.toByteData();
-      image.dispose();
-      readBack += stage.elapsed;
-      if (bytes == null) throw StateError('Frame $i read back nothing');
-
-      if (pending != null) {
+    try {
+      for (var i = 0; i < frames; i++) {
+        if (_cancelled) {
+          await settle();
+          await encoder.cancel();
+          return null;
+        }
         stage
           ..reset()
           ..start();
-        await settle();
-        encodeWait += stage.elapsed;
-      }
-      final sent = Stopwatch()..start();
-      pending =
-          _within(
-            encoder.addFrame(bytes),
-            FilmExportStall.limit + const Duration(seconds: 15),
-            'frames',
-          ).then(
-            (_) => encodeRoundTrip += sent.elapsed,
-            onError: (Object error, StackTrace stack) {
-              failed = error;
-              failedAt = stack;
-            },
-          );
+        final recorder = ui.PictureRecorder();
+        final canvas = FilmTextCanvas(ui.Canvas(recorder, frame), texts)
+          ..clipRect(frame)
+          ..drawColor(const ui.Color(0xFF000000), ui.BlendMode.src);
+        source.paintFrame(canvas, i / fps);
+        final picture = recorder.endRecording();
+        paint += stage.elapsed;
 
-      if (i % fps == 0) {
-        final state = await encoder.deviceState();
-        peakMemory = math.max(peakMemory, state.memoryMb);
-        if (state.thermal > worst.thermal) {
-          worst = state;
-          worstAt = i;
+        stage
+          ..reset()
+          ..start();
+        final image = await picture.toImage(width, height);
+        picture.dispose();
+        raster += stage.elapsed;
+
+        stage
+          ..reset()
+          ..start();
+        final bytes = await image.toByteData();
+        image.dispose();
+        readBack += stage.elapsed;
+        if (bytes == null) throw StateError('Frame $i read back nothing');
+
+        if (pending != null) {
+          stage
+            ..reset()
+            ..start();
+          await settle();
+          encodeWait += stage.elapsed;
         }
-        onProgress?.call(i, frames);
+        final sent = Stopwatch()..start();
+        pending =
+            _within(
+              encoder.addFrame(bytes),
+              FilmExportStall.limit + const Duration(seconds: 15),
+              'frames',
+            ).then(
+              (_) => encodeRoundTrip += sent.elapsed,
+              onError: (Object error, StackTrace stack) {
+                failed = error;
+                failedAt = stack;
+              },
+            );
+
+        if (i % fps == 0) {
+          final state = await encoder.deviceState();
+          peakMemory = math.max(peakMemory, state.memoryMb);
+          if (state.thermal > worst.thermal) {
+            worst = state;
+            worstAt = i;
+          }
+          onProgress?.call(i, frames);
+        }
       }
+      await settle();
+    } finally {
+      texts.dispose();
     }
-    await settle();
     final bytes = await _within(
       encoder.finish(),
       const Duration(minutes: 2),
