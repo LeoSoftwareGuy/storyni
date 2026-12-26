@@ -127,7 +127,7 @@ class _SkyStoryCanvasState extends State<SkyStoryCanvas>
         photoCount: mosaicIds.length,
       ),
       photoIds: mosaicIds,
-      tiles: SkyPhotoImages(_tilePhoto)..load(mosaicIds),
+      tiles: SkyPhotoImages(_tilePhoto, group: 'tiles')..load(mosaicIds),
       icon: SkyPhotoImages((_) => const AssetImage(SkyOutroLayer.iconAsset))
         ..load(const [SkyOutroLayer.iconId]),
     );

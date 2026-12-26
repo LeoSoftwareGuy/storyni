@@ -37,7 +37,7 @@ class SkImages implements SkImageSource {
           policy: ResizeImagePolicy.fit,
         );
       }),
-      SkyPhotoImages((key) => AssetImage(_assetOf(key))),
+      SkyPhotoImages((key) => AssetImage(_assetOf(key)), group: 'plates'),
     );
     images._photos.load(photoIds);
     images._assets.load([

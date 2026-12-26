@@ -4,14 +4,22 @@ import 'dart:ui' as ui;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart';
 
+import '../debug/film_memory_probe.dart';
+
 /// Resolves the film's photos to decoded images for painting (#345). Where
 /// they come from is the caller's: bundled assets in the preview, signed
 /// URLs once a real memory plays. A photo that fails, or has no provider,
 /// stays null and the polaroid paints a warm placeholder.
 class SkyPhotoImages extends ChangeNotifier {
-  SkyPhotoImages(this._provider);
+  SkyPhotoImages(this._provider, {this.group = 'photos'});
 
   final ImageProvider? Function(String id) _provider;
+
+  /// What these images count as in [FilmImageBytes] (#634).
+  final String group;
+
+  static int _bytesOf(ImageInfo info) =>
+      info.image.width * info.image.height * 4;
   final _infos = <String, ImageInfo>{};
   final _streams = <String, (ImageStream, ImageStreamListener)>{};
   final _pending = <String, Completer<void>>{};
@@ -38,8 +46,13 @@ class SkyPhotoImages extends ChangeNotifier {
             info.dispose();
             return;
           }
-          _infos.remove(id)?.dispose();
+          final old = _infos.remove(id);
+          if (old != null) {
+            FilmImageBytes.remove(group, _bytesOf(old));
+            old.dispose();
+          }
           _infos[id] = info;
+          FilmImageBytes.add(group, _bytesOf(info));
           _settle(id);
           notifyListeners();
         },
@@ -67,6 +80,7 @@ class SkyPhotoImages extends ChangeNotifier {
       stream.removeListener(listener);
     }
     for (final info in _infos.values) {
+      FilmImageBytes.remove(group, _bytesOf(info));
       info.dispose();
     }
     _infos.clear();

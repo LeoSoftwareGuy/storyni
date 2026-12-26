@@ -31,6 +31,7 @@ import '../../../trip/presentation/widgets/cover_options.dart';
 import '../controllers/wrap_up_controller.dart';
 import '../controllers/wrap_up_state.dart';
 import '../film/chrome/wrap_up_film_grain.dart';
+import '../film/debug/film_memory_probe.dart';
 import '../film/export/film_frame_source.dart';
 import '../film/export/film_save_controller.dart';
 import '../film/field_notes/field_notes_canvas.dart';
@@ -197,10 +198,12 @@ class _WrapUpPageState extends ConsumerState<WrapUpPage> {
         ref.read(wrapUpControllerProvider(widget.tripId)).hasValue;
     _building = widget.showsBuildingScreen && !hasFilm;
     _buildStartedAt = build.startedAt ?? FilmBuildingScreen.now();
+    FilmMemoryProbe.mark('film opened');
   }
 
   @override
   void dispose() {
+    FilmMemoryProbe.mark('film closed');
     _hudTimer?.cancel();
     _unlockedTimer?.cancel();
     _creditWatch?.stop();

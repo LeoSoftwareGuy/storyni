@@ -20,6 +20,7 @@ import 'features/auth/presentation/widgets/auth_link_failure_listener.dart';
 import 'features/notifications/presentation/controllers/bonus_notifications_lifecycle_controller.dart';
 import 'features/place/presentation/controllers/country_backfill_lifecycle_controller.dart';
 import 'features/wrap_up/presentation/film/export/film_save_files.dart';
+import 'features/wrap_up/presentation/film/debug/film_memory_probe.dart';
 import 'features/settings/data/app_language_prefs.dart';
 import 'features/settings/data/dictation_language_prefs.dart';
 import 'features/settings/data/reduce_flashing_prefs.dart';
@@ -34,6 +35,8 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   // Save video's temporary files left by a save cut short (#617).
   unawaited(FilmSaveFiles().cleanUp());
+  // Plan inspector builds log the app's memory (#634).
+  FilmMemoryProbe.start();
   registerPlaceListLicense();
   // Storyni is designed for portrait phones only (#479); Info.plist and the
   // Android manifest lock it too, this keeps both platforms in step.

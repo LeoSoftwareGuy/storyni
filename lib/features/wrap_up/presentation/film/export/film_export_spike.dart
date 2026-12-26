@@ -8,6 +8,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart' show Offset;
 
 import '../../../../../core/utils/storage_cache_key.dart';
+import '../debug/film_memory_probe.dart';
 import 'film_export_quality.dart';
 import 'film_frame_source.dart';
 import 'film_text_canvas.dart';
@@ -124,6 +125,7 @@ class FilmExportSpike {
     var readBack = Duration.zero;
     var encodeWait = Duration.zero;
     var encodeRoundTrip = Duration.zero;
+    FilmMemoryProbe.mark('export started');
     final wall = Stopwatch()..start();
     final stage = Stopwatch();
     Future<void>? pending;
@@ -220,6 +222,7 @@ class FilmExportSpike {
       'finish',
     );
     wall.stop();
+    FilmMemoryProbe.mark('export finished');
     final endState = await encoder.deviceState();
     peakMemory = math.max(peakMemory, endState.memoryMb);
     if (endState.thermal > worst.thermal) {
