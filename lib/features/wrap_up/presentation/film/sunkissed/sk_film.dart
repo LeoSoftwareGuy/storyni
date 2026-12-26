@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
+import '../export/film_text_canvas.dart';
 import 'sk_balloon.dart';
 import 'sk_images.dart';
 import 'sk_layers.dart';
@@ -46,7 +47,7 @@ abstract final class SkFilm {
     bool reduced = false,
   }) {
     final rec = ui.PictureRecorder();
-    final canvas = ui.Canvas(rec, SkFrame.rect);
+    final canvas = FilmTextCanvas.recording(rec, SkFrame.rect);
     canvas.drawRect(SkFrame.rect, ui.Paint()..color = _paper);
     SkScenes.of(spec.type)?.draw(
       SkSceneContext(

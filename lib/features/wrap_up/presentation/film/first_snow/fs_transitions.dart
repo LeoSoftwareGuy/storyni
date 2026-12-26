@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 import 'dart:ui';
 
+import '../export/film_text_canvas.dart';
 import '../../../domain/entities/wrap_up_first_snow.dart';
 import 'fs_draw.dart';
 import 'fs_motion.dart';
@@ -526,7 +527,7 @@ class FsTransitions {
     final snap = _snapshots.putIfAbsent(x.k, () {
       _snapshots.clear();
       final rec = PictureRecorder();
-      final c = FsCtx(Canvas(rec, FsFrame.rect));
+      final c = FsCtx(FilmTextCanvas.recording(rec, FsFrame.rect));
       c.fillRect(FsFrame.rect, FsColors.base);
       drawA(c, x.cut);
       return rec.endRecording();

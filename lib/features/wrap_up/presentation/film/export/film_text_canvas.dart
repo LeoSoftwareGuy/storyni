@@ -12,18 +12,57 @@ import 'dart:ui' as ui;
 /// an image at the frame's scale, and the image is drawn through the
 /// canvas's transform, so it moves, tilts and fades exactly with its box.
 ///
-/// Only the export uses it: the player draws text as it always has. Text
-/// recorded into a film's own pictures (Sunkissed's scenes) is drawn by
-/// that picture, not here.
+/// Only the export uses it: the player draws text as it always has. A film
+/// that records its own pictures (Sunkissed's scenes, First Snow's shatter)
+/// makes their canvas with [recording], so their text moves the same way.
 class FilmTextCanvas implements ui.Canvas {
-  FilmTextCanvas(this._canvas, this._rasters);
+  FilmTextCanvas(this._canvas, this._rasters, {double baseScale = 1})
+    : _baseScale = baseScale;
 
   final ui.Canvas _canvas;
   final FilmTextRasters _rasters;
 
+  /// The scale the canvas is drawn at later, on top of its own transform: a
+  /// film's recorded picture is drawn into the frame scaled to the video.
+  final double _baseScale;
+
+  static FilmTextRasters? _active;
+  static double _activeScale = 1;
+
+  /// Runs [paint], one export frame painted at [frameScale] (video pixels
+  /// per film unit), with [rasters] for every [recording] canvas it makes.
+  static T exporting<T>(
+    FilmTextRasters rasters,
+    double frameScale,
+    T Function() paint,
+  ) {
+    final before = _active, beforeScale = _activeScale;
+    _active = rasters;
+    _activeScale = frameScale;
+    try {
+      return paint();
+    } finally {
+      _active = before;
+      _activeScale = beforeScale;
+    }
+  }
+
+  /// The canvas for a picture a film records while it paints a frame: in an
+  /// export, one that moves its text as images ([FilmTextCanvas]); on
+  /// screen, a plain canvas.
+  static ui.Canvas recording(ui.PictureRecorder recorder, [ui.Rect? cull]) {
+    final canvas = ui.Canvas(recorder, cull);
+    final rasters = _active;
+    if (rasters == null) return canvas;
+    return FilmTextCanvas(canvas, rasters, baseScale: _activeScale);
+  }
+
   /// Renders are made at the frame's scale rounded up to this step, so a
   /// slow zoom doesn't render the same words on every frame.
   static const _scaleStep = 0.25;
+
+  /// How far a render may be scaled up before a bigger one is made.
+  static const _upscale = 1.05;
 
   @override
   void drawParagraph(ui.Paragraph paragraph, ui.Offset offset) {
@@ -33,12 +72,20 @@ class FilmTextCanvas implements ui.Canvas {
       _canvas.drawParagraph(paragraph, offset);
       return;
     }
-    final scale = math.max(
-      math.sqrt(m[0] * m[0] + m[1] * m[1]),
-      math.sqrt(m[4] * m[4] + m[5] * m[5]),
-    );
+    final scale =
+        _baseScale *
+        math.max(
+          math.sqrt(m[0] * m[0] + m[1] * m[1]),
+          math.sqrt(m[4] * m[4] + m[5] * m[5]),
+        );
     if (scale <= 0) return;
-    final s = math.max(_scaleStep, (scale / _scaleStep).ceil() * _scaleStep);
+    // Up to [_upscale] past a step uses that step's render: a card that
+    // breathes (scale 1.001) keeps the crisp 1× words instead of flipping
+    // to a softer 1.25× render and back, frame to frame.
+    final s = math.max(
+      _scaleStep,
+      (scale / _upscale / _scaleStep).ceil() * _scaleStep,
+    );
     final raster = _rasters._raster(paragraph, s, offset);
     if (raster == null) {
       _canvas.drawParagraph(paragraph, offset);
