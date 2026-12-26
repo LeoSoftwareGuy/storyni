@@ -44,7 +44,8 @@ class WrapUpFilmPhoto extends StatelessWidget {
   static const _maxDecodeDimension = 1200;
 
   /// The photo as stored, for a film that sizes its own decode (Sunkissed
-  /// wraps it in one [ResizeImage] — a [ResizeImage] cannot wrap another).
+  /// wraps it in one [ResizeImage], Sky Story in a `FilmCoverImage`, #637;
+  /// neither can wrap a [ResizeImage]).
   /// Same cache key as [providerFor], so it shares the downloaded file.
   static ImageProvider sourceFor(String url) =>
       CachedNetworkImageProvider(url, cacheKey: storageCacheKey(url));

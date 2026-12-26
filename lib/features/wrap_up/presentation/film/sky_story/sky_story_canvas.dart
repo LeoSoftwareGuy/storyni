@@ -2,9 +2,11 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../film_cover_image.dart';
 import '../../../../../core/l10n/context_l10n.dart';
 import 'guarded_painter.dart';
 import 'sky_mosaic.dart';
+import 'sky_polaroid.dart';
 import 'sky_outro_painter.dart';
 import 'sky_pages_painter.dart';
 import 'sky_photo_images.dart';
@@ -107,7 +109,11 @@ class _SkyStoryCanvasState extends State<SkyStoryCanvas>
       ..duration = Duration(milliseconds: (timeline.total * 1000).round())
       ..value = 0
       ..repeat();
-    _images = SkyPhotoImages(widget.photo)..load(widget.story.photoIds);
+    _scale = FilmCoverImage.pixelScale(
+      designWidth: SkyWorld.width,
+      designHeight: SkyWorld.height,
+    );
+    _images = SkyPhotoImages(_pagePhoto)..load(widget.story.photoIds);
     final player = widget.music?.call();
     _music = player == null
         ? null
@@ -133,11 +139,16 @@ class _SkyStoryCanvasState extends State<SkyStoryCanvas>
     );
   }
 
-  /// A mosaic tile's photo, decoded small: tiles are 36 px.
-  ImageProvider? _tilePhoto(String id) {
-    final full = widget.photo(id);
-    return full == null ? null : ResizeImage(full, width: 96);
-  }
+  /// Design units to pixels at most: the screen's or the export's.
+  double _scale = 1;
+
+  /// A page photo, decoded to cover the largest it's drawn (#637).
+  ImageProvider? _pagePhoto(String id) =>
+      SkyPhotoSizes.page(widget.photo(id), _scale);
+
+  /// A mosaic tile's photo, decoded to cover its tile (#637).
+  ImageProvider? _tilePhoto(String id) =>
+      SkyPhotoSizes.tile(widget.photo(id), _scale);
 
   /// The film for a video export (#617): the same layers on their own
   /// clock, once every photo is in.
@@ -314,4 +325,34 @@ class _FilmClock extends ValueNotifier<double> {
     _controller.removeListener(_tick);
     super.dispose();
   }
+}
+
+/// The sizes Sky Story's photos decode at (#637): each covers the largest
+/// box it's drawn in, at [scale] pixels a design unit.
+abstract final class SkyPhotoSizes {
+  /// The most a page photo is scaled: the hero's entry pop (×1.12, the
+  /// taped page and the deal) and its Ken Burns (×1.04), taken together
+  /// though they never peak at once. The fly-out lands at ×1.07.
+  static const pageScale = 1.12 * 1.04;
+
+  /// A page photo: the hero's photo window, the largest (small polaroids
+  /// are 380 px, the same photos).
+  static Size get pageBox => SkyPolaroidFrame.hero.photo.size * pageScale;
+
+  /// A mosaic tile, never scaled past 1.
+  static const tileBox = Size(SkyMosaic.tileSize, SkyMosaic.tileSize);
+
+  static ImageProvider? page(ImageProvider? photo, double scale) =>
+      _cover(photo, pageBox * scale);
+
+  static ImageProvider? tile(ImageProvider? photo, double scale) =>
+      _cover(photo, tileBox * scale);
+
+  static ImageProvider? _cover(ImageProvider? photo, Size box) => photo == null
+      ? null
+      : FilmCoverImage(
+          photo,
+          width: box.width.ceil(),
+          height: box.height.ceil(),
+        );
 }
