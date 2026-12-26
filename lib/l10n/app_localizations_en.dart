@@ -3664,4 +3664,65 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get plan_loadFailed => 'Couldn\'t load your plan';
+
+  @override
+  String get filmSave_video => 'Save video';
+
+  @override
+  String get filmSave_options => 'Film options';
+
+  @override
+  String filmSave_inlineSaving(String pct) {
+    return 'Saving · $pct';
+  }
+
+  @override
+  String get filmSave_headline => 'Saving your film';
+
+  @override
+  String filmSave_line(String pct) {
+    return '$pct · keep Storyni open';
+  }
+
+  @override
+  String get filmSave_cancel => 'Cancel';
+
+  @override
+  String get filmSave_doneHeadline => 'Saved to Photos';
+
+  @override
+  String get filmSave_done => 'Done';
+
+  @override
+  String filmSave_pausedHeadline(String pct) {
+    return 'Paused at $pct';
+  }
+
+  @override
+  String get filmSave_continue => 'Continue';
+
+  @override
+  String get filmSave_failHeadline => 'Couldn’t save the video';
+
+  @override
+  String get filmSave_tryAgain => 'Try again';
+
+  @override
+  String get filmSave_spaceHeadline => 'Not enough space on your phone';
+
+  @override
+  String filmSave_spaceLine(int mb) {
+    return 'Free up about $mb MB and try again.';
+  }
+
+  @override
+  String get filmSave_permissionHeadline => 'Storyni can’t save to Photos';
+
+  @override
+  String get filmSave_openSettings => 'Open Settings';
+
+  @override
+  String filmSave_announceProgress(String pct) {
+    return 'Saving your film, $pct';
+  }
 }

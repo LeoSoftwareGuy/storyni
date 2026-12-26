@@ -200,6 +200,28 @@ abstract class AppTypography {
     color: AppColors.textSecondary,
   );
 
+  /// The save sheet's headline (#617, BALLOON-LOADING.md §3.1): Fraunces
+  /// 24/1.2, cream.
+  static TextStyle get filmSaveHeadline =>
+      serif(fontSize: 24, height: 1.2, color: AppColors.textPrimary);
+
+  /// The save sheet's small line: Roboto 13/1.45, muted.
+  static TextStyle get filmSaveLine => GoogleFonts.roboto(
+    fontSize: 13,
+    height: 1.45,
+    fontWeight: FontWeight.w400,
+    color: AppColors.textSecondary,
+  );
+
+  /// The film options row (Save video, "Saving · 42%"): Roboto 500 14,
+  /// cream (§4).
+  static TextStyle get filmOptionsRow => GoogleFonts.roboto(
+    fontSize: 14,
+    height: 20 / 14,
+    fontWeight: FontWeight.w500,
+    color: AppColors.textPrimary,
+  );
+
   static TextStyle get buttonLabel => GoogleFonts.roboto(
     fontSize: 15,
     height: 18 / 15,

@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -1545,6 +1546,128 @@ void main() {
       expect(find.byType(SunkissedCanvas), findsNothing);
       expect(find.byType(SkyStoryCanvas), findsOneWidget);
       await tester.pumpWidget(const SizedBox());
+    });
+  });
+
+  group('Save video (#617, PR 3)', () {
+    final sky = WrapUpSky(
+      isFromDirector: true,
+      title: 'Lisbon',
+      firstName: 'Jonas',
+      pages: [
+        WrapUpSkyPage(
+          firstDay: 1,
+          date: DateTime(2026, 6, 12),
+          photoCount: 1,
+          heroPhotoId: 'hero',
+          note: 'A note.',
+        ),
+      ],
+    );
+    final photos = FakePhotoRepository()
+      ..photosResult = Right([
+        buildPhotoEntity(id: 'hero', imageUrl: 'https://x/hero.jpg'),
+      ]);
+    FakeWrapUpRepository film({bool isPreview = false}) =>
+        FakeWrapUpRepository()
+          ..getOrGenerateResult = Right(
+            buildWrapUpEntity(
+              coverPhoto: const WrapUpCoverPhoto(),
+              sky: sky,
+              isPreview: isPreview,
+              previewDays: isPreview
+                  ? const FilmPreviewDays(
+                      chapters: 1,
+                      fromDay: null,
+                      lastDay: 1,
+                    )
+                  : null,
+            ),
+          );
+
+    void onIos() {
+      debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+    }
+
+    Future<void> endPass(WidgetTester tester) async {
+      final listener = tester.element(
+        find.byWidgetPredicate(
+          (w) => w is NotificationListener<FilmLoopNotification>,
+        ),
+      );
+      late Element child;
+      listener.visitChildren((c) => child = c);
+      const FilmLoopNotification().dispatch(child);
+      await tester.pump();
+    }
+
+    testWidgets('the player has ⋯, whose film options offer Save video', (
+      tester,
+    ) async {
+      onIos();
+      await _pump(tester, wrapUpRepo: film(), photoRepo: photos);
+      await _settle(tester);
+
+      await tester.tap(find.byKey(const Key('wrap-up-hud-more')));
+      await _settle(tester);
+      expect(find.byKey(const Key('film-menu-save-video')), findsOneWidget);
+      expect(find.text('Save video'), findsOneWidget);
+      // The controls hide under the sheet.
+      expect(_hudOpacity(tester), 0);
+      await tester.pumpWidget(const SizedBox());
+      debugDefaultTargetPlatformOverride = null;
+    });
+
+    testWidgets('a finished pass of an unlocked film shows Save video', (
+      tester,
+    ) async {
+      onIos();
+      await _pump(tester, wrapUpRepo: film(), photoRepo: photos);
+      await _settle(tester);
+      expect(find.byKey(const Key('wrap-up-hud-save-video')), findsNothing);
+
+      await endPass(tester);
+      expect(find.byKey(const Key('wrap-up-hud-save-video')), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+      debugDefaultTargetPlatformOverride = null;
+    });
+
+    testWidgets('on a preview, Save video opens the unlock sheet', (
+      tester,
+    ) async {
+      onIos();
+      await _pump(
+        tester,
+        wrapUpRepo: film(isPreview: true),
+        photoRepo: photos,
+        filmAccessRepo: FakeFilmAccessRepository()
+          ..startResult = const Right(FilmAccessEntity(isFull: false)),
+        filmPurchaseRepo: FakeFilmPurchaseRepository(),
+      );
+      await _settle(tester);
+      // No Save video on a preview's ending: its card unlocks.
+      await endPass(tester);
+      expect(find.byKey(const Key('wrap-up-hud-save-video')), findsNothing);
+
+      await _revealHud(tester);
+      if (_hudOpacity(tester) == 0) await _revealHud(tester);
+      await tester.tap(find.byKey(const Key('wrap-up-hud-more')));
+      await _settle(tester);
+      await tester.tap(find.byKey(const Key('film-menu-save-video')));
+      await _settle(tester);
+      expect(find.text('Unlock your film'), findsOneWidget);
+      expect(find.byKey(const Key('film-save-sheet')), findsNothing);
+      await tester.pumpWidget(const SizedBox());
+      debugDefaultTargetPlatformOverride = null;
+    });
+
+    testWidgets('Android: no ⋯ yet (iOS only for launch)', (tester) async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.android;
+      await _pump(tester, wrapUpRepo: film(), photoRepo: photos);
+      await _settle(tester);
+      expect(find.byKey(const Key('wrap-up-hud-more')), findsNothing);
+      await tester.pumpWidget(const SizedBox());
+      debugDefaultTargetPlatformOverride = null;
     });
   });
 }

@@ -3740,5 +3740,73 @@
   "plan_loadFailed": "Не удалось загрузить ваш план",
   "@plan_loadFailed": {
     "x-review": "pending"
+  },
+  "filmSave_video": "Сохранить видео",
+  "@filmSave_video": {
+    "x-review": "pending"
+  },
+  "filmSave_options": "Параметры фильма",
+  "@filmSave_options": {
+    "x-review": "pending"
+  },
+  "filmSave_inlineSaving": "Сохраняем · {pct}",
+  "@filmSave_inlineSaving": {
+    "x-review": "pending"
+  },
+  "filmSave_headline": "Сохраняем фильм",
+  "@filmSave_headline": {
+    "x-review": "pending"
+  },
+  "filmSave_line": "{pct} · не закрывайте Storyni",
+  "@filmSave_line": {
+    "x-review": "pending"
+  },
+  "filmSave_cancel": "Отмена",
+  "@filmSave_cancel": {
+    "x-review": "pending"
+  },
+  "filmSave_doneHeadline": "Сохранено в Фото",
+  "@filmSave_doneHeadline": {
+    "x-review": "pending"
+  },
+  "filmSave_done": "Готово",
+  "@filmSave_done": {
+    "x-review": "pending"
+  },
+  "filmSave_pausedHeadline": "Пауза на {pct}",
+  "@filmSave_pausedHeadline": {
+    "x-review": "pending"
+  },
+  "filmSave_continue": "Продолжить",
+  "@filmSave_continue": {
+    "x-review": "pending"
+  },
+  "filmSave_failHeadline": "Не удалось сохранить видео",
+  "@filmSave_failHeadline": {
+    "x-review": "pending"
+  },
+  "filmSave_tryAgain": "Попробовать снова",
+  "@filmSave_tryAgain": {
+    "x-review": "pending"
+  },
+  "filmSave_spaceHeadline": "Мало места на телефоне",
+  "@filmSave_spaceHeadline": {
+    "x-review": "pending"
+  },
+  "filmSave_spaceLine": "Освободите около {mb} МБ и попробуйте снова.",
+  "@filmSave_spaceLine": {
+    "x-review": "pending"
+  },
+  "filmSave_permissionHeadline": "Storyni не может сохранить в Фото",
+  "@filmSave_permissionHeadline": {
+    "x-review": "pending"
+  },
+  "filmSave_openSettings": "Открыть настройки",
+  "@filmSave_openSettings": {
+    "x-review": "pending"
+  },
+  "filmSave_announceProgress": "Сохраняем фильм, {pct}",
+  "@filmSave_announceProgress": {
+    "x-review": "pending"
   }
 }

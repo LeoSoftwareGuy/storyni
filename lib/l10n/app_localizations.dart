@@ -5484,6 +5484,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Couldn\'t load your plan'**
   String get plan_loadFailed;
+
+  /// Entry point in the film options sheet and on the film's ending (#617).
+  ///
+  /// In en, this message translates to:
+  /// **'Save video'**
+  String get filmSave_video;
+
+  /// The player's ⋯ button: opens the film options sheet (#617).
+  ///
+  /// In en, this message translates to:
+  /// **'Film options'**
+  String get filmSave_options;
+
+  /// Film options row while a video saves; pct is a locale-formatted percent (#617).
+  ///
+  /// In en, this message translates to:
+  /// **'Saving · {pct}'**
+  String filmSave_inlineSaving(String pct);
+
+  /// Save video sheet headline while saving (#617).
+  ///
+  /// In en, this message translates to:
+  /// **'Saving your film'**
+  String get filmSave_headline;
+
+  /// Save video sheet small line while saving (#617).
+  ///
+  /// In en, this message translates to:
+  /// **'{pct} · keep Storyni open'**
+  String filmSave_line(String pct);
+
+  /// Save video sheet: stops the save (#617).
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get filmSave_cancel;
+
+  /// Save video sheet headline when saved (#617).
+  ///
+  /// In en, this message translates to:
+  /// **'Saved to Photos'**
+  String get filmSave_doneHeadline;
+
+  /// Save video sheet: closes it when saved (#617).
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get filmSave_done;
+
+  /// Save video sheet: the app went to the background mid-save (#617).
+  ///
+  /// In en, this message translates to:
+  /// **'Paused at {pct}'**
+  String filmSave_pausedHeadline(String pct);
+
+  /// Save video sheet: starts the save again (#617).
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get filmSave_continue;
+
+  /// Save video sheet: the export failed (#617).
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t save the video'**
+  String get filmSave_failHeadline;
+
+  /// Save video sheet: starts the save again (#617).
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get filmSave_tryAgain;
+
+  /// Save video sheet: not enough free space (#617).
+  ///
+  /// In en, this message translates to:
+  /// **'Not enough space on your phone'**
+  String get filmSave_spaceHeadline;
+
+  /// Save video sheet: how much space to free (#617).
+  ///
+  /// In en, this message translates to:
+  /// **'Free up about {mb} MB and try again.'**
+  String filmSave_spaceLine(int mb);
+
+  /// Save video sheet: Photos access is off (#617).
+  ///
+  /// In en, this message translates to:
+  /// **'Storyni can’t save to Photos'**
+  String get filmSave_permissionHeadline;
+
+  /// Save video sheet: opens the app's Settings page (#617).
+  ///
+  /// In en, this message translates to:
+  /// **'Open Settings'**
+  String get filmSave_openSettings;
+
+  /// Spoken at 25, 50 and 75 % while saving (#617).
+  ///
+  /// In en, this message translates to:
+  /// **'Saving your film, {pct}'**
+  String filmSave_announceProgress(String pct);
 }
 
 class _AppLocalizationsDelegate
