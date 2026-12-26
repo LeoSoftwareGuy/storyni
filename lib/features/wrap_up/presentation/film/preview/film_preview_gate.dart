@@ -162,6 +162,33 @@ class FilmPreviewGate extends ChangeNotifier {
     notifyListeners();
   }
 
+  bool _paused = false;
+
+  /// Whether the film is held for Save video ([pause]).
+  bool get isPaused => _paused;
+
+  /// Save video (#617): the film holds still behind the saving sheet and
+  /// its music fades out, until [resume]. The export paints its own frames,
+  /// so the film on screen spends nothing meanwhile.
+  void pause() {
+    final c = _controller;
+    if (_paused || c == null || !c.isAnimating) return;
+    _paused = true;
+    c.stop();
+    _music?.freeze();
+  }
+
+  /// The saving sheet closed: the film plays on from where it held, unless
+  /// something else holds it (a preview's stop, the building screen).
+  void resume() {
+    if (!_paused) return;
+    _paused = false;
+    final c = _controller;
+    if (c == null || _reached || _holding) return;
+    _music?.thaw();
+    unawaited(c.repeat());
+  }
+
   @override
   void dispose() {
     _controller?.removeListener(_check);

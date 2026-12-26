@@ -3750,4 +3750,65 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get plan_loadFailed => 'Не удалось загрузить ваш план';
+
+  @override
+  String get filmSave_video => 'Сохранить видео';
+
+  @override
+  String get filmSave_options => 'Параметры фильма';
+
+  @override
+  String filmSave_inlineSaving(String pct) {
+    return 'Сохраняем · $pct';
+  }
+
+  @override
+  String get filmSave_headline => 'Сохраняем фильм';
+
+  @override
+  String filmSave_line(String pct) {
+    return '$pct · не закрывайте Storyni';
+  }
+
+  @override
+  String get filmSave_cancel => 'Отмена';
+
+  @override
+  String get filmSave_doneHeadline => 'Сохранено в Фото';
+
+  @override
+  String get filmSave_done => 'Готово';
+
+  @override
+  String filmSave_pausedHeadline(String pct) {
+    return 'Пауза на $pct';
+  }
+
+  @override
+  String get filmSave_continue => 'Продолжить';
+
+  @override
+  String get filmSave_failHeadline => 'Не удалось сохранить видео';
+
+  @override
+  String get filmSave_tryAgain => 'Попробовать снова';
+
+  @override
+  String get filmSave_spaceHeadline => 'Мало места на телефоне';
+
+  @override
+  String filmSave_spaceLine(int mb) {
+    return 'Освободите около $mb МБ и попробуйте снова.';
+  }
+
+  @override
+  String get filmSave_permissionHeadline => 'Storyni не может сохранить в Фото';
+
+  @override
+  String get filmSave_openSettings => 'Открыть настройки';
+
+  @override
+  String filmSave_announceProgress(String pct) {
+    return 'Сохраняем фильм, $pct';
+  }
 }

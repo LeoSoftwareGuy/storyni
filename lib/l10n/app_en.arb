@@ -3467,5 +3467,98 @@
   "plan_loadFailed": "Couldn't load your plan",
   "@plan_loadFailed": {
     "description": "Plan card: film_plan failed (#600)."
+  },
+  "filmSave_video": "Save video",
+  "@filmSave_video": {
+    "description": "Entry point in the film options sheet and on the film's ending (#617)."
+  },
+  "filmSave_options": "Film options",
+  "@filmSave_options": {
+    "description": "The player's ⋯ button: opens the film options sheet (#617)."
+  },
+  "filmSave_inlineSaving": "Saving · {pct}",
+  "@filmSave_inlineSaving": {
+    "description": "Film options row while a video saves; pct is a locale-formatted percent (#617).",
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "filmSave_headline": "Saving your film",
+  "@filmSave_headline": {
+    "description": "Save video sheet headline while saving (#617)."
+  },
+  "filmSave_line": "{pct} · keep Storyni open",
+  "@filmSave_line": {
+    "description": "Save video sheet small line while saving (#617).",
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "filmSave_cancel": "Cancel",
+  "@filmSave_cancel": {
+    "description": "Save video sheet: stops the save (#617)."
+  },
+  "filmSave_doneHeadline": "Saved to Photos",
+  "@filmSave_doneHeadline": {
+    "description": "Save video sheet headline when saved (#617)."
+  },
+  "filmSave_done": "Done",
+  "@filmSave_done": {
+    "description": "Save video sheet: closes it when saved (#617)."
+  },
+  "filmSave_pausedHeadline": "Paused at {pct}",
+  "@filmSave_pausedHeadline": {
+    "description": "Save video sheet: the app went to the background mid-save (#617).",
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "filmSave_continue": "Continue",
+  "@filmSave_continue": {
+    "description": "Save video sheet: starts the save again (#617)."
+  },
+  "filmSave_failHeadline": "Couldn’t save the video",
+  "@filmSave_failHeadline": {
+    "description": "Save video sheet: the export failed (#617)."
+  },
+  "filmSave_tryAgain": "Try again",
+  "@filmSave_tryAgain": {
+    "description": "Save video sheet: starts the save again (#617)."
+  },
+  "filmSave_spaceHeadline": "Not enough space on your phone",
+  "@filmSave_spaceHeadline": {
+    "description": "Save video sheet: not enough free space (#617)."
+  },
+  "filmSave_spaceLine": "Free up about {mb} MB and try again.",
+  "@filmSave_spaceLine": {
+    "description": "Save video sheet: how much space to free (#617).",
+    "placeholders": {
+      "mb": {
+        "type": "int"
+      }
+    }
+  },
+  "filmSave_permissionHeadline": "Storyni can’t save to Photos",
+  "@filmSave_permissionHeadline": {
+    "description": "Save video sheet: Photos access is off (#617)."
+  },
+  "filmSave_openSettings": "Open Settings",
+  "@filmSave_openSettings": {
+    "description": "Save video sheet: opens the app's Settings page (#617)."
+  },
+  "filmSave_announceProgress": "Saving your film, {pct}",
+  "@filmSave_announceProgress": {
+    "description": "Spoken at 25, 50 and 75 % while saving (#617).",
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      }
+    }
   }
 }

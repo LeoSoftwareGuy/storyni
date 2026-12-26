@@ -49,6 +49,9 @@ class WrapUpFilmHud extends ConsumerWidget {
     this.showsPreviewEnd = false,
     this.exportTap,
     this.photoUrls = const [],
+    this.onMore,
+    this.onSaveVideo,
+    this.showsEnding = false,
     super.key,
   });
 
@@ -77,6 +80,17 @@ class WrapUpFilmHud extends ConsumerWidget {
 
   /// Every photo of the memory, for the export test's photo sizes.
   final List<String> photoUrls;
+
+  /// The ⋯ button: the film options sheet (Save video, #617). Hidden when
+  /// null (Android: Save video is iOS only for launch).
+  final VoidCallback? onMore;
+
+  /// Save video on the film's ending (#617): shown once a pass of an
+  /// unlocked film ends ([showsEnding]).
+  final VoidCallback? onSaveVideo;
+
+  /// A pass of the film just ended: its ending screen.
+  final bool showsEnding;
 
   /// Back to wherever the film was opened from (#279) — Home when there's
   /// nothing to pop (e.g. a deep link).
@@ -152,6 +166,20 @@ class WrapUpFilmHud extends ConsumerWidget {
                         color: AppColors.textOnPhoto,
                       ),
                       onPressed: onToggleMute,
+                    ),
+                  ),
+                ],
+                if (onMore != null) ...[
+                  const SizedBox(width: AppSpacing.sm),
+                  _HudScrim(
+                    child: IconButton(
+                      key: const Key('wrap-up-hud-more'),
+                      tooltip: context.l10n.filmSave_options,
+                      icon: const Icon(
+                        Icons.more_horiz_rounded,
+                        color: AppColors.textOnPhoto,
+                      ),
+                      onPressed: onMore,
                     ),
                   ),
                 ],
@@ -237,6 +265,27 @@ class WrapUpFilmHud extends ConsumerWidget {
                       color: AppColors.textOnPhoto,
                     ),
                   ),
+                ),
+              ),
+            ),
+          if (showsEnding && !isPreview && onSaveVideo != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.lg,
+                AppSpacing.xl,
+                AppSpacing.lg,
+                0,
+              ),
+              child: SizedBox(
+                width: double.infinity,
+                child: ElevatedButton.icon(
+                  key: const Key('wrap-up-hud-save-video'),
+                  onPressed: onSaveVideo,
+                  style: ElevatedButton.styleFrom(
+                    minimumSize: const Size.fromHeight(48),
+                  ),
+                  icon: const Icon(Icons.download_rounded),
+                  label: Text(context.l10n.filmSave_video),
                 ),
               ),
             ),

@@ -134,7 +134,30 @@ class FilmVideoEncoder {
   Future<bool> saveToPhotos(String path) async =>
       (await _control.invokeMethod<bool>('saveToPhotos', {'path': path})) ??
       false;
+
+  /// Save video's add-only Photos access. With [request], asks when it
+  /// hasn't been asked yet.
+  Future<FilmPhotoAccess> photoAccess({bool request = false}) async {
+    final answer = await _control.invokeMethod<String>('photoAccess', {
+      'request': request,
+    });
+    return switch (answer) {
+      'granted' => FilmPhotoAccess.granted,
+      'undetermined' => FilmPhotoAccess.undetermined,
+      _ => FilmPhotoAccess.denied,
+    };
+  }
+
+  /// Opens Storyni's page in Settings.
+  Future<void> openSettings() => _control.invokeMethod<void>('openSettings');
+
+  /// Free space for a new file, bytes.
+  Future<int> freeSpace() async =>
+      (await _control.invokeMethod<int>('freeSpace')) ?? 0;
 }
+
+/// Whether Save video may add to Photos.
+enum FilmPhotoAccess { granted, denied, undetermined }
 
 /// An export step that stopped advancing for [FilmExportStall.limit]: the
 /// export was cancelled and its partial file deleted (#617). The Save video

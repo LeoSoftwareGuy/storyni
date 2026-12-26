@@ -64,6 +64,9 @@ final class FilmVideoEncoder: NSObject {
     case "cancel": cancel(result: result)
     case "deviceState": result(Self.deviceState())
     case "saveToPhotos": saveToPhotos(args["path"] as? String, result: result)
+    case "photoAccess": photoAccess(request: args["request"] as? Bool ?? false, result: result)
+    case "openSettings": openSettings(result: result)
+    case "freeSpace": result(Self.freeSpace())
     default: result(FlutterMethodNotImplemented)
     }
   }
@@ -332,6 +335,44 @@ final class FilmVideoEncoder: NSObject {
         Self.onMain { result(ok) }
       }
     }
+  }
+
+  /// Save video's add-only Photos access (#617): "granted" (limited
+  /// counts: adding works), "denied" (denied or restricted) or
+  /// "undetermined". With [request], an undetermined access asks first.
+  private func photoAccess(request: Bool, result: @escaping FlutterResult) {
+    func answer(_ status: PHAuthorizationStatus) -> String {
+      switch status {
+      case .authorized, .limited: return "granted"
+      case .notDetermined: return "undetermined"
+      default: return "denied"
+      }
+    }
+    let status = PHPhotoLibrary.authorizationStatus(for: .addOnly)
+    guard request, status == .notDetermined else {
+      result(answer(status))
+      return
+    }
+    PHPhotoLibrary.requestAuthorization(for: .addOnly) { granted in
+      Self.onMain { result(answer(granted)) }
+    }
+  }
+
+  /// Opens the app's page in Settings (Photos access).
+  private func openSettings(result: @escaping FlutterResult) {
+    guard let url = URL(string: UIApplication.openSettingsURLString) else {
+      result(false)
+      return
+    }
+    UIApplication.shared.open(url) { ok in result(ok) }
+  }
+
+  /// Free space for a file the user asked for, bytes: iOS counts what it
+  /// can purge (caches) as free for "important" use.
+  private static func freeSpace() -> Int {
+    let home = URL(fileURLWithPath: NSHomeDirectory())
+    let values = try? home.resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey])
+    return Int(values?.volumeAvailableCapacityForImportantUsage ?? 0)
   }
 
   private static func deviceState() -> [String: Any] {

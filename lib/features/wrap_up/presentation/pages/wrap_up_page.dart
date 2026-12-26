@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
@@ -31,6 +32,7 @@ import '../controllers/wrap_up_controller.dart';
 import '../controllers/wrap_up_state.dart';
 import '../film/chrome/wrap_up_film_grain.dart';
 import '../film/export/film_frame_source.dart';
+import '../film/export/film_save_controller.dart';
 import '../film/field_notes/field_notes_canvas.dart';
 import '../film/field_notes/fn_track.dart';
 import '../film/field_notes/field_notes_story.dart';
@@ -58,6 +60,8 @@ import '../film/preview/film_preview_freeze.dart';
 import '../film/preview/film_preview_gate.dart';
 import '../controllers/film_build_controller.dart';
 import '../widgets/building/film_building_screen.dart';
+import '../widgets/save/film_menu_sheet.dart';
+import '../widgets/save/film_save_sheet.dart';
 import '../../../../core/l10n/context_l10n.dart';
 
 class WrapUpPage extends ConsumerStatefulWidget {
@@ -148,8 +152,19 @@ class _WrapUpPageState extends ConsumerState<WrapUpPage> {
   /// How long "✓ Your full film is unlocked" stays (FILM_PASSES.md §4).
   static const _unlockedPillFor = Duration(milliseconds: 2200);
 
-  /// Where the playing film offers its frames to the export test (#617).
+  /// Where the playing film offers its frames to Save video and the
+  /// export test (#617).
   final _frameTap = FilmFrameTap();
+
+  /// Save video (#617, PR 3): one save at a time, for this film.
+  final _save = FilmSaveController();
+
+  /// The film options sheet or the save sheet is up: the controls hide.
+  bool _saveSheetsOpen = false;
+
+  /// A pass of the film just ended: its ending shows Save video until the
+  /// controls hide.
+  bool _endedPass = false;
 
   bool _hudVisible = true;
   bool _hudArmed = false;
@@ -189,6 +204,7 @@ class _WrapUpPageState extends ConsumerState<WrapUpPage> {
     _hudTimer?.cancel();
     _unlockedTimer?.cancel();
     _creditWatch?.stop();
+    _save.dispose();
     _gate
       ?..removeListener(_onGate)
       ..dispose();
@@ -199,7 +215,10 @@ class _WrapUpPageState extends ConsumerState<WrapUpPage> {
 
   void _setHudVisible(bool visible) {
     if (visible == _hudVisible) return;
-    setState(() => _hudVisible = visible);
+    setState(() {
+      _hudVisible = visible;
+      if (!visible) _endedPass = false;
+    });
     unawaited(
       SystemChrome.setEnabledSystemUIMode(
         visible ? SystemUiMode.edgeToEdge : SystemUiMode.immersiveSticky,
@@ -377,14 +396,11 @@ class _WrapUpPageState extends ConsumerState<WrapUpPage> {
     final gate = _gate;
     if (gate == null || _optionsOpen) return;
     setState(() => _optionsOpen = true);
-    final keepsake = state.wrapUp.keepsake;
     final outcome = await FilmOptionsSheet.show(
       context,
       tripId: widget.tripId,
       filmLine: FilmOptionsFilmLine(
-        name:
-            state.wrapUp.sky?.title ??
-            '${keepsake.titleLine1} ${keepsake.titleLine2}'.trim(),
+        name: _filmTitle(state),
         chapters: state.wrapUp.previewDays?.chapters ?? 0,
         seconds: gate.stopAt + gate.remainingSeconds,
       ),
@@ -423,7 +439,53 @@ class _WrapUpPageState extends ConsumerState<WrapUpPage> {
   bool _onFilmLoop(FilmLoopNotification _) {
     _hudTimer?.cancel();
     _setHudVisible(true);
+    if (!_endedPass) setState(() => _endedPass = true);
     return true;
+  }
+
+  /// Save video is iOS only for launch (#617): the encoder is
+  /// AVAssetWriter. The classic film (old kept films, and the last hand-over
+  /// after Sky Story fails) has no frames to save, so it offers no ⋯.
+  bool _savesVideo(WrapUpState state) =>
+      defaultTargetPlatform == TargetPlatform.iOS && _isTemplated(state);
+
+  /// The film's name, for the options sheet and the saved file.
+  String _filmTitle(WrapUpState state) {
+    final keepsake = state.wrapUp.keepsake;
+    return state.wrapUp.sky?.title ??
+        '${keepsake.titleLine1} ${keepsake.titleLine2}'.trim();
+  }
+
+  /// The ⋯ button: the film options sheet.
+  Future<void> _openMenu(WrapUpState state) async {
+    if (_saveSheetsOpen) return;
+    setState(() => _saveSheetsOpen = true);
+    final action = await FilmMenuSheet.show(context, _save);
+    if (!mounted) return;
+    setState(() => _saveSheetsOpen = false);
+    if (action == FilmMenuAction.saveVideo) await _saveVideo(state);
+  }
+
+  /// Save video (#617): an unlocked film renders to a temporary MP4 and
+  /// goes to Photos while it holds still behind the save sheet; a preview
+  /// opens the unlock sheet instead (Leo). The temporary file goes when
+  /// the sheet closes.
+  Future<void> _saveVideo(WrapUpState state) async {
+    final gate = _gate;
+    if (gate == null || _saveSheetsOpen) return;
+    if (gate.isPreview) {
+      await _openOptions(state);
+      return;
+    }
+    setState(() => _saveSheetsOpen = true);
+    gate.pause();
+    // A save already under way carries on: the sheet just shows it again.
+    unawaited(_save.save(_frameTap.current, title: _filmTitle(state)));
+    await FilmSaveSheet.show(context, _save);
+    await _save.close();
+    if (!mounted) return;
+    gate.resume();
+    setState(() => _saveSheetsOpen = false);
   }
 
   @override
@@ -477,16 +539,18 @@ class _WrapUpPageState extends ConsumerState<WrapUpPage> {
 
   /// The film behind the building screen has its first frame: a
   /// template's gate saw its clock start; the classic film its photos.
-  bool _firstFrameReady(WrapUpState state) {
-    final templated =
-        (!_goldenVowsFailed && state.goldenVows != null) ||
-        (!_neonNightFailed && state.neonNight != null) ||
-        (!_fieldNotesFailed && state.fieldNotes != null) ||
-        (!_firstSnowFailed && state.firstSnow != null) ||
-        (!_sunkissedFailed && state.sunkissed != null) ||
-        (!_skyFailed && state.skyStory != null);
-    return templated ? (_gate?.firstFrameReady ?? false) : _classicReady;
-  }
+  bool _firstFrameReady(WrapUpState state) =>
+      _isTemplated(state) ? (_gate?.firstFrameReady ?? false) : _classicReady;
+
+  /// One of the six templates plays, not the classic film: only they
+  /// offer their frames to Save video (#617).
+  bool _isTemplated(WrapUpState state) =>
+      (!_goldenVowsFailed && state.goldenVows != null) ||
+      (!_neonNightFailed && state.neonNight != null) ||
+      (!_fieldNotesFailed && state.fieldNotes != null) ||
+      (!_firstSnowFailed && state.firstSnow != null) ||
+      (!_sunkissedFailed && state.sunkissed != null) ||
+      (!_skyFailed && state.skyStory != null);
 
   Widget _filmBody(BuildContext context, WrapUpState state) {
     final tripId = widget.tripId;
@@ -509,6 +573,7 @@ class _WrapUpPageState extends ConsumerState<WrapUpPage> {
         // or the building screen (#618).
         final hudShown =
             !_optionsOpen &&
+            !_saveSheetsOpen &&
             !_building &&
             (_hudVisible || MediaQuery.accessibleNavigationOf(context));
         final gate = _gateFor(state);
@@ -623,6 +688,12 @@ class _WrapUpPageState extends ConsumerState<WrapUpPage> {
                     muted: _muted,
                     exportTap: _frameTap,
                     photoUrls: state.photoUrlById.values.toList(),
+                    // Save video is iOS only for launch (#617).
+                    onMore: _savesVideo(state) ? () => _openMenu(state) : null,
+                    onSaveVideo: _savesVideo(state)
+                        ? () => _saveVideo(state)
+                        : null,
+                    showsEnding: _endedPass,
                     onToggleMute:
                         // The classic film has no music to mute.
                         goldenVows == null &&

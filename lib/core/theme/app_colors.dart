@@ -155,6 +155,13 @@ abstract class AppColors {
   static const Color buildSkyTop = Color(0xFF14123A);
   static const Color buildSkyBottom = Color(0xFF1C1850);
 
+  /// The save sheet's gradient middle stop (#617, BALLOON-LOADING.md §3.1:
+  /// skyBottom → `#16133F` → skyTop).
+  static const Color buildSkyMid = Color(0xFF16133F);
+
+  /// Behind the save sheet, over the paused film: `rgba(5,6,18,.6)`.
+  static const Color saveSheetScrim = Color(0x99050612);
+
   /// Clouds, drawn at 7–16 %.
   static const Color buildCloud = Color(0xFFC4BEE8);
 

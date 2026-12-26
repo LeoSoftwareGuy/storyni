@@ -189,4 +189,50 @@ void main() {
     expect(controller.isAnimating, isTrue);
     controller.stop();
   });
+
+  testWidgets('Save video holds an unlocked film and plays it on (#617)', (
+    tester,
+  ) async {
+    await pumpClock(tester);
+    final gate = FilmPreviewGate(isPreview: false)
+      ..attach(controller: controller, total: _total, stopAt: _stop);
+    addTearDown(gate.dispose);
+    unawaited(controller.repeat());
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 3));
+
+    gate.pause();
+    expect(gate.isPaused, isTrue);
+    expect(controller.isAnimating, isFalse);
+    final held = controller.value;
+    await tester.pump(const Duration(seconds: 5));
+    expect(controller.value, held);
+
+    gate.resume();
+    expect(gate.isPaused, isFalse);
+    expect(controller.isAnimating, isTrue);
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 2));
+    // From where it held, not from the start.
+    expect(controller.value * _total, closeTo(held * _total + 2, 0.05));
+    controller.stop();
+  });
+
+  testWidgets('a preview at its stop stays there after Save video', (
+    tester,
+  ) async {
+    await pumpClock(tester);
+    final gate = FilmPreviewGate(isPreview: true)
+      ..attach(controller: controller, total: _total, stopAt: _stop);
+    addTearDown(gate.dispose);
+    unawaited(controller.repeat());
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 11));
+    expect(gate.reached, isTrue);
+    // Nothing to pause: the preview already holds.
+    gate
+      ..pause()
+      ..resume();
+    expect(controller.isAnimating, isFalse);
+  });
 }
