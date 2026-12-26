@@ -2,6 +2,8 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
+import '../debug/film_memory_probe.dart';
+
 /// The export's canvas (#617): every call goes to [_canvas], except text.
 ///
 /// Text drawn straight onto a canvas snaps to the pixel grid: moved by a
@@ -328,7 +330,7 @@ class FilmTextRasters {
   /// Frees the rendered paragraphs.
   void dispose() {
     for (final r in _cache.values) {
-      r.image.dispose();
+      _free(r);
     }
     _cache.clear();
   }
@@ -355,9 +357,18 @@ class FilmTextRasters {
     picture.dispose();
     if (_cache.length >= _cacheSize) {
       final oldest = _cache.keys.first;
-      _cache.remove(oldest)!.image.dispose();
+      _free(_cache.remove(oldest)!);
     }
+    FilmImageBytes.add(_group, w * h * 4);
     return _cache[key] = _Raster(image, bounds);
+  }
+
+  /// The memory log's name for these images (#634).
+  static const _group = 'texts';
+
+  static void _free(_Raster r) {
+    FilmImageBytes.remove(_group, r.image.width * r.image.height * 4);
+    r.image.dispose();
   }
 
   /// Where [p]'s glyphs can reach, relative to its offset: its lines, with
