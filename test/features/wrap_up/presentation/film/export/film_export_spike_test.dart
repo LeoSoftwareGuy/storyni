@@ -92,6 +92,7 @@ void main() {
       () => FilmExportSpike(
         source,
         bitrate: 8000000,
+        fps: 30,
         encoder: encoder,
       ).run(path: '/tmp/x.mp4', onProgress: (done, _) => progress.add(done)),
     );
@@ -114,6 +115,19 @@ void main() {
     expect(result.text, contains('test · 2.0 s · 60 frames @ 30 fps'));
     expect(result.text, contains('worst serious'));
     expect(result.text, contains('Music: sky_story_upbeat.m4a'));
+  });
+
+  test('Save video has one quality: 60 fps at 12 Mbps (#617)', () {
+    final spike = FilmExportSpike(
+      FilmFrameSource(
+        template: 'test',
+        length: 1,
+        track: const FilmTrack('assets/audio/sky_story_upbeat.m4a'),
+        paint: (_, _) {},
+      ),
+    );
+    expect(spike.fps, 60);
+    expect(spike.bitrate, 12000000);
   });
 
   testWidgets('at 60 fps, twice the frames at half the step (#617)', (
@@ -182,7 +196,12 @@ void main() {
         if (t >= 0.5) spike.cancel();
       },
     );
-    spike = FilmExportSpike(source, bitrate: 8000000, encoder: encoder);
+    spike = FilmExportSpike(
+      source,
+      bitrate: 8000000,
+      fps: 30,
+      encoder: encoder,
+    );
 
     final result = await tester.runAsync(() => spike.run(path: '/tmp/x.mp4'));
 
@@ -201,7 +220,12 @@ void main() {
       length: 2,
       paint: (_, _) {},
     );
-    final spike = FilmExportSpike(source, bitrate: 8000000, encoder: encoder);
+    final spike = FilmExportSpike(
+      source,
+      bitrate: 8000000,
+      fps: 30,
+      encoder: encoder,
+    );
 
     Object? error;
     await tester.runAsync(() async {

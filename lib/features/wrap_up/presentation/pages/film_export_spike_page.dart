@@ -8,6 +8,7 @@ import 'package:wakelock_plus/wakelock_plus.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
+import '../film/export/film_export_quality.dart';
 import '../film/export/film_export_spike.dart';
 import '../film/export/film_frame_source.dart';
 import '../film/export/film_video_encoder.dart';
@@ -57,8 +58,9 @@ class _FilmExportSpikePageState extends State<FilmExportSpikePage> {
   static const _frameRates = [30, 60];
   static const _encoder = FilmVideoEncoder();
 
-  int _mbps = 8;
-  int _fps = 30;
+  // Save video's one quality; the others stay here to compare.
+  int _mbps = FilmExportQuality.bitrate ~/ 1000000;
+  int _fps = FilmExportQuality.fps;
   FilmExportSpike? _running;
   int _done = 0;
   int _total = 0;

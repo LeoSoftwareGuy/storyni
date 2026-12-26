@@ -8,6 +8,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart' show Offset;
 
 import '../../../../../core/utils/storage_cache_key.dart';
+import 'film_export_quality.dart';
 import 'film_frame_source.dart';
 import 'film_text_canvas.dart';
 import 'film_video_encoder.dart';
@@ -22,8 +23,8 @@ import 'film_video_encoder.dart';
 class FilmExportSpike {
   FilmExportSpike(
     this.source, {
-    required this.bitrate,
-    this.fps = 30,
+    this.bitrate = FilmExportQuality.bitrate,
+    this.fps = FilmExportQuality.fps,
     this.encoder = const FilmVideoEncoder(),
   });
 

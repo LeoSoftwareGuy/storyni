@@ -131,7 +131,6 @@ Future<void> _exportAll(FilmFrameTap tap) async {
     try {
       final result = await FilmExportSpike(
         source,
-        bitrate: 8000000,
       ).run(path: path);
       debugPrint('FILMCHECK $name ok $path');
       debugPrint(
