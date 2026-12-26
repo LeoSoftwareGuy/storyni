@@ -380,12 +380,20 @@ final class FilmVideoEncoder: NSObject {
       "thermal": ProcessInfo.processInfo.thermalState.rawValue,
       "lowPower": ProcessInfo.processInfo.isLowPowerModeEnabled,
       "memoryMb": memoryFootprintMb(),
+      "graphicsMb": vmInfo().map { Double($0.ledger_tag_graphics_footprint) / 1e6 } ?? 0,
+      "mallocMb": vmInfo().map { Double($0.internal) / 1e6 } ?? 0,
+      "physicalBytes": Int(ProcessInfo.processInfo.physicalMemory),
       "model": hardwareModel(),
       "longestWaitMs": Int(EncoderWait.longest * 1000),
     ]
   }
 
   private static func memoryFootprintMb() -> Double {
+    vmInfo().map { Double($0.phys_footprint) / 1e6 } ?? 0
+  }
+
+  /// The task's memory counters (#634: footprint, and its GPU part).
+  private static func vmInfo() -> task_vm_info_data_t? {
     var info = task_vm_info_data_t()
     var count = mach_msg_type_number_t(
       MemoryLayout<task_vm_info_data_t>.size / MemoryLayout<integer_t>.size)
@@ -394,7 +402,7 @@ final class FilmVideoEncoder: NSObject {
         task_info(mach_task_self_, task_flavor_t(TASK_VM_INFO), $0, &count)
       }
     }
-    return status == KERN_SUCCESS ? Double(info.phys_footprint) / 1e6 : 0
+    return status == KERN_SUCCESS ? info : nil
   }
 
   private static func hardwareModel() -> String {

@@ -9,9 +9,9 @@ import '../film_music.dart';
 import '../sky_story/guarded_painter.dart';
 import 'sk_film.dart';
 import 'sk_images.dart';
-import 'sk_quality_probe.dart';
 import 'sk_story.dart';
 import 'sk_tokens.dart';
+import '../film_effect_tier.dart';
 import '../preview/film_preview_cut.dart';
 import '../preview/film_preview_gate.dart';
 
@@ -20,8 +20,9 @@ import '../preview/film_preview_gate.dart';
 /// time ([SkFilm.paint]). It plays the scenes, beats, photos and words the
 /// server cut (`content.sunkissed`) as sent, on the track's clock (100 bpm).
 /// No frame is drawn before its plates, sprites and photos are
-/// decoded (at most a few seconds). The particle tier is picked once when
-/// the film starts ([SkQualityProbe]) unless [lowTier] is given.
+/// decoded (at most a few seconds). The particle tier is the phone's
+/// ([FilmEffectTier], from its memory) unless [lowTier] is given; a saved
+/// video always draws the full tier ([exportFrames]).
 ///
 /// [reduced] (the phone's Reduce Motion): the cameras are held, the ambient
 /// layers and the grain stand still, the balloon is parked, and every cut
@@ -61,6 +62,32 @@ class SunkissedCanvas extends StatefulWidget {
   /// A locked memory's preview (#600): stops the film at the end of
   /// chapter 1 until it's unlocked. Null plays the whole film.
   final FilmPreviewGate? preview;
+
+  /// [plan] as a saved video sees it (#617): the film as planned (never
+  /// Reduce Motion's held cameras), always on the full particle tier,
+  /// whatever the phone plays on screen ([FilmEffectTier.export], #634).
+  static FilmFrameSource exportFrames(
+    SkPlan plan,
+    SkImageSource images, {
+    Future<void> Function()? ready,
+    Future<void> Function(double t)? prepare,
+  }) => FilmFrameSource(
+    template: 'sunkissed',
+    length: plan.total,
+    // Sunkissed draws in its prototype's 540 × 960.
+    design: const Size(SkFrame.width, SkFrame.height),
+    track: const FilmTrack(SkTrack.asset),
+    ready: ready,
+    prepare: prepare,
+    paint: (canvas, t) => SkFilm.paint(
+      canvas,
+      plan,
+      t,
+      images,
+      lowTier: FilmEffectTier.export == FilmEffects.light,
+      reduced: false,
+    ),
+  );
 
   @override
   State<SunkissedCanvas> createState() => _SunkissedCanvasState();
@@ -109,8 +136,14 @@ class _SunkissedCanvasState extends State<SunkissedCanvas>
 
   SkPlan get _playing => widget.reduced ? widget.plan.asStill() : widget.plan;
 
-  void _syncMusic() =>
-      _music?.sync(_clock.value, running: _controller.isAnimating);
+  void _syncMusic() {
+    _music?.sync(_clock.value, running: _controller.isAnimating);
+    // The scenes around the one playing are decoded, the rest let go
+    // (#634). Only while it plays: an export moves them itself.
+    if (_ready && _controller.isAnimating) {
+      unawaited(_images?.prepare(_clock.value));
+    }
+  }
 
   void _start() {
     withdrawFrames();
@@ -123,18 +156,12 @@ class _SunkissedCanvasState extends State<SunkissedCanvas>
     _clock.total = _plan.total;
     _images?.dispose();
     _ready = false;
-    final images = _images = SkImages(
-      widget.photo,
-      photoIds: {
-        for (final s in widget.plan.scenes)
-          for (final p in s.photos) p.id,
-      },
-    );
+    final images = _images = SkImages(widget.photo, plan: widget.plan);
     unawaited(
       images.ready().then((_) {
         if (!mounted || _images != images) return;
         // Once, from the device; never per frame.
-        _light = widget.lowTier ?? SkQualityProbe.pickLight(_plan, images);
+        _light = widget.lowTier ?? FilmEffectTier.light;
         setState(() => _ready = true);
         _play();
       }),
@@ -208,25 +235,14 @@ class _SunkissedCanvasState extends State<SunkissedCanvas>
     if (_failed || !_ready || images == null) {
       return const ColoredBox(color: Color(0xFFF3DFC0));
     }
-    // A video export (#617): the film as planned (never Reduce Motion's
-    // held cameras), on the full particle tier.
+    // A video export (#617).
     final plan = widget.plan;
     offerFrames(
-      () => FilmFrameSource(
-        template: 'sunkissed',
-        length: plan.total,
-        // Sunkissed draws in its prototype's 540 × 960.
-        design: const Size(SkFrame.width, SkFrame.height),
-        track: const FilmTrack(SkTrack.asset),
+      () => SunkissedCanvas.exportFrames(
+        plan,
+        images,
         ready: () => images.ready(cap: FilmFrameSource.photoWait),
-        paint: (canvas, t) => SkFilm.paint(
-          canvas,
-          plan,
-          t,
-          images,
-          lowTier: false,
-          reduced: false,
-        ),
+        prepare: (t) => images.prepare(t, export: true),
       ),
     );
     return ColoredBox(

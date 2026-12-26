@@ -209,27 +209,20 @@ class NeonScenePainter extends CustomPainter {
     if (image != null) {
       final p = ((t - cue) / duration).clamp(0.0, 1.0);
       final scale = 1.15 - 0.08 * p;
+      final blurred = NnNoteBackdrop.of(image);
       canvas
-        ..saveLayer(
-          frame,
-          Paint()
-            ..color = Color.fromRGBO(0, 0, 0, a)
-            ..imageFilter = ui.ImageFilter.blur(
-              sigmaX: 14,
-              sigmaY: 14,
-              tileMode: TileMode.decal,
-            ),
-        )
+        ..save()
+        ..clipRect(frame)
         ..translate(frame.center.dx, frame.center.dy)
         ..scale(scale)
-        ..translate(-frame.center.dx, -frame.center.dy);
-      neonPaintPhoto(
-        canvas,
-        image,
-        RRect.fromRectAndRadius(frame.inflate(60), Radius.zero),
-        brightness: 0.5,
-      );
-      canvas.restore();
+        ..drawImage(
+          blurred,
+          Offset(-blurred.width / 2, -blurred.height / 2),
+          Paint()
+            ..color = Color.fromRGBO(0, 0, 0, a)
+            ..filterQuality = FilterQuality.medium,
+        )
+        ..restore();
     }
     canvas.drawRect(
       frame,
@@ -479,4 +472,61 @@ class NeonScenePainter extends CustomPainter {
       oldDelegate.texts != texts ||
       oldDelegate.time != time ||
       oldDelegate.reducedFlashing != reducedFlashing;
+}
+
+/// The Note's background photo, blurred once (#634).
+///
+/// Blurring the whole frame through a layer over a photo that scales every
+/// frame took Neon Night up ~300 MB on an iPhone as the Note began. The
+/// photo is blurred once, at the scene's middle scale, and that image is
+/// drawn scaled: its blur is σ 14 ± 4 % on screen, the design's σ 14
+/// (on the phone, frames within 0.7/255 of the old drawing on average).
+abstract final class NnNoteBackdrop {
+  static final _blurred = Expando<ui.Image>();
+
+  /// The scene's middle scale: 1.15 → 1.07.
+  static const _scale = 1.11;
+  static const _sigma = 14 / _scale;
+  static const _bleed = 60.0;
+
+  /// [image] as the Note paints it (bled [_bleed] px past the frame, at
+  /// half brightness), blurred, centred on its own middle.
+  static ui.Image of(ui.Image image) => _blurred[image] ??= _render(image);
+
+  static ui.Image _render(ui.Image image) {
+    final margin = (3 * _sigma).ceilToDouble();
+    const photo = Rect.fromLTWH(
+      0,
+      0,
+      NeonAmbient.width + 2 * _bleed,
+      NeonAmbient.height + 2 * _bleed,
+    );
+    final size = photo.inflate(margin).size;
+    final recorder = ui.PictureRecorder();
+    final canvas = Canvas(recorder)
+      ..saveLayer(
+        Offset.zero & size,
+        Paint()
+          ..imageFilter = ui.ImageFilter.blur(
+            sigmaX: _sigma,
+            sigmaY: _sigma,
+            tileMode: TileMode.decal,
+          ),
+      )
+      ..translate(margin, margin);
+    neonPaintPhoto(
+      canvas,
+      image,
+      RRect.fromRectAndRadius(photo, Radius.zero),
+      brightness: 0.5,
+    );
+    canvas.restore();
+    final picture = recorder.endRecording();
+    final blurred = picture.toImageSync(
+      size.width.ceil(),
+      size.height.ceil(),
+    );
+    picture.dispose();
+    return blurred;
+  }
 }

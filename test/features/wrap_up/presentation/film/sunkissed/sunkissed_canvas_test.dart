@@ -1,10 +1,7 @@
 import 'dart:io';
-import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:traviato/features/wrap_up/presentation/film/sunkissed/sk_images.dart';
-import 'package:traviato/features/wrap_up/presentation/film/sunkissed/sk_quality_probe.dart';
 import 'package:traviato/features/wrap_up/presentation/film/sunkissed/sk_story.dart';
 import 'package:traviato/features/wrap_up/presentation/film/sunkissed/sk_tokens.dart';
 import 'package:traviato/features/wrap_up/presentation/film/sunkissed/sk_track.dart';
@@ -67,27 +64,6 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
-  group('the particle tier is picked once, from the device (#551)', () {
-    test('the probe frames: a dozen, the splash and flash cuts first', () {
-      final plan = SkExample.named('n30').plan;
-      final times = SkQualityProbe.probeTimes(plan);
-      expect(times, hasLength(12));
-      expect(times.every((t) => t >= 0 && t <= plan.total), isTrue);
-      final water = plan.scenes.firstWhere(
-        (s) => s.transitionIn == SkTransitionKind.splash,
-      );
-      expect(times, contains(water.start));
-    });
-
-    test('debug builds are never measured: the full tier', () {
-      SkQualityProbe.reset();
-      expect(
-        SkQualityProbe.pickLight(SkExample.named('n12').plan, _None()),
-        isFalse,
-      );
-    });
-  });
-
   test('the track plays at its own speed; the film keeps 86 bpm (#571)', () {
     // The film's clock stays #557's 86 bpm; the 106 bpm track isn't
     // stretched to it.
@@ -98,15 +74,4 @@ void main() {
     expect(SkTrack.asset, 'assets/audio/sunkissed_afrobeat.m4a');
     expect(File(SkTrack.asset).existsSync(), isTrue);
   });
-}
-
-class _None implements SkImageSource {
-  @override
-  ui.Image? photo(String id) => null;
-
-  @override
-  ui.Image? plate(SkPlate plate) => null;
-
-  @override
-  ui.Image? sprite(SkSprite sprite) => null;
 }

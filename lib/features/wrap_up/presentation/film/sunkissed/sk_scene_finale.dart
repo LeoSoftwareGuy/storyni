@@ -143,14 +143,29 @@ class SkFinaleScene extends SkSceneDef {
     canvas.drawPicture(pic);
     final hy = cam.toScreen(0, _h * 0.79).dy;
     final step = c.lowTier ? 6.0 : 3.0;
-    for (var y = hy - 26; y < hy + 30; y += step) {
+    // The slices come from one image of the horizon band (#634): drawing
+    // the whole backdrop again for each of its ~19 slices took up to
+    // 900 MB of GPU memory a frame on an iPhone 17 Pro Max.
+    final top = hy - 26;
+    final bottom = hy + 30 + step;
+    final band = _band(pic, top, bottom);
+    final src = ui.Rect.fromLTWH(
+      0,
+      0,
+      _w * _bandScale,
+      (bottom - top) * _bandScale,
+    );
+    final dst = ui.Rect.fromLTRB(0, top, _w, bottom);
+    final paint = ui.Paint()..filterQuality = ui.FilterQuality.low;
+    for (var y = top; y < hy + 30; y += step) {
       final o = math.sin(y * 0.35 + t * 6) * 2.2 * (1 - (y - hy).abs() / 30);
       canvas.save();
       canvas.clipRect(ui.Rect.fromLTWH(0, y, _w, step));
       canvas.translate(o, 0);
-      canvas.drawPicture(pic);
+      canvas.drawImageRect(band, src, dst, paint);
       canvas.restore();
     }
+    band.dispose();
     pic.dispose();
 
     // Rays fly in from every edge.
@@ -190,6 +205,27 @@ class SkFinaleScene extends SkSceneDef {
         ),
     );
   }
+}
+
+/// The horizon band's pixels per frame unit: 1620 px across, sharper than
+/// any iPhone's screen (1320 px at most) and the 1080 px video.
+const _bandScale = 3.0;
+
+/// The rows [top]–[bottom] of [pic] (frame units) as an image at
+/// [_bandScale].
+ui.Image _band(ui.Picture pic, double top, double bottom) {
+  final rec = ui.PictureRecorder();
+  ui.Canvas(rec)
+    ..scale(_bandScale, _bandScale)
+    ..translate(0, -top)
+    ..drawPicture(pic);
+  final p = rec.endRecording();
+  final image = p.toImageSync(
+    (_w * _bandScale).ceil(),
+    ((bottom - top) * _bandScale).ceil(),
+  );
+  p.dispose();
+  return image;
 }
 
 /// 13 · Ending (spec §2, plate 13, 6 / 7 / 8 beats, 0 photos): the trip's

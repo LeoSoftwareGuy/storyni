@@ -22,7 +22,10 @@ class NeonPhotoImages implements NeonPhotoSource {
     required NeonNightTimeline timeline,
   }) : _thumbs = SkyPhotoImages((id) => thumbProvider(photo, id)),
        _large = SkyPhotoImages((id) => largeProvider(photo, id)),
-       _tiles = SkyPhotoImages((id) => tileProvider(photo, id)) {
+       _tiles = SkyPhotoImages(
+         (id) => tileProvider(photo, id),
+         group: 'tiles',
+       ) {
     final (:thumbs, :large, :tiles) = idsFor(story, timeline);
     _thumbs.load(thumbs);
     _large.load(large);

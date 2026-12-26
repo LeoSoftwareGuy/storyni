@@ -912,9 +912,9 @@ set. Mockup copy showing other numbers is adjusted at implementation.
   the edge function's cut uses the same length (`fs_skeleton.ts`).
   The label strip under a frozen print is never empty (no label, no
   strip; text 30 → 20 px). **Reduce Motion** keeps every scene's v1
-  version. **Particle tier:** chosen once when a film starts, from the
-  device (`FsQuality`), never per frame; an MP4 export always uses full
-  quality.
+  version. **Particle tier:** the phone's, from its memory
+  (`FilmEffectTier`, #634: light under 6 GB of RAM), never per frame; a
+  saved video always uses full quality.
 - **First Snow v2 motion, part B — balloon, transitions, tier (#544):**
   **Themed transitions** replace the crossfades; the cut is always on the
   new scene's first beat. Into a day transition a **snow gust wipe**
@@ -931,10 +931,10 @@ set. Mockup copy showing other numbers is adjusted at implementation.
   (`FsMotionSwitches.flights`: `all`, `daysAndEnds`, `off`) limits the
   flights to the opening's handoff, the day transitions and the last
   flight, or removes them. **Reduce Motion:** every transition is a
-  ½-beat crossfade and there are no flights. **Particle tier:** picked
-  once when a film starts (`FsQualityProbe`: the median UI-thread time to
-  record a dozen of the film's heaviest frames; over 7 ms the light tier;
-  debug builds always full; MP4 export always full), never per frame.
+  ½-beat crossfade and there are no flights. **Particle tier:** the
+  phone's, from its memory (`FilmEffectTier`, #634; it was timed from a
+  dozen of the film's heaviest frames until then), never per frame; a
+  saved video always full.
   **Music:** (the placeholder bed of #544 is replaced by #592's
   track.) **The list's calm tail:** once the
   last quest is written, a draught of slate mist bands crosses the glass
@@ -986,8 +986,8 @@ set. Mockup copy showing other numbers is adjusted at implementation.
   (Pixabay, #571; was a placeholder plucked bed), 106 bpm at its natural
   speed while the film keeps its 86 bpm clock, so cuts aren't on the
   music's beats; speaker button in the controls. **Particle tier:** full or
-  light, picked once when the film starts from the device (an MP4 export
-  is always full). **Reduce Motion** (the phone's): cameras held, ambient
+  light, the phone's, from its memory (`FilmEffectTier`, #634: light under
+  6 GB of RAM; a saved video is always full). **Reduce Motion** (the phone's): cameras held, ambient
   layers and grain still, the balloon parked, every cut a half-beat
   crossfade, no photo flying across it.
 - **First Snow, slower (#557):** the planner picks the film's tempo
@@ -1152,6 +1152,44 @@ set. Mockup copy showing other numbers is adjusted at implementation.
   balloon mark (`film/marks/balloon_mark.dart`, Golden Vows' end mark, in
   Sunkissed's coral and gold) rises into its place with a soft glow, and
   "made with Storyni" writes on under it.
+- **Sunkissed's memory (#634, after 1.2–1.8 GB on Leo's iPhone 17 Pro
+  Max):** a film decodes only the scenes around the one playing: the one
+  before, this one and the next two, wrapping round for the loop
+  (`SkImages.prepare`); the first frame waits for the first four only.
+  Save video awaits each frame's scenes before painting it
+  (`FilmFrameSource.prepare`) and keeps the paused film's scenes too, so
+  the film plays on at once when the sheet closes. Every film's photo
+  loader decodes at most 3 images at once. Three drawings that took the
+  GPU up 300–900 MB now draw the same pixels without it: the leaf shadows
+  (a shade baked per alpha, drawn with modulate in place of multiply), the
+  finale's horizon shimmer (sliced from one image of the band in place of
+  redrawing the backdrop ~19 times), and the note page's lens (its blurred
+  layer covers the lens, not the frame). On the phone a sample film of 30
+  photos peaked at 731 MB playing (was 1682) and 874 MB saving (was 1677);
+  First Snow at 730. Plan inspector builds log the app's memory, GPU
+  included, every 2 s (`FilmMemoryProbe`, `tmp/filmmem.log` in the app's
+  container); `tool/film_memory_check` plays or saves a sample film on a
+  phone and logs it. **The effects** (Sunkissed's and First Snow's
+  particle tier) come from the phone's memory, read once at launch
+  (`FilmEffectTier`): under 6 GB of RAM (reported under 5 GiB: iPhone XR,
+  11, SE 2, 12, 13) the light effects, else the full ones; unknown memory
+  plays the full ones. A saved video always draws the full effects, on
+  every phone. The Plan inspector shows the tier and the memory.
+- **The other films' memory (#634, Leo's own largest memories on his
+  iPhone 17 Pro Max):** Golden Vows peaked at 546 MB, Field Notes at 624,
+  Neon Night at 2300 (median 1685, the GPU 1.3–2.3 GB through the whole
+  film with only 85 MB of photos), Sky Story not measured yet. Neon
+  Night's cost was drawing, not photos, so it got no scene window; three
+  drawings now give the same pictures without it: the six sweeping
+  lasers (a screen blend over blurred lines, ~1.1 GB on their own) are
+  drawn as gradient beams, their screen as modulate by 1 − s then plus
+  s; the Peak's fan of 9 blurred beams is drawn once per colour and blur
+  into an image and then drawn at the frame's opacity; the Note's
+  background photo is blurred once in place of a full-frame blurred
+  layer every frame. On the phone the sample film's frames differ from
+  the old drawing by 0.6–0.7/255 on average, and it peaked at 931 MB
+  (was 2225), median 716 (was ~1750); its last highs, half-second blips
+  of 800–930 MB, are on the chapter cards and the finale.
 - **Golden Vows: code cuts, the director picks (#458, as Neon's #454):**
   code makes the album — one chapter per day (a long day in parts at its
   2 h breaks), at most 4, never dropped (a day too small for 3 prints

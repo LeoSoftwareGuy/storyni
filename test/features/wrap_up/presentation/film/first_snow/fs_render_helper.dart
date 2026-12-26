@@ -42,6 +42,9 @@ class FsRenderedFilm {
   final FsTimeline timeline;
   final FsFilmPainter painter;
   final FsImages _images;
+
+  /// The film's decoded images.
+  FsImages get images => _images;
   final FsText _text;
 
   /// Frame [time], scaled to [width] px wide.

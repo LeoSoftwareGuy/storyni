@@ -69,26 +69,91 @@ class NeonLaserPainter extends CustomPainter {
     for (final laser in NeonAmbient.lasers) {
       final color = ambient.laserColor(laser, t).withValues(alpha: opacity);
       final end = ambient.laserEnd(laser, t);
+      final d = end - laser.pivot;
+      canvas
+        ..save()
+        ..translate(laser.pivot.dx, laser.pivot.dy)
+        ..rotate(math.atan2(d.dy, d.dx));
       for (final sigma in _glows) {
-        canvas.drawLine(
-          laser.pivot,
-          end,
-          Paint()
-            ..blendMode = BlendMode.screen
-            ..color = color
-            ..strokeWidth = laser.width
-            ..maskFilter = MaskFilter.blur(BlurStyle.normal, sigma),
-        );
+        _screenBeam(canvas, d.distance, laser.width, sigma, color);
       }
-      canvas.drawLine(
-        laser.pivot,
-        end,
-        Paint()
-          ..blendMode = BlendMode.screen
-          ..color = color
-          ..strokeWidth = laser.width,
-      );
+      _screenBeam(canvas, d.distance, laser.width, 0, color);
+      canvas.restore();
     }
+  }
+
+  /// A beam along +x from 0 to [length], [width] wide, blurred by [sigma]
+  /// (0: a sharp line), screened over the frame (#634).
+  ///
+  /// It replaces a screen-blended line with a blur mask filter, at a
+  /// fraction of the GPU memory: drawn that way, the six sweeping beams
+  /// held Neon Night ~1.1 GB higher on an iPhone (the blur ~0.65 GB, the
+  /// screen blend the rest), a 2.2 GB peak. The beam's ends are never on
+  /// screen (its pivot is 40 px outside the frame, the blur reaches
+  /// 3σ ≤ 33 px, and it runs 2600 px), so across its width it is the
+  /// stroke smoothed by a Gaussian ([NeonBeamProfile]), drawn as a
+  /// gradient. A screen `s + d − s·d` is drawn as modulate by `1 − s`,
+  /// then plus `s`: the same over the film's opaque frame, without a
+  /// backdrop copy. On the phone the frames differ from the old drawing
+  /// by 0.6/255 on average. There is no mask filter here: drawn with one,
+  /// the modulate washed the whole frame out on the phone (Impeller).
+  static void _screenBeam(
+    Canvas canvas,
+    double length,
+    double width,
+    double sigma,
+    Color color,
+  ) {
+    final k = color.a;
+    if (sigma <= 0) {
+      final rect = Rect.fromLTRB(0, -width / 2, length, width / 2);
+      canvas
+        ..drawRect(
+          rect,
+          Paint()
+            ..blendMode = BlendMode.modulate
+            ..color = Color.from(
+              alpha: 1,
+              red: 1 - k * color.r,
+              green: 1 - k * color.g,
+              blue: 1 - k * color.b,
+            ),
+        )
+        ..drawRect(
+          rect,
+          Paint()
+            ..blendMode = BlendMode.plus
+            ..color = color,
+        );
+      return;
+    }
+    final profile = NeonBeamProfile.of(width, sigma);
+    final rect = Rect.fromLTRB(0, -profile.half, length, profile.half);
+    final from = Offset(0, -profile.half);
+    final to = Offset(0, profile.half);
+    canvas
+      ..drawRect(
+        rect,
+        Paint()
+          ..blendMode = BlendMode.modulate
+          ..shader = ui.Gradient.linear(from, to, [
+            for (final c in profile.coverage)
+              Color.from(
+                alpha: 1,
+                red: 1 - k * c * color.r,
+                green: 1 - k * c * color.g,
+                blue: 1 - k * c * color.b,
+              ),
+          ], profile.stops),
+      )
+      ..drawRect(
+        rect,
+        Paint()
+          ..blendMode = BlendMode.plus
+          ..shader = ui.Gradient.linear(from, to, [
+            for (final c in profile.coverage) color.withValues(alpha: k * c),
+          ], profile.stops),
+      );
   }
 
   @override
@@ -243,4 +308,54 @@ class NeonFrontPainter extends CustomPainter {
       oldDelegate.ambient != ambient ||
       oldDelegate.grain != grain ||
       oldDelegate.time != time;
+}
+
+/// The cross-section of a stroke [width] wide blurred by a Gaussian of
+/// [sigma]: its coverage at [stops] across ±[half] (#634).
+class NeonBeamProfile {
+  NeonBeamProfile._(this.half, this.stops, this.coverage);
+
+  /// 4σ past the stroke's edge, where the coverage is under 1/255.
+  factory NeonBeamProfile.of(double width, double sigma) =>
+      _cache[(width, sigma)] ??= () {
+        final half = width / 2 + 4 * sigma;
+        final stops = <double>[];
+        final coverage = <double>[];
+        for (var i = 0; i <= _steps; i++) {
+          final f = i / _steps;
+          stops.add(f);
+          coverage.add(at(-half + 2 * half * f, width, sigma));
+        }
+        return NeonBeamProfile._(half, stops, coverage);
+      }();
+
+  static const _steps = 48;
+  static final _cache = <(double, double), NeonBeamProfile>{};
+
+  final double half;
+  final List<double> stops;
+  final List<double> coverage;
+
+  /// The coverage at distance [d] from the stroke's centre line.
+  static double at(double d, double width, double sigma) =>
+      _phi((d + width / 2) / sigma) - _phi((d - width / 2) / sigma);
+
+  /// The standard normal's cumulative distribution.
+  static double _phi(double x) => 0.5 * (1 + _erf(x / math.sqrt2));
+
+  /// erf, Abramowitz & Stegun 7.1.26 (error under 1.5e-7).
+  static double _erf(double x) {
+    final sign = x < 0 ? -1.0 : 1.0;
+    final a = x.abs();
+    final t = 1 / (1 + 0.3275911 * a);
+    final y =
+        1 -
+        (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t -
+                        0.284496736) *
+                    t +
+                0.254829592) *
+            t *
+            math.exp(-a * a);
+    return sign * y;
+  }
 }

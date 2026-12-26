@@ -227,24 +227,20 @@ class SkNoteScene extends SkSceneDef {
     canvas.transform(cam.matrix());
     SkDraw.plate(canvas, c.images.plate(SkPlate.p09));
 
-    // Palm / straw shadow sways behind.
+    // Palm / straw shadow sways behind (multiplied; as modulate, #634).
     canvas.save();
     canvas.translate(_w * 0.5, _h * 1.1);
     canvas.rotate(-0.5 + math.sin(t * 0.7) * 0.06);
     canvas.drawRect(
       const ui.Rect.fromLTWH(-14, -_h * 1.2, 28, _h * 1.2),
-      ui.Paint()
-        ..blendMode = ui.BlendMode.multiply
-        ..color = const ui.Color.fromRGBO(0x7A, 0x51, 0x34, 0.16),
+      SkDraw.multiplyPaint(const ui.Color.fromRGBO(0x7A, 0x51, 0x34, 0.16)),
     );
     canvas.restore();
     // The drink through a cleared streak: deeper, more saturated.
     const drink = ui.Rect.fromLTWH(_w * 0.15, _h * 0.06, _w * 0.72, _h * 0.9);
     canvas.drawRect(
       drink,
-      ui.Paint()
-        ..blendMode = ui.BlendMode.multiply
-        ..color = const ui.Color.fromRGBO(0xEA, 0x8C, 0x58, 0.5),
+      SkDraw.multiplyPaint(const ui.Color.fromRGBO(0xEA, 0x8C, 0x58, 0.5)),
     );
     canvas.drawRect(
       drink,
@@ -461,8 +457,15 @@ class SkNoteScene extends SkSceneDef {
 
     final alpha = 0.55 * (carried ? sink : skSeg(c.u, 0, 0.5));
     if (alpha <= 0) return;
+    // The layer covers only the lens: outside its radius the mask below
+    // clears everything anyway. A full-frame blurred layer took ~300 MB of
+    // GPU memory for as long as the page played (#634).
+    final lens = ui.Rect.fromCircle(
+      center: ui.Offset(cx0, cy0),
+      radius: math.max(w, h) * 0.62 + 6,
+    );
     canvas.saveLayer(
-      SkFrame.rect,
+      lens,
       ui.Paint()
         ..color = ui.Color.fromRGBO(0, 0, 0, alpha)
         ..imageFilter = ui.ImageFilter.blur(

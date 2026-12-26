@@ -1,5 +1,7 @@
 import 'package:flutter/widgets.dart';
 
+import '../debug/film_memory_probe.dart';
+
 /// A film as a video export sees it (#617): its length and a way to paint
 /// any frame at film time `t` onto a 1080 × 1920 canvas, with no widget
 /// tree and no vsync. Every template is a pure function of film time, so an
@@ -15,9 +17,12 @@ class FilmFrameSource {
     this.design = size,
     this.track,
     Future<void> Function()? ready,
-  }) : ready = ready ?? _now;
+    Future<void> Function(double t)? prepare,
+  }) : ready = ready ?? _now,
+       prepare = prepare ?? _nowAt;
 
   static Future<void> _now() async {}
+  static Future<void> _nowAt(double t) async {}
 
   /// The export's frame, in pixels.
   static const Size size = Size(1080, 1920);
@@ -56,6 +61,13 @@ class FilmFrameSource {
   /// frames before then; an export waits for this first.
   final Future<void> Function() ready;
 
+  /// Completes once what the frame at film time `t` paints is decoded. A
+  /// film that keeps only the scenes around the playing one (Sunkissed,
+  /// #634) loads the next ones here; an export awaits it before each frame
+  /// and never paints a placeholder for an image still on its way. Fast
+  /// while `t` stays in the same scene.
+  final Future<void> Function(double t) prepare;
+
   /// The film's music, or null for a silent film.
   final FilmTrack? track;
 }
@@ -79,7 +91,13 @@ class FilmFrameTap {
   /// The film's frames, or null while it isn't ready.
   FilmFrameSource? get current => _current;
 
-  void offer(FilmFrameSource source) => _current = source;
+  void offer(FilmFrameSource source) {
+    // Plan inspector builds: which film the memory log is measuring (#634).
+    if (!identical(_current, source)) {
+      FilmMemoryProbe.mark('playing ${source.template}');
+    }
+    _current = source;
+  }
 
   void withdraw(FilmFrameSource source) {
     if (identical(_current, source)) _current = null;

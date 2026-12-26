@@ -14,6 +14,9 @@ class FilmDeviceState {
     required this.memoryMb,
     required this.model,
     this.longestWaitMs = 0,
+    this.graphicsMb = 0,
+    this.mallocMb = 0,
+    this.physicalBytes = 0,
   });
 
   factory FilmDeviceState.fromMap(Map<Object?, Object?> map) => FilmDeviceState(
@@ -22,7 +25,14 @@ class FilmDeviceState {
     memoryMb: ((map['memoryMb'] as num?) ?? 0).toDouble(),
     model: (map['model'] as String?) ?? '?',
     longestWaitMs: (map['longestWaitMs'] as int?) ?? 0,
+    graphicsMb: ((map['graphicsMb'] as num?) ?? 0).toDouble(),
+    mallocMb: ((map['mallocMb'] as num?) ?? 0).toDouble(),
+    physicalBytes: ((map['physicalBytes'] as num?) ?? 0).toInt(),
   );
+
+  /// The phone's RAM (`ProcessInfo.physicalMemory`), bytes; 0 unknown.
+  /// Picks the films' effects (`FilmEffectTier`, #634).
+  final int physicalBytes;
 
   /// iOS `ProcessInfo.thermalState`: 0 nominal, 1 fair, 2 serious,
   /// 3 critical; -1 unknown.
@@ -31,6 +41,13 @@ class FilmDeviceState {
 
   /// The app's memory footprint (`phys_footprint`), MB.
   final double memoryMb;
+
+  /// The part of [memoryMb] that is GPU memory (textures, render targets:
+  /// the task's graphics ledger), MB (#634).
+  final double graphicsMb;
+
+  /// The task's malloc'd memory (`internal`), MB (#634).
+  final double mallocMb;
 
   /// The hardware model, e.g. `iPhone18,2`.
   final String model;

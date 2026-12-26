@@ -31,7 +31,7 @@ class FsImages implements FsImageSource {
     final sizes = sizesFor(story);
     final images = FsImages._(
       SkyPhotoImages((id) => sized(photo, id, sizes[id])),
-      SkyPhotoImages((key) => AssetImage(_assetOf(key))),
+      SkyPhotoImages((key) => AssetImage(_assetOf(key)), group: 'plates'),
     );
     images._photos.load(sizes.keys);
     images._assets.load([
