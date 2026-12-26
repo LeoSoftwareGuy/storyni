@@ -1,5 +1,7 @@
 import 'package:flutter/widgets.dart';
 
+import '../debug/film_memory_probe.dart';
+
 /// A film as a video export sees it (#617): its length and a way to paint
 /// any frame at film time `t` onto a 1080 × 1920 canvas, with no widget
 /// tree and no vsync. Every template is a pure function of film time, so an
@@ -89,7 +91,13 @@ class FilmFrameTap {
   /// The film's frames, or null while it isn't ready.
   FilmFrameSource? get current => _current;
 
-  void offer(FilmFrameSource source) => _current = source;
+  void offer(FilmFrameSource source) {
+    // Plan inspector builds: which film the memory log is measuring (#634).
+    if (!identical(_current, source)) {
+      FilmMemoryProbe.mark('playing ${source.template}');
+    }
+    _current = source;
+  }
 
   void withdraw(FilmFrameSource source) {
     if (identical(_current, source)) _current = null;
