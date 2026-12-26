@@ -37,6 +37,33 @@ const _plan = String.fromEnvironment('PLAN', defaultValue: 'n30');
 /// behind the export, as behind the save sheet.
 const _export = bool.fromEnvironment('EXPORT');
 
+/// KEEP=true leaves the saved video in the app's tmp
+/// (film_memory_check.mp4), to copy off the phone.
+const _keep = bool.fromEnvironment('KEEP');
+
+/// PHOTOS=covers draws the bundled cover photos (1080–2048 px, real
+/// detail) in place of the placeholders, for comparing sharpness.
+const _photos = String.fromEnvironment('PHOTOS');
+
+const _covers = [
+  'a_frame_cabin', 'autumn_woods', 'birthday', 'canoe', 'cime_mountains', //
+  'cultural', 'departure', 'foodie', 'forest_waterfall', 'lago_di_braies',
+  'maui', 'mountain_town', 'nightlife', 'picnic_on_the_edge', 'romantic',
+  'rooftop_gathering', 'summit_lookout', 'sunset_peaks', 'wedding',
+  'wellness',
+];
+
+ImageProvider? Function(String id) _photoFor(List<String> ids) {
+  if (_photos != 'covers') return NeonPlaceholderPhoto.forIds(ids);
+  return (id) {
+    final i = ids.indexOf(id);
+    if (i < 0) return null;
+    return AssetImage(
+      'assets/images/covers/${_covers[i % _covers.length]}.jpg',
+    );
+  };
+}
+
 (SkPlan, List<String>) _sunkissed(String name) {
   // On a phone the repo isn't there: the samples are copied into the
   // app's tmp first (devicectl device copy to).
@@ -74,7 +101,7 @@ Widget _make() {
           '–${(sc.start + sc.dur).toStringAsFixed(1)}',
         );
       }
-      return SunkissedCanvas(plan: sk, photo: NeonPlaceholderPhoto.forIds(ids));
+      return SunkissedCanvas(plan: sk, photo: _photoFor(ids));
   }
 }
 
@@ -143,7 +170,7 @@ class _PlayerState extends State<_Player> {
       'export ${result == null ? 'cancelled' : 'done in ${result.wall}'}',
     );
     final file = File(path);
-    if (file.existsSync()) file.deleteSync();
+    if (!_keep && file.existsSync()) file.deleteSync();
     setState(() => _held = false);
   }
 
