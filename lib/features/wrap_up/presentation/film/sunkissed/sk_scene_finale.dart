@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
+import '../export/film_text_canvas.dart';
 import '../marks/balloon_mark.dart';
 import 'sk_balloon.dart';
 import 'sk_camera.dart';
@@ -78,7 +79,7 @@ class SkFinaleScene extends SkSceneDef {
     // The backdrop is recorded once: drawn as is, then again in thin
     // slices at the horizon to shimmer.
     final rec = ui.PictureRecorder();
-    final bc = ui.Canvas(rec, SkFrame.rect);
+    final bc = FilmTextCanvas.recording(rec, SkFrame.rect);
     final inner = SkSceneContext(
       canvas: bc,
       spec: c.spec,

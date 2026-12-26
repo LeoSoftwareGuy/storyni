@@ -154,7 +154,11 @@ class FilmExportSpike {
         final canvas = FilmTextCanvas(ui.Canvas(recorder, frame), texts)
           ..clipRect(frame)
           ..drawColor(const ui.Color(0xFF000000), ui.BlendMode.src);
-        source.paintFrame(canvas, i / fps);
+        FilmTextCanvas.exporting(
+          texts,
+          FilmFrameSource.size.width / source.design.width,
+          () => source.paintFrame(canvas, i / fps),
+        );
         final picture = recorder.endRecording();
         paint += stage.elapsed;
 

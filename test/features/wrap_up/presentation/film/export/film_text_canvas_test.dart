@@ -131,4 +131,88 @@ void main() {
       expect(rasters.length, 0);
     });
   });
+
+  test('a film records plain pictures on screen (#617)', () {
+    final canvas = FilmTextCanvas.recording(ui.PictureRecorder());
+    expect(canvas, isNot(isA<FilmTextCanvas>()));
+  });
+
+  testWidgets('in an export, a recorded picture moves its text as images, '
+      'rendered at the video scale', (tester) async {
+    await tester.runAsync(() async {
+      final rasters = FilmTextRasters();
+      final rec = ui.PictureRecorder();
+      final canvas = FilmTextCanvas.exporting(rasters, 2, () {
+        final c = FilmTextCanvas.recording(rec)
+          ..drawParagraph(_paragraph(), const Offset(10, 10));
+        return c;
+      });
+      expect(canvas, isA<FilmTextCanvas>());
+      rec.endRecording().dispose();
+      expect(rasters.length, 1);
+      // After the frame, recording is plain again.
+      expect(
+        FilmTextCanvas.recording(ui.PictureRecorder()),
+        isNot(isA<FilmTextCanvas>()),
+      );
+      rasters.dispose();
+    });
+  });
+
+  testWidgets('text in a picture drawn at 2× is as sharp as text drawn '
+      'straight at 2×', (tester) async {
+    await tester.runAsync(() async {
+      final p = _paragraph();
+      final rasters = FilmTextRasters();
+      // Straight onto the frame's canvas, scaled 2×.
+      final ((dx, dy), direct) = await _render((c) {
+        FilmTextCanvas(c, rasters)
+          ..scale(2)
+          ..drawParagraph(p, const Offset(10, 10));
+      });
+      // Recorded into a film's own picture at 1×, then drawn at 2×.
+      final ((wx, wy), wrapped) = await _render((c) {
+        final rec = ui.PictureRecorder();
+        FilmTextCanvas.exporting(rasters, 2, () {
+          FilmTextCanvas.recording(rec).drawParagraph(p, const Offset(10, 10));
+        });
+        c
+          ..scale(2)
+          ..drawPicture(rec.endRecording());
+      });
+      expect(wx, closeTo(dx, 0.1));
+      expect(wy, closeTo(dy, 0.1));
+      var diff = 0;
+      for (var i = 0; i < direct.length; i++) {
+        diff += (direct[i] - wrapped[i]).abs();
+      }
+      // The same render, not a blurry 1× one blown up.
+      expect(diff / direct.length, lessThan(0.5));
+      rasters.dispose();
+    });
+  });
+
+  testWidgets('a card that breathes keeps its crisp 1× words', (tester) async {
+    await tester.runAsync(() async {
+      final p = _paragraph();
+      final rasters = FilmTextRasters();
+      final (_, direct) = await _render(
+        (c) => c.drawParagraph(p, const Offset(20, 20)),
+      );
+      for (final scale in [1.0, 1.001, 1.03, 1.0005]) {
+        final (_, wrapped) = await _render((c) {
+          FilmTextCanvas(c, rasters)
+            ..translate(20, 20)
+            ..scale(scale)
+            ..translate(-20, -20)
+            ..drawParagraph(p, const Offset(20, 20));
+        });
+        int ink(List<int> reds) => reds.fold(0, (s, r) => s + 255 - r);
+        expect(ink(wrapped) / ink(direct), closeTo(scale * scale, 0.04));
+      }
+      // One render for all of them.
+      expect(rasters.length, 1);
+      rasters.dispose();
+    });
+  });
 }
