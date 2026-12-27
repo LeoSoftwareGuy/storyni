@@ -5,6 +5,7 @@ If an issue, spec or design disagrees with a line here, **this file wins**: ask 
 
 ## 2026-12
 
+- 2026-12-27 · export · Save video keeps 3 frames in flight, but a phone under 6 GB of RAM (the same reading as `FilmEffectTier`: under 5 GiB reported) keeps 2 until First Snow's scene window (#642) lands; unknown memory keeps 3. Every film, every save (Leo, #644).
 - 2026-12-27 · export · Save video's target is a save no longer than the film itself on Leo's iPhone, from a cool, unplugged phone (Leo, #633; replaces the issue's "about 30 s"). Met: Neon Night 51.5 s for its 70.5 s (0.73×, was 152–167 s), the other films about 0.5× (with 4 frames in flight 0.41–0.50×).
 - 2026-12-27 · export · A save keeps 3 frames on the GPU at once (`FilmExportSpike.inFlight`): frames reach the encoder in order, the same frames as one at a time. 4 was faster (Neon Night 0.62×) but held ~20 MB more a frame; First Snow, already ~855 MB saving, sits over 900 MB for most of its save at 3 or 4 until its scene window (#642) (proposed by Claude, #633).
 - 2026-12-27 · export · While a video saves, the save sheet's balloon draws 30 frames a second (`FilmSaveClock`), every frame when it lands, flies back or waits: at 120 Hz it took the export's GPU time (Neon Night 79 → 52 s at 3 in flight). It still draws on screen, which Impeller needs to free scratch textures (#634) (Leo, #633).
