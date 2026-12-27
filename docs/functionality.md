@@ -581,6 +581,14 @@ set. Mockup copy showing other numbers is adjusted at implementation.
   balloon, then the Storyni ending; 70–83 s, with its own music. It plays
   before Sky Story; any failure hands over to Sky Story, then the classic
   film. A film kept as Golden Vows stays one while its section still fits.
+- **A film's hand-over is logged (#632):** when any film crashes while it
+  plays and hands over to the next (a template → Sky Story → the classic
+  film), the app logs it and inserts a `client_events` row: the memory,
+  the film that failed and the one that took over, the error, the top
+  of its stack, the app version and the phone's model. Nothing changes
+  on screen; the log never holds up the hand-over, and one that can't be
+  written (offline, signed out) is only noted in the app's log. No
+  third-party service.
 - **Neon Night (#363):** a beat-synced party film for memories the director
   reads as a party, rave, club night, festival, concert or night out —
   ignition, the neon balloon sign, "Tonight's plan" (quests with a time;

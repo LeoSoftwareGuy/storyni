@@ -41,12 +41,16 @@ import 'package:traviato/features/wrap_up/presentation/film/neon_night/neon_nigh
 import 'package:traviato/features/wrap_up/presentation/film/sky_story/sky_story_canvas.dart';
 import 'package:traviato/features/wrap_up/presentation/film/wrap_up_film_canvas.dart';
 import 'package:traviato/features/wrap_up/presentation/pages/wrap_up_page.dart';
+import 'package:traviato/features/wrap_up/presentation/film/film_fallback_log.dart';
+import 'package:traviato/features/wrap_up/presentation/film/export/film_video_encoder.dart';
+import 'package:traviato/features/wrap_up/presentation/providers/client_event_providers.dart';
 import 'package:traviato/features/wrap_up/presentation/providers/wrap_up_providers.dart';
 
 import '../../../photo/fakes/fake_photo_repository.dart';
 import '../../../subscription/fakes/fake_film_access_repository.dart';
 import '../../../trip/fakes/fake_trip_repository.dart';
 import '../../../subscription/fakes/fake_film_purchase_repository.dart';
+import '../../fakes/fake_client_event_repository.dart';
 import '../../fakes/fake_film_music_player.dart';
 import '../../fakes/fake_wrap_up_repository.dart';
 
@@ -58,6 +62,7 @@ Future<void> _pump(
   GlobalEventBus? eventBus,
   FakeFilmAccessRepository? filmAccessRepo,
   FakeFilmPurchaseRepository? filmPurchaseRepo,
+  FakeClientEventRepository? clientEvents,
   String initialLocation = '/wrap-up',
   bool building = false,
 }) async {
@@ -132,6 +137,18 @@ Future<void> _pump(
         ),
         filmPurchaseRepositoryProvider.overrideWithValue(
           filmPurchaseRepo ?? FakeFilmPurchaseRepository(),
+        ),
+        filmFallbackLogProvider.overrideWithValue(
+          FilmFallbackLog(
+            repository: clientEvents ?? FakeClientEventRepository(),
+            deviceState: () async => const FilmDeviceState(
+              thermal: 0,
+              lowPower: false,
+              memoryMb: 0,
+              model: 'iPhone18,2',
+              appVersion: '1.0.0 (12)',
+            ),
+          ),
         ),
         filmPassLinksProvider.overrideWithValue(
           FilmPassLinks(terms: Uri.parse('https://example.com/terms')),
@@ -997,18 +1014,31 @@ void main() {
     testWidgets('a Sky Story failure hands over to the classic film', (
       tester,
     ) async {
+      final events = FakeClientEventRepository();
       await _pump(
         tester,
         wrapUpRepo: repo(withSky: sky),
         photoRepo: photos,
+        clientEvents: events,
       );
       await _settle(tester);
 
       tester.widget<SkyStoryCanvas>(find.byType(SkyStoryCanvas)).onFailure!(
         StateError('broken'),
-        StackTrace.empty,
+        StackTrace.fromString('#0 SkyStoryCanvas.paint\n#1 main'),
       );
       await tester.pump();
+
+      // One log of the hand-over (#632).
+      expect(events.fallbacks, hasLength(1));
+      final event = events.fallbacks.single;
+      expect(event.tripId, 't1');
+      expect(event.fromTemplate, 'sky_story');
+      expect(event.toTemplate, 'classic');
+      expect(event.error, 'Bad state: broken');
+      expect(event.stack, contains('SkyStoryCanvas.paint'));
+      expect(event.appVersion, '1.0.0 (12)');
+      expect(event.deviceModel, 'iPhone18,2');
 
       expect(find.byType(SkyStoryCanvas), findsNothing);
       expect(find.byKey(const Key('wrap-up-hud-mute')), findsNothing);
@@ -1100,10 +1130,12 @@ void main() {
     testWidgets('a Golden Vows failure hands over to Sky Story', (
       tester,
     ) async {
+      final events = FakeClientEventRepository();
       await _pump(
         tester,
         wrapUpRepo: repo(withGoldenVows: goldenVows),
         photoRepo: photos,
+        clientEvents: events,
       );
       await _settle(tester);
       // Past the canvas's wait for photos that never load here.
@@ -1116,6 +1148,10 @@ void main() {
       await tester.pump();
       await _settle(tester);
 
+      expect(
+        events.fallbacks.map((e) => '${e.fromTemplate} → ${e.toTemplate}'),
+        ['golden_vows → sky_story'],
+      );
       expect(find.byType(GoldenVowsCanvas), findsNothing);
       expect(find.byType(SkyStoryCanvas), findsOneWidget);
       await tester.pumpWidget(const SizedBox());

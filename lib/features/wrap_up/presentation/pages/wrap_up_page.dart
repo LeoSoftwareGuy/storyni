@@ -60,6 +60,7 @@ import '../film/preview/film_preview_end_card.dart';
 import '../film/preview/film_preview_freeze.dart';
 import '../film/preview/film_preview_gate.dart';
 import '../controllers/film_build_controller.dart';
+import '../providers/client_event_providers.dart';
 import '../widgets/building/film_building_screen.dart';
 import '../widgets/save/film_menu_sheet.dart';
 import '../widgets/save/film_save_sheet.dart';
@@ -555,6 +556,41 @@ class _WrapUpPageState extends ConsumerState<WrapUpPage> {
       (!_sunkissedFailed && state.sunkissed != null) ||
       (!_skyFailed && state.skyStory != null);
 
+  /// The film that plays now: a template's name, else `classic`.
+  String _playingFilm(WrapUpState state) {
+    if (!_goldenVowsFailed && state.goldenVows != null) return 'golden_vows';
+    if (!_neonNightFailed && state.neonNight != null) return 'neon_night';
+    if (!_fieldNotesFailed && state.fieldNotes != null) return 'field_notes';
+    if (!_firstSnowFailed && state.firstSnow != null) return 'first_snow';
+    if (!_sunkissedFailed && state.sunkissed != null) return 'sunkissed';
+    if (!_skyFailed && state.skyStory != null) return 'sky_story';
+    return 'classic';
+  }
+
+  /// [film] crashed while playing: hand over to the next film for good
+  /// ([markFailed]) and log which film took over (#632).
+  void _filmFailed(
+    WrapUpState state,
+    String film,
+    Object error,
+    StackTrace stack,
+    VoidCallback markFailed,
+  ) {
+    if (!mounted) return;
+    setState(markFailed);
+    final log = ref.read(filmFallbackLogProvider);
+    // Fire and forget: the log never holds up the film taking over.
+    unawaited(
+      log.report(
+        tripId: widget.tripId,
+        fromTemplate: film,
+        toTemplate: _playingFilm(state),
+        error: error,
+        stack: stack,
+      ),
+    );
+  }
+
   Widget _filmBody(BuildContext context, WrapUpState state) {
     final tripId = widget.tripId;
     return Builder(
@@ -600,8 +636,13 @@ class _WrapUpPageState extends ConsumerState<WrapUpPage> {
                               story: goldenVows,
                               music: widget.goldenVowsMusic,
                               muted: _muted,
-                              onFailure: () =>
-                                  setState(() => _goldenVowsFailed = true),
+                              onFailure: (error, stack) => _filmFailed(
+                                state,
+                                'golden_vows',
+                                error,
+                                stack,
+                                () => _goldenVowsFailed = true,
+                              ),
                             )
                           : neonNight != null
                           ? _NeonNightFilm(
@@ -610,8 +651,13 @@ class _WrapUpPageState extends ConsumerState<WrapUpPage> {
                               story: neonNight,
                               music: widget.neonNightMusic,
                               muted: _muted,
-                              onFailure: () =>
-                                  setState(() => _neonNightFailed = true),
+                              onFailure: (error, stack) => _filmFailed(
+                                state,
+                                'neon_night',
+                                error,
+                                stack,
+                                () => _neonNightFailed = true,
+                              ),
                             )
                           : fieldNotes != null
                           ? _FieldNotesFilm(
@@ -620,8 +666,13 @@ class _WrapUpPageState extends ConsumerState<WrapUpPage> {
                               story: fieldNotes,
                               music: widget.fieldNotesMusic,
                               muted: _muted,
-                              onFailure: () =>
-                                  setState(() => _fieldNotesFailed = true),
+                              onFailure: (error, stack) => _filmFailed(
+                                state,
+                                'field_notes',
+                                error,
+                                stack,
+                                () => _fieldNotesFailed = true,
+                              ),
                             )
                           : firstSnow != null
                           ? _FirstSnowFilm(
@@ -630,8 +681,13 @@ class _WrapUpPageState extends ConsumerState<WrapUpPage> {
                               story: firstSnow,
                               music: widget.firstSnowMusic,
                               muted: _muted,
-                              onFailure: () =>
-                                  setState(() => _firstSnowFailed = true),
+                              onFailure: (error, stack) => _filmFailed(
+                                state,
+                                'first_snow',
+                                error,
+                                stack,
+                                () => _firstSnowFailed = true,
+                              ),
                             )
                           : sunkissed != null
                           ? _SunkissedFilm(
@@ -640,8 +696,13 @@ class _WrapUpPageState extends ConsumerState<WrapUpPage> {
                               plan: sunkissed,
                               music: widget.sunkissedMusic,
                               muted: _muted,
-                              onFailure: () =>
-                                  setState(() => _sunkissedFailed = true),
+                              onFailure: (error, stack) => _filmFailed(
+                                state,
+                                'sunkissed',
+                                error,
+                                stack,
+                                () => _sunkissedFailed = true,
+                              ),
                             )
                           : skyStory != null
                           ? _SkyStoryFilm(
@@ -650,8 +711,13 @@ class _WrapUpPageState extends ConsumerState<WrapUpPage> {
                               story: skyStory,
                               music: widget.skyMusic,
                               muted: _muted,
-                              onFailure: () =>
-                                  setState(() => _skyFailed = true),
+                              onFailure: (error, stack) => _filmFailed(
+                                state,
+                                'sky_story',
+                                error,
+                                stack,
+                                () => _skyFailed = true,
+                              ),
                             )
                           : _WrapUpFilmReady(
                               onReady: () {
@@ -789,7 +855,7 @@ class _FieldNotesFilm extends StatefulWidget {
   final FieldNotesStory story;
   final FilmMusicPlayer Function() music;
   final bool muted;
-  final VoidCallback onFailure;
+  final void Function(Object error, StackTrace stack) onFailure;
   final FilmPreviewGate preview;
 
   @override
@@ -814,7 +880,7 @@ class _FieldNotesFilmState extends State<_FieldNotesFilm> {
       beat: FnTrack.beat,
       music: widget.music,
       muted: widget.muted,
-      onFailure: (_, _) => widget.onFailure(),
+      onFailure: widget.onFailure,
       preview: widget.preview,
     );
   }
@@ -837,7 +903,7 @@ class _FirstSnowFilm extends StatefulWidget {
   final FirstSnowStory story;
   final FilmMusicPlayer Function() music;
   final bool muted;
-  final VoidCallback onFailure;
+  final void Function(Object error, StackTrace stack) onFailure;
   final FilmPreviewGate preview;
 
   @override
@@ -862,7 +928,7 @@ class _FirstSnowFilmState extends State<_FirstSnowFilm> {
       // the track plays at film bpm / track bpm.
       music: widget.music,
       muted: widget.muted,
-      onFailure: (_, _) => widget.onFailure(),
+      onFailure: widget.onFailure,
       preview: widget.preview,
     );
   }
@@ -886,7 +952,7 @@ class _SunkissedFilm extends StatefulWidget {
   final SkPlan plan;
   final FilmMusicPlayer Function() music;
   final bool muted;
-  final VoidCallback onFailure;
+  final void Function(Object error, StackTrace stack) onFailure;
   final FilmPreviewGate preview;
 
   @override
@@ -909,7 +975,7 @@ class _SunkissedFilmState extends State<_SunkissedFilm> {
       reduced: MediaQuery.disableAnimationsOf(context),
       music: widget.music,
       muted: widget.muted,
-      onFailure: (_, _) => widget.onFailure(),
+      onFailure: widget.onFailure,
       preview: widget.preview,
     );
   }
@@ -932,7 +998,7 @@ class _SkyStoryFilm extends StatefulWidget {
   final SkyStory story;
   final FilmMusicPlayer Function() music;
   final bool muted;
-  final VoidCallback onFailure;
+  final void Function(Object error, StackTrace stack) onFailure;
   final FilmPreviewGate preview;
 
   @override
@@ -954,7 +1020,7 @@ class _SkyStoryFilmState extends State<_SkyStoryFilm> {
       photo: _photo,
       music: widget.music,
       muted: widget.muted,
-      onFailure: (_, _) => widget.onFailure(),
+      onFailure: widget.onFailure,
       preview: widget.preview,
     );
   }
@@ -977,7 +1043,7 @@ class _GoldenVowsFilm extends StatefulWidget {
   final GoldenVowsStory story;
   final FilmMusicPlayer Function() music;
   final bool muted;
-  final VoidCallback onFailure;
+  final void Function(Object error, StackTrace stack) onFailure;
   final FilmPreviewGate preview;
 
   @override
@@ -999,7 +1065,7 @@ class _GoldenVowsFilmState extends State<_GoldenVowsFilm> {
       photo: _photo,
       music: widget.music,
       muted: widget.muted,
-      onFailure: (_, _) => widget.onFailure(),
+      onFailure: widget.onFailure,
       preview: widget.preview,
     );
   }
@@ -1022,7 +1088,7 @@ class _NeonNightFilm extends ConsumerStatefulWidget {
   final NeonNightStory story;
   final FilmMusicPlayer Function() music;
   final bool muted;
-  final VoidCallback onFailure;
+  final void Function(Object error, StackTrace stack) onFailure;
   final FilmPreviewGate preview;
 
   @override
@@ -1046,7 +1112,7 @@ class _NeonNightFilmState extends ConsumerState<_NeonNightFilm> {
       beat: NeonTrack.beat,
       music: widget.music,
       muted: widget.muted,
-      onFailure: (_, _) => widget.onFailure(),
+      onFailure: widget.onFailure,
       preview: widget.preview,
     );
   }

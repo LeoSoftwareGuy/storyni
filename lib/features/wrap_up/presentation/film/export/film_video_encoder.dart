@@ -17,6 +17,7 @@ class FilmDeviceState {
     this.graphicsMb = 0,
     this.mallocMb = 0,
     this.physicalBytes = 0,
+    this.appVersion = '?',
   });
 
   factory FilmDeviceState.fromMap(Map<Object?, Object?> map) => FilmDeviceState(
@@ -28,6 +29,7 @@ class FilmDeviceState {
     graphicsMb: ((map['graphicsMb'] as num?) ?? 0).toDouble(),
     mallocMb: ((map['mallocMb'] as num?) ?? 0).toDouble(),
     physicalBytes: ((map['physicalBytes'] as num?) ?? 0).toInt(),
+    appVersion: (map['appVersion'] as String?) ?? '?',
   );
 
   /// The phone's RAM (`ProcessInfo.physicalMemory`), bytes; 0 unknown.
@@ -51,6 +53,9 @@ class FilmDeviceState {
 
   /// The hardware model, e.g. `iPhone18,2`.
   final String model;
+
+  /// The app's version and build, e.g. `1.0.0 (12)` (#632).
+  final String appVersion;
 
   /// The longest the encoder kept a frame (or the music) waiting since the
   /// export started, ms.

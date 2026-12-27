@@ -384,6 +384,7 @@ final class FilmVideoEncoder: NSObject {
       "mallocMb": vmInfo().map { Double($0.internal) / 1e6 } ?? 0,
       "physicalBytes": Int(ProcessInfo.processInfo.physicalMemory),
       "model": hardwareModel(),
+      "appVersion": appVersion(),
       "longestWaitMs": Int(EncoderWait.longest * 1000),
     ]
   }
@@ -403,6 +404,14 @@ final class FilmVideoEncoder: NSObject {
       }
     }
     return status == KERN_SUCCESS ? info : nil
+  }
+
+  /// "1.0.0 (12)": the version and build (#632).
+  private static func appVersion() -> String {
+    let info = Bundle.main.infoDictionary
+    let version = info?["CFBundleShortVersionString"] as? String ?? "?"
+    let build = info?["CFBundleVersion"] as? String ?? "?"
+    return "\(version) (\(build))"
   }
 
   private static func hardwareModel() -> String {
