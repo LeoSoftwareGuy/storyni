@@ -1,4 +1,5 @@
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/experimental/mutation.dart';
@@ -69,42 +70,46 @@ class FilmPlanInspectorPage extends ConsumerWidget {
             onPressed: () => _copyStoryboard(context, ref, tripId),
             icon: const Icon(Icons.view_list_outlined),
           ),
-          IconButton(
-            key: const Key('film-plan-sky-story'),
-            tooltip: 'Preview Sky Story',
-            onPressed: () => context.pushNamed(RouteNames.skyStoryPreview),
-            icon: const Icon(Icons.air),
-          ),
-          IconButton(
-            key: const Key('film-plan-golden-vows'),
-            tooltip: 'Preview Golden Vows',
-            onPressed: () => context.pushNamed(RouteNames.goldenVowsPreview),
-            icon: const Icon(Icons.favorite_border),
-          ),
-          IconButton(
-            key: const Key('film-plan-neon-night'),
-            tooltip: 'Preview Neon Night',
-            onPressed: () => context.pushNamed(RouteNames.neonNightPreview),
-            icon: const Icon(Icons.nightlife),
-          ),
-          IconButton(
-            key: const Key('film-plan-field-notes'),
-            tooltip: 'Preview Field Notes',
-            onPressed: () => context.pushNamed(RouteNames.fieldNotesPreview),
-            icon: const Icon(Icons.hiking),
-          ),
-          IconButton(
-            key: const Key('film-plan-first-snow'),
-            tooltip: 'Preview First Snow',
-            onPressed: () => context.pushNamed(RouteNames.firstSnowPreview),
-            icon: const Icon(Icons.ac_unit),
-          ),
-          IconButton(
-            key: const Key('film-plan-last-round'),
-            tooltip: 'Preview Last Round',
-            onPressed: () => context.pushNamed(RouteNames.lastRoundPreview),
-            icon: const Icon(Icons.sports_bar),
-          ),
+          // The sample films' previews: their routes are in debug builds
+          // only (a PLAN_INSPECTOR phone build has none, #647).
+          if (kDebugMode) ...[
+            IconButton(
+              key: const Key('film-plan-sky-story'),
+              tooltip: 'Preview Sky Story',
+              onPressed: () => context.pushNamed(RouteNames.skyStoryPreview),
+              icon: const Icon(Icons.air),
+            ),
+            IconButton(
+              key: const Key('film-plan-golden-vows'),
+              tooltip: 'Preview Golden Vows',
+              onPressed: () => context.pushNamed(RouteNames.goldenVowsPreview),
+              icon: const Icon(Icons.favorite_border),
+            ),
+            IconButton(
+              key: const Key('film-plan-neon-night'),
+              tooltip: 'Preview Neon Night',
+              onPressed: () => context.pushNamed(RouteNames.neonNightPreview),
+              icon: const Icon(Icons.nightlife),
+            ),
+            IconButton(
+              key: const Key('film-plan-field-notes'),
+              tooltip: 'Preview Field Notes',
+              onPressed: () => context.pushNamed(RouteNames.fieldNotesPreview),
+              icon: const Icon(Icons.hiking),
+            ),
+            IconButton(
+              key: const Key('film-plan-first-snow'),
+              tooltip: 'Preview First Snow',
+              onPressed: () => context.pushNamed(RouteNames.firstSnowPreview),
+              icon: const Icon(Icons.ac_unit),
+            ),
+            IconButton(
+              key: const Key('film-plan-last-round'),
+              tooltip: 'Preview Last Round',
+              onPressed: () => context.pushNamed(RouteNames.lastRoundPreview),
+              icon: const Icon(Icons.sports_bar),
+            ),
+          ],
           TextButton.icon(
             key: const Key('film-plan-rerun'),
             onPressed: isRerunning
@@ -1233,15 +1238,16 @@ class _SkyStoryCard extends ConsumerWidget {
                 key: Key('film-plan-sky-layout-$i'),
               ),
             const SizedBox(height: AppSpacing.sm),
-            FilledButton.icon(
-              key: const Key('film-plan-sky-preview'),
-              onPressed: () => context.pushNamed(
-                RouteNames.skyStoryPreview,
-                queryParameters: {'trip': tripId},
+            if (kDebugMode)
+              FilledButton.icon(
+                key: const Key('film-plan-sky-preview'),
+                onPressed: () => context.pushNamed(
+                  RouteNames.skyStoryPreview,
+                  queryParameters: {'trip': tripId},
+                ),
+                icon: const Icon(Icons.play_arrow_rounded),
+                label: const Text('Preview this memory'),
               ),
-              icon: const Icon(Icons.play_arrow_rounded),
-              label: const Text('Preview this memory'),
-            ),
           ];
         },
       ),

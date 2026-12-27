@@ -28,6 +28,7 @@ Read only the section for the feature you're changing (search for its heading).
 - **16. Profile ("You")**: stats, countries, achievements, text size, your plan, Reduce flashing.
 - **17. Kept Memory page**: the read-only kept memory with its film and slideshow.
 - **Out of scope**, **Design gaps**.
+- **Dev and debug tools** (#647): every one, where it shows and how it's kept out of Release and TestFlight.
 - **Monetization**: Film passes (#600): the first free film, previews and their end card, the Film button's Preview label, the second-memory card, the options sheet and its purchase states, Restore, Profile's Your plan.
 
 v5: bonus-task mechanic v2 (daily tray). Source of truth for screens: the **redesign handoff** (`docs/design/` — 13-screen
@@ -533,8 +534,8 @@ set. Mockup copy showing other numbers is adjusted at implementation.
   In the same builds (debug and `PLAN_INSPECTOR`), on iOS, the player's
   **Export test** button (#617 spike) exports the playing film to a
   1080 × 1920 H.264 MP4 at Save video's one quality, 60 fps and 12 Mbps
-  (`FilmExportQuality`; 30 fps and 6 / 8 Mbps stay selectable to
-  compare), one file per film and setting, with the film's music
+  (`FilmExportQuality`, the only one since #647), one file per film,
+  with the film's music
   as AAC (128 kbps, faded as on screen) and reports
   the export time, time per stage, heat, memory, file size and the
   memory's photo sizes, with Copy report and Save to Photos. Every film
@@ -1450,6 +1451,35 @@ set. Mockup copy showing other numbers is adjusted at implementation.
 - Home opens it directly for every kept memory (#281). A kept film opened
   elsewhere (Journal → View wrap-up) offers "Open memory" in its HUD.
   Read-only — no editing from this page.
+
+## Dev and debug tools (#647)
+
+None of these is in a Release build: every gate is a compile-time
+constant, so the code is left out, not hidden behind a setting.
+`hasPlanInspector` (`lib/core/config/film_debug_flags.dart`) is true in
+debug builds and in phone test builds made with
+`--dart-define=PLAN_INSPECTOR=true`; `kDebugMode` only in debug builds.
+A normal Release build has none of their text in its binary (checked
+on #647's archive).
+
+| Tool | Where | Gate |
+|---|---|---|
+| Plan inspector (storyboard, why each scene and line, Copy storyboard) | film player's top bar, film icon | `hasPlanInspector` (button and route) |
+| Re-run director | Plan inspector's top bar | `hasPlanInspector` in the app; on the server only accounts in the `WRAP_UP_DEV_USER_IDS` secret, else 403 `dev_only` (none when unset) |
+| Sample film previews (Sky Story, Golden Vows, Neon Night, Field Notes, First Snow, Last Round; "Preview this memory") | Plan inspector's top bar and Sky Story section | `kDebugMode` (buttons and `/debug/…` routes) |
+| Export test (export the playing film, timings, heat, memory, per-second report, Copy report, Save to Photos) | film player's top bar, iOS | `hasPlanInspector` |
+| Memory log (`FilmMemoryProbe`, `tmp/filmmem.log` every 2 s) | none, a file in the app's container | `hasPlanInspector`, iOS |
+| Test hooks (`FilmTextCanvas.debugImageDrawn`, `SkText.debugDrawn`, `FilmEffectTier.debugPhysicalBytes`) | none | set by tests only |
+| `tool/film_memory_check` (memory and save timings on a phone), `tool/film_export_check` (Simulator export check) | separate entry points, never `lib/main.dart` | built only by hand with `-t tool/…` |
+
+**TestFlight:** an Xcode archive (Product › Archive, or `flutter build
+ipa`) builds with the entry point and `--dart-define` values of the last
+`flutter build` / `flutter run` (`ios/Flutter/Generated.xcconfig`). The
+Runner target's first build phase, `Check Release Flags`
+(`ios/scripts/check_release_flags.sh`), fails a Release archive built
+with `PLAN_INSPECTOR` or with an entry point other than `lib/main.dart`:
+run `flutter build ipa`, then archive. Phone test builds (`flutter build
+ios`) aren't archives and are unaffected.
 
 ## Out of scope for MVP
 

@@ -6,7 +6,12 @@
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 import { handleRequest } from "./handler.ts";
 import { runDirector } from "./director.ts";
-import { DIRECTOR_FLAG_ENV, parseDirectorFlag } from "./director_flag.ts";
+import {
+  DEV_ACCOUNTS_ENV,
+  DIRECTOR_FLAG_ENV,
+  parseDevAccounts,
+  parseDirectorFlag,
+} from "./director_flag.ts";
 import { rpcRefreshBudget } from "./refresh_budget.ts";
 import { rpcFilmAccess } from "./film_access.ts";
 
@@ -25,6 +30,7 @@ Deno.serve((req) => {
   return handleRequest(req, {
     serviceClient,
     authClient,
+    isDevAccount: parseDevAccounts(Deno.env.get(DEV_ACCOUNTS_ENV)),
     director: {
       isEnabledFor: parseDirectorFlag(Deno.env.get(DIRECTOR_FLAG_ENV)),
       run: (tripId, tripData, language, route, options) =>
