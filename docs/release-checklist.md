@@ -1,0 +1,18 @@
+# Release checklist
+
+What must be done before the App Store submission. One line per item,
+with its issue; tick it in the PR that closes it. Add an item here as
+soon as something is known to block release.
+
+## Blockers
+
+- [ ] **Music:** replace the Content ID registered tracks (Golden Vows' "Wedding - Wedding Music", Sunkissed's "Afrobeat") and confirm Sky Story's track source and licence for Instagram, TikTok and YouTube (#630). Shared videos (#617 PR 4) may otherwise be claimed or muted.
+- [ ] **Delete account** in Profile: deletes the auth user and everything linked, including Storage files and `client_events` (#656; Apple Guideline 5.1.1(v)).
+- [ ] **Crash reporting:** Sentry with EU storage is Leo's preference; decide together with the privacy policy (#650).
+- [ ] **Privacy policy** (`PRIVACY_URL` in `.env`): film-playback error reports are linked to the account, used only to fix bugs, kept at most 90 days and deleted with the account (#632, #651); crash reporting (#650); how to delete an account (#656). Update the App Store privacy label to match.
+- [ ] **Russian copy:** review every string marked `x-review: pending` in `lib/l10n/app_ru.arb`.
+
+## Build
+
+- [ ] Archive with `flutter build ipa` (or archive in Xcode right after it): the `Check Release Flags` build phase refuses an archive built with `PLAN_INSPECTOR` or a `tool/` entry point (#647).
+- [ ] The `WRAP_UP_DEV_USER_IDS` function secret lists only dev accounts (#647).
