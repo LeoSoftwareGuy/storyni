@@ -21,6 +21,7 @@ Read only the section for the table you're changing (search for its heading). Th
   - per film: `content.sky` (#345, #463), `content.golden_vows` (#346, #458, #460), `content.neon_night` (#363, #444–#473, #564), Field Notes (#495, #500), First Snow (#508, #512, #557), Sunkissed (#551, #557, #559, #562);
   - shared: the real story (#398), chosen lines (#419), times where they happened (#461), wall-clock and photo Edit time (#468, #483), the Journal day is the truth (#468), readable clauses (#469), variety first (#503), words as sentences (#505), films follow the trip (#561), shown and featured (#564), film contract (#561).
 - **`photo_analysis`**: the director's cached photo analysis.
+- **`client_events`** (#632): what the app reports about itself (a film's playback hand-over); insert-only, unreadable through the API.
 - **Views**, **Storage**, **Seeds**, **Countries** (#487), **Open questions**, **Resolved**.
 
 ## Design decisions
@@ -979,6 +980,31 @@ The film (migration `20261220130000_keep_film_needs_unlock`):
   `film_access_unavailable`). Dev reruns are never gated. The response
   carries `access: 'full' | 'preview'` (not stored; the player confirms
   with `start_film`).
+
+### `client_events` (#632)
+
+What the app reports about itself that the server can't see. One kind
+so far, `film_fallback`: a film crashed while playing and handed over to
+the next one (a template → Sky Story → the classic film).
+
+| Column | |
+|---|---|
+| `id` | uuid, default `gen_random_uuid()` |
+| `user_id` | default `auth.uid()`, → `auth.users` on delete cascade |
+| `kind` | `film_fallback` (check) |
+| `trip_id` | → `trips` on delete set null (the event stays without its memory) |
+| `from_template`, `to_template` | `sky_story`, `sunkissed`, …, `classic`; ≤ 40 characters |
+| `error` | ≤ 1000 characters |
+| `stack` | the top 30 lines, ≤ 4000 characters |
+| `app_version` | `1.0.0 (12)`: version and build |
+| `device_model` | `iPhone18,2` |
+| `created_at` | default `now()` |
+
+RLS: `authenticated` may only insert, and only rows with its own
+`user_id`; no select, update or delete policy and no grant, so nobody
+reads the rows through the API, not even their own. `anon` has nothing.
+Read with the service role (the dashboard's SQL editor), e.g.
+`select from_template, to_template, error, app_version, device_model, count(*) from client_events where kind = 'film_fallback' group by 1, 2, 3, 4, 5 order by 6 desc`.
 
 ## Views — unchanged
 `trip_card_view` (+stars, +expense_total as later migrations land),
