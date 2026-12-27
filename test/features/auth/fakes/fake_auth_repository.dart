@@ -148,6 +148,13 @@ class FakeAuthRepository implements AuthRepository {
   Future<Either<Failure, bool>> deleteAccount() async {
     deleteAccountCallCount++;
     await deleteAccountGate?.future;
-    return deleteAccountResult ?? const Right(true);
+    final result = deleteAccountResult ?? const Right(true);
+    // Like the real one: a deleted account is signed out, then the phone's
+    // copy is cleaned up ([delay]) before it returns.
+    if (result.getRight().toNullable() ?? false) {
+      emit(null);
+      if (delay > Duration.zero) await Future<void>.delayed(delay);
+    }
+    return result;
   }
 }

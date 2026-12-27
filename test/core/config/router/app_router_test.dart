@@ -1,8 +1,17 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
+import 'package:go_router/go_router.dart';
+import 'package:traviato/core/config/router/app_router.dart';
+import 'package:traviato/core/config/router/route_constants.dart';
 import 'package:traviato/features/auth/domain/entities/user_entity.dart';
+import 'package:traviato/features/home/domain/entities/profile_stats_entity.dart';
+import 'package:traviato/features/home/presentation/providers/profile_stats_provider.dart';
+import 'package:traviato/features/subscription/data/film_pass_links.dart';
+import 'package:traviato/features/subscription/presentation/providers/subscription_providers.dart';
 import 'package:traviato/features/auth/presentation/providers/auth_providers.dart';
 import 'package:traviato/features/profile/presentation/providers/profile_providers.dart';
 import 'package:traviato/features/trip/presentation/providers/trip_providers.dart';
@@ -11,6 +20,10 @@ import 'package:traviato/main.dart';
 import '../../../features/auth/fakes/fake_auth_repository.dart';
 import '../../../features/profile/fakes/fake_profile_repository.dart';
 import '../../../features/trip/fakes/fake_trip_repository.dart';
+import '../../../features/home/fakes/fake_profile_stats_repository.dart';
+import '../../../features/subscription/fakes/fake_film_access_repository.dart';
+import '../../../features/subscription/fakes/fake_film_purchase_repository.dart';
+import '../../../features/subscription/fakes/fake_subscription_repository.dart';
 
 void main() {
   testWidgets(
@@ -55,4 +68,77 @@ void main() {
       expect(find.text('Hello, ada'), findsOneWidget);
     },
   );
+
+  testWidgets('deleting the account from Profile lands on the guest landing '
+      'screen, not a blank one (#656)', (tester) async {
+    // The router reacts to the sign-out before deleteAccount returns, as on
+    // the phone (the photo cache is emptied after signing out).
+    final repo = FakeAuthRepository()
+      ..delay = const Duration(milliseconds: 500);
+    addTearDown(repo.dispose);
+    tester.view.physicalSize = const Size(800, 2400);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    final container = ProviderContainer(
+      overrides: [
+        authRepositoryProvider.overrideWithValue(repo),
+        tripRepositoryProvider.overrideWithValue(
+          FakeTripRepository()..tripsResult = const Right([]),
+        ),
+        profileRepositoryProvider.overrideWithValue(FakeProfileRepository()),
+        profileStatsRepositoryProvider.overrideWithValue(
+          FakeProfileStatsRepository()
+            ..statsResult = const Right(
+              ProfileStatsEntity(
+                memories: 0,
+                places: 0,
+                countries: 0,
+                days: 0,
+                stars: 0,
+                photos: 0,
+                notes: 0,
+              ),
+            ),
+        ),
+        subscriptionRepositoryProvider.overrideWithValue(
+          FakeSubscriptionRepository(),
+        ),
+        filmAccessRepositoryProvider.overrideWithValue(
+          FakeFilmAccessRepository(),
+        ),
+        filmPurchaseRepositoryProvider.overrideWithValue(
+          FakeFilmPurchaseRepository(),
+        ),
+        filmPassLinksProvider.overrideWithValue(
+          FilmPassLinks(terms: Uri.parse('https://example.com/terms')),
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: const TraviatoApp(),
+      ),
+    );
+    await tester.pump();
+    repo.emit(
+      const UserEntity(id: 'u1', email: 'ada@example.com', username: 'ada'),
+    );
+    await tester.pumpAndSettle();
+
+    final GoRouter router = container.read(routerProvider);
+    unawaited(router.push(RoutePaths.profile));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('profile-delete-account')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('delete-account-confirm')));
+    // The landing screen loops its animations: bounded pumps.
+    for (var i = 0; i < 15; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+
+    expect(find.text('Start capturing your moments'), findsOneWidget);
+    expect(find.text('Delete your account?'), findsNothing);
+  });
 }
