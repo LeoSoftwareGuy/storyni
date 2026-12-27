@@ -104,6 +104,7 @@ class FsFilmPainter {
         (c, tt) => _sceneAt(c, tr.k, tt, reduce),
       );
     } else {
+      transitions.release();
       _scene(ctx, i, local, reduce);
     }
     final xf = timeline.crossfade;

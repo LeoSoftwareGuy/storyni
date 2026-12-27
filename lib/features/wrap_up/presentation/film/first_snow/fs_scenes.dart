@@ -104,6 +104,9 @@ class FsScenes {
 
   ui.Image? _photo(FsPhoto p) => kit.images.photo(p.id);
 
+  /// The finale's tiles draw their own small decode (#642).
+  ui.Image? _finalePhoto(FsPhoto p) => kit.images.finalePhoto(p.id);
+
   // ------------------------------------------------------- v2 motion (#544)
 
   /// The engine's `popText`: [draw] pops in (scale 1.18 → 1, fading in)
@@ -1338,7 +1341,7 @@ class FsScenes {
           final a = a1 + 2.4 * (1 - e);
           kit.print(
             ctx,
-            _photo(all[i]),
+            _finalePhoto(all[i]),
             math.cos(a) * r,
             math.sin(a) * r,
             it.size,
@@ -1356,7 +1359,7 @@ class FsScenes {
         final fp = FsEase.out(_seg(t, j * 0.3 * b, (j * 0.3 + 1.6) * b));
         kit.print(
           ctx,
-          _photo(all[k]),
+          _finalePhoto(all[k]),
           st.x + (1 - fp) * (st.x < w / 2 ? -500 : 500),
           st.y + t * 16,
           st.size,
@@ -2933,7 +2936,7 @@ class FsScenes {
         final sy = (fsRnd(['fy', i]) - 0.5) * 3400;
         kit.print(
           ctx,
-          _photo(all[i]),
+          _finalePhoto(all[i]),
           FsEase.lerp(sx, it.x, fp),
           FsEase.lerp(sy, it.y, fp),
           it.size,
@@ -2951,7 +2954,7 @@ class FsScenes {
       final dr = reduce ? 0.0 : t * 14;
       kit.print(
         ctx,
-        _photo(all[k]),
+        _finalePhoto(all[k]),
         st.x + (1 - fp) * (st.x < w / 2 ? -500 : 500),
         st.y + dr,
         st.size,

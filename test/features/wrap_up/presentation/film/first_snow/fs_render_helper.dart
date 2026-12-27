@@ -19,19 +19,27 @@ class FsRenderedFilm {
     this._text,
   );
 
-  /// Call inside `tester.runAsync`.
-  static Future<FsRenderedFilm> load(FirstSnowStory source) async {
+  /// Call inside `tester.runAsync`. [windowed]: only the scenes around
+  /// the one playing are decoded (#642); call [FsImages.prepare] before a
+  /// frame. [wrap] wraps the images the painter draws from.
+  static Future<FsRenderedFilm> load(
+    FirstSnowStory source, {
+    bool windowed = false,
+    FsImageSource Function(FsImages images)? wrap,
+    ImageProvider? Function(String id)? photo,
+  }) async {
     final film = FirstSnowCanvas.filmFor(source);
     final images = FsImages(
-      FsPlaceholderPhoto.forPhotos(film.story.finalePhotos),
+      photo ?? FsPlaceholderPhoto.forPhotos(film.story.finalePhotos),
       story: film.story,
+      timeline: windowed ? film.timeline : null,
     );
     await images.ready(cap: const Duration(seconds: 30));
     final text = FsText();
     final painter = FsFilmPainter(
       story: film.story,
       timeline: film.timeline,
-      images: images,
+      images: wrap?.call(images) ?? images,
       text: text,
       grain: await FsGrain.make(),
     );

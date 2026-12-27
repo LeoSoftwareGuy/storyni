@@ -305,6 +305,16 @@ class FsTransitions {
   /// The outgoing scene at its cut, by transition index (≤ 1 live).
   final _snapshots = <int, Picture>{};
 
+  /// Lets go of a shatter's recorded scene once its transition is over
+  /// (#642): the [Picture] holds the scene's photos, which the scene window
+  /// has let go by then. Recorded again if the transition comes round.
+  void release({int? except}) {
+    if (_snapshots.isEmpty) return;
+    for (final k in [..._snapshots.keys]) {
+      if (k != except) _snapshots.remove(k)?.dispose();
+    }
+  }
+
   static const _w = FsFrame.width;
   static const _h = FsFrame.height;
 
@@ -319,6 +329,7 @@ class FsTransitions {
     void Function(FsCtx ctx, double t) drawB,
   ) {
     final u = (t - (x.cut - x.pre)) / (x.pre + x.post);
+    release(except: x.k);
     switch (x.kind) {
       case FsTransitionKind.gust:
         _gust(ctx, x, t, u, drawA, drawB);
@@ -525,7 +536,6 @@ class FsTransitions {
     drawB(ctx, t);
     // The old frame at its cut, recorded once.
     final snap = _snapshots.putIfAbsent(x.k, () {
-      _snapshots.clear();
       final rec = PictureRecorder();
       final c = FsCtx(FilmTextCanvas.recording(rec, FsFrame.rect));
       c.fillRect(FsFrame.rect, FsColors.base);

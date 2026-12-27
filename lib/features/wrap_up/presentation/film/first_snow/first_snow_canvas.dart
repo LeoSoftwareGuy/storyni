@@ -80,6 +80,7 @@ class FirstSnowCanvas extends StatefulWidget {
     FsTimeline timeline,
     FsFilmPainter Function(FsQuality quality) painterAt, {
     Future<void> Function()? ready,
+    Future<void> Function(double t)? prepare,
   }) {
     final painter = painterAt(
       FilmEffectTier.export == FilmEffects.light
@@ -94,6 +95,7 @@ class FirstSnowCanvas extends StatefulWidget {
         speed: FsTrack.speedFor(timeline.beat.bpm),
       ),
       ready: ready,
+      prepare: prepare,
       paint: (canvas, t) => painter.paint(canvas, t, reduce: false),
     );
   }
@@ -157,7 +159,11 @@ class _FirstSnowCanvasState extends State<FirstSnowCanvas>
     withdrawFrames();
     _images?.dispose();
     _ready = false;
-    final images = _images = FsImages(widget.photo, story: _story);
+    final images = _images = FsImages(
+      widget.photo,
+      story: _story,
+      timeline: _timeline,
+    );
     _painter = null;
     unawaited(
       Future.wait([
@@ -196,10 +202,17 @@ class _FirstSnowCanvasState extends State<FirstSnowCanvas>
         _timeline,
         (quality) => _painterAt(images, quality),
         ready: () => images.ready(cap: FilmFrameSource.photoWait),
+        prepare: (t) => images.prepare(t, export: true),
       );
 
-  void _syncMusic() =>
-      _music?.sync(_clock.value, running: _controller.isAnimating);
+  void _syncMusic() {
+    _music?.sync(_clock.value, running: _controller.isAnimating);
+    // The scenes around the one playing are decoded, the rest let go
+    // (#642). Only while it plays: a save moves them itself.
+    if (_ready && _controller.isAnimating) {
+      unawaited(_images?.prepare(_clock.value));
+    }
+  }
 
   void _start() {
     try {
