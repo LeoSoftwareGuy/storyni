@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/experimental/mutation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -7,7 +9,6 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../trip/presentation/widgets/vibe_chip_group.dart';
-import '../../../wrap_up/domain/film_template.dart';
 import '../../../wrap_up/presentation/providers/wrap_up_providers.dart';
 import '../../../wrap_up/presentation/widgets/film_style_label.dart';
 import '../controllers/plan_controller.dart';
@@ -16,7 +17,9 @@ import '../mutations/manage_memory_mutations.dart';
 /// The edit sheet's vibes (#484): the same chips as Create memory (at most
 /// 3, #432). Once they differ from the saved ones a "Save vibes" button
 /// appears, and when the change switches the memory's film the sheet says
-/// so — "Film style: Sky Story → Neon Night". Not shown for a kept film.
+/// so — "Film style: Sky Story → Neon Night". Both films are the server's
+/// answer (#628), asked 300 ms after the last tap; until both are in (or
+/// offline) the line is hidden. Not shown for a kept film.
 class EditMemoryVibesSection extends ConsumerStatefulWidget {
   const EditMemoryVibesSection({required this.tripId, super.key});
 
@@ -32,11 +35,30 @@ class _EditMemoryVibesSectionState
   /// Null = the saved vibes, until the user taps a chip.
   Set<String>? _picked;
 
-  void _toggle(Set<String> current, String vibe) => setState(() {
-    final next = {...current};
-    if (!next.remove(vibe)) next.add(vibe);
-    _picked = next;
-  });
+  /// The picked vibes the server is asked about: [_picked] once taps have
+  /// paused for [askAfter] (#628).
+  Set<String>? _asked;
+  Timer? _askTimer;
+
+  static const askAfter = Duration(milliseconds: 300);
+
+  void _toggle(Set<String> current, String vibe) {
+    setState(() {
+      final next = {...current};
+      if (!next.remove(vibe)) next.add(vibe);
+      _picked = next;
+    });
+    _askTimer?.cancel();
+    _askTimer = Timer(askAfter, () {
+      if (mounted) setState(() => _asked = _picked);
+    });
+  }
+
+  @override
+  void dispose() {
+    _askTimer?.cancel();
+    super.dispose();
+  }
 
   Future<void> _save(Set<String> vibes) async {
     try {
@@ -56,7 +78,12 @@ class _EditMemoryVibesSectionState
       // Surfaced via the Manage sheet's mutation error listener.
       return;
     }
-    if (mounted) setState(() => _picked = null);
+    if (mounted) {
+      setState(() {
+        _picked = null;
+        _asked = null;
+      });
+    }
   }
 
   @override
@@ -67,11 +94,22 @@ class _EditMemoryVibesSectionState
     };
     final picked = _picked ?? saved;
     final isDirty = picked.length != saved.length || !picked.containsAll(saved);
-    // The film now: its stored route (#507); new vibes are routed again,
-    // by the vibe rules.
-    final route = ref.watch(storedFilmRouteProvider(widget.tripId)).value;
-    final from = FilmTemplate.playedForRoute(route, saved);
-    final to = isDirty ? FilmTemplate.playedFor(picked) : from;
+    // The film now and with the picked vibes, both the server's (#628).
+    final from = ref
+        .watch(filmStyleProvider(filmStyleQuery(widget.tripId, saved)))
+        .value;
+    final asked = _asked;
+    final isAsked =
+        asked != null &&
+        asked.length == picked.length &&
+        asked.containsAll(picked);
+    final to = !isDirty
+        ? from
+        : isAsked
+        ? ref
+              .watch(filmStyleProvider(filmStyleQuery(widget.tripId, picked)))
+              .value
+        : null;
     final isSaving = ref.watch(changeVibesMutation) is MutationPending;
 
     return Column(
@@ -82,7 +120,7 @@ class _EditMemoryVibesSectionState
           onToggle: (vibe) => _toggle(picked, vibe),
         ),
         if (isDirty) ...[
-          if (from != to) ...[
+          if (from != null && to != null && from != to) ...[
             const SizedBox(height: AppSpacing.sm),
             Text(
               l10n.manage_filmStyleChange(

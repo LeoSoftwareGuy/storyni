@@ -1,4 +1,3 @@
-import '../../domain/entities/stored_film_route.dart';
 import '../models/wrap_up_model.dart';
 
 abstract interface class WrapUpRemoteDataSource {
@@ -9,6 +8,7 @@ abstract interface class WrapUpRemoteDataSource {
   /// Re-assembles a kept film from the current photos and picks (#294).
   Future<void> rebuildKept(String tripId, {required String language});
 
-  /// `content.film_route` (#507), or null.
-  Future<StoredFilmRoute?> getFilmRoute(String tripId);
+  /// The template code the server would play for the memory with [vibes]
+  /// (#628: `generate_wrap_up`'s `route_preview`; builds nothing, no AI).
+  Future<String> previewFilm(String tripId, List<String> vibes);
 }

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
+import 'package:traviato/core/errors/failures.dart';
 import 'package:traviato/features/wrap_up/domain/film_template.dart';
 import 'package:traviato/features/trip/presentation/widgets/create/range_calendar.dart';
 import 'package:traviato/core/places/place_index_provider.dart';
@@ -15,7 +16,6 @@ import 'package:traviato/features/trip/domain/entities/trip_card_entity.dart';
 import 'package:traviato/features/trip/domain/entities/trip_place.dart';
 import 'package:traviato/features/trip/presentation/providers/trip_providers.dart';
 import 'package:traviato/features/trip/presentation/widgets/cover_thumbnail_strip.dart';
-import 'package:traviato/features/wrap_up/domain/entities/stored_film_route.dart';
 import 'package:traviato/features/wrap_up/presentation/providers/wrap_up_providers.dart';
 
 import '../../../../core/places/place_fixture.dart';
@@ -49,7 +49,8 @@ Future<void> _open(
   List<JournalNoteEntity> notes = const [],
   VoidCallback? onAddExpense,
   Locale locale = const Locale('en'),
-  StoredFilmRoute? filmRoute,
+  FilmTemplate Function(List<String> vibes)? filmFor,
+  Failure? filmPreviewFailure,
 }) async {
   setScreenSize(tester, width: 390, height: 2000);
   await tester.pumpWidget(
@@ -67,7 +68,9 @@ Future<void> _open(
           FakeJournalNoteRepository()..notesForTripResult = Right(notes),
         ),
         wrapUpRepositoryProvider.overrideWithValue(
-          FakeWrapUpRepository()..filmRoute = filmRoute,
+          FakeWrapUpRepository()
+            ..filmFor = filmFor ?? FakeWrapUpRepository().filmFor
+            ..previewFailure = filmPreviewFailure,
         ),
       ],
       child: localizedApp(
@@ -111,6 +114,12 @@ Future<void> _pickStart(WidgetTester tester, String day) async {
 Future<void> _tap(WidgetTester tester, Finder finder) async {
   await tester.ensureVisible(finder);
   await tester.tap(finder);
+  await tester.pumpAndSettle();
+}
+
+/// Past the vibes' 300 ms pause before the server is asked (#628).
+Future<void> _waitForFilmStyle(WidgetTester tester) async {
+  await tester.pump(const Duration(milliseconds: 350));
   await tester.pumpAndSettle();
 }
 
@@ -179,6 +188,7 @@ void main() {
 
       expect(find.byKey(const Key('manage-save-vibes')), findsNothing);
       await _tap(tester, find.text('Nightlife'));
+      await _waitForFilmStyle(tester);
 
       expect(find.text('Film style: Sky Story → Neon Night'), findsOneWidget);
       await _tap(tester, find.byKey(const Key('manage-save-vibes')));
@@ -186,27 +196,56 @@ void main() {
       expect(tripRepo.lastUpdateVibes, ['Chill', 'Nightlife']);
     });
 
-    testWidgets('vibes: the film now comes from the stored route (#507)', (
+    testWidgets('vibes: both films are the server\'s answer (#628)', (
       tester,
     ) async {
       final tripRepo = FakeTripRepository()..tripCardResult = Right(_past());
       await _open(
         tester,
         tripRepo: tripRepo,
-        // Routed by facts to a film the vibe Chill alone wouldn't give.
-        filmRoute: const StoredFilmRoute(
-          version: FilmTemplate.routingVersion,
-          template: 'golden_vows',
-          vibes: ['Chill'],
-        ),
+        // A warm trip: Sunkissed by its photos, whatever the vibes, until
+        // one with a rule (Nightlife) wins.
+        filmFor: (vibes) => vibes.contains('Nightlife')
+            ? FilmTemplate.neonNight
+            : FilmTemplate.sunkissed,
       );
 
       await _tap(tester, find.text('Nightlife'));
+      await _waitForFilmStyle(tester);
+      expect(find.text('Film style: Sunkissed → Neon Night'), findsOneWidget);
+    });
 
-      expect(
-        find.text('Film style: Golden Vows → Neon Night'),
-        findsOneWidget,
+    testWidgets('a warm trip\'s vibe edit keeps Sunkissed: no line (#628)', (
+      tester,
+    ) async {
+      final tripRepo = FakeTripRepository()..tripCardResult = Right(_past());
+      await _open(
+        tester,
+        tripRepo: tripRepo,
+        filmFor: (_) => FilmTemplate.sunkissed,
       );
+
+      await _tap(tester, find.text('Foodie'));
+      await _waitForFilmStyle(tester);
+      expect(find.byKey(const Key('manage-film-style-change')), findsNothing);
+      expect(find.textContaining('Sky Story'), findsNothing);
+    });
+
+    testWidgets('offline: no film-style line, vibes still save (#628)', (
+      tester,
+    ) async {
+      final tripRepo = FakeTripRepository()..tripCardResult = Right(_past());
+      await _open(
+        tester,
+        tripRepo: tripRepo,
+        filmPreviewFailure: const NetworkFailure(),
+      );
+
+      await _tap(tester, find.text('Nightlife'));
+      await _waitForFilmStyle(tester);
+      expect(find.byKey(const Key('manage-film-style-change')), findsNothing);
+      await _tap(tester, find.byKey(const Key('manage-save-vibes')));
+      expect(tripRepo.lastUpdateVibes, ['Chill', 'Nightlife']);
     });
 
     testWidgets('a vibe change that keeps the film says nothing about it', (
@@ -216,6 +255,7 @@ void main() {
       await _open(tester, tripRepo: tripRepo);
 
       await _tap(tester, find.text('Foodie'));
+      await _waitForFilmStyle(tester);
 
       expect(find.byKey(const Key('manage-film-style-change')), findsNothing);
       expect(find.byKey(const Key('manage-save-vibes')), findsOneWidget);

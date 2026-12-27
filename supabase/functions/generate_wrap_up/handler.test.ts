@@ -2095,3 +2095,116 @@ Deno.test("keptTemplateOf: film_style, else its section, else Sky Story", () => 
   assertEquals(keptTemplateOf({ film_style: "last_round" }), "sky_story");
   assertEquals(keptTemplateOf(null), "sky_story");
 });
+
+// --- Route preview: the film-style lines ask the server (#628) ---
+
+function warmDraftClient(
+  errors: Record<string, { message: string }> = {},
+) {
+  const data = directorTripData();
+  const client = fakeSupabaseClient({
+    // A tropical place: warm in any month (#551).
+    trips: [{
+      id: TRIP_ID,
+      user_id: OWNER_ID,
+      ...data.trip,
+      vibes: ["Chill"],
+      place_lat: 17.0,
+      place_lng: 54.1,
+    }],
+    wrap_ups: [{
+      content: {
+        ...validWrapUpContent,
+        film_route: {
+          version: ROUTING_VERSION,
+          template: "sunkissed",
+          reason: "Warm: tropical",
+          vibes: ["Foodie"],
+        },
+      },
+      generated_at: "2026-11-01T00:00:00Z",
+      published_at: null,
+    }],
+    journal_notes: data.notes,
+    photos: data.photos.map((p) => ({ ...p, lat: null, lng: null })),
+    photo_analysis: [],
+    bonus_task_assignments: [],
+    points_ledger: [],
+    user_achievements: [],
+  }, errors);
+  return client;
+}
+
+async function preview(
+  client: ReturnType<typeof fakeSupabaseClient>,
+  vibes: unknown,
+) {
+  const response = await handleRequest(
+    request({ trip_id: TRIP_ID, route_preview: vibes }),
+    baseDeps({ serviceClient: client }),
+  );
+  return { status: response.status, json: await response.json() };
+}
+
+Deno.test("route preview: a vibe edit on a warm trip still plays Sunkissed, not Sky Story (#628)", async () => {
+  const client = warmDraftClient();
+  const { status, json } = await preview(client, ["Chill"]);
+  assertEquals(status, 200);
+  assertEquals(json.route_preview.template, "sunkissed");
+  assert(json.route_preview.reason.startsWith("Warm"));
+  // Nothing is built or stored.
+  assertEquals(client.writes, []);
+  assertEquals(client.tripWrites, []);
+  assertEquals("content" in json, false);
+});
+
+Deno.test("route preview: a rule vibe wins over the facts, as a build would (#628)", async () => {
+  const { json } = await preview(warmDraftClient(), ["Romantic", "Chill"]);
+  assertEquals(json.route_preview.template, "golden_vows");
+});
+
+Deno.test("route preview: the stored route's vibes answer from the route alone (#628)", async () => {
+  // Photos can't be read: the stored route is enough.
+  const client = warmDraftClient({ photos: { message: "unreachable" } });
+  const { status, json } = await preview(client, [" foodie "]);
+  assertEquals(status, 200);
+  assertEquals(json.route_preview.template, "sunkissed");
+});
+
+Deno.test("route preview: under the film minimum it still names the film (#628)", async () => {
+  const response = await handleRequest(
+    request({ trip_id: TRIP_ID, route_preview: ["Nightlife"] }),
+    baseDeps({
+      serviceClient: warmDraftClient(),
+      minimums: { photos: 999, notes: 999 },
+    }),
+  );
+  assertEquals(response.status, 200);
+  assertEquals((await response.json()).route_preview.template, "neon_night");
+});
+
+Deno.test("route preview: a kept film is what it was kept as (#628)", async () => {
+  const client = fakeSupabaseClient({
+    trips: [{ id: TRIP_ID, user_id: OWNER_ID, name: "Lisbon", vibes: [] }],
+    wrap_ups: [{
+      content: { ...validWrapUpContent, film_style: "first_snow" },
+      generated_at: "2026-11-01T00:00:00Z",
+      published_at: "2026-11-02T00:00:00Z",
+    }],
+  });
+  const { json } = await preview(client, ["Romantic"]);
+  assertEquals(json.route_preview, { template: "first_snow", kept: true });
+});
+
+Deno.test("route preview: bad vibes are a 400; someone else's memory a 403 (#628)", async () => {
+  assertEquals((await preview(warmDraftClient(), "Chill")).status, 400);
+  assertEquals((await preview(warmDraftClient(), [1, 2])).status, 400);
+  const response = await handleRequest(
+    request({ trip_id: TRIP_ID, route_preview: [] }),
+    baseDeps({
+      serviceClient: warmDraftClient(),
+      authClient: fakeAuthClient({ id: "someone-else" }),
+    }),
+  );
+  assertEquals(response.status, 403);
+});

@@ -2,7 +2,7 @@ import 'package:fpdart/fpdart.dart';
 
 import '../../../../core/errors/exceptions.dart';
 import '../../../../core/errors/failures.dart';
-import '../../domain/entities/stored_film_route.dart';
+import '../../domain/film_template.dart';
 import '../../domain/entities/wrap_up_entity.dart';
 import '../../domain/repositories/wrap_up_repository.dart';
 import '../datasources/wrap_up_remote_data_source.dart';
@@ -53,9 +53,16 @@ class WrapUpRepositoryImpl implements WrapUpRepository {
   }
 
   @override
-  Future<Either<Failure, StoredFilmRoute?>> getFilmRoute(String tripId) async {
+  Future<Either<Failure, FilmTemplate>> previewFilm(
+    String tripId,
+    List<String> vibes,
+  ) async {
     try {
-      return Right(await _remote.getFilmRoute(tripId));
+      final code = await _remote.previewFilm(tripId, vibes);
+      final template = FilmTemplate.byCode(code);
+      return template == null
+          ? Left(UnknownFailure(message: 'unknown film template: $code'))
+          : Right(template);
     } on AuthenticationException catch (e) {
       return Left(AuthenticationFailure(message: e.message));
     } on PermissionException catch (e) {

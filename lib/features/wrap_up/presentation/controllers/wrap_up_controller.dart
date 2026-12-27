@@ -20,7 +20,6 @@ import '../film/neon_night/neon_night_from_wrap_up.dart';
 import '../film/sky_story/sky_story.dart';
 import '../film/sky_story/sky_story_from_wrap_up.dart';
 import '../film/sunkissed/sunkissed_story.dart';
-import '../providers/wrap_up_providers.dart';
 import 'film_build_controller.dart';
 import 'wrap_up_state.dart';
 
@@ -67,9 +66,6 @@ class WrapUpController extends _$WrapUpController {
     // Taken only by a player still open; one closed while it waited leaves
     // the film ready for the next open.
     if (ref.mounted) build.consume();
-    // The function may have routed the film just now (#507): the Journal's
-    // "Film style" line reads the stored route again.
-    ref.invalidate(storedFilmRouteProvider(tripId));
     final photos = (await photosFuture).fold(
       (failure) => throw PresentationFailureException(failure),
       (p) => p,

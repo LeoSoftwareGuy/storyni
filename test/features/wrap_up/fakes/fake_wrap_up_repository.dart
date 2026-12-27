@@ -1,7 +1,6 @@
 import 'package:fpdart/fpdart.dart';
 import 'package:traviato/features/wrap_up/domain/entities/film_preview_days.dart';
 import 'package:traviato/core/errors/failures.dart';
-import 'package:traviato/features/wrap_up/domain/entities/stored_film_route.dart';
 import 'package:traviato/features/wrap_up/domain/entities/wrap_up_cover_photo.dart';
 import 'package:traviato/features/wrap_up/domain/entities/wrap_up_dates.dart';
 import 'package:traviato/features/wrap_up/domain/entities/wrap_up_field_notes.dart';
@@ -18,6 +17,7 @@ import 'package:traviato/features/wrap_up/domain/entities/wrap_up_sky.dart';
 import 'package:traviato/features/wrap_up/domain/entities/wrap_up_golden_vows.dart';
 import 'package:traviato/features/wrap_up/domain/entities/wrap_up_neon_night.dart';
 import 'package:traviato/features/wrap_up/domain/entities/wrap_up_unlock.dart';
+import 'package:traviato/features/wrap_up/domain/film_template.dart';
 import 'package:traviato/features/wrap_up/domain/repositories/wrap_up_repository.dart';
 
 class FakeWrapUpRepository implements WrapUpRepository {
@@ -30,12 +30,32 @@ class FakeWrapUpRepository implements WrapUpRepository {
   Either<Failure, void>? rebuildKeptResult;
   var rebuildKeptCallCount = 0;
 
-  /// The stored film route [getFilmRoute] returns (#507).
-  StoredFilmRoute? filmRoute;
+  /// The server's answer to [previewFilm] (#628), by vibes. Default: the
+  /// vibe rules alone (Romantic, Nightlife, Hiking & camping, else Sky
+  /// Story); a test sets it for a film routed by facts.
+  FilmTemplate Function(List<String> vibes) filmFor = _byVibes;
+
+  /// Set to fail every [previewFilm] (offline).
+  Failure? previewFailure;
+  final previewedVibes = <List<String>>[];
+
+  static FilmTemplate _byVibes(List<String> vibes) => vibes.contains('Romantic')
+      ? FilmTemplate.goldenVows
+      : vibes.contains('Nightlife')
+      ? FilmTemplate.neonNight
+      : vibes.contains('Hiking & camping')
+      ? FilmTemplate.fieldNotes
+      : FilmTemplate.skyStory;
 
   @override
-  Future<Either<Failure, StoredFilmRoute?>> getFilmRoute(String tripId) async =>
-      Right(filmRoute);
+  Future<Either<Failure, FilmTemplate>> previewFilm(
+    String tripId,
+    List<String> vibes,
+  ) async {
+    previewedVibes.add(vibes);
+    final failure = previewFailure;
+    return failure != null ? Left(failure) : Right(filmFor(vibes));
+  }
 
   /// Delays [getOrGenerate] so tests can observe the loading state.
   Duration delay = Duration.zero;
