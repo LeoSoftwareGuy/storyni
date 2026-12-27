@@ -601,11 +601,14 @@ Post-MVP: `video_path`, `video_status`.
   `template` isn't the route's runs again (`directorIsStale`, within the
   day's budget, #596). Kept films keep theirs (`keptTemplateOf`: `film_style`, else
   their section; a dev re-run picks for it). `themeTemplate` keeps
-  Adventure / Road trip / Wildlife Sky Stories on outdoor lines. The app's
-  `FilmTemplate` mirrors the vibe rules; `FilmTemplate.playedForRoute`
-  names the film from the stored route (`WrapUpRepository.getFilmRoute`,
-  `content->film_route`) while it holds, for the "Film style" labels and
-  the Plan inspector.
+  Adventure / Road trip / Wildlife Sky Stories on outdoor lines. The app
+  never routes (#628): its "Film style" labels ask `generate_wrap_up`
+  with `route_preview: [vibes]` (`WrapUpRepository.previewFilm`), which
+  answers `{route_preview: {template, reason}}` by the same rules, writing
+  nothing and calling no AI: a kept film's `keptTemplateOf`; a draft's
+  stored route while its vibes match (`keptRouteFor`, without loading the
+  photos); else `routeFilm` over the memory's data with those vibes. It
+  answers under the film minimum too.
 - **Field Notes content** (#495, no schema change): a Field Notes memory
   (routed by `routeFilm`: Hiking & camping since #507; Adventure, Road
   trip, Wildlife before) gets
