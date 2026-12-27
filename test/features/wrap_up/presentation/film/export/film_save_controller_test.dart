@@ -103,6 +103,25 @@ class _Encoder implements FilmVideoEncoder {
   }
 }
 
+/// Notes how a save's folder is deleted.
+class _RecordingFiles extends FilmSaveFiles {
+  _RecordingFiles(super.root);
+
+  final calls = <String>[];
+
+  @override
+  Future<void> delete(String path) {
+    calls.add('delete');
+    return super.delete(path);
+  }
+
+  @override
+  void deleteSync(String path) {
+    calls.add('deleteSync');
+    super.deleteSync(path);
+  }
+}
+
 /// A 0.2 s film: 12 frames at 60 fps.
 FilmFrameSource _film() => FilmFrameSource(
   template: 'test',
@@ -264,6 +283,28 @@ void main() {
       encoder.free = 10 << 30;
       await save.retry();
       expect(save.phase, FilmSavePhase.saved);
+    });
+  });
+
+  testWidgets('dispose deletes a saved video before it returns (#654)', (
+    tester,
+  ) async {
+    await tester.runAsync(() async {
+      final files = _RecordingFiles(Directory('${root.path}/film_save'));
+      save = FilmSaveController(
+        encoder: encoder,
+        files: files,
+        makeExport: (source) => FilmExportSpike(source, encoder: encoder),
+        keepAwake: ({required awake}) async {},
+      );
+      await save.save(_film(), title: 'Lapland');
+      expect(leftovers(), isTrue);
+
+      // Gone at once, with nothing left deleting in the background: the
+      // group's tearDown deletes the same folder right after (#654).
+      save.dispose();
+      expect(files.calls, ['deleteSync']);
+      expect(leftovers(), isFalse);
     });
   });
 

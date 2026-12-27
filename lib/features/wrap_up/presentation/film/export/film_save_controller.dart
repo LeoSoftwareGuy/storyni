@@ -307,7 +307,8 @@ class FilmSaveController extends ChangeNotifier with WidgetsBindingObserver {
     _export?.cancel();
     _export = null;
     final path = _path;
-    if (path != null) unawaited(_files.delete(path));
+    _path = null;
+    if (path != null) _files.deleteSync(path);
     super.dispose();
   }
 }
