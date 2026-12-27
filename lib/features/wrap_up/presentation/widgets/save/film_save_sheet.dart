@@ -294,12 +294,12 @@ class _FilmSaveSheetState extends State<FilmSaveSheet>
 
   _Action? _primary(AppLocalizations l10n, FilmSavePhase phase) =>
       switch (phase) {
-        // Share joins Done in PR 4; until then Done is the sheet's one way
-        // out, so it's the primary button.
+        // Share · Done (§3.4): Share opens the system share sheet and the
+        // sheet stays on Saved; Done closes it (#617 PR 4).
         FilmSavePhase.saved when _landed => _Action(
-          l10n.filmSave_done,
-          const Key('film-save-done'),
-          _close,
+          l10n.filmSave_share,
+          const Key('film-save-share'),
+          _c.isSharing ? null : () => unawaited(_c.share()),
         ),
         FilmSavePhase.paused => _Action(
           l10n.filmSave_continue,
@@ -321,6 +321,11 @@ class _FilmSaveSheetState extends State<FilmSaveSheet>
 
   _Action? _quiet(AppLocalizations l10n, FilmSavePhase phase) =>
       switch (phase) {
+        FilmSavePhase.saved when _landed => _Action(
+          l10n.filmSave_done,
+          const Key('film-save-done'),
+          _c.isSharing ? null : _close,
+        ),
         FilmSavePhase.saved => null,
         _ => _Action(
           l10n.filmSave_cancel,
@@ -337,7 +342,9 @@ class _Action {
 
   final String label;
   final Key key;
-  final VoidCallback onPressed;
+
+  /// Null while it can't be used (the share sheet is open).
+  final VoidCallback? onPressed;
 }
 
 /// A 54 pt amber primary button over a 44 pt quiet text button (§3.1).

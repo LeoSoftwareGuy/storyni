@@ -71,6 +71,14 @@ class _FakeEncoder implements FilmVideoEncoder {
   @override
   Future<bool> saveToPhotos(String path) async => true;
 
+  final shared = <String>[];
+
+  @override
+  Future<bool> share(String path) async {
+    shared.add(path);
+    return true;
+  }
+
   @override
   Future<FilmPhotoAccess> photoAccess({bool request = false}) async =>
       FilmPhotoAccess.granted;

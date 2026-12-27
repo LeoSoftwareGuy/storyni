@@ -173,6 +173,11 @@ class FilmVideoEncoder {
   /// Opens Storyni's page in Settings.
   Future<void> openSettings() => _control.invokeMethod<void>('openSettings');
 
+  /// The system share sheet with the video at [path] (#617 PR 4). Completes
+  /// when the sheet is gone: true when it was sent somewhere.
+  Future<bool> share(String path) async =>
+      (await _control.invokeMethod<bool>('share', {'path': path})) ?? false;
+
   /// Free space for a new file, bytes.
   Future<int> freeSpace() async =>
       (await _control.invokeMethod<int>('freeSpace')) ?? 0;

@@ -5527,6 +5527,12 @@ abstract class AppLocalizations {
   /// **'Saved to Photos'**
   String get filmSave_doneHeadline;
 
+  /// Save video sheet, once saved: opens the system share sheet with the video (#617 PR 4).
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get filmSave_share;
+
   /// Save video sheet: closes it when saved (#617).
   ///
   /// In en, this message translates to:

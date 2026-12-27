@@ -513,14 +513,19 @@ set. Mockup copy showing other numbers is adjusted at implementation.
   it opens the unlock sheet. The film holds still behind the save sheet
   (BALLOON-LOADING.md §3): the balloon flies along the path as frames are
   encoded and lands on the check once the video is in Photos ("Saved to
-  Photos" · Done; Share joins it in PR 4). Before it starts it asks for
+  Photos" · **Share** · Done). Share (#617 PR 4) opens the system share
+  sheet with the saved MP4 (`UIActivityViewController`; on iPad it points
+  at the bottom middle); the save sheet stays on Saved afterwards, and
+  Share and Done wait while the share sheet is open. Share is only there:
+  the ⋯ options sheet has Save video alone. Before it starts it asks for
   add-only Photos access ("Storyni can't save to Photos" · Open Settings;
   back from Settings with access on, it starts) and needs free space of
   twice the video's size, at least 300 MB ("Not enough space on your
   phone · Free up about N MB"). A failed or stalled export shows
   "Couldn't save the video" · Try again. Going to the background mid-save
   stops it: "Paused at 42%" · Continue starts again from 0. Nothing is
-  cached: the MP4 is a temporary file, deleted when the sheet closes (or,
+  cached: the MP4 is a temporary file, kept for Share until Done and
+  deleted when the sheet closes (or,
   for a save cut short, at the next launch).
   Saving keeps 3 frames on the GPU at once (`FilmExportSpike.inFlight`,
   #633, on every phone; phones under 6 GB kept 2 until First Snow's

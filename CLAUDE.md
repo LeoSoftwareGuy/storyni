@@ -63,6 +63,7 @@ Read on demand (not auto-loaded, to keep startup context small; each has a table
 - `docs/functionality.md`: what the app does, screen by screen (§15 is the films). Read the section for the feature you're changing before you start.
 - `docs/data-model.md`: tables, RPCs and `wrap_ups.content`. Read the section for the table you're changing before you start.
 - `docs/issue-backlog.md`: the old v6 backlog, history only (`decisions.md` and GitHub win). Read only for background on a milestone.
+- `docs/release-checklist.md`: what must be done before the App Store submission (#630, #656, #650, the privacy policy). Add a blocker there as soon as one is known.
 - `docs/pricing-model.md`: the pricing model (Film passes, the chapter-1 preview, Pro; Leo, 2026-12-19). Read for any paywall, limits or pricing work.
 - `docs/film-passes-setup.md` and `docs/film-passes-sandbox-testing.md`: the store setup (App Store Connect, RevenueCat, the webhook secret) and how to test Film passes on a phone (#600).
 - `docs/monetization-plan.md`: the old subscription plan, superseded by `docs/pricing-model.md`. History only.

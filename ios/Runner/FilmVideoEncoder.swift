@@ -66,6 +66,7 @@ final class FilmVideoEncoder: NSObject {
     case "saveToPhotos": saveToPhotos(args["path"] as? String, result: result)
     case "photoAccess": photoAccess(request: args["request"] as? Bool ?? false, result: result)
     case "openSettings": openSettings(result: result)
+    case "share": share(args["path"] as? String, result: result)
     case "freeSpace": result(Self.freeSpace())
     default: result(FlutterMethodNotImplemented)
     }
@@ -356,6 +357,44 @@ final class FilmVideoEncoder: NSObject {
     PHPhotoLibrary.requestAuthorization(for: .addOnly) { granted in
       Self.onMain { result(answer(granted)) }
     }
+  }
+
+  /// The system share sheet with the saved video (#617 PR 4). Answers
+  /// once the sheet is gone: true when the user sent it somewhere. On
+  /// iPad it points at the bottom middle of the screen, where Share is.
+  private func share(_ path: String?, result: @escaping FlutterResult) {
+    guard let path, FileManager.default.fileExists(atPath: path),
+      let presenter = Self.topViewController()
+    else {
+      result(false)
+      return
+    }
+    let sheet = UIActivityViewController(
+      activityItems: [URL(fileURLWithPath: path)],
+      applicationActivities: nil
+    )
+    sheet.completionWithItemsHandler = { _, completed, _, _ in
+      Self.onMain { result(completed) }
+    }
+    if let popover = sheet.popoverPresentationController {
+      let view = presenter.view!
+      popover.sourceView = view
+      popover.sourceRect = CGRect(
+        x: view.bounds.midX, y: view.bounds.maxY - 80, width: 1, height: 1)
+      popover.permittedArrowDirections = [.down]
+    }
+    presenter.present(sheet, animated: true)
+  }
+
+  /// The view controller on top: the share sheet goes over it.
+  private static func topViewController() -> UIViewController? {
+    let window = UIApplication.shared.connectedScenes
+      .compactMap { $0 as? UIWindowScene }
+      .flatMap { $0.windows }
+      .first { $0.isKeyWindow }
+    var top = window?.rootViewController
+    while let presented = top?.presentedViewController { top = presented }
+    return top
   }
 
   /// Opens the app's page in Settings (Photos access).
