@@ -37,6 +37,16 @@ Future<List<int>> _pixels(void Function(ui.Canvas canvas) paint) async {
 void main() {
   tearDown(() => FilmEffectTier.debugPhysicalBytes = null);
 
+  test('a save keeps 2 frames in flight under 6 GB, else 3 (#644)', () {
+    expect(FilmEffectTier.exportInFlightFor(_iPhoneSE2), 2);
+    expect(FilmEffectTier.exportInFlightFor(_iPhone13), 2);
+    expect(FilmEffectTier.exportInFlightFor(_iPhone13Pro), 3);
+    expect(FilmEffectTier.exportInFlightFor(_iPhone17ProMax), 3);
+    expect(FilmEffectTier.exportInFlightFor(null), 3);
+    FilmEffectTier.debugPhysicalBytes = _iPhone13;
+    expect(FilmEffectTier.exportInFlight, 2);
+  });
+
   group('a film plays light effects under 6 GB of RAM (#634)', () {
     test('3 and 4 GB phones: light; 6 GB and up: full', () {
       expect(FilmEffectTier.forMemory(_iPhoneSE2), FilmEffects.light);

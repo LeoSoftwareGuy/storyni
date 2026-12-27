@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter/widgets.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
+import '../film_effect_tier.dart';
 import 'film_export_quality.dart';
 import 'film_export_spike.dart';
 import 'film_frame_source.dart';
@@ -58,7 +59,11 @@ class FilmSaveController extends ChangeNotifier with WidgetsBindingObserver {
        _files = files ?? FilmSaveFiles(),
        _makeExport =
            makeExport ??
-           ((source) => FilmExportSpike(source, encoder: encoder)),
+           ((source) => FilmExportSpike(
+             source,
+             encoder: encoder,
+             inFlight: FilmEffectTier.exportInFlight,
+           )),
        _keepAwake = keepAwake ?? _wakelock {
     WidgetsBinding.instance.addObserver(this);
   }
