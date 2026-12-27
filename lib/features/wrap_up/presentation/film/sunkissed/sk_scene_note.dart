@@ -184,7 +184,12 @@ class SkNoteScene extends SkSceneDef {
 
   static final _painters = <String, TextPainter>{};
 
-  /// The note's text as an eraser: filled and stroked, `dstOut`.
+  /// The note's text, filled or stroked, at the strength it wipes the fog:
+  /// painted normally inside a `dstOut` layer ([draw]), never with a
+  /// `dstOut` paint of its own (#635). A saved video renders each paragraph
+  /// on its own into an image (`FilmTextCanvas`), where an eraser paint
+  /// wipes nothing, and its words were lost. Fog × (1 − stroke) ×
+  /// (1 − fill) either way: the same pixels.
   static TextPainter _eraser(
     String text,
     double alpha, {
@@ -196,7 +201,6 @@ class SkNoteScene extends SkSceneDef {
     if (hit != null) return hit;
     if (_painters.length > 120) _painters.clear();
     final paint = ui.Paint()
-      ..blendMode = ui.BlendMode.dstOut
       ..color = ui.Color.fromRGBO(0, 0, 0, a / 20)
       ..style = stroke ? ui.PaintingStyle.stroke : ui.PaintingStyle.fill
       ..strokeWidth = 4
@@ -277,8 +281,10 @@ class SkNoteScene extends SkSceneDef {
       final alpha = 1 - refog;
       final tw = _eraser(l.text, alpha, stroke: false).width;
       final x = _w * 0.5 - tw / 2;
+      final written = ui.Rect.fromLTWH(x - 10, y - 60, (tw + 20) * p, 100);
       canvas.save();
-      canvas.clipRect(ui.Rect.fromLTWH(x - 10, y - 60, (tw + 20) * p, 100));
+      canvas.clipRect(written);
+      canvas.saveLayer(written, ui.Paint()..blendMode = ui.BlendMode.dstOut);
       for (final stroke in [true, false]) {
         final tp = _eraser(l.text, alpha, stroke: stroke);
         final base = tp.computeDistanceToActualBaseline(
@@ -286,6 +292,7 @@ class SkNoteScene extends SkSceneDef {
         );
         tp.paint(canvas, ui.Offset(x, y - base));
       }
+      canvas.restore();
       canvas.restore();
       if (!drips(l, lines)) continue;
       for (final dr in _drips(l, x, tw * p, y, u, room: dripRoom(y))) {
