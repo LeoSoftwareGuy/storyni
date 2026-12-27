@@ -150,7 +150,9 @@ set. Mockup copy showing other numbers is adjusted at implementation.
   past memory whose film isn't kept, #575) and the Kept Memory page's ⋯; Home
   cards have no long-press. It also edits **vibes** (at most
   3; when the change switches the film it says "Film style: Sky Story →
-  Neon Night"). The cover is a bundled one or an upload — the "From this
+  Neon Night": both films are the server's answer for the saved and the
+  picked vibes (#628), asked 300 ms after the last tap; hidden until both
+  are in, and offline). The cover is a bundled one or an upload — the "From this
   memory" photo row was removed (#499). From the Journal and the Kept Memory page
   it offers **Add expense** (#486). Every app sheet that grows tall stops
   below the status bar / Dynamic Island plus a 32 pt gap (#499).
@@ -489,8 +491,10 @@ set. Mockup copy showing other numbers is adjusted at implementation.
   films never change. The Plan inspector's "Route" line says why, with
   the snow words matched ("Hiking & camping vibe", "Winter: 42 % snow
   photos (snow, skiers)"). The Journal's and edit sheet's "Film style"
-  read the stored route; the vibes only before the film is first built
-  or when they change. Code decides it before
+  ask the server which film it would play (#628: the same routing, no
+  build, no AI, nothing saved), so a warm or wintry trip reads Sunkissed
+  or First Snow after a vibe edit, as it plays; while it's asked or
+  offline the line is hidden, never guessed. Code decides it before
   the director runs, and the director only fills that film's plan — never
   another film. Under the timeline: "Film style: Neon Night". The chosen
   film always plays: what the director gets wrong is repaired (banned

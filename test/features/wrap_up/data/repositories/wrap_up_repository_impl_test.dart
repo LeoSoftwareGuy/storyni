@@ -5,7 +5,7 @@ import 'package:traviato/core/errors/failures.dart';
 import 'package:traviato/features/wrap_up/data/datasources/wrap_up_remote_data_source.dart';
 import 'package:traviato/features/wrap_up/data/models/wrap_up_model.dart';
 import 'package:traviato/features/wrap_up/data/repositories/wrap_up_repository_impl.dart';
-import 'package:traviato/features/wrap_up/domain/entities/stored_film_route.dart';
+import 'package:traviato/features/wrap_up/domain/film_template.dart';
 
 class _FakeWrapUpRemoteDataSource implements WrapUpRemoteDataSource {
   Exception? exception;
@@ -33,12 +33,12 @@ class _FakeWrapUpRemoteDataSource implements WrapUpRemoteDataSource {
     if (exception != null) throw exception!;
   }
 
-  StoredFilmRoute? filmRoute;
+  String previewCode = 'sky_story';
 
   @override
-  Future<StoredFilmRoute?> getFilmRoute(String tripId) async {
+  Future<String> previewFilm(String tripId, List<String> vibes) async {
     if (exception != null) throw exception!;
-    return filmRoute;
+    return previewCode;
   }
 }
 
@@ -97,19 +97,22 @@ void main() {
     });
   });
 
-  group('getFilmRoute (#507)', () {
-    test('returns the stored route, or null', () async {
-      const route = StoredFilmRoute(
-        version: 2,
-        template: 'sky_story',
-        vibes: ['Chill'],
-      );
-      final dataSource = _FakeWrapUpRemoteDataSource()..filmRoute = route;
+  group('previewFilm (#628)', () {
+    test('returns the server\'s film', () async {
+      final dataSource = _FakeWrapUpRemoteDataSource()
+        ..previewCode = 'sunkissed';
       final repo = WrapUpRepositoryImpl(remote: dataSource);
       expect(
-        await repo.getFilmRoute('t1'),
-        const Right<Failure, StoredFilmRoute?>(route),
+        await repo.previewFilm('t1', const ['Chill']),
+        const Right<Failure, FilmTemplate>(FilmTemplate.sunkissed),
       );
+    });
+
+    test('a film the app doesn\'t know is a failure, not a guess', () async {
+      final dataSource = _FakeWrapUpRemoteDataSource()
+        ..previewCode = 'last_round';
+      final repo = WrapUpRepositoryImpl(remote: dataSource);
+      expect((await repo.previewFilm('t1', const [])).isLeft(), isTrue);
     });
 
     test('maps a network failure', () async {
@@ -117,8 +120,8 @@ void main() {
         ..exception = const NetworkException();
       final repo = WrapUpRepositoryImpl(remote: dataSource);
       expect(
-        await repo.getFilmRoute('t1'),
-        const Left<Failure, StoredFilmRoute?>(NetworkFailure()),
+        await repo.previewFilm('t1', const []),
+        const Left<Failure, FilmTemplate>(NetworkFailure()),
       );
     });
   });

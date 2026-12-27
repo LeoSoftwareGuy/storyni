@@ -5,8 +5,6 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../../core/constants/supabase_constants.dart';
 import '../../../../core/errors/exceptions.dart';
 import '../../domain/film_moment_picks.dart';
-import '../../domain/entities/stored_film_route.dart';
-import '../models/stored_film_route_model.dart';
 import '../models/wrap_up_model.dart';
 import 'wrap_up_remote_data_source.dart';
 
@@ -91,19 +89,28 @@ class SupabaseWrapUpRemoteDataSource implements WrapUpRemoteDataSource {
   }
 
   @override
-  Future<StoredFilmRoute?> getFilmRoute(String tripId) async {
+  Future<String> previewFilm(String tripId, List<String> vibes) async {
     _guardAuthenticated();
     try {
-      final row = await _client
-          .from(Tables.wrapUps)
-          .select('film_route:content->film_route')
-          .eq('trip_id', tripId)
-          .maybeSingle();
-      return storedFilmRouteFromJson(row?['film_route']);
-    } on PostgrestException catch (e) {
-      throw _mapPostgrestException(e);
+      final response = await _client.functions.invoke(
+        EdgeFunctions.generateWrapUp,
+        body: routePreviewBody(tripId, vibes),
+      );
+      final data = response.data;
+      final preview = data is Map ? data['route_preview'] : null;
+      final template = preview is Map ? preview['template'] : null;
+      if (template is! String) {
+        throw const ServerException(
+          message: 'Route preview returned an unexpected response.',
+        );
+      }
+      return template;
+    } on FunctionException catch (e) {
+      throw _mapFunctionException(e);
     } on SocketException {
       throw const NetworkException();
+    } on AppException {
+      rethrow;
     } catch (e) {
       throw UnknownException(message: e.toString());
     }
@@ -143,6 +150,18 @@ Map<String, Object> generateWrapUpBody(
   'moment_slots': filmMomentCount,
   'utc_offset_minutes': (now ?? DateTime.now()).timeZoneOffset.inMinutes,
   if (rebuild) 'rebuild': true,
+};
+
+/// The `route_preview` request (#628): which film the memory would play
+/// with [vibes]. The phone's offset reads photo days as a build does.
+Map<String, Object> routePreviewBody(
+  String tripId,
+  List<String> vibes, {
+  DateTime? now,
+}) => {
+  'trip_id': tripId,
+  'route_preview': vibes,
+  'utc_offset_minutes': (now ?? DateTime.now()).timeZoneOffset.inMinutes,
 };
 
 /// A kept-forever wrap-up with stored content — played exactly as stored.

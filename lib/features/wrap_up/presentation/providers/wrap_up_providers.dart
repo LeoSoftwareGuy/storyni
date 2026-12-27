@@ -5,7 +5,7 @@ import '../../../../core/providers/supabase_providers.dart';
 import '../../data/datasources/supabase_wrap_up_remote_data_source.dart';
 import '../../data/datasources/wrap_up_remote_data_source.dart';
 import '../../data/repositories/wrap_up_repository_impl.dart';
-import '../../domain/entities/stored_film_route.dart';
+import '../../domain/film_template.dart';
 import '../../domain/repositories/wrap_up_repository.dart';
 
 part 'wrap_up_providers.g.dart';
@@ -18,13 +18,20 @@ WrapUpRemoteDataSource wrapUpRemoteDataSource(Ref ref) =>
 WrapUpRepository wrapUpRepository(Ref ref) =>
     WrapUpRepositoryImpl(remote: ref.watch(wrapUpRemoteDataSourceProvider));
 
-/// The draft's stored film route (#507) for the "Film style" labels; null
-/// when there's none yet or it can't be read — the labels then fall back
-/// to the vibes, which is what the edge function routes by for a new film.
-final storedFilmRouteProvider = FutureProvider.autoDispose
-    .family<StoredFilmRoute?, String>((ref, tripId) async {
+/// Which film a memory with some vibes plays, as the server routes it
+/// (#628): the Journal's "Film style" line and the edit sheet's "changes
+/// from X to Y". Keyed by [filmStyleQuery]; null while it can't be asked
+/// (offline, an error): the lines hide rather than guess.
+final filmStyleProvider = FutureProvider.autoDispose
+    .family<FilmTemplate?, (String, String)>((ref, query) async {
+      final (tripId, vibesKey) = query;
+      final vibes = vibesKey.isEmpty ? <String>[] : vibesKey.split('\n');
       final result = await ref
           .watch(wrapUpRepositoryProvider)
-          .getFilmRoute(tripId);
-      return result.getOrElse((_) => null);
+          .previewFilm(tripId, vibes);
+      return result.fold((_) => null, (template) => template);
     });
+
+/// [filmStyleProvider]'s key: the memory and its vibes in a stable order.
+(String, String) filmStyleQuery(String tripId, Iterable<String> vibes) =>
+    (tripId, (vibes.toList()..sort()).join('\n'));

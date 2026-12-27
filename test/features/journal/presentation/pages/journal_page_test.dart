@@ -30,7 +30,6 @@ import 'package:traviato/features/subscription/presentation/providers/subscripti
 import 'package:traviato/features/trip/domain/entities/trip_card_entity.dart';
 import 'package:traviato/features/trip/presentation/journey/journey_choreography.dart';
 import 'package:traviato/features/trip/presentation/providers/trip_providers.dart';
-import 'package:traviato/features/wrap_up/domain/entities/stored_film_route.dart';
 import 'package:traviato/features/wrap_up/domain/film_template.dart';
 import 'package:traviato/features/wrap_up/presentation/controllers/film_build_controller.dart';
 import 'package:traviato/features/wrap_up/presentation/providers/wrap_up_providers.dart';
@@ -62,7 +61,8 @@ Future<void> _pump(
   FakeProfileStatsRepository? profileStatsRepo,
   FakeSubscriptionRepository? subscriptionRepo,
   FakeExpenseRepository? expenseRepo,
-  StoredFilmRoute? filmRoute,
+  FilmTemplate Function(List<String> vibes)? filmFor,
+  Failure? filmPreviewFailure,
   FakeFilmAccessRepository? filmAccessRepo,
   bool showsSecondMemoryNote = false,
   FakeWhoosh? whoosh,
@@ -107,7 +107,9 @@ Future<void> _pump(
           subscriptionRepo ?? FakeSubscriptionRepository(),
         ),
         wrapUpRepositoryProvider.overrideWithValue(
-          (wrapUpRepo ?? FakeWrapUpRepository())..filmRoute = filmRoute,
+          (wrapUpRepo ?? FakeWrapUpRepository())
+            ..filmFor = filmFor ?? FakeWrapUpRepository().filmFor
+            ..previewFailure = filmPreviewFailure,
         ),
         expenseRepositoryProvider.overrideWithValue(
           expenseRepo ?? FakeExpenseRepository(),
@@ -1178,11 +1180,8 @@ void main() {
         tripRepo: tripRepo,
         photoRepo: photoRepo,
         noteRepo: FakeJournalNoteRepository(),
-        filmRoute: const StoredFilmRoute(
-          version: FilmTemplate.routingVersion,
-          template: 'field_notes',
-          vibes: ['Foodie'],
-        ),
+        // Routed by the photos, not the vibes: the server's answer (#628).
+        filmFor: (_) => FilmTemplate.fieldNotes,
       );
       await tester.pumpAndSettle();
 
@@ -1224,6 +1223,34 @@ void main() {
         const Offset(0, -200),
       );
       expect(find.text('Film style: Neon Night'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'offline, the film style line hides rather than guess (#628)',
+    (tester) async {
+      final tripRepo = FakeTripRepository()
+        ..tripCardResult = Right(
+          buildTripCard(
+            id: 't1',
+            startDate: _today,
+            endDate: _today,
+            vibes: const ['Nightlife'],
+          ),
+        );
+      final photoRepo = FakePhotoRepository()
+        ..photosResult = Right([buildPhotoEntity(id: 'p1', dayDate: _today)]);
+      await _pump(
+        tester,
+        tripRepo: tripRepo,
+        photoRepo: photoRepo,
+        noteRepo: FakeJournalNoteRepository(),
+        filmPreviewFailure: const NetworkFailure(),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('journal-film-style')), findsNothing);
+      expect(find.textContaining('Film style'), findsNothing);
     },
   );
 
