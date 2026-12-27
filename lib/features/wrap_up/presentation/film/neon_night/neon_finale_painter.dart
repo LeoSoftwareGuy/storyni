@@ -7,6 +7,7 @@ import 'neon_ambient.dart';
 import 'neon_beat.dart';
 import 'neon_chapter_card_painter.dart';
 import 'neon_eases.dart';
+import 'neon_glow.dart';
 import 'neon_heart.dart';
 import 'neon_night_scene_spec.dart';
 import 'neon_night_story.dart';
@@ -106,15 +107,14 @@ class NnHeartPainter {
         brightness: 1 + 0.5 * pop * _flareScale + lift,
         alpha: alpha,
       );
+      NeonGlow.rrectStroke(
+        canvas,
+        rrect,
+        border: NnHeart.tileBorder,
+        sigma: 3,
+        color: color.withValues(alpha: 0.8 * alpha),
+      );
       canvas
-        ..drawRRect(
-          rrect,
-          Paint()
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = NnHeart.tileBorder
-            ..color = color.withValues(alpha: 0.8 * alpha)
-            ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3),
-        )
         ..drawRRect(
           rrect,
           Paint()

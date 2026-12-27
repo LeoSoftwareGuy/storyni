@@ -9,6 +9,7 @@ import 'neon_balloon.dart';
 import 'neon_beat.dart';
 import 'neon_chapter_card.dart';
 import 'neon_eases.dart';
+import 'neon_glow.dart';
 import 'neon_night_scene_spec.dart';
 import 'neon_night_story.dart';
 import 'neon_night_timeline.dart';
@@ -234,16 +235,14 @@ class NnChapterCardPainter {
         ..style = PaintingStyle.stroke
         ..strokeWidth = NnContactSheet.border
         ..color = accent.withValues(alpha: a);
-      canvas
-        ..drawRRect(
-          rrect,
-          Paint()
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = NnContactSheet.border
-            ..color = accent.withValues(alpha: a)
-            ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3),
-        )
-        ..drawRRect(rrect, border);
+      NeonGlow.rrectStroke(
+        canvas,
+        rrect,
+        border: NnContactSheet.border,
+        sigma: 3,
+        color: accent.withValues(alpha: a),
+      );
+      canvas.drawRRect(rrect, border);
     }
   }
 
