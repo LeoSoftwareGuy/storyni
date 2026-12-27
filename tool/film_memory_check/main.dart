@@ -22,6 +22,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:wakelock_plus/wakelock_plus.dart';
 import 'package:traviato/features/wrap_up/data/models/wrap_up_sunkissed_model.dart';
 import 'package:traviato/features/wrap_up/presentation/film/debug/film_memory_probe.dart';
 import 'package:traviato/features/wrap_up/presentation/film/export/film_export_spike.dart';
@@ -188,6 +189,9 @@ class _PlayerState extends State<_Player> {
   /// Six quiet seconds, the film once through (82 s), then 15 s closed.
   Future<void> _cycle() async {
     await Future<void>.delayed(const Duration(seconds: 6));
+    // The phone stays awake through every run: a locked phone suspends
+    // the app mid-film.
+    await WakelockPlus.enable();
     if (_film == 'all') {
       final runs = [
         // Neon Night first, while the phone is coolest, crossed so heat
