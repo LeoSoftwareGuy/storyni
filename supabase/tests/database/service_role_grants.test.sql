@@ -1,13 +1,13 @@
--- The service role's grants on what sync_entitlement and revenuecat_webhook
--- touch (#606). service_role bypasses RLS but not Postgres grants, so a
--- missing grant is a 500 in production that no edge function test (with
--- fakes) can catch. Run with `supabase test db` (local stack up).
+-- The service role's grants on what sync_entitlement, revenuecat_webhook and
+-- delete_account touch (#606, #656). service_role bypasses RLS but not
+-- Postgres grants, so a missing grant is a 500 in production that no edge
+-- function test (with fakes) can catch. Run with `supabase test db` (local stack up).
 
 begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(7);
+select plan(8);
 
 select ok(
   has_table_privilege('service_role', 'public.entitlements', 'select')
@@ -31,6 +31,10 @@ select ok(
 select ok(
   has_table_privilege('service_role', 'public.revenuecat_events', 'insert'),
   'service_role can record revenuecat_events'
+);
+select ok(
+  has_column_privilege('service_role', 'public.revenuecat_events', 'app_user_id', 'update'),
+  'service_role can clear a deleted user''s id from revenuecat_events (#656)'
 );
 select ok(
   has_function_privilege('service_role', 'public.credit_film_passes(uuid, integer, text, text, text)', 'execute'),
