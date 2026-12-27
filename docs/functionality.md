@@ -529,7 +529,10 @@ set. Mockup copy showing other numbers is adjusted at implementation.
   `t`, painted on its own, with the full particle tier and no Reduce
   Motion, plus its track, scaled from the film's own units to the whole
   1080 × 1920 frame, its text rendered once and moved as an image so it
-  never jitters against its label (`FilmTextCanvas`); an export waits up
+  never jitters against its label (`FilmTextCanvas`; text that wipes
+  something, as Sunkissed's note page's finger-written words wipe the
+  fog, is painted normally inside a `dstOut` layer, since a paragraph
+  rendered alone into an image erases nothing, #635); an export waits up
   to 5 min for every photo
   (the film on screen starts after 5–8 s without late ones). A step that
   goes 30 s without progress stops the export, deletes the partial file
