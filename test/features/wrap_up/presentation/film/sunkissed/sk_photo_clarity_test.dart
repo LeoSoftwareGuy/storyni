@@ -8,6 +8,7 @@ import 'package:traviato/features/wrap_up/presentation/film/sunkissed/sk_layers.
 import 'package:traviato/features/wrap_up/presentation/film/sunkissed/sk_photo_mask.dart';
 import 'package:traviato/features/wrap_up/presentation/film/sunkissed/sk_print.dart';
 import 'package:traviato/features/wrap_up/presentation/film/sunkissed/sk_scene_montage.dart';
+import 'package:traviato/features/wrap_up/presentation/film/sunkissed/sk_story.dart';
 import 'package:traviato/features/wrap_up/presentation/film/sunkissed/sk_tokens.dart';
 
 import 'sk_render_helper.dart';
@@ -16,20 +17,38 @@ import 'sk_render_helper.dart';
 /// flash leave a settled photo clean, and photos are decoded for the
 /// biggest print.
 void main() {
-  group('decode size', () {
-    test('a 3× phone decodes at least 1080 px and at most 1600', () {
-      // iPhone 15 Pro Max: 430 × 932 pt, 3×. The film is width-limited.
-      final fit = math.min(430 / SkFrame.width, 932 / SkFrame.height);
-      final side = SkImages.photoSideFor(fit: fit, dpr: 3);
-      expect(side, greaterThanOrEqualTo(1080));
-      expect(side, lessThanOrEqualTo(1600));
-      // …and covers the biggest print's window at physical pixels.
-      expect(side, greaterThanOrEqualTo(SkImages.maxPrintUnits * fit * 3));
+  group('decode size (#639)', () {
+    test('every scene type has a frame; the fallback covers them all', () {
+      expect(SkImages.frames.keys.toSet(), SkSceneType.values.toSet());
+      for (final box in SkImages.frames.values) {
+        for (final aspect in [16 / 9, 1.0, 9 / 16]) {
+          final a = box.at(aspect);
+          final all = SkImages.largest.at(aspect);
+          expect(all.width, greaterThanOrEqualTo(a.width));
+          expect(all.height, greaterThanOrEqualTo(a.height));
+        }
+      }
     });
 
-    test('a big or dense screen is capped, a small one has the floor', () {
-      expect(SkImages.photoSideFor(fit: 3, dpr: 3), SkImages.maxPhotoSide);
-      expect(SkImages.photoSideFor(fit: 0.5, dpr: 1), SkImages.minPhotoSide);
+    test('a carried photo covers both scenes it plays in', () {
+      const photo = SkPhoto(id: 'p1', orientation: SkOrientation.landscape);
+      const plan = SkPlan(
+        scenes: [
+          SkSceneSpec(
+            type: SkSceneType.hero,
+            start: 0,
+            dur: 3,
+            photos: [photo],
+          ),
+          SkSceneSpec(type: SkSceneType.note, start: 3, dur: 3, carryIn: 'p1'),
+        ],
+        trip: SkTrip(title: 't', dates: 'd', brand: 'b'),
+      );
+      final box = SkImages.boxesFor(plan)['p1']!;
+      expect(
+        box,
+        SkImages.frames[SkSceneType.hero]! | SkImages.frames[SkSceneType.note]!,
+      );
     });
   });
 

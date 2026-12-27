@@ -5,14 +5,20 @@ import 'dart:ui' as ui;
 import 'package:flutter/painting.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:traviato/features/wrap_up/presentation/film/field_notes/fn_images.dart';
+import 'package:traviato/features/wrap_up/presentation/film/film_cover_image.dart';
 import 'package:traviato/features/wrap_up/presentation/film/field_notes/fn_photos.dart';
 
 const _dir = 'test/features/wrap_up/presentation/film/field_notes/fixtures';
 
-/// Decodes [file] the way the film does: resized to fit [side] px.
+/// Decodes [file] the way the film does: just covering a [side] px square.
 Future<ui.Image> _decode(String file, int side) {
   final bytes = File('$_dir/$file').readAsBytesSync();
-  final provider = FnImages.sized((_) => MemoryImage(bytes), 'p', side)!;
+  final provider = FnImages.sized(
+    (_) => MemoryImage(bytes),
+    'p',
+    FilmCoverBox(Size.square(side.toDouble())),
+    1,
+  )!;
   final done = Completer<ui.Image>();
   final stream = provider.resolve(ImageConfiguration.empty);
   stream.addListener(
@@ -32,18 +38,20 @@ void main() {
     () async {
       // The file's pixels are 60 × 40 (landscape); its EXIF says "turn 90°
       // to show it", so it is shown — and printed — as a 40 × 60 portrait.
-      final image = await _decode('sideways_portrait.jpg', FnImages.largeSide);
+      final image = await _decode('sideways_portrait.jpg', 1080);
       expect(image.width < image.height, isTrue);
       expect(fnOrientationOf(image), FnOrientation.portrait);
       // Also when it is decoded smaller than its own size.
-      final small = await _decode('sideways_portrait.jpg', 30);
+      // Covering a 20 px square: 20 wide, 30 tall.
+      final small = await _decode('sideways_portrait.jpg', 20);
+      expect(small.width, 20);
       expect(small.height, 30);
       expect(fnOrientationOf(small), FnOrientation.portrait);
     },
   );
 
   test('a plain landscape stays landscape', () async {
-    final image = await _decode('landscape.jpg', FnImages.largeSide);
+    final image = await _decode('landscape.jpg', 1080);
     expect(fnOrientationOf(image), FnOrientation.landscape);
   });
 

@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../../core/l10n/context_l10n.dart';
 import '../export/film_frame_source.dart';
+import '../film_cover_image.dart';
 import '../film_music.dart';
 import '../film_loop.dart';
 import '../sky_story/guarded_painter.dart';
@@ -21,6 +22,7 @@ import 'golden_vows_intro_painter.dart';
 import 'golden_vows_story.dart';
 import 'golden_vows_texts.dart';
 import 'golden_vows_timeline.dart';
+import 'gv_photo_sizes.dart';
 import '../preview/film_preview_cut.dart';
 import '../preview/film_preview_gate.dart';
 
@@ -57,10 +59,27 @@ class GoldenVowsCanvas extends StatefulWidget {
   /// Silences the music without stopping its clock.
   final bool muted;
 
-  /// A heart photo as the film decodes it: small, since its tiles are
-  /// 46–107 px (200 down to 44 photos).
-  static ImageProvider heartImage(ImageProvider photo) =>
-      ResizeImage(photo, width: 192, allowUpscaling: false);
+  /// An album photo as the film decodes it: just covering the largest
+  /// frame [story]'s album draws it in, on this screen or in a saved video
+  /// (#639). Null for a photo the album doesn't show.
+  static ImageProvider? albumImage(
+    ImageProvider photo,
+    String id,
+    GoldenVowsStory story,
+  ) {
+    final box = GvPhotoSizes.album(story)[id];
+    return box == null
+        ? null
+        : FilmCoverImage.box(photo, box * GvPhotoSizes.pixelScale());
+  }
+
+  /// A heart photo as the film decodes it: just covering its tile, 46–107
+  /// units (200 down to 44 photos) (#639).
+  static ImageProvider heartImage(ImageProvider photo, int photoCount) =>
+      FilmCoverImage.box(
+        photo,
+        GvPhotoSizes.heart(photoCount) * GvPhotoSizes.pixelScale(),
+      );
 
   /// The film doesn't start until every photo has loaded or failed (no
   /// frame is drawn with a photo still missing), or this long has passed.
@@ -158,11 +177,18 @@ class _GoldenVowsCanvasState extends State<GoldenVowsCanvas>
       stopAt: FilmPreviewCut.goldenVows(_timeline, widget.story),
       music: _music,
     );
-    final images = _images = SkyPhotoImages(widget.photo)
-      ..load(widget.story.albumPhotoIds);
+    final scale = GvPhotoSizes.pixelScale();
+    final boxes = GvPhotoSizes.album(widget.story);
+    final images = _images = SkyPhotoImages((id) {
+      final photo = widget.photo(id);
+      final box = boxes[id];
+      if (photo == null || box == null) return null;
+      return FilmCoverImage.box(photo, box * scale);
+    })..load(widget.story.albumPhotoIds);
+    final heart = GvPhotoSizes.heart(widget.story.heartPhotos.length) * scale;
     final heartImages = _heartImages = SkyPhotoImages((id) {
       final photo = widget.photo(id);
-      return photo == null ? null : GoldenVowsCanvas.heartImage(photo);
+      return photo == null ? null : FilmCoverImage.box(photo, heart);
     })..load(widget.story.heartPhotos);
     unawaited(_playWhenReady(images, heartImages));
   }

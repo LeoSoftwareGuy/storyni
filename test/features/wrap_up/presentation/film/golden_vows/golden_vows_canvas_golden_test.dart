@@ -45,11 +45,18 @@ Future<void> _pumpFilm(
     photos = await GvPlaceholderPhotos.generate(
       hearts: story.heartPhotos.length,
     );
-    for (final photo in photos.values) {
-      await precacheImage(photo, context);
+    for (final id in story.albumPhotoIds) {
+      final photo = photos[id];
+      final image = photo == null
+          ? null
+          : GoldenVowsCanvas.albumImage(photo, id, story);
+      if (image != null) await precacheImage(image, context);
     }
     for (final id in story.heartPhotos) {
-      await precacheImage(GoldenVowsCanvas.heartImage(photos[id]!), context);
+      await precacheImage(
+        GoldenVowsCanvas.heartImage(photos[id]!, story.heartPhotos.length),
+        context,
+      );
     }
   });
 

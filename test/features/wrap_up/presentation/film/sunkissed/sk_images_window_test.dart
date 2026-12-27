@@ -102,7 +102,7 @@ void main() {
       final images = SkImages(
         photo,
         plan: plan,
-        photoSide: 64,
+        scale: 0.1,
         asset: (key) =>
             providers[key] ??= MemoryImage(Uint8List.fromList(png!)),
       );

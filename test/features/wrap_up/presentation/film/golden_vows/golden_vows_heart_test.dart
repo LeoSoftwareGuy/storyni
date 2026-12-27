@@ -221,7 +221,10 @@ void main() {
     );
     late final Map<String, MemoryImage> photos;
     final images = SkyPhotoImages(
-      (id) => GoldenVowsCanvas.heartImage(photos[id]!),
+      (id) => GoldenVowsCanvas.heartImage(
+        photos[id]!,
+        story.heartPhotos.length,
+      ),
     );
     await tester.runAsync(() async {
       photos = await GvPlaceholderPhotos.generate(hearts: 64);

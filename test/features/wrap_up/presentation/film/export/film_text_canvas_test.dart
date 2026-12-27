@@ -215,4 +215,32 @@ void main() {
       rasters.dispose();
     });
   });
+
+  testWidgets('renders past the byte limit go, oldest first, same pixels '
+      '(#641)', (tester) async {
+    await tester.runAsync(() async {
+      final first = _paragraph();
+      final rasters = FilmTextRasters(maxBytes: 1);
+      final (_, before) = await _render((c) {
+        FilmTextCanvas(c, rasters).drawParagraph(first, const Offset(10, 10));
+      });
+      final one = rasters.bytes;
+      expect(one, greaterThan(0));
+      for (var i = 0; i < 5; i++) {
+        await _render((c) {
+          FilmTextCanvas(c, rasters).drawParagraph(_paragraph(), Offset.zero);
+        });
+      }
+      // Only the newest is kept, and the bytes stay its own.
+      expect(rasters.length, 1);
+      expect(rasters.bytes, one);
+      // Drawn again, the first is rendered again exactly as before.
+      final (_, after) = await _render((c) {
+        FilmTextCanvas(c, rasters).drawParagraph(first, const Offset(10, 10));
+      });
+      expect(after, before);
+      rasters.dispose();
+      expect(rasters.bytes, 0);
+    });
+  });
 }

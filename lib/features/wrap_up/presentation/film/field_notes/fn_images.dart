@@ -1,9 +1,12 @@
 import 'dart:async';
 import 'dart:ui' as ui;
 
+import 'dart:math' as math;
+
 import 'package:flutter/painting.dart';
 
 import '../../../domain/entities/wrap_up_field_notes.dart';
+import '../film_cover_image.dart';
 import '../sky_story/sky_photo_images.dart';
 import 'field_notes_story.dart';
 import 'fn_photos.dart';
@@ -13,22 +16,25 @@ import 'fn_tokens.dart';
 
 /// Everything a Field Notes film draws, decoded before its first frame
 /// (#494, spec §11 "Preload"): the backgrounds its scenes use, every photo
-/// once — at the largest size a scene of it shows (at most 1080 px on the
-/// long side) — and the grain tile. Nothing loads mid-film.
+/// once — just covering the largest frame a scene draws it in, on this
+/// screen or in a saved video (#639) — and the grain tile. Nothing loads
+/// mid-film.
 class FnImages implements FnPhotoSource, FnBackgroundSource {
   factory FnImages(
     ImageProvider? Function(String id) photo, {
     required FieldNotesStory story,
     FnSeason season = FnSeason.green,
+    double? scale,
   }) {
-    final sizes = sizesFor(story);
+    final boxes = boxesFor(story, season);
+    final k = scale ?? pixelScale();
     final images = FnImages._(
-      SkyPhotoImages((id) => sized(photo, id, sizes[id])),
+      SkyPhotoImages((id) => sized(photo, id, boxes[id], k)),
       SkyPhotoImages(
         (key) => backgroundProvider(FnBg.values.byName(key), season),
       ),
     );
-    images._photos.load(sizes.keys);
+    images._photos.load(boxes.keys);
     images._backgrounds.load([
       for (final bg in backgroundsFor(story)) bg.name,
     ]);
@@ -37,31 +43,30 @@ class FnImages implements FnPhotoSource, FnBackgroundSource {
 
   FnImages._(this._photos, this._backgrounds);
 
-  /// The long side a photo is decoded at, by the scenes that show it.
-  static const largeSide = 1080;
-  static const mediumSide = 560;
-  static const thumbSide = 256;
-
   final SkyPhotoImages _photos;
   final SkyPhotoImages _backgrounds;
 
-  /// [id] decoded at most [side] px on its long side (#494).
+  /// Pixels per frame unit at most, on this screen or in a saved video.
+  static double pixelScale() => FilmCoverImage.pixelScale(
+    designWidth: FnFrame.width,
+    designHeight: FnFrame.height,
+  );
+
+  /// [id] decoded to cover [box] (frame units) at [scale] pixels a unit,
+  /// from the photo's own shape after its EXIF orientation (#639).
   static ImageProvider? sized(
     ImageProvider? Function(String id) photo,
     String id,
-    int? side,
+    FilmCoverBox? box,
+    double scale,
   ) {
     final full = photo(id);
     if (full == null) return null;
-    // `fit` keeps the shape inside the box — after the decoder has turned
-    // the photo upright by its EXIF orientation.
-    return ResizeImage(
-      full,
-      width: side ?? thumbSide,
-      height: side ?? thumbSide,
-      policy: ResizeImagePolicy.fit,
-    );
+    return FilmCoverImage.box(full, (box ?? _thumb) * scale);
   }
+
+  /// A photo no scene names: the roll's print.
+  static final _thumb = FilmCoverBox(const Size(286, 215));
 
   /// [bg]'s image as the film decodes it.
   static ImageProvider backgroundProvider(
@@ -74,36 +79,99 @@ class FnImages implements FnPhotoSource, FnBackgroundSource {
     return bg == FnBg.clothes ? asset : ResizeImage(asset, width: 1080);
   }
 
-  /// Each photo the film shows → the long side it is decoded at.
-  static Map<String, int> sizesFor(FieldNotesStory story) {
-    final sizes = <String, int>{};
-    void need(FnPhoto p, int side) {
-      final had = sizes[p.id];
-      if (had == null || had < side) sizes[p.id] = side;
-    }
+  /// Each photo the film shows → the largest frame it's drawn in, in frame
+  /// units, cameras, zooms and transitions included (#639): a print is
+  /// `pw` wide and [fnAspect] of that tall, by the photo's shape.
+  static Map<String, FilmCoverBox> boxesFor(
+    FieldNotesStory story, [
+    FnSeason season = FnSeason.green,
+  ]) {
+    final boxes = <String, FilmCoverBox>{};
+    void need(FnPhoto p, FilmCoverBox box) =>
+        boxes[p.id] = boxes[p.id] == null ? box : boxes[p.id]! | box;
 
-    need(story.cover, largeSide);
     for (final s in story.scenes) {
-      final side = switch (s.type) {
-        WrapUpFnSceneType.hero ||
-        WrapUpFnSceneType.lake ||
-        WrapUpFnSceneType.note ||
-        WrapUpFnSceneType.opening ||
-        WrapUpFnSceneType.closing => largeSide,
-        WrapUpFnSceneType.chapter ||
-        WrapUpFnSceneType.specimen ||
-        WrapUpFnSceneType.filmstrip ||
-        WrapUpFnSceneType.campfire => mediumSide,
-        _ => thumbSide,
+      final n = s.photos.length;
+      final box = switch (s.type) {
+        // The print on the trailhead sign, the camera in from 1.08.
+        WrapUpFnSceneType.opening => FilmCoverBox(
+          _slot(season, FnBg.trailhead) * 1.08,
+        ),
+        WrapUpFnSceneType.closing => FilmCoverBox(
+          _slot(season, FnBg.closing) * 1.05,
+        ),
+        WrapUpFnSceneType.note => FilmCoverBox(
+          _slot(season, FnBg.notes) * 1.035,
+        ),
+        // 940 wide (landscape) or 820, zoomed 1.09 under a 1.05 camera.
+        WrapUpFnSceneType.hero => _print(940, 820, 1.05 * 1.09),
+        // 800 wide, its reflection the whole photo 40 taller, each of its
+        // 70 rows a pixel over, under a 1.04 camera.
+        WrapUpFnSceneType.lake => _lake(),
+        WrapUpFnSceneType.chapter => _print(440, 340, 1),
+        WrapUpFnSceneType.specimen => _specimen(season, n),
+        // The strip's frames, the camera on the background only.
+        WrapUpFnSceneType.filmstrip => FilmCoverBox(const Size(560, 420)),
+        WrapUpFnSceneType.campfire => _print(
+          n >= 3 ? 300 : 360,
+          n >= 3 ? 300 : 360,
+          1.03,
+        ),
+        WrapUpFnSceneType.finale => FilmCoverBox(
+          Size.square(fnMosaicTiles(n).size * 1.04),
+        ),
+        _ => _thumb,
       };
       for (final p in s.photos) {
-        need(p, side);
+        need(p, box);
       }
     }
+    need(story.cover, FilmCoverBox(_slot(season, FnBg.trailhead) * 1.08));
+    final tile = Size.square(fnMosaicTiles(story.finalePhotos.length).size);
     for (final p in story.finalePhotos) {
-      need(p, thumbSide);
+      need(p, FilmCoverBox(tile * 1.04));
     }
-    return sizes;
+    return boxes;
+  }
+
+  /// A photo slot of [bg]'s art, as the frame shows it.
+  static Size _slot(FnSeason season, FnBg bg) {
+    final b = FnBackgrounds.tables[season]![bg]!;
+    return FnCover(b).rectOf(b.slot!).size;
+  }
+
+  /// A print [wide] px wide for a landscape photo, [other] for the rest,
+  /// [fnAspect] of that tall, [zoom]ed.
+  static FilmCoverBox _print(double wide, double other, double zoom) =>
+      FilmCoverBox.shaped(
+        wide: Size(wide, wide * fnAspect(FnOrientation.landscape)) * zoom,
+        square: Size.square(other) * zoom,
+        tall: Size(other, other * fnAspect(FnOrientation.portrait)) * zoom,
+        wideAbove: 1.15,
+        tallBelow: 0.87,
+      );
+
+  static FilmCoverBox _lake() {
+    Size frame(double h) => Size(800, (h + 40) * (1 + 70 / (h + 40))) * 1.04;
+    return FilmCoverBox.shaped(
+      wide: frame(600),
+      square: frame(800),
+      tall: frame(800),
+      wideAbove: 1.15,
+      tallBelow: 0.87,
+    );
+  }
+
+  /// The specimen board's prints: as large as its grid's cells allow (a
+  /// landscape 1.12 × wider), landing from 1.25, a late one while the 1.04
+  /// camera moves in.
+  static FilmCoverBox _specimen(FnSeason season, int n) {
+    final b = FnBackgrounds.tables[season]![FnBg.blanket]!;
+    final area = FnCover(b).rectOf(b.area!);
+    final cols = n <= 6 ? 2 : 3;
+    final rows = math.max(1, (n / cols).ceil());
+    final pw = math.min(area.width / cols * 0.78, area.height / rows * 0.62);
+    return _print(pw * 1.12, pw, 1.25 * 1.04);
   }
 
   /// The backgrounds [story]'s scenes draw on.

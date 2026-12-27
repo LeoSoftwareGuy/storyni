@@ -4,6 +4,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/painting.dart';
 
 import '../../../domain/entities/wrap_up_first_snow.dart';
+import '../film_cover_image.dart';
 import '../sky_story/sky_photo_images.dart';
 import 'first_snow_story.dart';
 import 'fs_tokens.dart';
@@ -20,20 +21,23 @@ abstract interface class FsImageSource {
 
 /// Everything a First Snow film draws, decoded before its first frame
 /// (#508, spec §10): the plates its scenes use, the sprites and frost, and
-/// every photo once — at the largest size a scene of it shows. Nothing
+/// every photo once — just covering the largest frame a scene draws it in,
+/// on this screen or in a saved video (#639). Nothing
 /// loads mid-film; a blurred copy of a photo is made the first time an ice
 /// slab needs it, and kept.
 class FsImages implements FsImageSource {
   factory FsImages(
     ImageProvider? Function(String id) photo, {
     required FirstSnowStory story,
+    double? scale,
   }) {
-    final sizes = sizesFor(story);
+    final boxes = boxesFor(story);
+    final k = scale ?? pixelScale();
     final images = FsImages._(
-      SkyPhotoImages((id) => sized(photo, id, sizes[id])),
+      SkyPhotoImages((id) => sized(photo, id, boxes[id], k)),
       SkyPhotoImages((key) => AssetImage(_assetOf(key)), group: 'plates'),
     );
-    images._photos.load(sizes.keys);
+    images._photos.load(boxes.keys);
     images._assets.load([
       for (final p in platesFor(story)) 'plate:${p.name}',
       for (final t in FsTexture.values) 'tex:${t.name}',
@@ -42,10 +46,6 @@ class FsImages implements FsImageSource {
   }
 
   FsImages._(this._photos, this._assets);
-
-  static const largeSide = 1080;
-  static const mediumSide = 640;
-  static const thumbSide = 320;
 
   final SkyPhotoImages _photos;
   final SkyPhotoImages _assets;
@@ -59,47 +59,86 @@ class FsImages implements FsImageSource {
         : FsTexture.values.byName(name).asset;
   }
 
-  /// [id] decoded at most [side] px on its long side, upright by EXIF.
+  /// Pixels per frame unit at most, on this screen or in a saved video.
+  static double pixelScale() => FilmCoverImage.pixelScale(
+    designWidth: FsFrame.width,
+    designHeight: FsFrame.height,
+  );
+
+  /// [id] decoded to cover [box] (frame units) at [scale] pixels a unit,
+  /// from the photo's own shape after its EXIF orientation (#639).
   static ImageProvider? sized(
     ImageProvider? Function(String id) photo,
     String id,
-    int? side,
+    FilmCoverBox? box,
+    double scale,
   ) {
     final full = photo(id);
     if (full == null) return null;
-    return ResizeImage(
-      full,
-      width: side ?? thumbSide,
-      height: side ?? thumbSide,
-      policy: ResizeImagePolicy.fit,
-    );
+    return FilmCoverImage.box(full, (box ?? _largest) * scale);
   }
 
-  /// Each photo the film shows → the long side it is decoded at.
-  static Map<String, int> sizesFor(FirstSnowStory story) {
-    final sizes = <String, int>{};
-    void need(FsPhoto p, int side) {
-      final had = sizes[p.id];
-      if (had == null || had < side) sizes[p.id] = side;
-    }
+  /// The largest frame each scene draws a photo in, in frame units (#639):
+  /// its print, window or slab with the scene's camera, push-in, flights
+  /// and the transitions in and out at their closest. Measured over every
+  /// frame of the four example films with every photo shape in every slot,
+  /// then 3 % more for the moments between frames. A width of 0: the frame
+  /// is as wide as the photo's shape makes it (the pair's prints).
+  static final _frames = <WrapUpFsSceneType, FilmCoverBox>{
+    WrapUpFsSceneType.hero: _box(737, 924),
+    WrapUpFsSceneType.icicle: _box(1091, 922),
+    WrapUpFsSceneType.note: _box(1097, 914),
+    WrapUpFsSceneType.pair: _box(0, 918),
+    WrapUpFsSceneType.scattered: _box(642, 805),
+    WrapUpFsSceneType.strip: _box(410, 410),
+    WrapUpFsSceneType.warm: _box(741, 914),
+    WrapUpFsSceneType.window: _box(740, 812),
+    WrapUpFsSceneType.finale: _box(225, 207),
+    // Photos carried over the days between scenes.
+    WrapUpFsSceneType.snowday: _box(525, 465),
+    WrapUpFsSceneType.footprints: _box(525, 465),
+    // 840 wide for a landscape, else 640 and at most 1000 tall
+    // (`_frozen`), under the same camera.
+    WrapUpFsSceneType.frozen: FilmCoverBox.shaped(
+      wide: const Size(976, 0) * 1.03,
+      square: const Size(744, 0) * 1.03,
+      tall: const Size(744, 1162) * 1.03,
+    ),
+  };
 
-    for (final s in story.scenes) {
-      final side = switch (s.type) {
-        WrapUpFsSceneType.hero ||
-        WrapUpFsSceneType.frozen ||
-        WrapUpFsSceneType.pair ||
-        WrapUpFsSceneType.note => largeSide,
-        WrapUpFsSceneType.finale => thumbSide,
-        _ => mediumSide,
-      };
+  static FilmCoverBox _box(double w, double h) =>
+      FilmCoverBox(Size(w, h) * 1.03);
+
+  /// A photo whose scene isn't in [_frames]: the largest of them.
+  static final _largest = _box(1097, 924);
+
+  /// Each photo the film shows → the frames it's drawn in: its scene's,
+  /// and those of a scene with no photos of its own next to it (a photo is
+  /// carried through it), and the finale's.
+  static Map<String, FilmCoverBox> boxesFor(FirstSnowStory story) {
+    final boxes = <String, FilmCoverBox>{};
+    void need(FsPhoto p, FilmCoverBox box) =>
+        boxes[p.id] = boxes[p.id] == null ? box : boxes[p.id]! | box;
+
+    final scenes = story.scenes;
+    for (final (i, s) in scenes.indexed) {
+      if (s.photos.isEmpty) continue;
+      var box = _frames[s.type] ?? _largest;
+      for (final j in [i - 1, i + 1]) {
+        if (j < 0 || j >= scenes.length || scenes[j].photos.isNotEmpty) {
+          continue;
+        }
+        final next = _frames[scenes[j].type];
+        if (next != null) box = box | next;
+      }
       for (final p in s.photos) {
-        need(p, side);
+        need(p, box);
       }
     }
     for (final p in story.finalePhotos) {
-      need(p, thumbSide);
+      need(p, _frames[WrapUpFsSceneType.finale]!);
     }
-    return sizes;
+    return boxes;
   }
 
   /// The plates [story]'s scenes draw on.

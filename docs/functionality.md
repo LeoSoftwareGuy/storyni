@@ -1206,6 +1206,32 @@ set. Mockup copy showing other numbers is adjusted at implementation.
   pop was 6 % over. The page photos come to Sky Story as stored
   (`WrapUpFilmPhoto.sourceFor`). `tool/sky_decode_check` draws two hero
   frames through the export path on a phone, to compare decodes.
+- **Every film decodes its photos to cover the frames they're drawn in
+  (#639):** Golden Vows, Field Notes, Neon Night, First Snow and Sunkissed
+  decode each photo through `FilmCoverImage` as Sky Story does: just
+  covering the largest frame its scenes draw it in, with the camera,
+  push-ins, drops and flights at their largest, at the larger of the
+  export's and the phone's pixels a design unit, from the photo's own
+  shape, never larger than the photo (uploads are at most 2048 px). A
+  frame is a `FilmCoverBox`: a box, or one per photo shape (wide, square,
+  tall), joined over every scene a photo plays in. Golden Vows' page
+  photos include the page turn's perspective stretch; its heart tiles,
+  Neon Night's heart and contact sheet, and Field Notes' and First Snow's
+  finales their tiles. Each film gets the stored photo
+  (`WrapUpFilmPhoto.sourceFor`), not the 1200 px decode. Before, Field
+  Notes drew 29 of a 60-photo film's photos larger than decoded on a
+  1320 px screen (up to ×2.4), Neon Night 35 of 86 (×2.9), First Snow 21
+  of 35 (×4.8), Sunkissed 1 of 30 (×1.08); Golden Vows decoded its page
+  photos far larger than drawn. `film_draw_size_test.dart` exports each
+  template's sample film at 10 frames a second with camera-sized photos
+  of every shape, and fails when any photo is drawn larger than decoded
+  on that screen; Golden Vows' page turn is checked on its own
+  (`gv_photo_sizes_test.dart`).
+- **A saved video's text renders are capped at 48 MB (#641):** the
+  paragraph images `FilmTextCanvas` draws in an export (`FilmTextRasters`)
+  go least recently drawn first past 48 MB or 256 renders, for every
+  film; one let go is rendered again if drawn again. Without the byte
+  limit they reached ~250 MB in Neon Night's save.
 - **Golden Vows: code cuts, the director picks (#458, as Neon's #454):**
   code makes the album — one chapter per day (a long day in parts at its
   2 h breaks), at most 4, never dropped (a day too small for 3 prints

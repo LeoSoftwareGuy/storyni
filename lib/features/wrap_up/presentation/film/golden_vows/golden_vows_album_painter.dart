@@ -160,6 +160,9 @@ class GoldenVowsAlbumPainter extends CustomPainter {
   static const _frame = Rect.fromLTWH(150, 300, 780, 960);
   static const _photo = Rect.fromLTWH(34, 34, 712, 800);
 
+  /// The hero page's photo on the page, before its tilt (#639).
+  static Rect get heroPhotoRect => _photo.shift(_frame.topLeft);
+
   void _paintHero(Canvas canvas, int index, double zoom) {
     final hero = story.heroes[index];
     final words = texts.heroes[index];
