@@ -1,17 +1,24 @@
 import 'dart:async';
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart';
 
 import '../../../domain/entities/wrap_up_first_snow.dart';
 import '../film_cover_image.dart';
 import '../sky_story/sky_photo_images.dart';
 import 'first_snow_story.dart';
+import 'fs_scenes.dart';
+import 'fs_timeline.dart';
 import 'fs_tokens.dart';
 
 /// What the scenes draw from: decoded photos, plates and textures.
 abstract interface class FsImageSource {
   ui.Image? photo(String id);
+
+  /// [id] as the finale's small tile draws it: its own decode (#642).
+  ui.Image? finalePhoto(String id);
 
   /// [id] blurred small, for the ice slabs (the engine's `blurred`).
   ui.Image? blurred(String id);
@@ -19,37 +26,133 @@ abstract interface class FsImageSource {
   ui.Image? texture(FsTexture texture);
 }
 
-/// Everything a First Snow film draws, decoded before its first frame
-/// (#508, spec §10): the plates its scenes use, the sprites and frost, and
-/// every photo once — just covering the largest frame a scene draws it in,
-/// on this screen or in a saved video (#639). Nothing
-/// loads mid-film; a blurred copy of a photo is made the first time an ice
-/// slab needs it, and kept.
+/// Everything a First Snow film draws (#508, spec §10): the plates its
+/// scenes use, the sprites and frost, and its photos, each just covering
+/// the largest frame a scene draws it in, on this screen or in a saved
+/// video (#639); the finale draws its own small decode of each
+/// ([finalePhoto]).
+///
+/// Given the film's [FsTimeline], only the scenes around the one playing
+/// are decoded (#642, as Sunkissed's #634): the one before, this one and
+/// the next two, wrapping round for the loop; the rest are let go
+/// ([prepare]). The sprites and frost are always in. Without a timeline
+/// every photo and plate is decoded before the first frame.
+///
+/// A blurred copy of a photo is made the first time an ice slab needs it
+/// and let go with its photo; made again from the same decode, it's the
+/// same pixels.
 class FsImages implements FsImageSource {
   factory FsImages(
     ImageProvider? Function(String id) photo, {
     required FirstSnowStory story,
+    FsTimeline? timeline,
     double? scale,
   }) {
     final boxes = boxesFor(story);
+    final finale = finaleBoxFor(story.finalePhotos.length);
     final k = scale ?? pixelScale();
     final images = FsImages._(
-      SkyPhotoImages((id) => sized(photo, id, boxes[id], k)),
+      SkyPhotoImages(
+        (key) => key.startsWith(_finale)
+            ? sized(photo, key.substring(_finale.length), finale, k)
+            : sized(photo, key, boxes[key], k),
+      ),
       SkyPhotoImages((key) => AssetImage(_assetOf(key)), group: 'plates'),
+      timeline,
     );
-    images._photos.load(boxes.keys);
-    images._assets.load([
-      for (final p in platesFor(story)) 'plate:${p.name}',
-      for (final t in FsTexture.values) 'tex:${t.name}',
-    ]);
+    images._assets.load([for (final t in FsTexture.values) 'tex:${t.name}']);
+    if (timeline != null && timeline.scenes.isNotEmpty) {
+      unawaited(images.prepare(0));
+    } else {
+      images._photos.load([
+        for (final s in story.scenes)
+          for (final key in _photoKeys(s)) key,
+      ]);
+      images._assets.load([
+        for (final p in platesFor(story)) 'plate:${p.name}',
+      ]);
+    }
     return images;
   }
 
-  FsImages._(this._photos, this._assets);
+  FsImages._(this._photos, this._assets, this._timeline);
 
   final SkyPhotoImages _photos;
   final SkyPhotoImages _assets;
+  final FsTimeline? _timeline;
   final _blurred = <String, ui.Image>{};
+
+  /// The key prefix of a finale tile's decode.
+  static const _finale = 'fin:';
+
+  /// The scene the decoded window is centred on and whether an export
+  /// asked for it, or null.
+  (int, bool)? _window;
+  Future<void> _windowReady = Future.value();
+
+  /// The player's window, which an export's keeps too ([prepare]).
+  Set<String> _playerPhotos = const {};
+  Set<String> _playerPlates = const {};
+
+  /// The scenes kept decoded around scene i: i + each of these, in the
+  /// order they load (this one first).
+  static const windowScenes = [0, 1, -1, 2];
+
+  /// The decodes scene [s] draws: its photos, or the finale's tiles.
+  static Iterable<String> _photoKeys(FsScene s) => [
+    for (final p in s.photos)
+      s.type == WrapUpFsSceneType.finale ? '$_finale${p.id}' : p.id,
+  ];
+
+  /// Decodes what the scenes around film time [t] draw and lets the rest
+  /// go; completes once they're in (or failed). Cheap while [t] stays in
+  /// the same scene. Without a timeline, everything is in already.
+  ///
+  /// An [export] (Save video) keeps the player's own window too: the film
+  /// waits paused behind the save sheet and plays on from where it was,
+  /// with nothing to load. The player's next call lets the export's go.
+  Future<void> prepare(double t, {bool export = false}) {
+    final timeline = _timeline;
+    if (timeline == null || timeline.scenes.isEmpty) return ready();
+    final i = timeline.indexAt(t);
+    if (_window == (i, export)) return _windowReady;
+    _window = (i, export);
+    final n = timeline.scenes.length;
+    final photos = <String>[];
+    final plates = <String>[];
+    for (final k in windowScenes) {
+      final scene = timeline.scenes[(i + k) % n].scene;
+      for (final key in _photoKeys(scene)) {
+        if (!photos.contains(key)) photos.add(key);
+      }
+      for (final p in platesOf(scene)) {
+        final key = 'plate:${p.name}';
+        if (!plates.contains(key)) plates.add(key);
+      }
+    }
+    final keepPhotos = {...photos, if (export) ..._playerPhotos};
+    final keepPlates = {...plates, if (export) ..._playerPlates};
+    if (!export) {
+      _playerPhotos = photos.toSet();
+      _playerPlates = plates.toSet();
+    }
+    final gone = _photos.held.difference(keepPhotos);
+    _photos.release(gone);
+    for (final id in gone) {
+      _blurred.remove(id)?.dispose();
+    }
+    _assets.release(
+      _assets.held.where(
+        (k) => k.startsWith('plate:') && !keepPlates.contains(k),
+      ),
+    );
+    _photos.load(photos);
+    _assets.load(plates);
+    return _windowReady = Future.wait([
+      _photos.readyFor(photos),
+      _assets.readyFor(plates),
+    ]);
+  }
 
   static String _assetOf(String key) {
     final i = key.indexOf(':');
@@ -112,9 +215,27 @@ class FsImages implements FsImageSource {
   /// A photo whose scene isn't in [_frames]: the largest of them.
   static final _largest = _box(1097, 924);
 
-  /// Each photo the film shows → the frames it's drawn in: its scene's,
-  /// and those of a scene with no photos of its own next to it (a photo is
-  /// carried through it), and the finale's.
+  /// A finale tile's own decode ([finalePhoto]) for a finale of [n]
+  /// photos: the finale's frame, measured on 15–60 photos, grown by how
+  /// much bigger the snowflake's prints are under 12 (a kept film whose
+  /// photos were deleted).
+  static FilmCoverBox finaleBoxFor(int n) {
+    double largest(int n) {
+      final l = FsScenes.flakeLayout(n);
+      return [
+        ...l.items,
+        ...l.strays,
+      ].fold(0.0, (m, it) => math.max(m, it.size));
+    }
+
+    final grow = n <= 0 ? 1.0 : largest(n) / largest(15);
+    return _frames[WrapUpFsSceneType.finale]! * math.max(1.0, grow);
+  }
+
+  /// Each photo the film shows in a scene → the frames it's drawn in: its
+  /// scene's, and those of a scene with no photos of its own next to it (a
+  /// photo is carried through it). The finale's tiles are their own
+  /// decode ([finaleBox], #642).
   static Map<String, FilmCoverBox> boxesFor(FirstSnowStory story) {
     final boxes = <String, FilmCoverBox>{};
     void need(FsPhoto p, FilmCoverBox box) =>
@@ -122,7 +243,7 @@ class FsImages implements FsImageSource {
 
     final scenes = story.scenes;
     for (final (i, s) in scenes.indexed) {
-      if (s.photos.isEmpty) continue;
+      if (s.photos.isEmpty || s.type == WrapUpFsSceneType.finale) continue;
       var box = _frames[s.type] ?? _largest;
       for (final j in [i - 1, i + 1]) {
         if (j < 0 || j >= scenes.length || scenes[j].photos.isNotEmpty) {
@@ -135,45 +256,52 @@ class FsImages implements FsImageSource {
         need(p, box);
       }
     }
-    for (final p in story.finalePhotos) {
-      need(p, _frames[WrapUpFsSceneType.finale]!);
-    }
     return boxes;
   }
 
   /// The plates [story]'s scenes draw on.
   static Set<FsPlate> platesFor(FirstSnowStory story) => {
-    for (final s in story.scenes)
-      ...switch (s.type) {
-        WrapUpFsSceneType.opening => [FsPlate.p04, FsPlate.p04Clean],
-        WrapUpFsSceneType.list => [FsPlate.p09Frost],
-        WrapUpFsSceneType.snowday => [FsPlate.p05Trail, FsPlate.p05Clean],
-        WrapUpFsSceneType.footprints => [FsPlate.p05Trail, FsPlate.p05Clean],
-        WrapUpFsSceneType.hero => [FsPlate.p02],
-        WrapUpFsSceneType.frozen => [FsPlate.p03Single],
-        WrapUpFsSceneType.pair => [FsPlate.p03Pair, FsPlate.p03Single],
-        // Scattered prints lie on drawn snow (`snowSurface`).
-        WrapUpFsSceneType.scattered => const <FsPlate>[],
-        WrapUpFsSceneType.icicle => [
-          switch (s.photos.length) {
-            >= 5 => FsPlate.p08x5,
-            4 => FsPlate.p08x4,
-            _ => FsPlate.p08x3,
-          },
-          FsPlate.p08Bare,
-        ],
-        WrapUpFsSceneType.strip => [FsPlate.p01],
-        WrapUpFsSceneType.window => [FsPlate.p09, FsPlate.p09Frost],
-        WrapUpFsSceneType.note => [FsPlate.p09Frost],
-        WrapUpFsSceneType.warm => [FsPlate.p10],
-        WrapUpFsSceneType.finale => [FsPlate.p06],
-        // The ending presses its words on the snow without the trail.
-        WrapUpFsSceneType.ending => [FsPlate.p05Clean, FsPlate.p05Trail],
+    for (final s in story.scenes) ...platesOf(s),
+  };
+
+  /// The plates scene [s] draws on.
+  static List<FsPlate> platesOf(FsScene s) => switch (s.type) {
+    WrapUpFsSceneType.opening => [FsPlate.p04, FsPlate.p04Clean],
+    WrapUpFsSceneType.list => [FsPlate.p09Frost],
+    WrapUpFsSceneType.snowday => [FsPlate.p05Trail, FsPlate.p05Clean],
+    WrapUpFsSceneType.footprints => [FsPlate.p05Trail, FsPlate.p05Clean],
+    WrapUpFsSceneType.hero => [FsPlate.p02],
+    WrapUpFsSceneType.frozen => [FsPlate.p03Single],
+    WrapUpFsSceneType.pair => [FsPlate.p03Pair, FsPlate.p03Single],
+    // Scattered prints lie on drawn snow (`snowSurface`).
+    WrapUpFsSceneType.scattered => const <FsPlate>[],
+    WrapUpFsSceneType.icicle => [
+      switch (s.photos.length) {
+        >= 5 => FsPlate.p08x5,
+        4 => FsPlate.p08x4,
+        _ => FsPlate.p08x3,
       },
+      FsPlate.p08Bare,
+    ],
+    WrapUpFsSceneType.strip => [FsPlate.p01],
+    WrapUpFsSceneType.window => [FsPlate.p09, FsPlate.p09Frost],
+    WrapUpFsSceneType.note => [FsPlate.p09Frost],
+    WrapUpFsSceneType.warm => [FsPlate.p10],
+    WrapUpFsSceneType.finale => [FsPlate.p06],
+    // The ending presses its words on the snow without the trail.
+    WrapUpFsSceneType.ending => [FsPlate.p05Clean, FsPlate.p05Trail],
   };
 
   @override
   ui.Image? photo(String id) => _photos[id];
+
+  @override
+  ui.Image? finalePhoto(String id) => _photos['$_finale$id'];
+
+  /// For tests: the photo decodes held or on their way (a finale tile's
+  /// keyed `fin:<id>`).
+  @visibleForTesting
+  Set<String> get heldPhotos => _photos.held;
 
   @override
   ui.Image? plate(FsPlate plate) => _assets['plate:${plate.name}'];

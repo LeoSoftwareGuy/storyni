@@ -518,8 +518,8 @@ set. Mockup copy showing other numbers is adjusted at implementation.
   cached: the MP4 is a temporary file, deleted when the sheet closes (or,
   for a save cut short, at the next launch).
   Saving keeps 3 frames on the GPU at once (`FilmExportSpike.inFlight`,
-  #633; 2 on a phone under 6 GB of RAM, `FilmEffectTier.exportInFlight`,
-  until First Snow's scene window, #644): the next frames are drawn while the oldest is read back, and
+  #633, on every phone; phones under 6 GB kept 2 until First Snow's
+  scene window, #644, #642): the next frames are drawn while the oldest is read back, and
   frames reach the encoder one by one, in order, the same frames as one
   at a time. While it saves, the sheet's balloon draws 30 frames a second
   (`FilmSaveClock`), every frame again when it lands, flies back or waits:
@@ -1190,6 +1190,19 @@ set. Mockup copy showing other numbers is adjusted at implementation.
   11, SE 2, 12, 13) the light effects, else the full ones; unknown memory
   plays the full ones. A saved video always draws the full effects, on
   every phone. The Plan inspector shows the tier and the memory.
+- **First Snow's memory (#642):** the same scene window as Sunkissed
+  (`FsImages.prepare`): the scene before, this one and the next two,
+  photos and plates; the sprites and frost always in. The finale draws
+  its own small decode of each photo (`FsImages.finalePhoto`, the
+  finale's frame, larger under 12 photos where the snowflake's prints
+  grow), so a photo shown big earlier isn't held big for it. A shatter's
+  recorded scene is let go when its transition ends, and an ice slab's
+  blurred copy with its photo. Every scene draws the same pixels as with
+  every photo decoded; the finale is within 0.5/255 mean (a small decode
+  in place of a big one drawn small). On Leo's iPhone 17 Pro Max, the
+  35-photo sample: playing median 705 → 429 MB (max 956 → 773), saving
+  median 956 → 698 MB (max 1226 → 908; over 900 MB for 32.5 s of the
+  save → 0.5 s), save time unchanged (~35 s).
 - **The other films' memory (#634, Leo's own largest memories on his
   iPhone 17 Pro Max):** Golden Vows peaked at 546 MB, Field Notes at 624,
   Neon Night at 2300 (median 1685, the GPU 1.3–2.3 GB through the whole

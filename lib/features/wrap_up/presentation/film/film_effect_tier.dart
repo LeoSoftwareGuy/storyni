@@ -58,16 +58,6 @@ abstract final class FilmEffectTier {
   /// The effects a film plays on screen on this phone.
   static FilmEffects get onScreen => forMemory(_physicalBytes);
 
-  /// Frames a saved video keeps on the GPU at once on a phone with
-  /// [physicalBytes] of RAM (#644, Leo): 2 under 6 GB, else 3 (unknown
-  /// memory too). Each one holds ~20 MB more while saving, and First Snow
-  /// sits near 900 MB at 1 until its scene window (#642).
-  static int exportInFlightFor(int? physicalBytes) =>
-      forMemory(physicalBytes) == FilmEffects.light ? 2 : 3;
-
-  /// [exportInFlightFor] this phone.
-  static int get exportInFlight => exportInFlightFor(_physicalBytes);
-
   /// Whether the films play their light effects on this phone.
   static bool get light => onScreen == FilmEffects.light;
 
