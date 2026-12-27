@@ -801,7 +801,7 @@ class _FieldNotesFilmState extends State<_FieldNotesFilm> {
   /// doesn't restart; it reads the latest URLs from the widget.
   ImageProvider? _photo(String id) {
     final url = widget.state.imageUrlForPhoto(id);
-    return url == null ? null : WrapUpFilmPhoto.providerFor(url);
+    return url == null ? null : WrapUpFilmPhoto.sourceFor(url);
   }
 
   @override
@@ -849,7 +849,7 @@ class _FirstSnowFilmState extends State<_FirstSnowFilm> {
   /// doesn't restart; it reads the latest URLs from the widget.
   ImageProvider? _photo(String id) {
     final url = widget.state.imageUrlForPhoto(id);
-    return url == null ? null : WrapUpFilmPhoto.providerFor(url);
+    return url == null ? null : WrapUpFilmPhoto.sourceFor(url);
   }
 
   @override
@@ -989,7 +989,7 @@ class _GoldenVowsFilmState extends State<_GoldenVowsFilm> {
   /// doesn't restart; it reads the latest URLs from the widget.
   ImageProvider? _photo(String id) {
     final url = widget.state.imageUrlForPhoto(id);
-    return url == null ? null : WrapUpFilmPhoto.providerFor(url);
+    return url == null ? null : WrapUpFilmPhoto.sourceFor(url);
   }
 
   @override
@@ -1034,7 +1034,7 @@ class _NeonNightFilmState extends ConsumerState<_NeonNightFilm> {
   /// doesn't restart; it reads the latest URLs from the widget.
   ImageProvider? _photo(String id) {
     final url = widget.state.imageUrlForPhoto(id);
-    return url == null ? null : WrapUpFilmPhoto.providerFor(url);
+    return url == null ? null : WrapUpFilmPhoto.sourceFor(url);
   }
 
   @override
