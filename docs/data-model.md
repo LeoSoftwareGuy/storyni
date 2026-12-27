@@ -1006,6 +1006,12 @@ the next one (a template → Sky Story → the classic film).
 RLS: `authenticated` may only insert, and only rows with its own
 `user_id`; no select, update or delete policy and no grant, so nobody
 reads the rows through the API, not even their own. `anon` has nothing.
+**Retention (#651):** rows go with their account (`user_id` cascades
+from `auth.users`, whichever way the account is deleted), and
+`purge_old_client_events()` (security definer, no grant to any API role)
+deletes rows older than 90 days every night at 03:17 UTC (pg_cron job
+`client-events-retention`).
+
 Read with the service role (the dashboard's SQL editor), e.g.
 `select from_template, to_template, error, app_version, device_model, count(*) from client_events where kind = 'film_fallback' group by 1, 2, 3, 4, 5 order by 6 desc`.
 
