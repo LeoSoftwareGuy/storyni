@@ -5,6 +5,7 @@ If an issue, spec or design disagrees with a line here, **this file wins**: ask 
 
 ## 2026-12
 
+- 2026-12-27 · export · With First Snow's scene window in, every phone saves with 3 frames in flight again: #644's 2 under 6 GB was "until #642 lands" (Leo). Not measured on an under-6 GB phone.
 - 2026-12-27 · films · First Snow keeps only the scenes around the one playing decoded (the one before, this one, the next two, wrapping), as Sunkissed (#634, #636's rule for a film over 800 MB whose photos cost it); its finale draws its own small decode of each photo (225 × 207 + 3 %, grown for a finale under 12), a shatter's recorded scene goes when its transition ends, a slab's blurred copy with its photo. Saving median 956 → 698 MB, playing 705 → 429 MB on the 35-photo sample; the finale within 0.5/255 mean of before, every other scene identical (Leo, #642).
 - 2026-12-27 · export · Save video keeps 3 frames in flight, but a phone under 6 GB of RAM (the same reading as `FilmEffectTier`: under 5 GiB reported) keeps 2 until First Snow's scene window (#642) lands; unknown memory keeps 3. Every film, every save (Leo, #644).
 - 2026-12-27 · export · Save video's target is a save no longer than the film itself on Leo's iPhone, from a cool, unplugged phone (Leo, #633; replaces the issue's "about 30 s"). Met: Neon Night 51.5 s for its 70.5 s (0.73×, was 152–167 s), the other films about 0.5× (with 4 frames in flight 0.41–0.50×).

@@ -518,8 +518,8 @@ set. Mockup copy showing other numbers is adjusted at implementation.
   cached: the MP4 is a temporary file, deleted when the sheet closes (or,
   for a save cut short, at the next launch).
   Saving keeps 3 frames on the GPU at once (`FilmExportSpike.inFlight`,
-  #633; 2 on a phone under 6 GB of RAM, `FilmEffectTier.exportInFlight`,
-  until First Snow's scene window, #644): the next frames are drawn while the oldest is read back, and
+  #633, on every phone; phones under 6 GB kept 2 until First Snow's
+  scene window, #644, #642): the next frames are drawn while the oldest is read back, and
   frames reach the encoder one by one, in order, the same frames as one
   at a time. While it saves, the sheet's balloon draws 30 frames a second
   (`FilmSaveClock`), every frame again when it lands, flies back or waits:
