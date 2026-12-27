@@ -9,6 +9,11 @@
 //   then launch it and copy tmp/filmmem.log back. The Simulator reports no
 //   GPU memory, so measure on a phone.
 //
+// Timing a save (#633): build with --dart-define=EXPORT=true, install,
+// unplug the phone, let it cool, open the app; it saves the film and logs
+// the export's report (per-frame stages, heat at the start, the slowest
+// film seconds) as `report` lines. Plug back in and copy the log.
+//
 // Run by hand, never in CI.
 import 'dart:async';
 import 'dart:convert';
@@ -25,7 +30,6 @@ import 'package:traviato/features/wrap_up/presentation/film/field_notes/field_no
 import 'package:traviato/features/wrap_up/presentation/film/field_notes/fn_examples.dart';
 import 'package:traviato/features/wrap_up/presentation/film/first_snow/first_snow_canvas.dart';
 import 'package:traviato/features/wrap_up/presentation/film/first_snow/fs_examples.dart';
-import 'package:traviato/features/wrap_up/presentation/film/first_snow/fs_placeholder_photo.dart';
 import 'package:traviato/features/wrap_up/presentation/film/golden_vows/golden_vows_canvas.dart';
 import 'package:traviato/features/wrap_up/presentation/film/golden_vows/golden_vows_story.dart';
 import 'package:traviato/features/wrap_up/presentation/film/neon_night/neon_night_canvas.dart';
@@ -37,6 +41,8 @@ import 'package:traviato/features/wrap_up/presentation/film/sky_story/sky_story_
 import 'package:traviato/features/wrap_up/presentation/film/sunkissed/sk_story.dart';
 import 'package:traviato/features/wrap_up/presentation/film/sunkissed/sunkissed_canvas.dart';
 import 'package:traviato/features/wrap_up/presentation/film/sunkissed/sunkissed_story.dart';
+import 'package:traviato/features/wrap_up/presentation/widgets/save/film_save_clock.dart';
+import 'package:traviato/features/wrap_up/presentation/widgets/save/film_save_path_painter.dart';
 import 'package:traviato/l10n/app_localizations.dart';
 
 const _repo = String.fromEnvironment('REPO');
@@ -96,8 +102,20 @@ ImageProvider? Function(String id) _photoFor(List<String> ids) {
   return (skPlanFromWrapUp(film, available: ids.toSet()), ids);
 }
 
-Widget _make() {
-  switch (_film) {
+/// FILM=all with EXPORT=true saves every film in one launch (#633), a
+/// minute's rest between them; each report names its film and the heat
+/// at its start.
+const _allFilms = [
+  'neon_night',
+  'sunkissed',
+  'first_snow',
+  'field_notes',
+  'golden_vows',
+  'sky_story',
+];
+
+Widget _make([String film = _film]) {
+  switch (film) {
     case 'golden_vows':
       return GoldenVowsCanvas(
         story: GoldenVowsFixtures.wedding,
@@ -111,13 +129,13 @@ Widget _make() {
       final nn = NeonNightFixtures.reference;
       return NeonNightCanvas(
         story: nn,
-        photo: NeonPlaceholderPhoto.forIds(NeonNightFixtures.photoIds(nn)),
+        photo: _appPhoto,
       );
     case 'first_snow':
       final fs = FsExamples.ski;
       return FirstSnowCanvas(
         story: fs,
-        photo: FsPlaceholderPhoto.forPhotos(fs.finalePhotos),
+        photo: _appPhoto,
       );
     default:
       final (sk, ids) = _sunkissed(_plan);
@@ -155,6 +173,12 @@ class _PlayerState extends State<_Player> {
   final _tap = FilmFrameTap();
   bool _held = false;
 
+  /// While saving: the save sheet's balloon and its progress, at 30 frames
+  /// a second ([_slowBalloon]) or every frame.
+  bool _saving = false;
+  bool _slowBalloon = true;
+  final _progress = ValueNotifier<double>(0);
+
   @override
   void initState() {
     super.initState();
@@ -164,6 +188,29 @@ class _PlayerState extends State<_Player> {
   /// Six quiet seconds, the film once through (82 s), then 15 s closed.
   Future<void> _cycle() async {
     await Future<void>.delayed(const Duration(seconds: 6));
+    if (_film == 'all') {
+      final runs = [
+        // Neon Night first, while the phone is coolest, crossed so heat
+        // doesn't favour one setting.
+        ('neon_night', 4, true),
+        ('neon_night', 3, false),
+        ('neon_night', 4, false),
+        ('neon_night', 3, true),
+        for (final film in _allFilms.skip(1)) (film, 4, true),
+      ];
+      for (final (film, inFlight, slow) in runs) {
+        await Future<void>.delayed(const Duration(seconds: 75));
+        FilmMemoryProbe.mark('film opened $film · $inFlight in flight');
+        setState(
+          () => _child = KeyedSubtree(key: UniqueKey(), child: _make(film)),
+        );
+        await _saveVideo(inFlight: inFlight, slowBalloon: slow);
+        FilmMemoryProbe.mark('film closed $film');
+        setState(() => _child = null);
+      }
+      FilmMemoryProbe.note('all done');
+      return;
+    }
     FilmMemoryProbe.mark('film opened');
     setState(() => _child = KeyedSubtree(key: UniqueKey(), child: _make()));
     if (_export) {
@@ -177,7 +224,18 @@ class _PlayerState extends State<_Player> {
     debugPrint('FILMMEM done');
   }
 
-  Future<void> _saveVideo() async {
+  Future<void> _saveVideo({
+    int inFlight = FilmExportSpike.defaultInFlight,
+    bool slowBalloon = true,
+  }) async {
+    setState(() {
+      _saving = true;
+      _slowBalloon = slowBalloon;
+    });
+    FilmMemoryProbe.note(
+      'save: $inFlight in flight · balloon '
+      '${slowBalloon ? '${FilmSaveClock.slowRate} fps' : 'every frame'}',
+    );
     await Future<void>.delayed(const Duration(seconds: 3));
     final source = _tap.current;
     if (source == null) {
@@ -186,18 +244,33 @@ class _PlayerState extends State<_Player> {
     }
     setState(() => _held = true);
     final path = '${Directory.systemTemp.path}/film_memory_check.mp4';
-    final result = await FilmExportSpike(source).run(
+    final result = await FilmExportSpike(source, inFlight: inFlight).run(
       path: path,
       onProgress: (done, total) {
+        _progress.value = done / total;
         if (done % 600 == 0) FilmMemoryProbe.note('export $done / $total');
       },
     );
     FilmMemoryProbe.note(
       'export ${result == null ? 'cancelled' : 'done in ${result.wall}'}',
     );
+    // The export's own report (#633): per-frame stages, heat at the start
+    // and the slowest film seconds.
+    if (result != null) {
+      for (final line in result.text.split('\n')) {
+        FilmMemoryProbe.note('report $line');
+      }
+      for (final line in result.secondsText.split('\n')) {
+        FilmMemoryProbe.note('second $line');
+      }
+    }
     final file = File(path);
     if (!_keep && file.existsSync()) file.deleteSync();
-    setState(() => _held = false);
+    _progress.value = 0;
+    setState(() {
+      _held = false;
+      _saving = false;
+    });
   }
 
   @override
@@ -211,8 +284,70 @@ class _PlayerState extends State<_Player> {
           TickerMode(enabled: !_held, child: _child ?? const SizedBox()),
           // Something on screen keeps moving while it saves, as Save
           // video's balloon does.
-          if (_held) const CircularProgressIndicator(),
+          if (_held && _saving)
+            Positioned(
+              left: 24,
+              right: 24,
+              bottom: 80,
+              height: 120,
+              child: _SaveBalloon(
+                key: ValueKey(_slowBalloon),
+                slow: _slowBalloon,
+                progress: _progress,
+              ),
+            )
+          else if (_held)
+            const CircularProgressIndicator(),
         ],
+      ),
+    ),
+  );
+}
+
+/// Save video's balloon on its path, as the save sheet draws it (#633).
+class _SaveBalloon extends StatefulWidget {
+  const _SaveBalloon({required this.slow, required this.progress, super.key});
+
+  final bool slow;
+  final ValueListenable<double> progress;
+
+  @override
+  State<_SaveBalloon> createState() => _SaveBalloonState();
+}
+
+class _SaveBalloonState extends State<_SaveBalloon>
+    with SingleTickerProviderStateMixin {
+  final _time = ValueNotifier<double>(0);
+  late final _clock = FilmSaveClock(this, (t) => _time.value = t);
+
+  @override
+  void initState() {
+    super.initState();
+    _clock
+      ..slow = widget.slow
+      ..start();
+  }
+
+  @override
+  void dispose() {
+    _clock.dispose();
+    _time.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder<double>(
+    valueListenable: _time,
+    builder: (_, t, _) => CustomPaint(
+      size: Size.infinite,
+      painter: FilmSavePathPainter(
+        FilmSavePathFrame(
+          look: FilmSavePathLook.travel,
+          progress: widget.progress.value,
+          time: t,
+          phaseTime: t,
+          reduced: false,
+        ),
       ),
     ),
   );
@@ -255,16 +390,12 @@ ImageProvider? _skyPhoto(String id) {
   );
 }
 
-/// Each id its own bundled cover, decoded as the app decodes a film's
-/// photos (`WrapUpFilmPhoto.providerFor`: to fit 1200 px).
-ImageProvider? _appPhoto(String id) => ResizeImage(
-  _DistinctAsset(
-    'assets/images/covers/${_covers[id.hashCode.abs() % _covers.length]}.jpg',
-    id,
-  ),
-  width: 1200,
-  height: 1200,
-  policy: ResizeImagePolicy.fit,
+/// Each id its own bundled cover, as stored: the app hands every film the
+/// stored photo, which sizes its own decode (`WrapUpFilmPhoto.sourceFor`,
+/// #639).
+ImageProvider? _appPhoto(String id) => _DistinctAsset(
+  'assets/images/covers/${_covers[id.hashCode.abs() % _covers.length]}.jpg',
+  id,
 );
 
 /// A bundled asset under its own key, so each id decodes on its own as a

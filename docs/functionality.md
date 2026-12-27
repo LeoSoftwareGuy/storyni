@@ -517,6 +517,18 @@ set. Mockup copy showing other numbers is adjusted at implementation.
   stops it: "Paused at 42%" · Continue starts again from 0. Nothing is
   cached: the MP4 is a temporary file, deleted when the sheet closes (or,
   for a save cut short, at the next launch).
+  Saving keeps 3 frames on the GPU at once (`FilmExportSpike.inFlight`,
+  #633): the next frames are drawn while the oldest is read back, and
+  frames reach the encoder one by one, in order, the same frames as one
+  at a time. While it saves, the sheet's balloon draws 30 frames a second
+  (`FilmSaveClock`), every frame again when it lands, flies back or waits:
+  at the phone's 120 Hz it took GPU time from the export. On Leo's iPhone
+  17 Pro Max every film saves in under its own length (Neon Night 0.73×,
+  the others about 0.5×). Neon Night's contact-sheet frames and finale
+  tiles draw their glow from one baked, nine-sliced image
+  (`NeonGlow`) in place of a blurred stroke per tile, on screen too.
+  The export report gives the frames in flight and the time waited for
+  the GPU, text renders, and the slowest film seconds by stage.
   In the same builds (debug and `PLAN_INSPECTOR`), on iOS, the player's
   **Export test** button (#617 spike) exports the playing film to a
   1080 × 1920 H.264 MP4 at Save video's one quality, 60 fps and 12 Mbps
@@ -537,8 +549,7 @@ set. Mockup copy showing other numbers is adjusted at implementation.
   (the film on screen starts after 5–8 s without late ones). A step that
   goes 30 s without progress stops the export, deletes the partial file
   and names the step in the report ("Stalled: the music reader …"); the
-  report also gives the longest encoder wait. Users can't save a film
-  yet.
+  report also gives the longest encoder wait.
   Kept films keep their film. The notes below describe each film; where
   they say "the director reads the memory as …", the vibes decide since
   #433.

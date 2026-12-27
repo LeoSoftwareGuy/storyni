@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:flutter/scheduler.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../../core/l10n/context_l10n.dart';
@@ -11,6 +10,7 @@ import '../../../../../core/theme/app_typography.dart';
 import '../../../../../core/utils/announce.dart';
 import '../../../../../core/widgets/balloon/balloon_motion.dart';
 import '../../film/export/film_save_controller.dart';
+import 'film_save_clock.dart';
 import 'film_save_path_painter.dart';
 
 /// [progress] as the locale writes a whole percent: "42%", «42 %».
@@ -50,7 +50,7 @@ class FilmSaveSheet extends StatefulWidget {
 
 class _FilmSaveSheetState extends State<FilmSaveSheet>
     with SingleTickerProviderStateMixin {
-  late final Ticker _ticker;
+  late final FilmSaveClock _clock;
   final _time = ValueNotifier<double>(0);
 
   FilmSavePathLook _look = FilmSavePathLook.travel;
@@ -74,8 +74,8 @@ class _FilmSaveSheetState extends State<FilmSaveSheet>
   @override
   void initState() {
     super.initState();
-    _ticker = createTicker((elapsed) {
-      _time.value = elapsed.inMicroseconds / Duration.microsecondsPerSecond;
+    _clock = FilmSaveClock(this, (seconds) {
+      _time.value = seconds;
       // The landing ends on the sheet's own clock: then Saved shows.
       if (_look == FilmSavePathLook.land &&
           _time.value - _lookAt >= BalloonMotion.landSeconds) {
@@ -87,7 +87,9 @@ class _FilmSaveSheetState extends State<FilmSaveSheet>
         announce(context, context.l10n.filmSave_doneHeadline);
       }
     });
-    unawaited(_ticker.start());
+    _clock
+      ..slow = _c.phase == FilmSavePhase.saving
+      ..start();
     _look = _lookFor(_c.phase);
     _landed = _c.phase == FilmSavePhase.saved;
     if (_landed) _look = FilmSavePathLook.landed;
@@ -97,7 +99,7 @@ class _FilmSaveSheetState extends State<FilmSaveSheet>
   @override
   void dispose() {
     _c.removeListener(_onChange);
-    _ticker.dispose();
+    _clock.dispose();
     _time.dispose();
     super.dispose();
   }
@@ -120,6 +122,8 @@ class _FilmSaveSheetState extends State<FilmSaveSheet>
       Navigator.of(context).maybePop();
       return;
     }
+    // 30 frames a second while the video saves (#633).
+    _clock.slow = _c.phase == FilmSavePhase.saving;
     // Once landed it stays on the check.
     final look = _landed && _c.phase == FilmSavePhase.saved
         ? FilmSavePathLook.landed
