@@ -29,6 +29,7 @@ import {
   skyPicks,
 } from "./director_fixtures.ts";
 import { useFilmLengthRuleForTests } from "./film_length.ts";
+import { parseDevAccounts } from "./director_flag.ts";
 
 // These tests are about other rules: every film at its longest (#434).
 useFilmLengthRuleForTests(false);
@@ -69,6 +70,8 @@ function baseDeps(overrides: Partial<Deps> = {}): Deps {
     }),
     authClient: fakeAuthClient({ id: OWNER_ID }),
     minimums: NO_MINIMUMS,
+    // The owner may ask for dev reruns; #647's tests take it away.
+    isDevAccount: (userId) => userId === OWNER_ID,
     ...overrides,
   };
 }
@@ -586,6 +589,32 @@ Deno.test("rerun is refused when the director isn't enabled for the caller", asy
   assertEquals(json.code, "director_disabled");
   assertEquals(runs, []);
   assertEquals(client.writes, []);
+});
+
+Deno.test("rerun is refused for an account that isn't a dev's (#647)", async () => {
+  for (const isDevAccount of [() => false, undefined]) {
+    const client = directorClient();
+    const { runs, deps } = directorDeps(client);
+
+    const res = await handleRequest(
+      request({ trip_id: TRIP_ID, director: "rerun" }),
+      { ...deps, isDevAccount },
+    );
+    const json = await res.json();
+
+    assertEquals(res.status, 403);
+    assertEquals(json.code, "dev_only");
+    assertEquals(runs, []);
+    assertEquals(client.writes, []);
+  }
+});
+
+Deno.test("dev accounts come from WRAP_UP_DEV_USER_IDS, nobody when unset (#647)", () => {
+  assertEquals(parseDevAccounts(undefined)("u1"), false);
+  assertEquals(parseDevAccounts("")("u1"), false);
+  assertEquals(parseDevAccounts("*")("u1"), false);
+  const devs = parseDevAccounts(" u1, u2 ");
+  assertEquals([devs("u1"), devs("u2"), devs("u3")], [true, true, false]);
 });
 
 Deno.test("rerun on a draft runs again even with a stored run", async () => {

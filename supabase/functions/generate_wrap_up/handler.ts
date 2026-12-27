@@ -110,6 +110,9 @@ export interface Deps {
   // The film's minimum photos and notes (#432). Defaults to the shared
   // WRAP_UP_LIMITS; tests of the film-building paths pass NO_MINIMUMS.
   minimums?: { photos: number; notes: number };
+  // The accounts allowed a dev rerun (#647, WRAP_UP_DEV_USER_IDS).
+  // Absent = nobody.
+  isDevAccount?: (userId: string) => boolean;
   // The director (#328). Absent = off.
   director?: {
     isEnabledFor: (userId: string) => boolean;
@@ -201,6 +204,14 @@ export async function handleRequest(
     return json({
       error: "the director is not enabled for this account",
       code: "director_disabled",
+    }, 403);
+  }
+  // A rerun is a dev tool and counts toward no limit: only dev accounts
+  // (#647). The app shows it only in debug and Plan inspector builds.
+  if (directorRerun && !(deps.isDevAccount?.(userId) ?? false)) {
+    return json({
+      error: "a director rerun is for dev accounts only",
+      code: "dev_only",
     }, 403);
   }
 
