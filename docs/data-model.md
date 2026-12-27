@@ -926,7 +926,10 @@ ceiling (TRV03) stays.
   service role selects, inserts and updates (`sync_entitlement` reads the
   row back; select was missing until #606).
 - **`revenuecat_events`**: `id PK (RevenueCat event id), type,
-  app_user_id, received_at`: deliveries already handled. Service role only.
+  app_user_id, received_at`: deliveries already handled. Service role only
+  (select, insert, and update of `app_user_id`: Delete account sets it to
+  null and keeps the row, #656). It has no foreign key to the user, so it
+  is the one user table that doesn't cascade.
 
 RPCs (app, `authenticated`; each checks the memory is the caller's, else
 42501):
@@ -1021,6 +1024,18 @@ Read with the service role (the dashboard's SQL editor), e.g.
 
 ## Storage — unchanged
 `trip-photos` `{user_id}/{trip_id}/{photo_id}.{ext}` owner-only; `avatars`.
+Postgres can't delete Storage files, so Delete account's `delete_account`
+function removes everything under `{user_id}/` in both before it deletes
+the auth user (#656).
+
+## Account deletion (#656)
+Every table with a `user_id` or `trip_id` cascades from `auth.users`
+(directly, or through `profiles` or `trips`); deleting the auth user
+removes all of a user's rows. `delete_account.test.sql` seeds two users,
+deletes one and checks nothing of theirs remains in any such table, and
+fails when a new table with `user_id` / `trip_id` has no cascade.
+`revenuecat_events` has no `user_id` column (its `app_user_id` is text,
+cleared by the function).
 
 ## Seeds — unchanged
 Checklist suggestions (5 categories, essentials flagged); bonus templates;
