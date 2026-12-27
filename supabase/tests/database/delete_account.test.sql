@@ -23,14 +23,14 @@ values
 
 -- Rows under each user's memory and account (the generic sweep below checks
 -- every table, seeded or not).
-insert into public.photos (trip_id, storage_path, day_date)
-select id, user_id || '/' || id || '/p1.jpg', start_date from public.trips
+insert into public.photos (id, trip_id, storage_path, day_date)
+select gen_random_uuid(), id, user_id || '/' || id || '/p1.jpg', start_date from public.trips
 where id in ('60000000-0000-0000-0000-0000000000a1', '60000000-0000-0000-0000-0000000000b2');
-insert into public.journal_notes (trip_id, day_date, content)
-select id, start_date, 'A day.' from public.trips
+insert into public.journal_notes (id, trip_id, day_date, content)
+select gen_random_uuid(), id, start_date, 'A day.' from public.trips
 where id in ('60000000-0000-0000-0000-0000000000a1', '60000000-0000-0000-0000-0000000000b2');
-insert into public.expenses (trip_id, title, amount, category, spent_on)
-select id, 'Lunch', 12.5, 'food', start_date from public.trips
+insert into public.expenses (id, trip_id, title, amount, category, spent_on)
+select gen_random_uuid(), id, 'Lunch', 12.5, 'food', start_date from public.trips
 where id in ('60000000-0000-0000-0000-0000000000a1', '60000000-0000-0000-0000-0000000000b2');
 insert into public.wrap_ups (trip_id, content)
 select id, '{}'::jsonb from public.trips
