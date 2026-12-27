@@ -1,10 +1,10 @@
 import 'dart:async';
-import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart';
 
+import '../film_cover_image.dart';
 import '../sky_story/sky_photo_images.dart';
 import 'sk_story.dart';
 import 'sk_tokens.dart';
@@ -16,9 +16,9 @@ abstract interface class SkImageSource {
   ui.Image? sprite(SkSprite sprite);
 }
 
-/// What a Sunkissed film draws: its photos, at [photoSide] px on their
-/// long side (sized to the largest print on this screen, see
-/// [photoSideFor]), its plates and its sprites.
+/// What a Sunkissed film draws: its photos, each just covering the largest
+/// frame its scenes draw it in, on this screen or in a saved video (#639,
+/// [boxesFor]), its plates and its sprites.
 ///
 /// Given the film's [SkPlan], only the scenes around the one playing are
 /// decoded (#634): the one before, this one and the next two, wrapping
@@ -31,22 +31,16 @@ class SkImages implements SkImageSource {
     ImageProvider? Function(String id) photo, {
     Iterable<String> photoIds = const [],
     Iterable<SkPlate> plates = SkPlate.values,
-    int? photoSide,
+    double? scale,
     SkPlan? plan,
     @visibleForTesting ImageProvider Function(String key)? asset,
   }) {
-    final side = photoSide ?? deviceSide();
+    final k = scale ?? pixelScale();
+    final boxes = plan == null
+        ? const <String, FilmCoverBox>{}
+        : boxesFor(plan);
     final images = SkImages._(
-      SkyPhotoImages((id) {
-        final full = photo(id);
-        if (full == null) return null;
-        return ResizeImage(
-          full,
-          width: side,
-          height: side,
-          policy: ResizeImagePolicy.fit,
-        );
-      }),
+      SkyPhotoImages((id) => sized(photo, id, boxes[id], k)),
       SkyPhotoImages(
         asset ?? (key) => AssetImage(_assetOf(key)),
         group: 'plates',
@@ -151,33 +145,67 @@ class SkImages implements SkImageSource {
     ]);
   }
 
-  /// The longest side, in frame units (of 540 × 960), of the biggest photo
-  /// window any print reaches: a portrait montage print dropping in at ×1.15
-  /// under the 1.14 camera (≈ 392), the cover's ×1.35 drop under the opening's
-  /// 1.6 camera (≈ 375), a carried print at mid-flight (≈ 371).
-  static const maxPrintUnits = 400.0;
+  /// Pixels per frame unit at most, on this screen or in a saved video.
+  static double pixelScale() => FilmCoverImage.pixelScale(
+    designWidth: SkFrame.width,
+    designHeight: SkFrame.height,
+  );
 
-  /// Photos are decoded at least this long a side (≈ the biggest print on
-  /// a 3× phone, 956 px, plus headroom) and at most [maxPhotoSide].
-  static const minPhotoSide = 1080;
-  static const maxPhotoSide = 1600;
+  /// [id] decoded to cover [box] (frame units) at [scale] pixels a unit,
+  /// from the photo's own shape after its EXIF orientation (#639).
+  static ImageProvider? sized(
+    ImageProvider? Function(String id) photo,
+    String id,
+    FilmCoverBox? box,
+    double scale,
+  ) {
+    final full = photo(id);
+    if (full == null) return null;
+    return FilmCoverImage.box(full, (box ?? largest) * scale);
+  }
 
-  /// The decode side for a film shown [fit] px per frame unit on a screen of
-  /// [dpr] device pixels per logical pixel: the biggest print in physical
-  /// pixels, so a photo is never upscaled; capped for memory.
-  static int photoSideFor({required double fit, required double dpr}) =>
-      (maxPrintUnits * fit * dpr).ceil().clamp(minPhotoSide, maxPhotoSide);
+  /// The largest frame each scene draws a photo in, in frame units (of
+  /// 540 × 960, #639): its print or window under the scene's camera, a
+  /// print dropping in, a carried print in flight, the cuts at their
+  /// closest. Measured over every frame of the design's reference films
+  /// with every photo shape in every slot, then 3 % more for the moments
+  /// between frames.
+  static final frames = <SkSceneType, FilmCoverBox>{
+    SkSceneType.opening: _box(264, 217),
+    SkSceneType.quest: _box(163, 134),
+    SkSceneType.day: _box(414, 239),
+    SkSceneType.route: _box(396, 230),
+    SkSceneType.hero: _box(228, 194),
+    SkSceneType.pair: _box(218, 214),
+    SkSceneType.rack: _box(197, 133),
+    SkSceneType.montage: _box(278, 228),
+    SkSceneType.note: _box(418, 243),
+    SkSceneType.water: _box(247, 214),
+    SkSceneType.night: _box(207, 214),
+    SkSceneType.finale: _box(171, 141),
+    SkSceneType.ending: _box(88, 72),
+  };
 
-  /// [photoSideFor] this device's screen (the film is fitted to it).
-  static int deviceSide() {
-    final view = ui.PlatformDispatcher.instance.implicitView;
-    if (view == null || view.devicePixelRatio <= 0) return minPhotoSide;
-    final logical = view.physicalSize / view.devicePixelRatio;
-    final fit = math.min(
-      logical.width / SkFrame.width,
-      logical.height / SkFrame.height,
-    );
-    return photoSideFor(fit: fit, dpr: view.devicePixelRatio);
+  static FilmCoverBox _box(double w, double h) =>
+      FilmCoverBox(Size(w, h) * 1.03);
+
+  /// A photo with no plan to place it: the largest frame of any scene.
+  static final largest = frames.values.reduce((a, b) => a | b);
+
+  /// Each photo of [plan] → every frame its scenes draw it in, a photo
+  /// carried into the next scene ([SkSceneSpec.carryIn]) that one's too.
+  static Map<String, FilmCoverBox> boxesFor(SkPlan plan) {
+    final boxes = <String, FilmCoverBox>{};
+    void need(String id, FilmCoverBox box) =>
+        boxes[id] = boxes[id] == null ? box : boxes[id]! | box;
+    for (final scene in plan.scenes) {
+      final box = frames[scene.type] ?? largest;
+      for (final p in scene.photos) {
+        need(p.id, box);
+      }
+      if (scene.carryIn case final id?) need(id, box);
+    }
+    return boxes;
   }
 
   final SkyPhotoImages _photos;

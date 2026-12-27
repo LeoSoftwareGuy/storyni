@@ -2,6 +2,8 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart' show visibleForTesting;
+
 import '../debug/film_memory_probe.dart';
 
 /// The export's canvas (#617): every call goes to [_canvas], except text.
@@ -190,13 +192,73 @@ class FilmTextCanvas implements ui.Canvas {
     ui.Paint paint,
   ) => _canvas.drawImageNine(image, center, dst, paint);
 
+  /// Tests (#639): told of every image a film draws through this canvas,
+  /// with how many video pixels each of its pixels covers at most (over 1,
+  /// it's drawn bigger than it was decoded), and whether it was drawn
+  /// through a perspective: a canvas doesn't track a clip set under one
+  /// (Golden Vows' page turn), so such a measure counts clipped-off parts.
+  @visibleForTesting
+  static void Function(ui.Image image, double magnification, bool perspective)?
+  debugImageDrawn;
+
   @override
   void drawImageRect(
     ui.Image image,
     ui.Rect src,
     ui.Rect dst,
     ui.Paint paint,
-  ) => _canvas.drawImageRect(image, src, dst, paint);
+  ) {
+    final hook = debugImageDrawn;
+    if (hook != null) {
+      final m = _canvas.getTransform();
+      final perspective = m[3] != 0 || m[7] != 0 || m[15] != 1;
+      hook(image, _magnification(src, dst), perspective);
+    }
+    _canvas.drawImageRect(image, src, dst, paint);
+  }
+
+  /// Video pixels per pixel of [src] drawn into [dst], along its more
+  /// stretched direction, through the canvas's transform: the same over the
+  /// whole of [dst] for a flat transform (0 when it's clipped off); under a
+  /// perspective the most at any of a grid of points over [dst].
+  double _magnification(ui.Rect src, ui.Rect dst) {
+    if (src.isEmpty || dst.isEmpty) return 0;
+    final m = _canvas.getTransform();
+    ui.Offset at(double x, double y) {
+      final w = m[3] * x + m[7] * y + m[15];
+      return ui.Offset(
+            (m[0] * x + m[4] * y + m[12]) / w,
+            (m[1] * x + m[5] * y + m[13]) / w,
+          ) *
+          _baseScale;
+    }
+
+    // Video pixels per source pixel, along each of the source's axes.
+    final kx = dst.width / src.width, ky = dst.height / src.height;
+    double stretchAt(double x, double y) {
+      final p = at(x, y);
+      final ex = (at(x + 1, y) - p).distance;
+      final ey = (at(x, y + 1) - p).distance;
+      return math.max(ex * kx, ey * ky);
+    }
+
+    final flat = m[3] == 0 && m[7] == 0 && m[15] == 1;
+    if (flat) {
+      final seen = dst.intersect(_canvas.getLocalClipBounds());
+      if (seen.width <= 0 || seen.height <= 0) return 0;
+      return stretchAt(dst.left, dst.top);
+    }
+    const n = 12;
+    var most = 0.0;
+    for (var i = 0; i <= n; i++) {
+      for (var j = 0; j <= n; j++) {
+        final x = dst.left + dst.width * i / n;
+        final y = dst.top + dst.height * j / n;
+        most = math.max(most, stretchAt(x, y));
+      }
+    }
+    return most;
+  }
 
   @override
   void drawLine(ui.Offset p1, ui.Offset p2, ui.Paint paint) =>

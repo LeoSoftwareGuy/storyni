@@ -31,10 +31,13 @@ Future<void> pumpFieldNotes(
   final context = tester.element(find.byType(SizedBox));
   final fitted = FieldNotesCanvas.filmFor(film, beat: beat).story;
   await tester.runAsync(() async {
-    for (final MapEntry(key: id, value: side) in FnImages.sizesFor(
+    for (final MapEntry(key: id, value: box) in FnImages.boxesFor(
       fitted,
     ).entries) {
-      await precacheImage(FnImages.sized(photo, id, side)!, context);
+      await precacheImage(
+        FnImages.sized(photo, id, box, FnImages.pixelScale())!,
+        context,
+      );
     }
     for (final bg in FnImages.backgroundsFor(fitted)) {
       await precacheImage(FnImages.backgroundProvider(bg), context);

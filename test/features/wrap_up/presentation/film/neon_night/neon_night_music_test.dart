@@ -24,19 +24,19 @@ void main() {
     await loadNeonNightFonts();
     await tester.pumpWidget(const SizedBox());
     final context = tester.element(find.byType(SizedBox));
-    final (:thumbs, :large, :tiles) = NeonPhotoImages.idsFor(
+    final (:thumbs, :large, :tiles) = NeonPhotoImages.boxesFor(
       story,
       NeonNightCanvas.timelineFor(story, beat: NeonTrack.beat),
     );
+    final scale = NeonPhotoImages.pixelScale();
     await tester.runAsync(() async {
-      for (final id in thumbs) {
-        await precacheImage(NeonPhotoImages.thumbProvider(photo, id)!, context);
-      }
-      for (final id in large) {
-        await precacheImage(NeonPhotoImages.largeProvider(photo, id)!, context);
-      }
-      for (final id in tiles) {
-        await precacheImage(NeonPhotoImages.tileProvider(photo, id)!, context);
+      for (final role in [thumbs, large, tiles]) {
+        for (final MapEntry(key: id, value: box) in role.entries) {
+          await precacheImage(
+            NeonPhotoImages.provider(photo, id, box, scale)!,
+            context,
+          );
+        }
       }
     });
     await tester.pumpWidget(
