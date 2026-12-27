@@ -244,14 +244,10 @@ Future<_Worst> _measure(
     t = f / _fps;
     await _settle(tester, source.prepare(t), step: Duration.zero);
     final recorder = ui.PictureRecorder();
-    FilmTextCanvas.exporting(
-      rasters,
-      scale,
-      () => source.paintFrame(
-        FilmTextCanvas(Canvas(recorder), rasters),
-        t,
-      ),
-    );
+    final canvas = FilmTextCanvas(Canvas(recorder), rasters);
+    FilmTextCanvas.exporting(rasters, scale, () {
+      source.paintFrame(canvas, t);
+    });
     recorder.endRecording().dispose();
   }
   FilmTextCanvas.debugImageDrawn = null;
@@ -302,9 +298,7 @@ void main() {
         SkyStoryCanvas(story: SkyStoryFixtures.lisbon, photo: p.call),
   };
   for (final MapEntry(key: name, value: film) in films.entries) {
-    testWidgets('$name never draws a photo bigger than it decoded it', (
-      tester,
-    ) async {
+    Future<void> check(WidgetTester tester) async {
       final worst = await _measure(tester, film);
       _report(name, worst);
       expect(worst, isNotEmpty);
@@ -315,6 +309,12 @@ void main() {
           reason: '$id at ${d.t.toStringAsFixed(2)} s',
         );
       }
-    }, timeout: const Timeout(Duration(minutes: 10)));
+    }
+
+    testWidgets(
+      '$name never draws a photo bigger than it decoded it',
+      check,
+      timeout: const Timeout(Duration(minutes: 10)),
+    );
   }
 }
