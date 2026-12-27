@@ -55,11 +55,11 @@ class JournalActionButtons extends StatelessWidget {
   }
 }
 
-/// "Film style: Neon Night" (#433): the film the memory's vibes chose —
-/// the edge function picks the same one, and the director can't change
-/// it. Not shown for a kept film, which keeps whatever it was kept as.
-/// Since #507 the draft's stored route names it (a winter film reads its
-/// photos); the vibes only until the film is first built.
+/// "Film style: Neon Night" (#433): the film the memory plays, as the
+/// server routes it (#628: vibes, then its photos' winter and warm facts;
+/// the director can't change it). Hidden while it's asked, or when it
+/// can't be (offline): never a guess. Not shown for a kept film, which
+/// keeps whatever it was kept as.
 class _FilmStyleLine extends ConsumerWidget {
   const _FilmStyleLine({required this.tripId, required this.vibes});
 
@@ -69,8 +69,11 @@ class _FilmStyleLine extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final route = ref.watch(storedFilmRouteProvider(tripId)).value;
-    final style = filmStyleLabel(l10n, vibes, route: route);
+    final template = ref
+        .watch(filmStyleProvider(filmStyleQuery(tripId, vibes)))
+        .value;
+    if (template == null) return const SizedBox.shrink();
+    final style = filmTemplateLabel(l10n, template);
     return Padding(
       padding: const EdgeInsets.only(top: AppSpacing.sm),
       child: Text(

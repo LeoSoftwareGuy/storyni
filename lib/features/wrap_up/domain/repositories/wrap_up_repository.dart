@@ -1,7 +1,7 @@
 import 'package:fpdart/fpdart.dart';
 
 import '../../../../core/errors/failures.dart';
-import '../entities/stored_film_route.dart';
+import '../film_template.dart';
 import '../entities/wrap_up_entity.dart';
 
 abstract interface class WrapUpRepository {
@@ -28,7 +28,11 @@ abstract interface class WrapUpRepository {
     required String language,
   });
 
-  /// The draft's stored film route (#507), or null when it has none yet.
-  /// Read straight from `wrap_ups` — never generates a film.
-  Future<Either<Failure, StoredFilmRoute?>> getFilmRoute(String tripId);
+  /// The film the memory would play with [vibes], as the server routes it
+  /// (#628): a kept film's own, a draft's stored route while the vibes
+  /// match, else routed again from its photos. Never builds a film.
+  Future<Either<Failure, FilmTemplate>> previewFilm(
+    String tripId,
+    List<String> vibes,
+  );
 }
