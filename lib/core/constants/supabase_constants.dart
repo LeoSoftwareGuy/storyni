@@ -24,6 +24,7 @@ abstract class Tables {
   static const achievementTemplates = 'achievement_templates';
   static const userAchievements = 'user_achievements';
   static const entitlements = 'entitlements';
+  static const clientEvents = 'client_events';
 }
 
 abstract class Views {
