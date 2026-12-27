@@ -398,6 +398,13 @@ class FilmTextRasters {
   int get bytes => _bytes;
   int _bytes = 0;
 
+  /// Paragraphs rendered so far (cache misses), and the time it took
+  /// (#633's export profile).
+  int get renders => _renders;
+  int _renders = 0;
+  Duration get renderTime => _renderWatch.elapsed;
+  final _renderWatch = Stopwatch();
+
   /// The largest render side, px.
   static const _maxSide = 4096;
 
@@ -418,6 +425,20 @@ class FilmTextRasters {
     final hit = _cache.remove(key);
     if (hit != null) return _cache[key] = hit;
 
+    _renderWatch.start();
+    try {
+      return _render(key, p, s, offset);
+    } finally {
+      _renderWatch.stop();
+    }
+  }
+
+  _Raster? _render(
+    (ui.Paragraph, double) key,
+    ui.Paragraph p,
+    double s,
+    ui.Offset offset,
+  ) {
     final bounds = _bounds(p);
     if (bounds == null) return null;
     final w = (bounds.width * s).ceil(), h = (bounds.height * s).ceil();
@@ -440,6 +461,7 @@ class FilmTextRasters {
     }
     FilmImageBytes.add(_group, size);
     _bytes += size;
+    _renders++;
     return _cache[key] = _Raster(image, bounds);
   }
 

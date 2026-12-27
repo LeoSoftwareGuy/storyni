@@ -27,7 +27,8 @@ class FilmExportSpike {
     this.bitrate = FilmExportQuality.bitrate,
     this.fps = FilmExportQuality.fps,
     this.encoder = const FilmVideoEncoder(),
-  });
+    this.inFlight = defaultInFlight,
+  }) : assert(inFlight >= 1, 'inFlight: $inFlight');
 
   final FilmFrameSource source;
 
@@ -35,6 +36,13 @@ class FilmExportSpike {
   final int bitrate;
   final int fps;
   final FilmVideoEncoder encoder;
+
+  /// Frames rasterised and read back at once (#633): frame i + 1 is
+  /// painted and sent to the GPU while frame i is still being read back,
+  /// so the GPU never waits on the loop. Frames still reach the encoder
+  /// one by one, in order.
+  final int inFlight;
+  static const defaultInFlight = 3;
 
   bool _cancelled = false;
 
@@ -125,10 +133,17 @@ class FilmExportSpike {
     var readBack = Duration.zero;
     var encodeWait = Duration.zero;
     var encodeRoundTrip = Duration.zero;
+    var prepare = Duration.zero;
+    // The loop waiting for its oldest frame to come off the GPU.
+    var gpuWait = Duration.zero;
+    // Each film second's share, to find where a slow export spends it.
+    final seconds = <FilmExportSecond>[];
     FilmMemoryProbe.mark('export started');
     final wall = Stopwatch()..start();
     final stage = Stopwatch();
     Future<void>? pending;
+    var textRenders = 0;
+    var textTime = Duration.zero;
     // Text rendered once and moved as an image, so it never snaps to the
     // pixel grid apart from its box ([FilmTextCanvas]).
     final texts = FilmTextRasters();
@@ -142,15 +157,90 @@ class FilmExportSpike {
       if (failed != null) Error.throwWithStackTrace(failed!, failedAt!);
     }
 
+    // Frames on the GPU, oldest first, with the film second each belongs
+    // to.
+    final reads =
+        <(Future<(ByteData, Duration, Duration)>, FilmExportSecond)>[];
+    Future<(ByteData, Duration, Duration)> readBack0(
+      ui.Picture picture,
+      int i,
+    ) {
+      Future<(ByteData, Duration, Duration)> go() async {
+        final watch = Stopwatch()..start();
+        final image = await picture.toImage(width, height);
+        picture.dispose();
+        final rastered = watch.elapsed;
+        watch
+          ..reset()
+          ..start();
+        final bytes = await image.toByteData();
+        image.dispose();
+        if (bytes == null) throw StateError('Frame $i read back nothing');
+        return (bytes, rastered, watch.elapsed);
+      }
+
+      // Its error reaches the loop when it waits on this frame.
+      return go()..ignore();
+    }
+
+    Future<void> sendOldest() async {
+      final (read, second) = reads.removeAt(0);
+      stage
+        ..reset()
+        ..start();
+      final (bytes, rastered, readTime) = await read;
+      gpuWait += stage.elapsed;
+      raster += rastered;
+      readBack += readTime;
+      second
+        ..raster += rastered
+        ..readBack += readTime;
+      if (pending != null) {
+        stage
+          ..reset()
+          ..start();
+        await settle();
+        encodeWait += stage.elapsed;
+        second.encodeWait += stage.elapsed;
+      }
+      final sent = Stopwatch()..start();
+      pending =
+          _within(
+            encoder.addFrame(bytes),
+            FilmExportStall.limit + const Duration(seconds: 15),
+            'frames',
+          ).then(
+            (_) => encodeRoundTrip += sent.elapsed,
+            onError: (Object error, StackTrace stack) {
+              failed = error;
+              failedAt = stack;
+            },
+          );
+    }
+
     try {
       for (var i = 0; i < frames; i++) {
         if (_cancelled) {
+          for (final (read, _) in reads) {
+            await read.then((_) {}, onError: (Object _) {});
+          }
           await settle();
           await encoder.cancel();
           return null;
         }
+        if (i % fps == 0) {
+          seconds.add(
+            FilmExportSecond(texts.renders, texts.renderTime, wall.elapsed),
+          );
+        }
+        final second = seconds.last;
         // The scenes this frame paints are decoded first (#634).
+        stage
+          ..reset()
+          ..start();
         await source.prepare(i / fps).timeout(FilmFrameSource.photoWait);
+        prepare += stage.elapsed;
+        second.prepare += stage.elapsed;
         stage
           ..reset()
           ..start();
@@ -165,42 +255,11 @@ class FilmExportSpike {
         );
         final picture = recorder.endRecording();
         paint += stage.elapsed;
+        second.paint += stage.elapsed;
 
-        stage
-          ..reset()
-          ..start();
-        final image = await picture.toImage(width, height);
-        picture.dispose();
-        raster += stage.elapsed;
-
-        stage
-          ..reset()
-          ..start();
-        final bytes = await image.toByteData();
-        image.dispose();
-        readBack += stage.elapsed;
-        if (bytes == null) throw StateError('Frame $i read back nothing');
-
-        if (pending != null) {
-          stage
-            ..reset()
-            ..start();
-          await settle();
-          encodeWait += stage.elapsed;
-        }
-        final sent = Stopwatch()..start();
-        pending =
-            _within(
-              encoder.addFrame(bytes),
-              FilmExportStall.limit + const Duration(seconds: 15),
-              'frames',
-            ).then(
-              (_) => encodeRoundTrip += sent.elapsed,
-              onError: (Object error, StackTrace stack) {
-                failed = error;
-                failedAt = stack;
-              },
-            );
+        final read = readBack0(picture, i);
+        reads.add((read, second));
+        if (reads.length >= inFlight) await sendOldest();
 
         if (i % fps == 0) {
           final state = await encoder.deviceState();
@@ -213,9 +272,15 @@ class FilmExportSpike {
         // 15 times a film second: Save video's balloon is updated at least
         // 10 times a second (BALLOON-LOADING.md §3.2).
         if (i % math.max(1, fps ~/ 15) == 0) onProgress?.call(i, frames);
+        second.close(texts.renders, texts.renderTime, wall.elapsed);
+      }
+      while (reads.isNotEmpty) {
+        await sendOldest();
       }
       await settle();
     } finally {
+      textRenders = texts.renders;
+      textTime = texts.renderTime;
       texts.dispose();
     }
     final bytes = await _within(
@@ -250,6 +315,12 @@ class FilmExportSpike {
       readBack: readBack,
       encodeWait: encodeWait,
       encodeRoundTrip: encodeRoundTrip,
+      prepare: prepare,
+      gpuWait: gpuWait,
+      inFlight: inFlight,
+      textRenders: textRenders,
+      textTime: textTime,
+      seconds: seconds,
       start: startState,
       worst: worst,
       worstAtFrame: worstAt,
@@ -278,6 +349,12 @@ class FilmExportSpikeResult {
     required this.readBack,
     required this.encodeWait,
     required this.encodeRoundTrip,
+    this.prepare = Duration.zero,
+    this.gpuWait = Duration.zero,
+    this.inFlight = 1,
+    this.textRenders = 0,
+    this.textTime = Duration.zero,
+    this.seconds = const [],
     required this.start,
     required this.worst,
     required this.worstAtFrame,
@@ -303,6 +380,23 @@ class FilmExportSpikeResult {
   final Duration readBack;
   final Duration encodeWait;
   final Duration encodeRoundTrip;
+
+  /// Waiting for each frame's scenes to decode (`FilmFrameSource.prepare`).
+  final Duration prepare;
+
+  /// The loop waiting for its oldest frame off the GPU, and how many
+  /// frames were in flight. With more than one, raster and read back
+  /// overlap the next frames' work: their sum is more than the wait.
+  final Duration gpuWait;
+  final int inFlight;
+
+  /// Paragraphs rendered (text cache misses) and the time they took, in
+  /// paint.
+  final int textRenders;
+  final Duration textTime;
+
+  /// Each film second's share of the export (#633).
+  final List<FilmExportSecond> seconds;
   final FilmDeviceState start;
   final FilmDeviceState worst;
   final int worstAtFrame;
@@ -328,7 +422,12 @@ class FilmExportSpikeResult {
       'Waited for photos: ${(photoWait.inMilliseconds / 1000).toStringAsFixed(1)} s',
       'Per frame, ms: paint ${ms(paint)} · raster ${ms(raster)} · '
           'read back ${ms(readBack)} · waited for encoder ${ms(encodeWait)} '
-          '(encode round trip ${ms(encodeRoundTrip)})',
+          '(encode round trip ${ms(encodeRoundTrip)}) · '
+          'waited for scenes ${ms(prepare)}',
+      'Frames in flight: $inFlight · waited for the GPU ${ms(gpuWait)}',
+      'Text renders: $textRenders '
+          '(${(textTime.inMicroseconds / 1000).toStringAsFixed(0)} ms, '
+          'in paint)',
       'Heat: start ${start.thermalName} · worst ${worst.thermalName} '
           '(frame $worstAtFrame) · end ${end.thermalName}',
       'Low power: start ${start.lowPower ? 'on' : 'off'} · '
@@ -336,7 +435,58 @@ class FilmExportSpikeResult {
       'Memory: start ${start.memoryMb.round()} MB · '
           'peak ${peakMemoryMb.round()} MB',
       'Longest encoder wait: ${end.longestWaitMs} ms',
+      if (this.seconds.isNotEmpty) ...[
+        'Slowest film seconds (wall · prepare · paint · text · raster · '
+            'read back · encoder wait, ms):',
+        for (final (i, sec) in _slowest(8)) '  ${i}s: ${sec.text}',
+      ],
     ].join('\n');
+  }
+
+  /// Every film second, in order: one line each (as [text]'s slowest).
+  String get secondsText => [
+    for (final (i, sec) in seconds.indexed) '${i}s: ${sec.text}',
+  ].join('\n');
+
+  List<(int, FilmExportSecond)> _slowest(int n) {
+    final all = [...seconds.indexed]
+      ..sort((a, b) => b.$2.wall.compareTo(a.$2.wall));
+    return all.take(n).toList();
+  }
+}
+
+/// One film second of an export (#633): where its frames' time went.
+class FilmExportSecond {
+  FilmExportSecond(this._renders0, this._text0, this._wall0);
+
+  final int _renders0;
+  final Duration _text0;
+  final Duration _wall0;
+  Duration prepare = Duration.zero;
+  Duration paint = Duration.zero;
+  Duration raster = Duration.zero;
+  Duration readBack = Duration.zero;
+  Duration encodeWait = Duration.zero;
+
+  /// Wall time from this second's first frame to its last frame's end.
+  Duration wall = Duration.zero;
+
+  /// Paragraphs rendered in this second, and their time.
+  int textRenders = 0;
+  Duration textTime = Duration.zero;
+
+  /// After each of the second's frames: the running totals so far.
+  void close(int renders, Duration text, Duration now) {
+    textRenders = renders - _renders0;
+    textTime = text - _text0;
+    wall = now - _wall0;
+  }
+
+  String get text {
+    String ms(Duration d) => (d.inMicroseconds / 1000).toStringAsFixed(0);
+    return '${ms(wall)} · ${ms(prepare)} · ${ms(paint)} · '
+        '${ms(textTime)} ($textRenders) · ${ms(raster)} · ${ms(readBack)} · '
+        '${ms(encodeWait)}';
   }
 }
 

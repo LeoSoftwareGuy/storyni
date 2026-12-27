@@ -9,6 +9,9 @@ import 'package:traviato/features/wrap_up/presentation/film/export/film_video_en
 
 class _FakeEncoder implements FilmVideoEncoder {
   final frames = <int>[];
+
+  /// Each frame's top-left pixel (RGBA), in the order received.
+  final corners = <int>[];
   ByteData? first;
   int thermal = 0;
   bool started = false;
@@ -42,6 +45,7 @@ class _FakeEncoder implements FilmVideoEncoder {
       throw const FilmExportStall('video encoder', 'took no frame for 30 s');
     }
     frames.add(rgba.lengthInBytes);
+    corners.add(rgba.getUint32(0));
     first ??= rgba;
     // It gets hotter halfway through.
     if (frames.length == 30) thermal = 2;
@@ -125,6 +129,39 @@ void main() {
     expect(result.text, contains('test · 2.0 s · 60 frames @ 30 fps'));
     expect(result.text, contains('worst serious'));
     expect(result.text, contains('Music: sky_story_upbeat.m4a'));
+  });
+
+  testWidgets('frames in flight send the same frames, in order (#633)', (
+    tester,
+  ) async {
+    // Each frame paints its own red: frame i is (i, 0, 0).
+    final source = FilmFrameSource(
+      template: 'test',
+      length: 1,
+      paint: (canvas, t) => canvas.drawColor(
+        Color.fromARGB(255, (t * 30).round(), 0, 0),
+        BlendMode.src,
+      ),
+    );
+    Future<List<int>> export(int inFlight) async {
+      final encoder = _FakeEncoder();
+      final result = await tester.runAsync(
+        () => FilmExportSpike(
+          source,
+          fps: 30,
+          encoder: encoder,
+          inFlight: inFlight,
+        ).run(path: '/tmp/x.mp4'),
+      );
+      expect(result!.inFlight, inFlight);
+      expect(result.text, contains('Frames in flight: $inFlight'));
+      return encoder.corners;
+    }
+
+    final one = await export(1);
+    expect(one, hasLength(30));
+    expect([for (final c in one) c >> 24], [for (var i = 0; i < 30; i++) i]);
+    expect(await export(3), one);
   });
 
   test('Save video has one quality: 60 fps at 12 Mbps (#617)', () {
