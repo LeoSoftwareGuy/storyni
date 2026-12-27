@@ -404,6 +404,158 @@ void main() {
     expect(find.text('boom'), findsOneWidget);
   });
 
+  group('Delete account (#656)', () {
+    Future<void> openSheet(WidgetTester tester) async {
+      await tester.tap(find.byKey(const Key('profile-delete-account')));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('the sheet says what goes, the passes and Pro; Cancel deletes '
+        'nothing', (tester) async {
+      final authRepo = FakeAuthRepository();
+      await _pump(
+        tester,
+        profileRepo: FakeProfileRepository(),
+        authRepo: authRepo,
+      );
+      expect(find.text('Delete account'), findsOneWidget);
+      await openSheet(tester);
+
+      expect(find.text('Delete your account?'), findsOneWidget);
+      expect(find.text('Unused Film passes are lost.'), findsOneWidget);
+      expect(find.textContaining('Pro is billed by Apple'), findsOneWidget);
+      expect(find.text('Delete forever'), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('delete-account-cancel')));
+      await tester.pumpAndSettle();
+      expect(find.text('Delete your account?'), findsNothing);
+      expect(authRepo.deleteAccountCallCount, 0);
+    });
+
+    testWidgets('Manage subscription opens the App Store', (tester) async {
+      final fakePlatform = FakeUrlLauncherPlatform();
+      final previousPlatform = UrlLauncherPlatform.instance;
+      UrlLauncherPlatform.instance = fakePlatform;
+      addTearDown(() => UrlLauncherPlatform.instance = previousPlatform);
+      await _pump(tester, profileRepo: FakeProfileRepository());
+      await openSheet(tester);
+
+      await tester.tap(find.byKey(const Key('delete-account-manage')));
+      await tester.pumpAndSettle();
+      expect(
+        fakePlatform.lastLaunchedUrl,
+        'https://apps.apple.com/account/subscriptions',
+      );
+    });
+
+    testWidgets('Delete forever: busy and not closable, then the sheet goes', (
+      tester,
+    ) async {
+      final gate = Completer<void>();
+      final authRepo = FakeAuthRepository()..deleteAccountGate = gate;
+      await _pump(
+        tester,
+        profileRepo: FakeProfileRepository(),
+        authRepo: authRepo,
+      );
+      await openSheet(tester);
+
+      await tester.tap(find.byKey(const Key('delete-account-confirm')));
+      await tester.pump();
+      expect(find.text('Deleting…'), findsOneWidget);
+      expect(authRepo.deleteAccountCallCount, 1);
+
+      // Neither a tap outside nor back closes it while deleting.
+      await tester.tapAt(const Offset(10, 10));
+      await tester.pump();
+      expect(find.text('Delete your account?'), findsOneWidget);
+      final cancel = tester.widget<OutlinedButton>(
+        find.byKey(const Key('delete-account-cancel')),
+      );
+      expect(cancel.onPressed, isNull);
+
+      gate.complete();
+      await tester.pumpAndSettle();
+      expect(find.text('Delete your account?'), findsNothing);
+    });
+
+    testWidgets('a failure shows a line and Delete forever tries again', (
+      tester,
+    ) async {
+      final authRepo = FakeAuthRepository()
+        ..deleteAccountResult = const Left(
+          ServerFailure(message: 'step storage_remove'),
+        );
+      await _pump(
+        tester,
+        profileRepo: FakeProfileRepository(),
+        authRepo: authRepo,
+      );
+      await openSheet(tester);
+
+      await tester.tap(find.byKey(const Key('delete-account-confirm')));
+      await tester.pumpAndSettle();
+      expect(
+        find.text("Couldn't finish deleting your account. Try again."),
+        findsOneWidget,
+      );
+      expect(find.textContaining('storage_remove'), findsNothing);
+
+      authRepo.deleteAccountResult = null;
+      await tester.tap(find.byKey(const Key('delete-account-confirm')));
+      await tester.pumpAndSettle();
+      expect(authRepo.deleteAccountCallCount, 2);
+      expect(find.text('Delete your account?'), findsNothing);
+    });
+
+    testWidgets('offline says so', (tester) async {
+      final authRepo = FakeAuthRepository()
+        ..deleteAccountResult = const Left(NetworkFailure());
+      await _pump(
+        tester,
+        profileRepo: FakeProfileRepository(),
+        authRepo: authRepo,
+      );
+      await openSheet(tester);
+      await tester.tap(find.byKey(const Key('delete-account-confirm')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('delete-account-error')), findsOneWidget);
+      expect(
+        find.text("Couldn't finish deleting your account. Try again."),
+        findsNothing,
+      );
+    });
+
+    testWidgets('an Apple user who closes the Apple sheet stays, nothing '
+        'shown', (tester) async {
+      final authRepo = FakeAuthRepository()
+        ..deleteAccountResult = const Right(false);
+      await _pump(
+        tester,
+        profileRepo: FakeProfileRepository(),
+        authRepo: authRepo,
+      );
+      await openSheet(tester);
+      await tester.tap(find.byKey(const Key('delete-account-confirm')));
+      await tester.pumpAndSettle();
+      expect(find.text('Delete your account?'), findsOneWidget);
+      expect(find.text('Delete forever'), findsOneWidget);
+      expect(find.byKey(const Key('delete-account-error')), findsNothing);
+    });
+
+    testWidgets('Russian', (tester) async {
+      await _pump(
+        tester,
+        profileRepo: FakeProfileRepository(),
+        locale: const Locale('ru'),
+      );
+      expect(find.text('Удалить аккаунт'), findsOneWidget);
+      await openSheet(tester);
+      expect(find.text('Удалить навсегда'), findsOneWidget);
+      expect(find.text('Неиспользованные пропуски сгорят.'), findsOneWidget);
+    });
+  });
+
   group('back navigation (#176)', () {
     testWidgets('renders a back button with the PROFILE eyebrow', (
       tester,

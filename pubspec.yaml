@@ -39,6 +39,8 @@ dependencies:
 
   # UI & Utilities
   cached_network_image: ^3.4.1
+  # Delete account (#656) empties the photo cache cached_network_image keeps.
+  flutter_cache_manager: ^3.4.2
   image_picker: ^1.2.2
   intl: ^0.20.2
   uuid: ^4.5.3

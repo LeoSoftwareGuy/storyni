@@ -3564,5 +3564,13 @@
         "type": "String"
       }
     }
-  }
+  },
+  "profile_deleteAccount": "Delete account",
+  "deleteAccount_title": "Delete your account?",
+  "deleteAccount_body": "This deletes your account and everything in it, for good: every memory with its photos, notes, quests and expenses, and every film. It can't be undone.",
+  "deleteAccount_passes": "Unused Film passes are lost.",
+  "deleteAccount_pro": "Pro is billed by Apple: deleting your account doesn't cancel it. Cancel it in iPhone Settings › your name › Subscriptions.",
+  "deleteAccount_confirm": "Delete forever",
+  "deleteAccount_deleting": "Deleting…",
+  "deleteAccount_failed": "Couldn't finish deleting your account. Try again."
 }

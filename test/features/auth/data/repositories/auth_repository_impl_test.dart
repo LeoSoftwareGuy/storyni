@@ -21,6 +21,7 @@ class _FakeAuthRemoteDataSource implements AuthRemoteDataSource {
     this.signInWithAppleException,
     this.signInWithGoogleException,
     this.logoutException,
+    this.deleteAccountException,
   });
 
   final Stream<UserModel?> authStateStream;
@@ -36,6 +37,8 @@ class _FakeAuthRemoteDataSource implements AuthRemoteDataSource {
   Exception? signInWithAppleException;
   Exception? signInWithGoogleException;
   Exception? logoutException;
+  Exception? deleteAccountException;
+  var deleteAccountCalls = 0;
 
   static const _user = UserModel(
     id: 'u1',
@@ -104,6 +107,12 @@ class _FakeAuthRemoteDataSource implements AuthRemoteDataSource {
   @override
   Future<void> logout() async {
     if (logoutException != null) throw logoutException!;
+  }
+
+  @override
+  Future<void> deleteAccount() async {
+    deleteAccountCalls++;
+    if (deleteAccountException != null) throw deleteAccountException!;
   }
 }
 
@@ -511,6 +520,45 @@ void main() {
         (failure) =>
             expect(failure, const AuthenticationFailure(message: 'no session')),
         (_) => fail('expected Left'),
+      );
+    });
+  });
+
+  group('AuthRepositoryImpl.deleteAccount (#656)', () {
+    test('Right(true) once deleted', () async {
+      final remote = _FakeAuthRemoteDataSource();
+      final repo = AuthRepositoryImpl(remote: remote);
+      expect(await repo.deleteAccount(), const Right<Failure, bool>(true));
+      expect(remote.deleteAccountCalls, 1);
+    });
+
+    test('Right(false) when an Apple user cancels the Apple sheet', () async {
+      final repo = AuthRepositoryImpl(
+        remote: _FakeAuthRemoteDataSource(
+          deleteAccountException: const SignInCancelledException(),
+        ),
+      );
+      expect(await repo.deleteAccount(), const Right<Failure, bool>(false));
+    });
+
+    test('maps network and server errors', () async {
+      final offline = AuthRepositoryImpl(
+        remote: _FakeAuthRemoteDataSource(
+          deleteAccountException: const NetworkException(),
+        ),
+      );
+      expect(
+        await offline.deleteAccount(),
+        const Left<Failure, bool>(NetworkFailure()),
+      );
+      final server = AuthRepositoryImpl(
+        remote: _FakeAuthRemoteDataSource(
+          deleteAccountException: const ServerException(message: 'step x'),
+        ),
+      );
+      expect(
+        await server.deleteAccount(),
+        const Left<Failure, bool>(ServerFailure(message: 'step x')),
       );
     });
   });

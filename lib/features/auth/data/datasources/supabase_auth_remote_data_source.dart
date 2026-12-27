@@ -2,8 +2,10 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:crypto/crypto.dart';
+import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:google_sign_in/google_sign_in.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -312,4 +314,85 @@ class SupabaseAuthRemoteDataSource implements AuthRemoteDataSource {
       throw UnknownException(message: e.toString());
     }
   }
+
+  @override
+  Future<void> deleteAccount() async {
+    final user = _client.auth.currentUser;
+    if (user == null) {
+      throw const AuthenticationException(
+        message: 'User is not authenticated',
+      );
+    }
+    try {
+      // Apple needs its token revoked (App Store 5.1.1(v)): a fresh code
+      // from the Apple sheet, which the server exchanges and revokes.
+      final appleCode = isAppleUser(user)
+          ? await _appleAuthorizationCode()
+          : null;
+      await _client.functions.invoke(
+        EdgeFunctions.deleteAccount,
+        body: {'apple_authorization_code': ?appleCode},
+      );
+    } on SignInCancelledException {
+      rethrow;
+    } on FunctionException catch (e) {
+      throw ServerException(
+        message: 'Account deletion failed (${e.status}): ${e.details}',
+      );
+    } on SocketException {
+      throw const NetworkException();
+    } on AppException {
+      rethrow;
+    } catch (e) {
+      throw UnknownException(message: e.toString());
+    }
+    await _forgetAccountOnDevice(user.id);
+  }
+
+  /// A fresh Sign in with Apple authorization code (valid 5 minutes).
+  Future<String> _appleAuthorizationCode() async {
+    try {
+      final credential = await SignInWithApple.getAppleIDCredential(
+        scopes: const [],
+      );
+      return credential.authorizationCode;
+    } on SignInWithAppleAuthorizationException catch (e) {
+      if (e.code == AuthorizationErrorCode.canceled) {
+        throw const SignInCancelledException();
+      }
+      throw AuthenticationException(message: e.message);
+    }
+  }
+
+  /// The account is gone on the server: sign out here (the session can't
+  /// be revoked any more, so only locally), drop the preferences kept per
+  /// account and the cached photos. Each step on its own: a failure here
+  /// never undoes the deletion.
+  Future<void> _forgetAccountOnDevice(String userId) async {
+    try {
+      await _client.auth.signOut(scope: SignOutScope.local);
+    } catch (_) {
+      // Already signed out.
+    }
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      for (final key in prefs.getKeys().where((k) => k.endsWith('_$userId'))) {
+        await prefs.remove(key);
+      }
+    } catch (_) {
+      // Only per-account flags; harmless if left.
+    }
+    try {
+      await DefaultCacheManager().emptyCache();
+    } catch (_) {
+      // The cache manager clears old files itself.
+    }
+  }
+}
+
+/// Whether [user] signs in with Apple (alone or with other providers).
+bool isAppleUser(User user) {
+  final providers = user.appMetadata['providers'];
+  if (providers is List && providers.contains('apple')) return true;
+  return user.identities?.any((i) => i.provider == 'apple') ?? false;
 }

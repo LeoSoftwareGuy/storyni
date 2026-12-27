@@ -3812,5 +3812,37 @@
   "filmSave_announceProgress": "Сохраняем фильм, {pct}",
   "@filmSave_announceProgress": {
     "x-review": "pending"
+  },
+  "profile_deleteAccount": "Удалить аккаунт",
+  "@profile_deleteAccount": {
+    "x-review": "pending"
+  },
+  "deleteAccount_title": "Удалить аккаунт?",
+  "@deleteAccount_title": {
+    "x-review": "pending"
+  },
+  "deleteAccount_body": "Аккаунт и всё в нём удалятся навсегда: все воспоминания с фото, заметками, заданиями и расходами и все фильмы. Это нельзя отменить.",
+  "@deleteAccount_body": {
+    "x-review": "pending"
+  },
+  "deleteAccount_passes": "Неиспользованные пропуски сгорят.",
+  "@deleteAccount_passes": {
+    "x-review": "pending"
+  },
+  "deleteAccount_pro": "Pro оплачивается через Apple: удаление аккаунта его не отменяет. Отмените подписку в Настройках iPhone › ваше имя › Подписки.",
+  "@deleteAccount_pro": {
+    "x-review": "pending"
+  },
+  "deleteAccount_confirm": "Удалить навсегда",
+  "@deleteAccount_confirm": {
+    "x-review": "pending"
+  },
+  "deleteAccount_deleting": "Удаляем…",
+  "@deleteAccount_deleting": {
+    "x-review": "pending"
+  },
+  "deleteAccount_failed": "Не удалось удалить аккаунт до конца. Попробуйте ещё раз.",
+  "@deleteAccount_failed": {
+    "x-review": "pending"
   }
 }

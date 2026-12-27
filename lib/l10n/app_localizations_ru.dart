@@ -3814,4 +3814,31 @@ class AppLocalizationsRu extends AppLocalizations {
   String filmSave_announceProgress(String pct) {
     return 'Сохраняем фильм, $pct';
   }
+
+  @override
+  String get profile_deleteAccount => 'Удалить аккаунт';
+
+  @override
+  String get deleteAccount_title => 'Удалить аккаунт?';
+
+  @override
+  String get deleteAccount_body =>
+      'Аккаунт и всё в нём удалятся навсегда: все воспоминания с фото, заметками, заданиями и расходами и все фильмы. Это нельзя отменить.';
+
+  @override
+  String get deleteAccount_passes => 'Неиспользованные пропуски сгорят.';
+
+  @override
+  String get deleteAccount_pro =>
+      'Pro оплачивается через Apple: удаление аккаунта его не отменяет. Отмените подписку в Настройках iPhone › ваше имя › Подписки.';
+
+  @override
+  String get deleteAccount_confirm => 'Удалить навсегда';
+
+  @override
+  String get deleteAccount_deleting => 'Удаляем…';
+
+  @override
+  String get deleteAccount_failed =>
+      'Не удалось удалить аккаунт до конца. Попробуйте ещё раз.';
 }
