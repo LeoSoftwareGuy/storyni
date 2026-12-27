@@ -1227,6 +1227,11 @@ set. Mockup copy showing other numbers is adjusted at implementation.
   of every shape, and fails when any photo is drawn larger than decoded
   on that screen; Golden Vows' page turn is checked on its own
   (`gv_photo_sizes_test.dart`).
+- **A saved video's text renders are capped at 48 MB (#641):** the
+  paragraph images `FilmTextCanvas` draws in an export (`FilmTextRasters`)
+  go least recently drawn first past 48 MB or 256 renders, for every
+  film; one let go is rendered again if drawn again. Without the byte
+  limit they reached ~250 MB in Neon Night's save.
 - **Golden Vows: code cuts, the director picks (#458, as Neon's #454):**
   code makes the album — one chapter per day (a long day in parts at its
   2 h breaks), at most 4, never dropped (a day too small for 3 prints

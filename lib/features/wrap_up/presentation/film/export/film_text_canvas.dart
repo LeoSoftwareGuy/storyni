@@ -378,10 +378,25 @@ class FilmTextCanvas implements ui.Canvas {
 
 /// The paragraphs an export has rendered ([FilmTextCanvas]), kept across
 /// its frames: the same words are rendered once, not on every frame.
+///
+/// Least recently drawn go first, past [_cacheSize] renders or [maxBytes]
+/// (#641): with no byte limit a long film's renders piled up to ~250 MB
+/// in Neon Night's save. A render let go is made again if drawn again,
+/// the same pixels.
 class FilmTextRasters {
+  FilmTextRasters({this.maxBytes = defaultMaxBytes});
+
   /// Rendered paragraphs, newest last; at most [_cacheSize].
   final _cache = <(ui.Paragraph, double), _Raster>{};
   static const _cacheSize = 256;
+
+  /// The renders' bytes at most (RGBA), beyond the newest one.
+  static const defaultMaxBytes = 48 << 20;
+  final int maxBytes;
+
+  /// The renders' bytes now.
+  int get bytes => _bytes;
+  int _bytes = 0;
 
   /// The largest render side, px.
   static const _maxSide = 4096;
@@ -395,6 +410,7 @@ class FilmTextRasters {
       _free(r);
     }
     _cache.clear();
+    _bytes = 0;
   }
 
   _Raster? _raster(ui.Paragraph p, double s, ui.Offset offset) {
@@ -417,12 +433,20 @@ class FilmTextRasters {
     final picture = rec.endRecording();
     final image = picture.toImageSync(w, h);
     picture.dispose();
-    if (_cache.length >= _cacheSize) {
-      final oldest = _cache.keys.first;
-      _free(_cache.remove(oldest)!);
+    final size = w * h * 4;
+    while (_cache.isNotEmpty &&
+        (_cache.length >= _cacheSize || _bytes + size > maxBytes)) {
+      _evict(_cache.keys.first);
     }
-    FilmImageBytes.add(_group, w * h * 4);
+    FilmImageBytes.add(_group, size);
+    _bytes += size;
     return _cache[key] = _Raster(image, bounds);
+  }
+
+  void _evict((ui.Paragraph, double) key) {
+    final r = _cache.remove(key)!;
+    _bytes -= r.image.width * r.image.height * 4;
+    _free(r);
   }
 
   /// The memory log's name for these images (#634).
