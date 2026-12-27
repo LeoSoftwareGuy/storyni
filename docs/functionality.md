@@ -1190,6 +1190,19 @@ set. Mockup copy showing other numbers is adjusted at implementation.
   the old drawing by 0.6–0.7/255 on average, and it peaked at 931 MB
   (was 2225), median 716 (was ~1750); its last highs, half-second blips
   of 800–930 MB, are on the chapter cards and the finale.
+- **Sky Story decodes its photos at the size they're drawn (#637):** each
+  page photo just covers the hero's photo window (700 × 695 design px) at
+  its largest (the entry pop ×1.12 and the Ken Burns ×1.04), and each
+  mosaic photo its 54 px tile, at the larger of the export's 1 pixel a
+  design unit and the phone's screen (1.22 on a 1320 px wide screen). The
+  size comes from the photo's own shape as it decodes (`FilmCoverImage`),
+  never larger than the photo. Before, every photo fitted 1200 px on its
+  long side and every tile 96 px wide: a 16:9 photo was 675 px tall for a
+  square hero up to 958 px tall on that screen, so it was drawn up to
+  1.4× larger than decoded (in the export too), and a portrait's entry
+  pop was 6 % over. The page photos come to Sky Story as stored
+  (`WrapUpFilmPhoto.sourceFor`). `tool/sky_decode_check` draws two hero
+  frames through the export path on a phone, to compare decodes.
 - **Golden Vows: code cuts, the director picks (#458, as Neon's #454):**
   code makes the album — one chapter per day (a long day in parts at its
   2 h breaks), at most 4, never dropped (a day too small for 3 prints
