@@ -63,9 +63,14 @@ abstract final class FilmMemoryProbe {
     _timer = Timer.periodic(every, (_) => _sample());
   }
 
+  /// Writes [line] to the log as is; only once [start] has run (debug and
+  /// PLAN_INSPECTOR builds, #647).
+  static void note(String line) {
+    if (_timer == null) return;
+    _log(line);
+  }
+
   /// Marks a moment in the log (a film opened, an export started).
-  /// Writes [line] to the log as is.
-  static void note(String line) => _log(line);
 
   static void mark(String what) {
     if (_timer == null) return;
