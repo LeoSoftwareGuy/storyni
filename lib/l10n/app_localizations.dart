@@ -5592,6 +5592,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Saving your film, {pct}'**
   String filmSave_announceProgress(String pct);
+
+  /// No description provided for @profile_deleteAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete account'**
+  String get profile_deleteAccount;
+
+  /// No description provided for @deleteAccount_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete your account?'**
+  String get deleteAccount_title;
+
+  /// No description provided for @deleteAccount_body.
+  ///
+  /// In en, this message translates to:
+  /// **'This deletes your account and everything in it, for good: every memory with its photos, notes, quests and expenses, and every film. It can\'t be undone.'**
+  String get deleteAccount_body;
+
+  /// No description provided for @deleteAccount_passes.
+  ///
+  /// In en, this message translates to:
+  /// **'Unused Film passes are lost.'**
+  String get deleteAccount_passes;
+
+  /// No description provided for @deleteAccount_pro.
+  ///
+  /// In en, this message translates to:
+  /// **'Pro is billed by Apple: deleting your account doesn\'t cancel it. Cancel it in iPhone Settings › your name › Subscriptions.'**
+  String get deleteAccount_pro;
+
+  /// No description provided for @deleteAccount_confirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete forever'**
+  String get deleteAccount_confirm;
+
+  /// No description provided for @deleteAccount_deleting.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleting…'**
+  String get deleteAccount_deleting;
+
+  /// No description provided for @deleteAccount_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t finish deleting your account. Try again.'**
+  String get deleteAccount_failed;
 }
 
 class _AppLocalizationsDelegate

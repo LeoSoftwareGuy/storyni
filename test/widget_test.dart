@@ -58,6 +58,9 @@ class _FakeAuthRepository implements AuthRepository {
 
   @override
   Future<Either<Failure, void>> logout() => throw UnimplementedError();
+
+  @override
+  Future<Either<Failure, bool>> deleteAccount() => throw UnimplementedError();
 }
 
 void main() {

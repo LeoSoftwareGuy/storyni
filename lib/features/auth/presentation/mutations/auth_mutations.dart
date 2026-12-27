@@ -11,6 +11,7 @@ final resendConfirmationMutation = Mutation<void>();
 final signInWithAppleMutation = Mutation<void>();
 final signInWithGoogleMutation = Mutation<void>();
 final logoutMutation = Mutation<void>();
+final deleteAccountMutation = Mutation<bool>();
 final sendPasswordResetMutation = Mutation<void>();
 final updatePasswordMutation = Mutation<void>();
 
@@ -112,6 +113,19 @@ Future<void> runUpdatePassword({
     (await repo.updatePassword(password: password)).fold(
       (failure) => throw PresentationFailureException(failure),
       (_) {},
+    );
+  });
+}
+
+/// Delete account (#656): true once deleted (the auth state then signs the
+/// app out to the landing screen), false when an Apple user cancelled the
+/// Apple sheet.
+Future<bool> runDeleteAccount({required WidgetRef ref}) {
+  return deleteAccountMutation.run(ref, (tsx) async {
+    final repo = tsx.get(authRepositoryProvider);
+    return (await repo.deleteAccount()).fold(
+      (failure) => throw PresentationFailureException(failure),
+      (deleted) => deleted,
     );
   });
 }

@@ -3728,4 +3728,31 @@ class AppLocalizationsEn extends AppLocalizations {
   String filmSave_announceProgress(String pct) {
     return 'Saving your film, $pct';
   }
+
+  @override
+  String get profile_deleteAccount => 'Delete account';
+
+  @override
+  String get deleteAccount_title => 'Delete your account?';
+
+  @override
+  String get deleteAccount_body =>
+      'This deletes your account and everything in it, for good: every memory with its photos, notes, quests and expenses, and every film. It can\'t be undone.';
+
+  @override
+  String get deleteAccount_passes => 'Unused Film passes are lost.';
+
+  @override
+  String get deleteAccount_pro =>
+      'Pro is billed by Apple: deleting your account doesn\'t cancel it. Cancel it in iPhone Settings › your name › Subscriptions.';
+
+  @override
+  String get deleteAccount_confirm => 'Delete forever';
+
+  @override
+  String get deleteAccount_deleting => 'Deleting…';
+
+  @override
+  String get deleteAccount_failed =>
+      'Couldn\'t finish deleting your account. Try again.';
 }

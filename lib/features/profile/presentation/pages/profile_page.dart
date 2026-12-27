@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/config/router/route_constants.dart';
 import '../../../../core/errors/failure_message.dart';
 import '../../../../core/l10n/context_l10n.dart';
+import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_gradients.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/widgets/async_error_retry_scaffold.dart';
@@ -21,6 +22,7 @@ import '../controllers/profile_controller.dart';
 import '../controllers/profile_state.dart';
 import '../mutations/profile_mutations.dart';
 import '../widgets/achievements_grid.dart';
+import '../widgets/delete_account_sheet.dart';
 import '../widgets/profile_edit_sheet.dart';
 import '../widgets/profile_header.dart';
 import '../widgets/profile_stats_row.dart';
@@ -143,6 +145,17 @@ class _ProfileContent extends ConsumerWidget {
                     child: CircularProgressIndicator(strokeWidth: 2),
                   )
                 : Text(context.l10n.profile_logOut),
+          ),
+        ),
+        const SizedBox(height: AppSpacing.md),
+        Center(
+          child: TextButton(
+            key: const Key('profile-delete-account'),
+            onPressed: isLoggingOut
+                ? null
+                : () => DeleteAccountSheet.show(context),
+            style: TextButton.styleFrom(foregroundColor: AppColors.dangerText),
+            child: Text(context.l10n.profile_deleteAccount),
           ),
         ),
       ],

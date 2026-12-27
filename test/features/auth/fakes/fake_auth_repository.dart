@@ -25,6 +25,7 @@ class FakeAuthRepository implements AuthRepository {
   var signInWithAppleCallCount = 0;
   var signInWithGoogleCallCount = 0;
   var logoutCalled = false;
+  var deleteAccountCallCount = 0;
 
   Either<Failure, UserEntity>? loginResult;
 
@@ -34,6 +35,12 @@ class FakeAuthRepository implements AuthRepository {
   Either<Failure, void>? signInWithAppleResult;
   Either<Failure, void>? signInWithGoogleResult;
   Either<Failure, void>? logoutResult;
+
+  /// Defaults to deleted. `Right(false)`: an Apple user cancelled.
+  Either<Failure, bool>? deleteAccountResult;
+
+  /// When set, deleteAccount waits for it (to see the busy state).
+  Completer<void>? deleteAccountGate;
   Duration delay = Duration.zero;
 
   void emit(UserEntity? user) => _controller.add(user);
@@ -135,5 +142,12 @@ class FakeAuthRepository implements AuthRepository {
     logoutCalled = true;
     if (delay > Duration.zero) await Future<void>.delayed(delay);
     return logoutResult ?? const Right(null);
+  }
+
+  @override
+  Future<Either<Failure, bool>> deleteAccount() async {
+    deleteAccountCallCount++;
+    await deleteAccountGate?.future;
+    return deleteAccountResult ?? const Right(true);
   }
 }

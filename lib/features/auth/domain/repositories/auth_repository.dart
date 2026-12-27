@@ -55,4 +55,9 @@ abstract interface class AuthRepository {
   Future<Either<Failure, void>> signInWithGoogle();
 
   Future<Either<Failure, void>> logout();
+
+  /// Deletes the account and everything of it (#656), then signs out.
+  /// `Right(true)` once deleted; `Right(false)` when an Apple user cancels
+  /// the Apple sheet (nothing is deleted).
+  Future<Either<Failure, bool>> deleteAccount();
 }

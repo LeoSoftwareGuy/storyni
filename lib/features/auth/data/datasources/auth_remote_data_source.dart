@@ -37,4 +37,11 @@ abstract interface class AuthRemoteDataSource {
   Future<void> signInWithGoogle();
 
   Future<void> logout();
+
+  /// Deletes the signed-in account and everything of it (#656, the
+  /// `delete_account` function). An Apple user confirms with the Apple sheet
+  /// first, for a code the server revokes their Apple token with; cancelling
+  /// it throws [SignInCancelledException] and nothing is deleted. Afterwards
+  /// the session and the account's data on this phone are gone.
+  Future<void> deleteAccount();
 }

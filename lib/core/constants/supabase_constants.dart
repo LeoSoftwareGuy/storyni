@@ -63,6 +63,7 @@ abstract class DBFunctions {
 abstract class EdgeFunctions {
   static const generateWrapUp = 'generate_wrap_up';
   static const syncEntitlement = 'sync_entitlement';
+  static const deleteAccount = 'delete_account';
 }
 
 /// Postgres / PostgREST error codes surfaced via `PostgrestException.code`.

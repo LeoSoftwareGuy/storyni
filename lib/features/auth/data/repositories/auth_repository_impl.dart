@@ -230,4 +230,22 @@ class AuthRepositoryImpl implements AuthRepository {
       return Left(UnknownFailure(message: e.message));
     }
   }
+
+  @override
+  Future<Either<Failure, bool>> deleteAccount() async {
+    try {
+      await _remote.deleteAccount();
+      return const Right(true);
+    } on SignInCancelledException {
+      return const Right(false);
+    } on AuthenticationException catch (e) {
+      return Left(AuthenticationFailure(message: e.message));
+    } on NetworkException {
+      return const Left(NetworkFailure());
+    } on ServerException catch (e) {
+      return Left(ServerFailure(message: e.message));
+    } on AppException catch (e) {
+      return Left(UnknownFailure(message: e.message));
+    }
+  }
 }

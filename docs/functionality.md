@@ -1452,6 +1452,32 @@ set. Mockup copy showing other numbers is adjusted at implementation.
   demo account) shows "Pro" with no renewal date.
 - **Settings → Reduce flashing** (#363, default off): films with flashes (Neon
   Night) play their softer version. Always on while the phone reduces motion.
+- **Delete account (#656, App Store 5.1.1(v)):** a red "Delete account"
+  text button under Log out opens a sheet: what goes (every memory with
+  its photos, notes, quests and expenses, and every film; it can't be
+  undone), "Unused Film passes are lost.", that Pro is billed by Apple and
+  must be cancelled in iPhone Settings (with "Manage subscription ↗", the
+  App Store's subscriptions page), a red **Delete forever** and Cancel. No
+  typing to confirm. While it deletes the sheet can't be closed; a failure
+  shows "Couldn't finish deleting your account. Try again." (offline: the
+  usual network line) and Delete forever tries again. An account that
+  signs in with Apple shows the Apple sheet first (its token is revoked);
+  closing it deletes nothing. Once deleted the app signs out locally,
+  forgets the account's per-account flags on the phone and empties the
+  photo cache, and the router shows the landing screen.
+  Server: the `delete_account` edge function (JWT; deletes only the
+  caller), in order, each step safe to retry: revoke the Apple token
+  (Apple users only; Apple's `/auth/token` then `/auth/revoke`), every
+  Storage file under `<user id>/` in `trip-photos` and `avatars`, the
+  RevenueCat customer (an unknown one counts as done), the user's id in
+  `revenuecat_events` (set to null, rows kept), then the auth user, from
+  which every table cascades. A failed step returns 500 with its name and
+  logs `delete_account_failed` (user id, step, error) and keeps the auth
+  user, so trying again finishes it. Secrets: `REVENUECAT_SECRET_API_KEY`
+  (set), and for Apple `APPLE_TEAM_ID`, `APPLE_SIGN_IN_KEY_ID`,
+  `APPLE_SIGN_IN_PRIVATE_KEY` (and `APPLE_BUNDLE_ID`, default
+  `com.leo.storyni`); while they're missing an Apple user's deletion fails
+  at `apple_revoke` and nothing is deleted.
 
 ## 17. Kept Memory page — NEW (#279)
 

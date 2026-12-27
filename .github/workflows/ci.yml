@@ -89,6 +89,18 @@ jobs:
         working-directory: supabase/functions/sync_entitlement
         run: deno test --allow-net
 
+      - name: Lint (delete_account)
+        working-directory: supabase/functions/delete_account
+        run: deno lint
+
+      - name: Type-check (delete_account)
+        working-directory: supabase/functions/delete_account
+        run: deno check index.ts handler.ts apple.ts
+
+      - name: Run tests (delete_account)
+        working-directory: supabase/functions/delete_account
+        run: deno test
+
   # Database tests (#600): every migration on a fresh local Postgres, then
   # the pgTAP tests in supabase/tests/database/ (`supabase test db`).
   verify-database:
@@ -171,6 +183,13 @@ jobs:
       - name: Deploy sync_entitlement
         working-directory: supabase
         run: supabase functions deploy sync_entitlement --project-ref "$SUPABASE_PROJECT_ID"
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_PROJECT_ID: ${{ secrets.SUPABASE_PROJECT_ID }}
+
+      - name: Deploy delete_account
+        working-directory: supabase
+        run: supabase functions deploy delete_account --project-ref "$SUPABASE_PROJECT_ID"
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
           SUPABASE_PROJECT_ID: ${{ secrets.SUPABASE_PROJECT_ID }}
