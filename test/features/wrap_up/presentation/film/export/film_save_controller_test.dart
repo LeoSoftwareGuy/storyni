@@ -88,6 +88,19 @@ class _Encoder implements FilmVideoEncoder {
 
   @override
   Future<int> freeSpace() async => free;
+
+  final shared = <String>[];
+
+  /// Holds the share sheet open until completed.
+  Completer<bool>? shareSheet;
+
+  @override
+  Future<bool> share(String path) async {
+    shared.add(path);
+    // The file must still be there while the share sheet has it.
+    expect(File(path).existsSync(), isTrue);
+    return shareSheet?.future ?? Future.value(true);
+  }
 }
 
 /// A 0.2 s film: 12 frames at 60 fps.
@@ -156,6 +169,43 @@ void main() {
       await save.close();
       expect(save.phase, FilmSavePhase.idle);
       expect(leftovers(), isFalse);
+    });
+  });
+
+  testWidgets('Share: the saved file, kept until Done (#617 PR 4)', (
+    tester,
+  ) async {
+    await tester.runAsync(() async {
+      save = make();
+      addTearDown(save.dispose);
+      await save.save(_film(), title: 'Lapland');
+      final path = save.savedPath!;
+
+      encoder.shareSheet = Completer<bool>();
+      final sharing = save.share();
+      expect(save.isSharing, isTrue);
+      // A second tap while the sheet is open does nothing.
+      await save.share();
+      // Done waits for the share sheet: the file stays.
+      await save.close();
+      expect(save.phase, FilmSavePhase.saved);
+      expect(File(path).existsSync(), isTrue);
+
+      encoder.shareSheet!.complete(true);
+      await sharing;
+      expect(save.isSharing, isFalse);
+      expect(encoder.shared, [path]);
+      // Still Saved: share again, or Done.
+      expect(save.phase, FilmSavePhase.saved);
+      await save.share();
+      expect(encoder.shared, [path, path]);
+
+      await save.close();
+      expect(save.phase, FilmSavePhase.idle);
+      expect(leftovers(), isFalse);
+      // Nothing to share once closed.
+      await save.share();
+      expect(encoder.shared, hasLength(2));
     });
   });
 

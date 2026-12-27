@@ -48,6 +48,14 @@ class _Encoder implements FilmVideoEncoder {
   @override
   Future<bool> saveToPhotos(String path) async => true;
 
+  final shared = <String>[];
+
+  @override
+  Future<bool> share(String path) async {
+    shared.add(path);
+    return true;
+  }
+
   @override
   Future<FilmPhotoAccess> photoAccess({bool request = false}) async => access;
 
@@ -155,7 +163,7 @@ void main() {
     expect(save.phase, FilmSavePhase.idle);
   });
 
-  testWidgets('saved: the balloon lands, then Saved to Photos and Done', (
+  testWidgets('saved: the balloon lands, then Saved to Photos, Share · Done', (
     tester,
   ) async {
     final save = make();
@@ -170,6 +178,23 @@ void main() {
 
     await tester.pump(const Duration(seconds: 1));
     expect(headline(tester), 'Saved to Photos');
+    // Share is the primary button, Done the quiet one (§3.4, #617 PR 4).
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('film-save-share')),
+        matching: find.text('Share'),
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('Done'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('film-save-share')));
+    await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+    await tester.pump();
+    expect(encoder.shared, [save.savedPath]);
+    // The sheet stays on Saved after sharing.
+    expect(headline(tester), 'Saved to Photos');
+
     await tester.tap(find.byKey(const Key('film-save-done')));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
