@@ -3777,6 +3777,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get filmSave_doneHeadline => 'Сохранено в Фото';
 
   @override
+  String get filmSave_share => 'Поделиться';
+
+  @override
   String get filmSave_done => 'Готово';
 
   @override

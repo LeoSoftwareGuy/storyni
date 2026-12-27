@@ -3691,6 +3691,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get filmSave_doneHeadline => 'Saved to Photos';
 
   @override
+  String get filmSave_share => 'Share';
+
+  @override
   String get filmSave_done => 'Done';
 
   @override

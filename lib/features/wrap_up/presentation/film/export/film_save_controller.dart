@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:developer' as developer;
 import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
@@ -97,9 +98,32 @@ class FilmSaveController extends ChangeNotifier with WidgetsBindingObserver {
   bool get isBusy =>
       _phase == FilmSavePhase.preparing || _phase == FilmSavePhase.saving;
 
-  /// The saved video, in this session only: kept for Share (PR 4) until
-  /// the sheet closes.
+  /// The saved video, in this session only: kept for Share until the sheet
+  /// closes.
   String? get savedPath => _phase == FilmSavePhase.saved ? _path : null;
+
+  /// The share sheet is open: Share and Done wait for it.
+  bool get isSharing => _sharing;
+  bool _sharing = false;
+
+  /// Share (#617 PR 4): the system share sheet with the saved video. The
+  /// sheet stays on Saved afterwards, shared or not; the file goes on
+  /// Done, as before.
+  Future<void> share() async {
+    final path = savedPath;
+    if (path == null || _sharing) return;
+    _sharing = true;
+    if (!_disposed) notifyListeners();
+    try {
+      await _encoder.share(path);
+    } catch (error) {
+      // The sheet couldn't open: the video is still in Photos.
+      developer.log('share failed: $error', name: 'FilmSave');
+    } finally {
+      _sharing = false;
+      if (!_disposed) notifyListeners();
+    }
+  }
 
   /// The video's size, bytes: the bitrate over the film's length plus
   /// its music.
@@ -140,7 +164,7 @@ class FilmSaveController extends ChangeNotifier with WidgetsBindingObserver {
   /// The sheet closed (Done, or after Cancel): the video is already in
   /// Photos, so its temporary file goes.
   Future<void> close() async {
-    if (isBusy) return;
+    if (isBusy || _sharing) return;
     await _deleteFile();
     _set(FilmSavePhase.idle);
   }

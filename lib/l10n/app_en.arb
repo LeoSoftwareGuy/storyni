@@ -3506,6 +3506,10 @@
   "@filmSave_doneHeadline": {
     "description": "Save video sheet headline when saved (#617)."
   },
+  "filmSave_share": "Share",
+  "@filmSave_share": {
+    "description": "Save video sheet, once saved: opens the system share sheet with the video (#617 PR 4)."
+  },
   "filmSave_done": "Done",
   "@filmSave_done": {
     "description": "Save video sheet: closes it when saved (#617)."

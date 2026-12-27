@@ -3769,6 +3769,10 @@
   "@filmSave_doneHeadline": {
     "x-review": "pending"
   },
+  "filmSave_share": "Поделиться",
+  "@filmSave_share": {
+    "x-review": "pending"
+  },
   "filmSave_done": "Готово",
   "@filmSave_done": {
     "x-review": "pending"
