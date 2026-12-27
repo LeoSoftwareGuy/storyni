@@ -33,13 +33,34 @@ class FilmSaveFiles {
 
   /// Deletes the save at [path], its folder with it.
   Future<void> delete(String path) async {
-    final dir = File(path).parent;
-    if (!dir.path.startsWith(root.path) || dir.path == root.path) return;
+    final dir = _folderOf(path);
+    if (dir == null) return;
     try {
       if (dir.existsSync()) await dir.delete(recursive: true);
     } on FileSystemException {
       // Already gone; the next launch sweeps whatever is left.
     }
+  }
+
+  /// [delete], done before it returns: for a controller's dispose, which
+  /// can't wait (one folder with one file, well under a millisecond).
+  /// Nothing is left deleting in the background, where it raced whoever
+  /// cleared the folder next (#654).
+  void deleteSync(String path) {
+    final dir = _folderOf(path);
+    if (dir == null) return;
+    try {
+      if (dir.existsSync()) dir.deleteSync(recursive: true);
+    } on FileSystemException {
+      // Already gone; the next launch sweeps whatever is left.
+    }
+  }
+
+  /// The save's own folder under [root]; null for anything else.
+  Directory? _folderOf(String path) {
+    final dir = File(path).parent;
+    if (!dir.path.startsWith(root.path) || dir.path == root.path) return null;
+    return dir;
   }
 
   /// Deletes every save left behind, at launch.
