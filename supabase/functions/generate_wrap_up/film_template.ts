@@ -435,12 +435,30 @@ export function filmRouteFor(
   tripData: TripData,
   options: { firstSnow?: boolean; sunkissed?: boolean } = {},
 ): { route: FilmRoute; fresh: boolean } {
-  const stored = storedRoute(existingContent);
-  if (
-    stored && stored.version === ROUTING_VERSION &&
-    sameVibes(stored.vibes, tripData.trip.vibes)
-  ) {
-    return { route: stored, fresh: false };
-  }
+  const stored = keptRouteFor(existingContent, tripData.trip.vibes);
+  if (stored) return { route: stored, fresh: false };
   return { route: routeFilm(tripData, options), fresh: true };
+}
+
+// The stored route a draft with [vibes] keeps (same routing version, same
+// vibes), else null: the film is routed again (#507, #628).
+export function keptRouteFor(
+  existingContent: unknown,
+  vibes: readonly string[],
+): FilmRoute | null {
+  const stored = storedRoute(existingContent);
+  return stored && stored.version === ROUTING_VERSION &&
+      sameVibes(stored.vibes, vibes)
+    ? stored
+    : null;
+}
+
+// A `route_preview` request's vibes (#628): null when it isn't a list of
+// at most 12 short strings.
+export function parsePreviewVibes(value: unknown): string[] | null {
+  if (!Array.isArray(value) || value.length > 12) return null;
+  if (!value.every((v) => typeof v === "string" && v.length <= 60)) {
+    return null;
+  }
+  return value as string[];
 }

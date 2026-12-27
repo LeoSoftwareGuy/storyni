@@ -52,6 +52,8 @@ import {
   type FilmRoute,
   filmRouteFor,
   type FilmTemplate,
+  keptRouteFor,
+  parsePreviewVibes,
   playedOf,
   routeFilm,
   storedRoute,
@@ -177,6 +179,16 @@ export async function handleRequest(
   );
   // The dev Plan inspector's "Re-run director" (#328).
   const directorRerun = (body as Record<string, unknown>).director === "rerun";
+  // "Which film would these vibes play?" (#628): the Journal's film-style
+  // line and the edit sheet's "changes from X to Y". No build, no AI, no
+  // write.
+  const previewRaw = (body as Record<string, unknown>).route_preview;
+  const previewVibes = previewRaw === undefined
+    ? undefined
+    : parsePreviewVibes(previewRaw);
+  if (previewVibes === null) {
+    return json({ error: "route_preview must be a list of vibes" }, 400);
+  }
 
   const { data: userData, error: userError } = await deps.authClient(authHeader)
     .auth.getUser();
@@ -228,6 +240,16 @@ export async function handleRequest(
       500,
     );
   }
+  if (previewVibes !== undefined) {
+    return await previewRoute(
+      deps,
+      tripId,
+      utcOffset,
+      existing,
+      previewVibes,
+    );
+  }
+
   // Kept forever → frozen: never regenerated (#187), only rebuilt on the
   // user's explicit request (#294).
   if (existing?.published_at && existing.content) {
@@ -938,6 +960,61 @@ async function runCounted(
   };
 }
 
+// The memory's data as a build sees it, writing nothing: gatherLocal then
+// keeps what was resolved (wall-clock times, the zone), which changes no
+// value in [tripData] (#628's preview routes on exactly this).
+async function gatherResolved(
+  deps: Deps,
+  tripId: string,
+  utcOffset: number | undefined,
+): Promise<{ gathered: TripData; tripData: TripData }> {
+  const gathered = await gatherTripData(deps.serviceClient, tripId);
+  if (utcOffset !== undefined) gathered.utc_offset_minutes = utcOffset;
+  await attachSummaries(deps, tripId, gathered);
+  return { gathered, tripData: withLocalTimes(gathered) };
+}
+
+// The film the memory would play with [vibes] (#628), by the same rules
+// as its next build: a kept film is what it was kept as; a draft keeps its
+// stored route while the vibes match (read without loading anything
+// else), else it's routed again from its photos and those vibes. Writes
+// nothing and runs no AI; works under the film minimum too (the Journal
+// names the film before it can be made).
+async function previewRoute(
+  deps: Deps,
+  tripId: string,
+  utcOffset: number | undefined,
+  existing: { content?: unknown; published_at?: string | null } | null,
+  vibes: string[],
+): Promise<Response> {
+  if (existing?.published_at && existing.content) {
+    return json({
+      route_preview: { template: keptTemplateOf(existing.content), kept: true },
+    }, 200);
+  }
+  const stored = keptRouteFor(existing?.content, vibes);
+  if (stored) {
+    return json({
+      route_preview: { template: playedOf(stored), reason: stored.reason },
+    }, 200);
+  }
+  let tripData: TripData;
+  try {
+    ({ tripData } = await gatherResolved(deps, tripId, utcOffset));
+  } catch (err) {
+    return json({
+      error: `failed to gather trip data: ${(err as Error).message}`,
+    }, 500);
+  }
+  const route = routeFilm({
+    ...tripData,
+    trip: { ...tripData.trip, vibes },
+  });
+  return json({
+    route_preview: { template: playedOf(route), reason: route.reason },
+  }, 200);
+}
+
 // A wall-clock photo (#468: an EXIF time without an offset) resolved by
 // withLocalTimes is written back once — its real instant, offset and where
 // that came from — so the app and every later open read the same time. A
@@ -993,10 +1070,7 @@ async function gatherLocal(
   tripId: string,
   utcOffset: number | undefined,
 ): Promise<TripData> {
-  const gathered = await gatherTripData(deps.serviceClient, tripId);
-  if (utcOffset !== undefined) gathered.utc_offset_minutes = utcOffset;
-  await attachSummaries(deps, tripId, gathered);
-  const tripData = withLocalTimes(gathered);
+  const { gathered, tripData } = await gatherResolved(deps, tripId, utcOffset);
   await keepWallClockTimes(deps, gathered, tripData);
   const zone = tripData.zone;
   if (zone?.zone && zone.source !== "stored") {
