@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:traviato/core/errors/failures.dart';
+import 'package:traviato/core/widgets/glass/glass_text_button.dart';
 import 'package:traviato/features/wrap_up/domain/film_template.dart';
 import 'package:traviato/features/trip/presentation/widgets/create/range_calendar.dart';
 import 'package:traviato/core/places/place_index_provider.dart';
@@ -159,7 +160,7 @@ void main() {
       );
       expect(tripRepo.previewTripDatesCallCount, 0);
       expect(tripRepo.setTripDatesCallCount, 0);
-      final save = tester.widget<TextButton>(
+      final save = tester.widget<GlassTextButton>(
         find.byKey(const Key('edit-dates-save')),
       );
       expect(save.onPressed, isNull); // until the dates change

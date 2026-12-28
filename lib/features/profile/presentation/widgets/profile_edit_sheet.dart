@@ -9,6 +9,7 @@ import '../../../../core/l10n/context_l10n.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/bottom_sheet_chrome.dart';
+import '../../../../core/widgets/glass/glass_text_button.dart';
 import '../../../../core/widgets/show_error_snackbar.dart';
 import '../../../trip/presentation/widgets/create_memory_field.dart';
 import '../controllers/profile_controller.dart';
@@ -143,9 +144,10 @@ class _ProfileEditSheetState extends ConsumerState<ProfileEditSheet> {
                       style: AppTypography.screenTitle.copyWith(fontSize: 21),
                     ),
                   ),
-                  TextButton(
+                  GlassTextButton(
+                    label: context.l10n.common_done,
+                    isPrimary: true,
                     onPressed: () => Navigator.of(context).pop(),
-                    child: Text(context.l10n.common_done),
                   ),
                 ],
               ),

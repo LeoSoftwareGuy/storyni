@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:traviato/core/widgets/bottom_sheet_chrome.dart';
+import 'package:traviato/core/widgets/glass/glass_scope.dart';
 
 void main() {
   testWidgets('renders its child', (tester) async {
@@ -132,5 +133,22 @@ void main() {
       tester.getSize(find.byType(BottomSheetChrome)).height,
       lessThan(300),
     );
+  });
+
+  testWidgets('glass controls in a sheet never blur (#663)', (tester) async {
+    late bool blurs;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: BottomSheetChrome(
+          child: Builder(
+            builder: (context) {
+              blurs = GlassScope.blurOf(context);
+              return const SizedBox(height: 40);
+            },
+          ),
+        ),
+      ),
+    );
+    expect(blurs, isFalse);
   });
 }
