@@ -49,7 +49,13 @@ class _DeleteAccountSheetState extends ConsumerState<DeleteAccountSheet> {
       final deleted = await runDeleteAccount(ref: ref);
       if (!mounted) return;
       if (deleted) {
-        Navigator.of(context).pop();
+        // Deleting signs out first, so the router has usually replaced
+        // Profile (and this sheet with it) by the guest landing screen
+        // already: a pop now would take that screen away and leave nothing
+        // (#660). Close only a sheet that's still on top.
+        if (ModalRoute.of(context)?.isCurrent ?? false) {
+          Navigator.of(context).pop();
+        }
         return;
       }
       // An Apple user closed the Apple sheet: nothing was deleted.
