@@ -244,6 +244,22 @@ abstract class AppTypography {
     letterSpacing: 13 * .06,
   );
 
+  /// The Film button's label (#663).
+  static TextStyle get glassFilmLabel => GoogleFonts.roboto(
+    fontSize: 16,
+    fontWeight: FontWeight.w600,
+    letterSpacing: 0,
+  );
+
+  /// Photo / Note in the Journal's bottom bar.
+  static TextStyle get glassBarItem => GoogleFonts.roboto(
+    fontSize: 11.5,
+    height: 1.2,
+    letterSpacing: 0,
+    fontWeight: FontWeight.w600,
+    color: AppGlass.label,
+  );
+
   /// The glass top bar's title: Mono 11, .2em, cream at 72 %.
   static TextStyle get glassBarTitle => GoogleFonts.jetBrainsMono(
     fontSize: 11,

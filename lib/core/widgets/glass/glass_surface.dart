@@ -89,8 +89,8 @@ class _GlassPainter extends CustomPainter {
     if (look.sheen case final sheen?) {
       canvas.drawRRect(pill, Paint()..shader = sheen.createShader(rect));
     }
-    // The inner lines sit just inside the 1 pt rim and follow its curve.
-    final inner = Path()..addRRect(_pill(rect.deflate(1)));
+    // The inner lines sit just inside the rim and follow its curve.
+    final inner = Path()..addRRect(_pill(rect.deflate(look.rimWidth)));
     void edge(Color color, double dy) => canvas.drawPath(
       Path.combine(
         PathOperation.difference,
@@ -101,10 +101,12 @@ class _GlassPainter extends CustomPainter {
     );
     edge(look.topHighlight, 1);
     if (look.bottomEdge case final color?) edge(color, -1);
+    if (look.rimWidth == 0) return;
     canvas.drawRRect(
-      _pill(rect.deflate(.5)),
+      _pill(rect.deflate(look.rimWidth / 2)),
       Paint()
         ..style = PaintingStyle.stroke
+        ..strokeWidth = look.rimWidth
         ..color = look.rim,
     );
   }

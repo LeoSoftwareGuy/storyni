@@ -11,10 +11,19 @@ import 'glass_top_bar.dart';
 /// [child] fills the screen; start its content below
 /// [GlassTopBar.heightOf].
 class GlassPinnedTopBar extends StatefulWidget {
-  const GlassPinnedTopBar({required this.bar, required this.child, super.key});
+  const GlassPinnedTopBar({
+    required this.bar,
+    required this.child,
+    this.bottomBar,
+    super.key,
+  });
 
   final GlassTopBar bar;
   final Widget child;
+
+  /// Floats over the bottom of [child], in one backdrop with [bar], so the
+  /// page behind is read once for both.
+  final Widget? bottomBar;
 
   /// Scrolled this far, the fade is full.
   static const double fadeDistance = 24;
@@ -81,11 +90,14 @@ class _GlassPinnedTopBarState extends State<GlassPinnedTopBar> {
             ),
           ),
         ),
-        Positioned(
-          left: 0,
-          right: 0,
-          top: 0,
-          child: BackdropGroup(child: widget.bar),
+        BackdropGroup(
+          child: Stack(
+            children: [
+              Positioned(left: 0, right: 0, top: 0, child: widget.bar),
+              if (widget.bottomBar case final bottomBar?)
+                Positioned(left: 0, right: 0, bottom: 0, child: bottomBar),
+            ],
+          ),
         ),
       ],
     );

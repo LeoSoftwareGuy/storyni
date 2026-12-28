@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/experimental/mutation.dart';
@@ -231,105 +230,91 @@ class _JournalContentState extends ConsumerState<_JournalContent> {
                 ),
               ),
       ),
-      child: Stack(
+      bottomBar: showsCapsule
+          ? JournalCaptureBar(
+              onPhotoTap: () => _addPhoto(currentDay),
+              onNoteTap: () => _newNote(currentDay),
+              onFilmTap: state.showsFilmEntry ? () => _openFilm(state) : null,
+              isFilmKept: state.trip.isKeptForever,
+              isFilmDimmed: !state.trip.isKeptForever && !state.wrapReady,
+              isFilmPreview:
+                  state.showsFilmEntry &&
+                  !state.trip.isKeptForever &&
+                  (ref.watch(filmIsPreviewProvider(_tripId)).value ?? false),
+              // A build carrying on after its screen was closed (#618).
+              isFilmMaking: ref
+                  .watch(filmBuildControllerProvider(_tripId))
+                  .isBuilding,
+            )
+          : null,
+      child: ListView(
+        key: const Key('journal-content-list'),
+        padding: EdgeInsets.fromLTRB(
+          AppSpacing.base,
+          GlassTopBar.heightOf(context) + AppSpacing.lg,
+          AppSpacing.base,
+          showsCapsule
+              ? JournalCaptureBar.scrollPadding(context)
+              : MediaQuery.paddingOf(context).bottom + AppSpacing.xxl,
+        ),
         children: [
-          ListView(
-            key: const Key('journal-content-list'),
-            padding: EdgeInsets.fromLTRB(
-              AppSpacing.base,
-              GlassTopBar.heightOf(context) + AppSpacing.lg,
-              AppSpacing.base,
-              MediaQuery.paddingOf(context).bottom +
-                  AppSpacing.xxl +
-                  (showsCapsule ? JournalCaptureBar.height + AppSpacing.lg : 0),
+          if (!state.hasDateRange || currentDay == null)
+            const _NoDatesYet()
+          else ...[
+            DayStrip(
+              days: state.dayDates,
+              selectedDay: currentDay,
+              thumbnailForDay: state.thumbnailForDay,
+              onSelect: notifier.selectDay,
+              isDayLocked: state.isDayLocked,
+              isDayEmpty: state.isDayEmpty,
             ),
-            children: [
-              if (!state.hasDateRange || currentDay == null)
-                const _NoDatesYet()
-              else ...[
-                DayStrip(
-                  days: state.dayDates,
-                  selectedDay: currentDay,
-                  thumbnailForDay: state.thumbnailForDay,
-                  onSelect: notifier.selectDay,
-                  isDayLocked: state.isDayLocked,
-                  isDayEmpty: state.isDayEmpty,
-                ),
-                const SizedBox(height: AppSpacing.base),
-                if (ref.watch(secondMemoryNoteControllerProvider).value ??
-                    false) ...[
-                  SecondMemoryNote(onDismiss: _dismissSecondMemoryNote),
-                  const SizedBox(height: AppSpacing.base),
-                ],
-                if (isEmptyDay)
-                  EmptyDayNotebook(
-                    stamp: noteDayStamp(context, state, currentDay),
-                    weekday: _capitalised(
-                      L10nDates.weekday(
-                        context.l10n.localeName,
-                      ).format(currentDay),
-                    ),
-                    onWrite: () => _newNote(currentDay),
-                    onAddPhoto: () => _addPhoto(currentDay),
-                  )
-                else ...[
-                  _DayHeading(state: state, day: currentDay),
-                  const SizedBox(height: AppSpacing.lg),
-                  DayTimelineView(
-                    key: ValueKey(currentDay),
-                    day: currentDay,
-                    photos: state.photosForCurrentDay,
-                    notes: state.notesForCurrentDay,
-                    allPhotos: state.photos,
-                    onPhotoTap: _openPhoto,
-                    onNoteLongPress: _noteActions,
-                    onPhotoLongPress: _photoActions,
-                    onNoteSwipeDelete: _confirmDelete,
-                    leavingNoteIds: _leavingNoteIds,
-                    leavingPhotoIds: _leavingPhotoIds,
-                    freshNoteId: _freshNoteId,
-                    freshNoteKey: _freshKey,
-                  ),
-                ],
-                const SizedBox(height: AppSpacing.xl),
-                JournalActionButtons(
-                  onToDoTap: () => ToDoSheet.show(
-                    context,
-                    tripId: _tripId,
-                    dayDate: currentDay,
-                  ),
-                  state: state,
-                ),
-              ],
+            const SizedBox(height: AppSpacing.base),
+            if (ref.watch(secondMemoryNoteControllerProvider).value ??
+                false) ...[
+              SecondMemoryNote(onDismiss: _dismissSecondMemoryNote),
+              const SizedBox(height: AppSpacing.base),
             ],
-          ),
-          if (showsCapsule)
-            Positioned(
-              // The Journal's only bottom control — no app bar here (#410).
-              // Placed like the Home nav (#424): its side insets, just above
-              // the home indicator.
-              left: AppSpacing.base,
-              right: AppSpacing.base,
-              bottom: math.max(
-                MediaQuery.paddingOf(context).bottom,
-                AppSpacing.sm,
+            if (isEmptyDay)
+              EmptyDayNotebook(
+                stamp: noteDayStamp(context, state, currentDay),
+                weekday: _capitalised(
+                  L10nDates.weekday(
+                    context.l10n.localeName,
+                  ).format(currentDay),
+                ),
+                onWrite: () => _newNote(currentDay),
+                onAddPhoto: () => _addPhoto(currentDay),
+              )
+            else ...[
+              _DayHeading(state: state, day: currentDay),
+              const SizedBox(height: AppSpacing.lg),
+              DayTimelineView(
+                key: ValueKey(currentDay),
+                day: currentDay,
+                photos: state.photosForCurrentDay,
+                notes: state.notesForCurrentDay,
+                allPhotos: state.photos,
+                onPhotoTap: _openPhoto,
+                onNoteLongPress: _noteActions,
+                onPhotoLongPress: _photoActions,
+                onNoteSwipeDelete: _confirmDelete,
+                leavingNoteIds: _leavingNoteIds,
+                leavingPhotoIds: _leavingPhotoIds,
+                freshNoteId: _freshNoteId,
+                freshNoteKey: _freshKey,
               ),
-              child: JournalCaptureBar(
-                onPhotoTap: () => _addPhoto(currentDay),
-                onNoteTap: () => _newNote(currentDay),
-                onFilmTap: state.showsFilmEntry ? () => _openFilm(state) : null,
-                isFilmKept: state.trip.isKeptForever,
-                isFilmDimmed: !state.trip.isKeptForever && !state.wrapReady,
-                isFilmPreview:
-                    state.showsFilmEntry &&
-                    !state.trip.isKeptForever &&
-                    (ref.watch(filmIsPreviewProvider(_tripId)).value ?? false),
-                // A build carrying on after its screen was closed (#618).
-                isFilmMaking: ref
-                    .watch(filmBuildControllerProvider(_tripId))
-                    .isBuilding,
+            ],
+            const SizedBox(height: AppSpacing.xl),
+            JournalActionButtons(
+              onToDoTap: () => ToDoSheet.show(
+                context,
+                tripId: _tripId,
+                dayDate: currentDay,
               ),
+              state: state,
             ),
+          ],
         ],
       ),
     );

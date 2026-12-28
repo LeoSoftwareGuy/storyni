@@ -21,6 +21,7 @@ class GlassLook {
     required this.fills,
     required this.rim,
     required this.topHighlight,
+    this.rimWidth = 1,
     this.sheen,
     this.bottomEdge,
     this.shadows = const [],
@@ -28,6 +29,9 @@ class GlassLook {
 
   final List<Color> fills;
   final Color rim;
+
+  /// 0 for no rim.
+  final double rimWidth;
 
   /// The 1 pt inner line along the top.
   final Color topHighlight;
@@ -172,6 +176,54 @@ abstract final class AppGlass {
             ],
     );
   }
+
+  /// The bottom bar's glass: the resting look with a deeper shadow.
+  static GlassLook bar({required bool blurred}) => GlassLook(
+    fills: [blurred ? _tint : _fallback],
+    sheen: _sheen,
+    rim: const Color(0x29FFFFFF),
+    topHighlight: const Color(0x38FFFFFF),
+    bottomEdge: AppColors.tint(AppColors.primary, .14),
+    shadows: [_drop(.5, 14, 40), _drop(.35, 1, 2)],
+  );
+
+  /// The Film button: solid amber with a glass sheen.
+  static GlassLook film({required bool isPressed}) => GlassLook(
+    fills: [isPressed ? AppColors.balloonShade : AppColors.primary],
+    sheen: LinearGradient(
+      begin: Alignment.topCenter,
+      end: Alignment.bottomCenter,
+      colors: [
+        AppColors.tint(Colors.white, isPressed ? .14 : .22),
+        AppColors.tint(Colors.white, 0),
+      ],
+      stops: const [0, .5],
+    ),
+    rim: Colors.transparent,
+    rimWidth: 0,
+    topHighlight: AppColors.tint(Colors.white, isPressed ? .3 : .4),
+    bottomEdge: isPressed ? null : const Color(0x40783C00),
+    shadows: [
+      BoxShadow(
+        color: AppColors.tint(AppColors.primary, isPressed ? .25 : .30),
+        offset: Offset(0, isPressed ? 3 : 6),
+        blurRadius: isPressed ? 10 : 18,
+      ),
+    ],
+  );
+
+  /// The Film button while the film is being made: glass, amber rim.
+  static GlassLook making({required bool blurred}) => GlassLook(
+    fills: [blurred ? _tint : _fallback],
+    sheen: _sheen,
+    rim: AppColors.tint(AppColors.primary, .6),
+    rimWidth: 1.5,
+    topHighlight: const Color(0x38FFFFFF),
+    shadows: [_drop(.3, 4, 14)],
+  );
+
+  /// A bottom bar item while it's held.
+  static const Color itemPressed = Color(0x1AFFFFFF);
 
   static BoxShadow _drop(double opacity, double dy, double blur) => BoxShadow(
     color: AppColors.tint(_shadow, opacity),
