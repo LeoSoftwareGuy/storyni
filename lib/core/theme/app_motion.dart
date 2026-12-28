@@ -154,6 +154,11 @@ abstract class AppMotion {
   /// A glass control's press and release (#663).
   static const glassPressDuration = Duration(milliseconds: 120);
   static const glassPressScale = .94;
+  static const glassItemPressScale = .95;
+  static const glassFilmPressScale = .96;
+
+  /// The Journal's bar widening as its Film label changes.
+  static const glassBarDuration = Duration(milliseconds: 200);
 
   /// The pinned top bar's scroll fade (#663).
   static const glassFadeDuration = Duration(milliseconds: 200);

@@ -121,15 +121,13 @@ class AppBottomNavBar extends StatelessWidget {
   }
 }
 
-/// One icon-over-label button of a bottom bar — a Home nav tab, or the
-/// Journal's Photo / Note (#424). At least 66 × 48.
+/// One icon-over-label tab of the Home nav. At least 66 × 48.
 class AppBottomBarTab extends StatelessWidget {
   const AppBottomBarTab({
     required this.icon,
     required this.label,
     required this.color,
     required this.onTap,
-    this.semanticLabel,
     super.key,
   });
 
@@ -137,9 +135,6 @@ class AppBottomBarTab extends StatelessWidget {
   final String label;
   final Color color;
   final VoidCallback onTap;
-
-  /// Read instead of [label] when given.
-  final String? semanticLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -160,8 +155,6 @@ class AppBottomBarTab extends StatelessWidget {
     );
     return Semantics(
       button: true,
-      label: semanticLabel,
-      excludeSemantics: semanticLabel != null,
       child: InkWell(
         onTap: onTap,
         borderRadius: AppRadius.badgeRadius,
@@ -180,65 +173,38 @@ class AppBottomBarTab extends StatelessWidget {
   }
 }
 
-/// The bottom bars' shared surface (#424): the Home nav and the Journal's
-/// Photo · Note bar look the same — blurred surface, radius 22, hairline
-/// border.
+/// The Home nav's surface (#424): blurred, radius 22, hairline border.
 class AppBottomBarSurface extends StatelessWidget {
   const AppBottomBarSurface({
     required this.child,
     this.padding,
-    this.glass = false,
     super.key,
   });
 
   final Widget child;
   final EdgeInsetsGeometry? padding;
 
-  /// The Journal's capture capsule (#483): a frosted, more see-through
-  /// pill floating over the photos — the same surface colour and border,
-  /// tinted enough that icons and labels read over bright photos.
-  final bool glass;
-
-  /// How much of the surface colour a [glass] capsule keeps.
-  static const double glassFill = .74;
-
-  /// A tab's / action's label under its icon.
+  /// A tab's label under its icon.
   static TextStyle labelStyle(Color color) => AppTypography.buttonLabel
       .copyWith(fontSize: 9.5, height: 1, color: color);
 
   @override
   Widget build(BuildContext context) {
-    final radius = glass ? AppRadius.pillRadius : AppRadius.mediaRadius;
-    final blur = glass ? 24.0 : 14.0;
-    final surface = ClipRRect(
+    const radius = AppRadius.mediaRadius;
+    return ClipRRect(
       borderRadius: radius,
       child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: blur, sigmaY: blur),
+        filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
         child: Container(
           padding: padding,
           decoration: BoxDecoration(
-            color: AppColors.tint(AppColors.surface, glass ? glassFill : .92),
+            color: AppColors.tint(AppColors.surface, .92),
             border: Border.all(color: AppColors.surfaceBorder),
             borderRadius: radius,
           ),
           child: child,
         ),
       ),
-    );
-    if (!glass) return surface;
-    // Lifted off the page, as it floats over the day's photos.
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        borderRadius: radius,
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.tint(AppColors.background, .35),
-            blurRadius: 18,
-            offset: const Offset(0, 6),
-          ),
-        ],
-      ),
-      child: surface,
     );
   }
 }
