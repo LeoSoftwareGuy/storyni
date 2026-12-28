@@ -384,7 +384,7 @@ while the page loads or shows an error.
 - FINANCIAL COMPARISON table: per-category amounts side by side (**larger value
   emphasized**), missing = "—", Total + Per-day rows; computed **verdict card**
   ("X cost €N more overall, but Y ran €N/day higher…").
-- "Done comparing" (an amber glass capsule in the top bar) clears. All values derived client-side — no schema impact.
+- "Done" (an amber glass capsule in the top bar; "Done comparing" to screen readers) clears. All values derived client-side — no schema impact.
 
 ## 12. Bonus tasks ✅ — mechanic v2 (daily tray)
 

@@ -1320,7 +1320,7 @@ class AppLocalizationsRu extends AppLocalizations {
       'Создайте хотя бы два события, чтобы сравнить расходы.';
 
   @override
-  String get compare_doneComparing => '✕ Закончить';
+  String get compare_doneComparing => 'Закончить сравнение';
 
   @override
   String get compare_pickTwo => 'Выберите два';

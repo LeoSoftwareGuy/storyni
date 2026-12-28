@@ -84,11 +84,13 @@ void main() {
       expect(find.text('FINANCIAL COMPARISON'), findsOneWidget);
       expect(find.text('Transport'), findsOneWidget);
       expect(find.textContaining('more overall'), findsOneWidget); // verdict
-      expect(find.text('✕ Done comparing'), findsOneWidget);
+      expect(find.text('Done'), findsOneWidget);
+      expect(find.bySemanticsLabel('Done comparing'), findsOneWidget);
+      expect(tester.getSize(find.text('COMPARE')).width, greaterThan(0));
     },
   );
 
-  testWidgets('"Done comparing" clears both picks', (tester) async {
+  testWidgets('Done clears both picks', (tester) async {
     final repo = FakeExpenseRepository()
       ..summariesResult = Right([
         buildExpenseSummaryEntity(tripId: 't1', tripName: 'Iceland'),
@@ -104,7 +106,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('FINANCIAL COMPARISON'), findsOneWidget);
 
-    await tester.tap(find.text('✕ Done comparing'));
+    await tester.tap(find.text('Done'));
     await tester.pumpAndSettle();
 
     expect(find.text('FINANCIAL COMPARISON'), findsNothing);

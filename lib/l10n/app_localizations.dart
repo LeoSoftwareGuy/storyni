@@ -2132,10 +2132,10 @@ abstract class AppLocalizations {
   /// **'Create at least two memories to compare their spending.'**
   String get compare_needTwo;
 
-  /// No description provided for @compare_doneComparing.
+  /// Screen reader label of the Compare page's Done button.
   ///
   /// In en, this message translates to:
-  /// **'✕ Done comparing'**
+  /// **'Done comparing'**
   String get compare_doneComparing;
 
   /// No description provided for @compare_pickTwo.

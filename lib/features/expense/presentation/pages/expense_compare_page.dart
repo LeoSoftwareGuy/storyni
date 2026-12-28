@@ -42,7 +42,8 @@ class ExpenseComparePage extends ConsumerWidget {
               right: switch (compareAsync.value) {
                 null => null,
                 ExpenseCompareState(hasAnySelection: true) => GlassTextButton(
-                  label: context.l10n.compare_doneComparing,
+                  label: context.l10n.common_done,
+                  semanticLabel: context.l10n.compare_doneComparing,
                   isPrimary: true,
                   onPressed: ref
                       .read(expenseCompareControllerProvider.notifier)

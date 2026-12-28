@@ -1293,7 +1293,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Create at least two memories to compare their spending.';
 
   @override
-  String get compare_doneComparing => '✕ Done comparing';
+  String get compare_doneComparing => 'Done comparing';
 
   @override
   String get compare_pickTwo => 'Pick two';
