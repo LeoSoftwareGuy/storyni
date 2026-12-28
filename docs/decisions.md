@@ -5,6 +5,7 @@ If an issue, spec or design disagrees with a line here, **this file wins**: ask 
 
 ## 2026-12
 
+- 2026-12-28 · journal · The note editors (#663, PR 5): the photo caption editor's Done follows the paper one's rule (disabled only while empty with no saved note); while dictating, the paper Done stays enabled, as words may be on their way; a photo note's polaroid sits inside the writing card and scrolls with the text; with little height (small phone, keyboard up) the memory's name takes one line (proposed by Claude).
 - 2026-12-28 · kept memory · The new hero (#663, PR 4) is 46 % of the screen at least and grows with a long name or large text, so the 40 pt title never runs under the top bar's buttons; "Play the film" shrinks its content beside a wide Slideshow, which never truncates (proposed by Claude).
 - 2026-12-28 · journal · The Journal's glass bar (#663, PR 3): the page's end clears it by the prototype's 150 pt plus the safe area (the spec's sum gives less); on a zoomed 320 pt screen where even icons-only doesn't fit, the whole bar scales down (proposed by Claude).
 - 2026-12-28 · process · #663's phone testing happens once, from a Release build of main after its last PR; every phone check is on one checklist on the issue, and fixes go into one follow-up PR (Leo).

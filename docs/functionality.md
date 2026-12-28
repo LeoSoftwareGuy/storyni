@@ -256,6 +256,14 @@ while the page loads or shows an error.
   gone, on the cover and on the writing page; the keyboard comes up when the
   book has opened. The note is still timed at Done and placed on the logical
   day as before. Editing an existing note keeps its stamp.
+- **Note editors (#663, #662; `docs/design/glass-controls/` §8.2):** the paper
+  editor has paper Cancel and Done capsules over the memory's name, the stamp
+  (existing notes only) under the buttons, and a **writing card**: the only
+  border, dark amber with a soft ring while typing, its rules on the text's
+  lines at any text size. The photo's caption editor (navy) has glass Cancel ·
+  NOTE · Done and one card border too. In both, Done is disabled only while
+  the text is empty and there's no saved note; clearing a saved note and
+  tapping Done still deletes it.
 - **Many timed notes per day** (#397, Option B, `docs/design/journal-notes/`):
   every Done saves a separate note with its own time; ✦1 per new note, at
   most 3 per day; edits and deletes never change stars. Notes and photos
