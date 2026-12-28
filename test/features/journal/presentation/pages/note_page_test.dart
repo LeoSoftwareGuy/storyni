@@ -1,13 +1,15 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:traviato/core/theme/app_colors.dart';
 import 'package:traviato/core/theme/app_theme.dart';
+import 'package:traviato/core/widgets/glass/glass_text_button.dart';
 import 'package:traviato/features/journal/domain/dictation/dictation_service.dart';
 import 'package:traviato/features/journal/presentation/pages/note_page.dart';
 import 'package:traviato/features/journal/presentation/providers/dictation_providers.dart';
+import 'package:traviato/features/journal/presentation/widgets/note_page/ruled_lines_painter.dart';
 
+import '../../../../helpers/field_border.dart';
 import '../../fakes/fake_dictation_service.dart';
 
 const _existing = 'Woke early. Walked the lake.';
@@ -211,18 +213,6 @@ void main() {
       expect(_host(tester).popped, isTrue);
       expect(_host(tester).result, '');
     });
-
-    testWidgets('with no saved entry, an empty Done just closes', (
-      tester,
-    ) async {
-      await _pumpHost(tester, existingText: '');
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('note-page-done')));
-      await tester.pumpAndSettle();
-
-      expect(find.text('Delete this note?'), findsNothing);
-      expect(_host(tester).result, '');
-    });
   });
 
   testWidgets('Cancel only asks to discard when something changed', (
@@ -294,29 +284,109 @@ void main() {
     expect(dock.top, greaterThan(0));
   });
 
-  testWidgets('body text sits on the 30px rule grid', (tester) async {
-    await _pumpHost(
+  for (final scale in [1.0, 1.3]) {
+    testWidgets('the card\'s rules follow the text at text size $scale', (
       tester,
-      existingText:
-          'A long first entry that will wrap onto more than one '
-          'line of the notebook page, because it keeps going and going.',
-    );
+    ) async {
+      tester.platformDispatcher.textScaleFactorTestValue = scale;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await _pumpHost(
+        tester,
+        existingText:
+            'A long first entry that will wrap onto more than one '
+            'line of the notebook page, because it keeps going and going.',
+      );
+      await tester.pumpAndSettle();
+
+      final rules = find.descendant(
+        of: find.byKey(const Key('note-page-card')),
+        matching: find.byWidgetPredicate(
+          (w) => w is CustomPaint && w.painter is RuledLinesPainter,
+        ),
+      );
+      final painter =
+          tester.widget<CustomPaint>(rules).painter! as RuledLinesPainter;
+      final field = tester.getRect(_field);
+      final lines = field.height / painter.lineHeight;
+
+      expect(painter.lineHeight, closeTo(28 * scale, .5));
+      expect(tester.getTopLeft(rules).dy, field.top);
+      expect(lines, closeTo(lines.roundToDouble(), .02));
+    });
+  }
+
+  testWidgets('the card has the only border, dark amber while typing (#662)', (
+    tester,
+  ) async {
+    await _pumpHost(tester);
     await tester.pumpAndSettle();
 
-    final rules = find.ancestor(
-      of: _field,
-      matching: find.byWidgetPredicate(
-        (w) => w is CustomPaint && w.painter != null,
-      ),
-    );
-    final top = tester.getTopLeft(rules.first).dy;
-    final field = tester.getRect(_field);
+    Border border() =>
+        (tester
+                        .widget<AnimatedContainer>(
+                          find.byKey(const Key('note-page-card')),
+                        )
+                        .foregroundDecoration!
+                    as BoxDecoration)
+                .border!
+            as Border;
+    expect(border().top.color, isNot(AppColors.paperFocus));
 
-    // Distance to the nearest rule, so 29.9999… counts as on the grid.
-    double offGrid(double y) => math.min(y % 30, 30 - y % 30);
-    expect(offGrid(field.top - top), closeTo(0, .01));
-    expect(offGrid(field.height), closeTo(0, .01));
-    expect(field.height, greaterThan(239.9)); // 8 lines minimum
+    await tester.tap(_field);
+    await tester.pumpAndSettle();
+
+    expect(border().top.color, AppColors.paperFocus);
+    expectNoFieldBorder(tester, _field);
+  });
+
+  group('Done (#663)', () {
+    bool enabled(WidgetTester tester) =>
+        tester
+            .widget<GlassTextButton>(find.byKey(const Key('note-page-done')))
+            .onPressed !=
+        null;
+
+    testWidgets('is disabled while a new note is empty', (tester) async {
+      await _pumpHost(tester, existingText: '');
+      await tester.pumpAndSettle();
+      expect(enabled(tester), isFalse);
+
+      await tester.enterText(_field, '   ');
+      await tester.pump();
+      expect(enabled(tester), isFalse);
+
+      await tester.enterText(_field, 'Hi');
+      await tester.pump();
+      expect(enabled(tester), isTrue);
+    });
+
+    testWidgets('stays enabled when a saved note is cleared', (tester) async {
+      await _pumpHost(tester);
+      await tester.pumpAndSettle();
+      await tester.enterText(_field, '');
+      await tester.pump();
+      expect(enabled(tester), isTrue);
+    });
+  });
+
+  testWidgets('a small phone with the keyboard up and larger text still has '
+      'room to write', (tester) async {
+    tester.view.physicalSize = const Size(375, 667);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    tester.platformDispatcher.textScaleFactorTestValue = 1.15;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await _pumpHost(tester);
+    await tester.pumpAndSettle();
+
+    tester.view.viewInsets = const FakeViewPadding(bottom: 216);
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    expect(
+      tester.getSize(find.byKey(const Key('note-page-card'))).height,
+      greaterThan(80),
+    );
   });
 
   group('voice dictation (#206)', () {

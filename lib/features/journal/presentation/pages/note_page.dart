@@ -13,6 +13,7 @@ import '../../domain/note_text.dart';
 import '../providers/dictation_providers.dart';
 import '../widgets/note_page/dictation_language_sheet.dart';
 import '../widgets/note_page/note_dictation_controller.dart';
+import '../widgets/note_page/note_dock.dart';
 import '../widgets/note_page/note_draft_controller.dart';
 import '../widgets/note_page/note_page_chrome.dart';
 import '../widgets/note_page/note_title_page.dart';
@@ -51,9 +52,13 @@ class NotePageRoute extends PageRouteBuilder<String> {
        );
 }
 
-/// Reference frame the spec's geometry is measured on.
-const _refWidth = 402.0;
-const _refHeight = 874.0;
+/// The sheet (#663): this far under the safe area and from the right edge,
+/// where two page edges peek out, and above the keyboard or the screen's
+/// bottom.
+const _sheetTop = 9.0;
+const _sheetRight = 10.0;
+const _keyboardGap = 22.0;
+const _bottomGap = 14.0;
 
 enum _Phase { opening, open, closing }
 
@@ -128,6 +133,7 @@ class _NotePageState extends ConsumerState<NotePage>
   var _reducedMotion = false;
   var _started = false;
   var _draftWords = 0;
+  var _isEmpty = true;
   Timer? _startTimer;
 
   @override
@@ -135,6 +141,7 @@ class _NotePageState extends ConsumerState<NotePage>
     super.initState();
     _text.text = widget.existingText.trim();
     _draftWords = countNoteWords(_text.text);
+    _isEmpty = _text.text.trim().isEmpty;
     _text.addListener(_onTextChanged);
   }
 
@@ -172,7 +179,12 @@ class _NotePageState extends ConsumerState<NotePage>
 
   void _onTextChanged() {
     final words = countNoteWords(_text.text);
-    if (words != _draftWords) setState(() => _draftWords = words);
+    final isEmpty = _text.text.trim().isEmpty;
+    if (words == _draftWords && isEmpty == _isEmpty) return;
+    setState(() {
+      _draftWords = words;
+      _isEmpty = isEmpty;
+    });
   }
 
   void _onOpened() {
@@ -192,6 +204,13 @@ class _NotePageState extends ConsumerState<NotePage>
     await _turn.forward(from: 0).orCancel.catchError((_) {});
     if (mounted) Navigator.of(context).pop(result);
   }
+
+  /// With no saved note and nothing written there's nothing to do, so Done
+  /// is disabled (#663); not while listening, as words may be on their way.
+  bool get _canFinish =>
+      !_isEmpty ||
+      widget.existingText.trim().isNotEmpty ||
+      _dictation.isListening;
 
   /// Closing the book stops the recording first (§3), so whatever was
   /// heard is in the draft before it's read.
@@ -311,27 +330,33 @@ class _NotePageState extends ConsumerState<NotePage>
     final dictationLanguage = ref.watch(dictationLanguageStatusProvider);
     final writingPage = IgnorePointer(
       ignoring: _phase != _Phase.open,
-      child: NoteWritingPage(
-        stamp: widget.isNew ? null : widget.stamp,
-        title: widget.title,
-        controller: _text,
-        focusNode: _focus,
-        draftWordCount: _draftWords,
-        // Clear the home indicator when the keyboard is down; ride right
-        // on top of the keyboard when it's up.
-        dockBottomPadding: keyboard > 0
-            ? 18
-            : math.max(18, media.viewPadding.bottom),
-        onCancel: _cancel,
-        onDone: _done,
-        onAaTap: _focusAtEnd,
-        dictation: _dictation,
-        onMicTap: _onMicTap,
-        onFieldTap: _onFieldTap,
-        languageCode: dictationLanguage.language.code!,
-        isLanguageAvailable: dictationLanguage.isAvailable,
-        onLanguageTap: () => DictationLanguageSheet.show(context),
-        onPhoto: widget.onPhoto,
+      child: ListenableBuilder(
+        listenable: _dictation,
+        builder: (context, _) => NoteWritingPage(
+          stamp: widget.isNew ? null : widget.stamp,
+          title: widget.title,
+          controller: _text,
+          focusNode: _focus,
+          draftWordCount: _draftWords,
+          // Clear the home indicator when the keyboard is down; ride right
+          // on top of the keyboard when it's up.
+          dockBottomPadding: keyboard > 0
+              ? NoteDock.bottomPaddingOf(context)
+              : math.max(
+                  NoteDock.bottomPaddingOf(context),
+                  media.viewPadding.bottom,
+                ),
+          onCancel: _cancel,
+          onDone: _canFinish ? _done : null,
+          onAaTap: _focusAtEnd,
+          dictation: _dictation,
+          onMicTap: _onMicTap,
+          onFieldTap: _onFieldTap,
+          languageCode: dictationLanguage.language.code!,
+          isLanguageAvailable: dictationLanguage.isAvailable,
+          onLanguageTap: () => DictationLanguageSheet.show(context),
+          onPhoto: widget.onPhoto,
+        ),
       ),
     );
 
@@ -353,19 +378,17 @@ class _NotePageState extends ConsumerState<NotePage>
       },
       child: Material(
         type: MaterialType.transparency,
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            final sx = constraints.maxWidth / _refWidth;
-            final sy = constraints.maxHeight / _refHeight;
-            final top = math.max(54 * sy, media.viewPadding.top);
-            final bottom = 14 * sy + keyboard;
-            final right = 12 * sx;
+        child: Builder(
+          builder: (context) {
+            final top = media.viewPadding.top + _sheetTop;
+            final bottom =
+                (keyboard > 0 ? _keyboardGap : _bottomGap) + keyboard;
 
             Widget page(Widget child) => Positioned(
               top: top,
               bottom: bottom,
               left: 0,
-              right: right,
+              right: _sheetRight,
               child: child,
             );
 
@@ -384,15 +407,15 @@ class _NotePageState extends ConsumerState<NotePage>
                       ),
                     ),
                     _PageEdge(
-                      top: top + 6 * sy,
-                      bottom: bottom + 6 * sy,
-                      right: 4 * sx,
+                      top: top + 4,
+                      bottom: bottom,
+                      right: _sheetRight - 8,
                       color: AppColors.paperEdgeBack,
                     ),
                     _PageEdge(
-                      top: top + 3 * sy,
-                      bottom: bottom + 3 * sy,
-                      right: 8 * sx,
+                      top: top + 1,
+                      bottom: bottom + 1,
+                      right: _sheetRight - 5,
                       color: AppColors.paperEdge,
                     ),
                     page(
@@ -470,7 +493,7 @@ class _TurningPage extends StatelessWidget {
         decoration: BoxDecoration(
           borderRadius: front
               ? notePageRadius
-              : const BorderRadius.horizontal(left: Radius.circular(16)),
+              : const BorderRadius.horizontal(left: Radius.circular(28)),
           boxShadow: const [
             BoxShadow(
               color: AppColors.paperDropShadow,

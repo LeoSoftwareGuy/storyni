@@ -3,9 +3,9 @@ import 'package:flutter/material.dart';
 import '../../../../../core/theme/app_colors.dart';
 
 /// Pages are bound on the left: square at the spine, rounded on the right.
-const notePageRadius = BorderRadius.horizontal(right: Radius.circular(16));
+const notePageRadius = BorderRadius.horizontal(right: Radius.circular(28));
 
-/// The shadow where the page curves into the binding — 28px on the left
+/// The shadow where the page curves into the binding — 26px on the left
 /// edge of both the writing page and the title page.
 class SpineGutter extends StatelessWidget {
   const SpineGutter({super.key});
@@ -16,13 +16,13 @@ class SpineGutter extends StatelessWidget {
       left: 0,
       top: 0,
       bottom: 0,
-      width: 28,
+      width: 26,
       child: IgnorePointer(
         child: DecoratedBox(
           decoration: BoxDecoration(
             gradient: LinearGradient(
               colors: [
-                AppColors.tint(AppColors.paperInk, .22),
+                AppColors.tint(AppColors.paperInk, .14),
                 AppColors.tint(AppColors.paperInk, 0),
               ],
             ),
