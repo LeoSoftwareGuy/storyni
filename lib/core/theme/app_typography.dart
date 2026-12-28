@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import 'app_colors.dart';
+import 'app_glass.dart';
 
 /// Typography tokens: Fraunces (serif; Literata in Russian, #239) for headings, Roboto (sans) for body
 /// and labels — matching the Figma "Leo's team library" frames, plus the
@@ -227,6 +228,28 @@ abstract class AppTypography {
     height: 18 / 15,
     fontWeight: FontWeight.w600,
     color: AppColors.textPrimary,
+  );
+
+  /// A glass text button's label (#663): Roboto 15, 600 for primary, 500
+  /// for secondary.
+  static TextStyle glassLabel({required bool isPrimary}) => GoogleFonts.roboto(
+    fontSize: 15,
+    fontWeight: isPrimary ? FontWeight.w600 : FontWeight.w500,
+  );
+
+  /// The small glass button's label (the note editor's language pill).
+  static TextStyle get glassLabelSmall => GoogleFonts.jetBrainsMono(
+    fontSize: 13,
+    fontWeight: FontWeight.w600,
+    letterSpacing: 13 * .06,
+  );
+
+  /// The glass top bar's title: Mono 11, .2em, cream at 72 %.
+  static TextStyle get glassBarTitle => GoogleFonts.jetBrainsMono(
+    fontSize: 11,
+    fontWeight: FontWeight.w500,
+    letterSpacing: 11 * .2,
+    color: AppGlass.title,
   );
 
   static TextStyle get bodyInput => GoogleFonts.roboto(
