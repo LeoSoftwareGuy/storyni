@@ -57,14 +57,18 @@ set. Mockup copy showing other numbers is adjusted at implementation.
 ## Glass controls (#663)
 
 Design `docs/design/glass-controls/`; code `lib/core/widgets/glass/`, tokens
-`lib/core/theme/app_glass.dart`. The components are in; screens move to them
-one PR at a time, so no screen uses them yet.
+`lib/core/theme/app_glass.dart`. Screens move to them one PR at a time. So
+far: Journal, Profile, Plan, Checklist, Compare, Bonus tasks and Stars by
+memory have the pinned top bar, with Back in the same place on each, also
+while the page loads or shows an error.
 
 - **`GlassIconButton`** (44 pt circle: back, ⋯, × or any icon) and
   **`GlassTextButton`** (44 pt capsule; amber-tinted for Edit / Done / Save,
   plain for Cancel; 56 and 36 pt sizes). Pressed, they shrink to 94 % and
   lighten; disabled, they dim. On the note editor's paper they take an ink
   tint instead of glass.
+- **`GlassStarsBadge`**: "✦ 47" as a 44 pt capsule; on the Journal it opens
+  Bonus tasks, on the Bonus pages it's only a label.
 - **`GlassTopBar`**: controls 16 from the edges and 6 under the safe area,
   the title centred on the screen. **`GlassPinnedTopBar`** keeps it over a
   scrolling page, with a dark fade (no blur) growing behind it over the
@@ -380,7 +384,7 @@ one PR at a time, so no screen uses them yet.
 - FINANCIAL COMPARISON table: per-category amounts side by side (**larger value
   emphasized**), missing = "—", Total + Per-day rows; computed **verdict card**
   ("X cost €N more overall, but Y ran €N/day higher…").
-- "Done comparing" clears. All values derived client-side — no schema impact.
+- "Done comparing" (an amber glass capsule in the top bar) clears. All values derived client-side — no schema impact.
 
 ## 12. Bonus tasks ✅ — mechanic v2 (daily tray)
 
