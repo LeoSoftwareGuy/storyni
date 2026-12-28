@@ -6,6 +6,9 @@ import 'package:wakelock_plus/wakelock_plus.dart';
 import '../../../../core/l10n/context_l10n.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
+import '../../../../core/widgets/glass/glass_glyph.dart';
+import '../../../../core/widgets/glass/glass_icon_button.dart';
+import '../../../../core/widgets/glass/glass_top_bar.dart';
 import '../../../bonus/presentation/widgets/bonus_template_text.dart';
 import '../../../photo/presentation/widgets/storage_photo_image.dart';
 import '../../domain/entities/kept_memory.dart';
@@ -441,71 +444,36 @@ class _TopBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
-      child: Row(
-        children: [
-          Material(
-            color: AppColors.tint(AppColors.textPrimary, .08),
-            shape: const CircleBorder(),
-            clipBehavior: Clip.antiAlias,
-            child: InkWell(
-              key: const Key('kept-memory-viewer-close'),
-              onTap: onClose,
-              child: SizedBox.square(
-                dimension: 38,
-                child: Icon(
-                  Icons.close,
-                  size: 18,
-                  color: AppColors.textPrimary,
-                  semanticLabel: MaterialLocalizations.of(
-                    context,
-                  ).closeButtonTooltip,
-                ),
-              ),
-            ),
+      padding: const EdgeInsets.only(bottom: 10),
+      child: GlassTopBar(
+        left: GlassIconButton.close(
+          key: const Key('kept-memory-viewer-close'),
+          semanticLabel: MaterialLocalizations.of(context).closeButtonTooltip,
+          onPressed: onClose,
+        ),
+        center: Text(
+          l10n
+              .keptMemory_viewerPosition(dayIndex, position, total)
+              .toUpperCase(),
+          key: const Key('kept-memory-viewer-position'),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: AppTypography.mono.copyWith(
+            fontSize: 10,
+            color: AppColors.textSecondary,
           ),
-          Expanded(
-            child: Text(
-              l10n
-                  .keptMemory_viewerPosition(dayIndex, position, total)
-                  .toUpperCase(),
-              key: const Key('kept-memory-viewer-position'),
-              textAlign: TextAlign.center,
-              style: AppTypography.mono.copyWith(
-                fontSize: 10,
-                color: AppColors.textSecondary,
-              ),
-            ),
-          ),
-          Material(
-            color: isPlaying
-                ? AppColors.primary
-                : AppColors.tint(AppColors.textPrimary, .08),
-            borderRadius: BorderRadius.circular(999),
-            child: InkWell(
-              key: const Key('kept-memory-viewer-play'),
-              borderRadius: BorderRadius.circular(999),
-              onTap: onTogglePlaying,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 9,
-                ),
-                child: Text(
-                  isPlaying
-                      ? '❚❚ ${l10n.keptMemory_pause}'
-                      : '▶ ${l10n.keptMemory_slideshow}',
-                  style: AppTypography.buttonLabel.copyWith(
-                    fontSize: 12,
-                    color: isPlaying
-                        ? AppColors.background
-                        : AppColors.textPrimary,
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ],
+        ),
+        // An icon, so the position always has room between the buttons.
+        right: GlassIconButton(
+          key: const Key('kept-memory-viewer-play'),
+          icon: isPlaying
+              ? const Icon(Icons.pause_rounded)
+              : const GlassGlyph(GlassGlyphShape.play),
+          semanticLabel: isPlaying
+              ? l10n.keptMemory_pause
+              : l10n.keptMemory_slideshow,
+          onPressed: onTogglePlaying,
+        ),
       ),
     );
   }

@@ -9,9 +9,11 @@ import '../../../../core/l10n/context_l10n.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
+import '../../../../core/widgets/glass/glass_icon_button.dart';
+import '../../../../core/widgets/glass/glass_pinned_top_bar.dart';
+import '../../../../core/widgets/glass/glass_top_bar.dart';
 import '../../../../core/widgets/show_error_snackbar.dart';
 import '../mutations/auth_mutations.dart';
-import '../widgets/auth_back_link.dart';
 import '../widgets/auth_text_field.dart';
 import '../widgets/auth_title.dart';
 import '../widgets/reset_link_sent_card.dart';
@@ -92,15 +94,23 @@ class _ForgotPasswordPageState extends ConsumerState<ForgotPasswordPage> {
     final sentTo = _sentTo;
 
     return Scaffold(
-      body: SafeArea(
+      body: GlassPinnedTopBar(
+        bar: GlassTopBar(
+          left: GlassIconButton.back(
+            semanticLabel: context.l10n.common_back,
+            onPressed: _backToLogin,
+          ),
+        ),
         child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+          padding: EdgeInsets.fromLTRB(
+            AppSpacing.lg,
+            GlassTopBar.heightOf(context) + AppSpacing.xl,
+            AppSpacing.lg,
+            MediaQuery.paddingOf(context).bottom,
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const SizedBox(height: AppSpacing.sm),
-              AuthBackLink(onTap: _backToLogin),
-              const SizedBox(height: AppSpacing.xl),
               AuthTitle(
                 lead: l10n.auth_forgotTitleLead,
                 emphasis: l10n.auth_forgotTitleEmphasis,
