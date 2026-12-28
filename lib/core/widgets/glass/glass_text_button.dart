@@ -41,9 +41,9 @@ class GlassTextButton extends StatelessWidget {
     super.key,
   });
 
-  /// A disabled label's opacity. The prototype dims it twice, by .38 each
-  /// (the spec says once); the prototype wins (Leo, #663).
-  static const double disabledOpacity = .38 * .38;
+  /// A disabled label's opacity, as the spec: the prototype dims it twice
+  /// by mistake, to about .14 (Leo, #664).
+  static const double disabledOpacity = .38;
 
   final String label;
 

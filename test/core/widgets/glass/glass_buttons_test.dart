@@ -180,6 +180,28 @@ void main() {
       );
     });
 
+    testWidgets('a disabled label is at 38 %, on glass and on paper', (
+      tester,
+    ) async {
+      for (final surface in GlassSurfaceKind.values) {
+        for (final isPrimary in [true, false]) {
+          await _pump(
+            tester,
+            GlassTextButton(
+              label: 'Done',
+              isPrimary: isPrimary,
+              surface: surface,
+              onPressed: null,
+            ),
+          );
+          expect(
+            tester.widget<Text>(find.text('Done')).style!.color!.a,
+            closeTo(.38, .001),
+          );
+        }
+      }
+    });
+
     testWidgets('large is 56 high; small is 36 with a 44 target', (
       tester,
     ) async {
