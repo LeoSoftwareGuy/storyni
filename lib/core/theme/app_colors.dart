@@ -91,21 +91,29 @@ abstract class AppColors {
   // The notebook is a light island in the dark app; the full-screen
   // backdrop behind it is `filmBackground`.
   static const Color paper = Color(0xFFF3EDE0);
-  static const Color paperDock = Color(0xFFECE5D5);
+
+  /// The note editor's sheet, card and tool row (#663).
+  static const Color paperSheet = Color(0xFFF1EDE1);
+  static const Color paperCard = Color(0xFFF6F3EA);
+  static const Color paperDock = Color(0xFFEAE5D8);
+
+  /// The writing card's border and caret while typing: 3.2:1 on the sheet.
+  static const Color paperFocus = Color(0xFFC46F0E);
+  static const Color paperHint = Color(0xFF77748A);
+  static const Color micStart = Color(0xFFE8963A);
+  static const Color micEnd = Color(0xFFEC6E7C);
   // Stacked page edges peeking out behind the writing page (front → back).
-  static const Color paperEdge = Color(0xFFE1D8C4);
-  static const Color paperEdgeBack = Color(0xFFCFC5B0);
+  static const Color paperEdge = Color(0xFFE2DCCB);
+  static const Color paperEdgeBack = Color(0xFFD6CFBC);
   // Light end of the turned page's back-face gradient.
   static const Color paperBackLight = Color(0xFFEAE2D0);
   static const Color paperInk = Color(0xFF1E1B3A);
   // Existing (read-only) entry text — faded ink.
   static const Color paperInkOld = Color(0xFF625D7A);
-  static const Color paperInkMuted = Color(0xFF6B6680);
+  static const Color paperInkMuted = Color(0xFF5A5770);
   // Ruled lines and the dock divider — ink @ 10%.
   static const Color paperRule = Color(0x1A1E1B3A);
-  // "Done" — 4.5:1 on `paper`.
-  static const Color paperDoneInk = Color(0xFFB4600A);
-  static const Color paperDockLabel = Color(0xFF4A4566);
+  static const Color paperDockLabel = Color(0xFF4A4762);
   // Voice dictation (#206): waveform bars and the "LISTENING · 0:07" line.
   // The recording mic itself is `accentCoral`.
   static const Color paperWave = Color(0xFFE2525F);

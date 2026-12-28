@@ -158,6 +158,9 @@ abstract class AppMotion {
   static const glassFilmPressScale = .96;
   static const glassWidePressScale = .97;
 
+  /// The note card's border as typing starts and ends (#663).
+  static const noteCardFocusDuration = Duration(milliseconds: 150);
+
   /// The Journal's bar widening as its Film label changes.
   static const glassBarDuration = Duration(milliseconds: 200);
 
