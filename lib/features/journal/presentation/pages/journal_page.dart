@@ -23,6 +23,10 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_motion.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
+import '../../../../core/widgets/glass/glass_icon_button.dart';
+import '../../../../core/widgets/glass/glass_pinned_top_bar.dart';
+import '../../../../core/widgets/glass/glass_stars_badge.dart';
+import '../../../../core/widgets/glass/glass_top_bar.dart';
 import '../../../../core/widgets/async_error_retry_scaffold.dart';
 import '../../../../core/widgets/app_snackbar.dart';
 import '../../../../core/widgets/show_error_snackbar.dart';
@@ -43,7 +47,6 @@ import '../mutations/journal_mutations.dart';
 import '../../../photo/presentation/widgets/delete_photo_confirm_sheet.dart';
 import '../widgets/day_strip.dart';
 import '../widgets/journal_action_buttons.dart';
-import '../widgets/journal_header.dart';
 import '../widgets/wrap_up_ask_line.dart';
 import '../widgets/timeline/day_timeline_view.dart';
 import '../widgets/timeline/empty_day_notebook.dart';
@@ -99,10 +102,12 @@ class JournalPage extends ConsumerWidget {
 
     return Scaffold(
       body: journalAsync.when(
-        loading: () => const SafeArea(
-          child: Center(child: CircularProgressIndicator()),
+        loading: () => GlassPinnedTopBar(
+          bar: _journalTopBar(context),
+          child: const Center(child: CircularProgressIndicator()),
         ),
-        error: (error, _) => SafeArea(
+        error: (error, _) => GlassPinnedTopBar(
+          bar: _journalTopBar(context),
           child: AsyncErrorRetryScaffold(
             message: presentationFailureMessage(error, context.l10n),
             onRetry: () => ref.invalidate(journalControllerProvider(tripId)),
@@ -112,25 +117,33 @@ class JournalPage extends ConsumerWidget {
           tripId: tripId,
           state: state,
           stars: stars,
-          onBack: () => context.pop(),
         ),
       ),
     );
   }
 }
 
+/// Back, the JOURNAL title and [right], in every state of the page.
+GlassTopBar _journalTopBar(BuildContext context, {Widget? right}) =>
+    GlassTopBar(
+      left: GlassIconButton.back(
+        semanticLabel: context.l10n.common_back,
+        onPressed: () => context.pop(),
+      ),
+      title: context.l10n.journal_eyebrow,
+      right: right,
+    );
+
 class _JournalContent extends ConsumerStatefulWidget {
   const _JournalContent({
     required this.tripId,
     required this.state,
     required this.stars,
-    required this.onBack,
   });
 
   final String tripId;
   final JournalState state;
   final int stars;
-  final VoidCallback onBack;
 
   @override
   ConsumerState<_JournalContent> createState() => _JournalContentState();
@@ -195,36 +208,42 @@ class _JournalContentState extends ConsumerState<_JournalContent> {
     final showsCapsule =
         currentDay != null && !isEmptyDay && !state.isDayLocked(currentDay);
 
-    return Stack(
-      children: [
-        SafeArea(
-          bottom: false,
-          child: ListView(
+    // A past memory whose film isn't kept is edited from here, in the
+    // stars' place (#575); its stars stay on Home's header and the Profile.
+    final isEditable =
+        state.trip.status == TripStatus.finished && !state.trip.isKeptForever;
+
+    return GlassPinnedTopBar(
+      bar: _journalTopBar(
+        context,
+        right: isEditable
+            ? GlassIconButton.more(
+                key: const Key('journal-edit-memory'),
+                semanticLabel: context.l10n.journal_editMemory,
+                onPressed: _openEditSheet,
+              )
+            : GlassStarsBadge(
+                key: const Key('journal-stars-badge'),
+                stars: widget.stars,
+                onTap: () => context.pushNamed(
+                  RouteNames.tripBonusTasks,
+                  pathParameters: {'tripId': _tripId},
+                ),
+              ),
+      ),
+      child: Stack(
+        children: [
+          ListView(
             key: const Key('journal-content-list'),
             padding: EdgeInsets.fromLTRB(
               AppSpacing.base,
-              AppSpacing.sm,
+              GlassTopBar.heightOf(context) + AppSpacing.lg,
               AppSpacing.base,
               MediaQuery.paddingOf(context).bottom +
                   AppSpacing.xxl +
                   (showsCapsule ? JournalCaptureBar.height + AppSpacing.lg : 0),
             ),
             children: [
-              JournalHeader(
-                stars: widget.stars,
-                onBack: widget.onBack,
-                onStarsTap: () => context.pushNamed(
-                  RouteNames.tripBonusTasks,
-                  pathParameters: {'tripId': _tripId},
-                ),
-                // A past memory whose film isn't kept: edit lives here (#575).
-                onEdit:
-                    state.trip.status == TripStatus.finished &&
-                        !state.trip.isKeptForever
-                    ? _openEditSheet
-                    : null,
-              ),
-              const SizedBox(height: AppSpacing.lg),
               if (!state.hasDateRange || currentDay == null)
                 const _NoDatesYet()
               else ...[
@@ -284,35 +303,35 @@ class _JournalContentState extends ConsumerState<_JournalContent> {
               ],
             ],
           ),
-        ),
-        if (showsCapsule)
-          Positioned(
-            // The Journal's only bottom control — no app bar here (#410).
-            // Placed like the Home nav (#424): its side insets, just above
-            // the home indicator.
-            left: AppSpacing.base,
-            right: AppSpacing.base,
-            bottom: math.max(
-              MediaQuery.paddingOf(context).bottom,
-              AppSpacing.sm,
+          if (showsCapsule)
+            Positioned(
+              // The Journal's only bottom control — no app bar here (#410).
+              // Placed like the Home nav (#424): its side insets, just above
+              // the home indicator.
+              left: AppSpacing.base,
+              right: AppSpacing.base,
+              bottom: math.max(
+                MediaQuery.paddingOf(context).bottom,
+                AppSpacing.sm,
+              ),
+              child: JournalCaptureBar(
+                onPhotoTap: () => _addPhoto(currentDay),
+                onNoteTap: () => _newNote(currentDay),
+                onFilmTap: state.showsFilmEntry ? () => _openFilm(state) : null,
+                isFilmKept: state.trip.isKeptForever,
+                isFilmDimmed: !state.trip.isKeptForever && !state.wrapReady,
+                isFilmPreview:
+                    state.showsFilmEntry &&
+                    !state.trip.isKeptForever &&
+                    (ref.watch(filmIsPreviewProvider(_tripId)).value ?? false),
+                // A build carrying on after its screen was closed (#618).
+                isFilmMaking: ref
+                    .watch(filmBuildControllerProvider(_tripId))
+                    .isBuilding,
+              ),
             ),
-            child: JournalCaptureBar(
-              onPhotoTap: () => _addPhoto(currentDay),
-              onNoteTap: () => _newNote(currentDay),
-              onFilmTap: state.showsFilmEntry ? () => _openFilm(state) : null,
-              isFilmKept: state.trip.isKeptForever,
-              isFilmDimmed: !state.trip.isKeptForever && !state.wrapReady,
-              isFilmPreview:
-                  state.showsFilmEntry &&
-                  !state.trip.isKeptForever &&
-                  (ref.watch(filmIsPreviewProvider(_tripId)).value ?? false),
-              // A build carrying on after its screen was closed (#618).
-              isFilmMaking: ref
-                  .watch(filmBuildControllerProvider(_tripId))
-                  .isBuilding,
-            ),
-          ),
-      ],
+        ],
+      ),
     );
   }
 
@@ -428,11 +447,14 @@ class _JournalContentState extends ConsumerState<_JournalContent> {
       if (target == null || !target.mounted) return;
       // Its slot ends up ~250px from the top, then opens (spec §7).
       final viewport = Scrollable.maybeOf(target)?.position.viewportDimension;
+      // The list starts at the screen's top, behind the status bar (#663).
+      final top =
+          MediaQuery.paddingOf(context).top + AppMotion.noteScrollTarget;
       Scrollable.ensureVisible(
         target,
         alignment: viewport == null || viewport <= 0
             ? .5
-            : (AppMotion.noteScrollTarget / viewport).clamp(0.0, 1.0),
+            : (top / viewport).clamp(0.0, 1.0),
         duration: MediaQuery.disableAnimationsOf(context)
             ? Duration.zero
             : AppMotion.noteScrollDuration,

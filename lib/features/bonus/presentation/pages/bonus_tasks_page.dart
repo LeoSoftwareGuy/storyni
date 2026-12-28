@@ -7,10 +7,12 @@ import '../../../../core/errors/failure_message.dart';
 import '../../../../core/l10n/context_l10n.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_gradients.dart';
-import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/async_error_retry_scaffold.dart';
+import '../../../../core/widgets/glass/glass_icon_button.dart';
+import '../../../../core/widgets/glass/glass_pinned_top_bar.dart';
+import '../../../../core/widgets/glass/glass_top_bar.dart';
 import '../../../../core/widgets/show_error_snackbar.dart';
 import '../../../../core/widgets/star_award_toast.dart';
 import '../../../notifications/presentation/widgets/notification_permission_prompt.dart';
@@ -65,14 +67,24 @@ class BonusTasksPage extends ConsumerWidget {
           ),
         ),
         child: SafeArea(
-          child: trayAsync.when(
-            loading: () => const Center(child: CircularProgressIndicator()),
-            error: (error, _) => AsyncErrorRetryScaffold(
-              message: presentationFailureMessage(error, context.l10n),
-              onRetry: () =>
-                  ref.invalidate(bonusTrayControllerProvider(tripId)),
+          top: false,
+          child: GlassPinnedTopBar(
+            bar: GlassTopBar(
+              left: GlassIconButton.back(
+                semanticLabel: context.l10n.common_back,
+                onPressed: () => context.pop(),
+              ),
+              title: context.l10n.bonus_eyebrow,
             ),
-            data: (state) => _BonusTrayContent(tripId: tripId, state: state),
+            child: trayAsync.when(
+              loading: () => const Center(child: CircularProgressIndicator()),
+              error: (error, _) => AsyncErrorRetryScaffold(
+                message: presentationFailureMessage(error, context.l10n),
+                onRetry: () =>
+                    ref.invalidate(bonusTrayControllerProvider(tripId)),
+              ),
+              data: (state) => _BonusTrayContent(tripId: tripId, state: state),
+            ),
           ),
         ),
       ),
@@ -126,15 +138,13 @@ class _BonusTrayContent extends ConsumerWidget {
     final stretchOffer = state.stretchOffer;
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(
+      padding: EdgeInsets.fromLTRB(
         AppSpacing.base,
-        AppSpacing.sm,
+        GlassTopBar.heightOf(context) + AppSpacing.xl,
         AppSpacing.base,
         AppSpacing.xxl,
       ),
       children: [
-        _BonusHeader(onBack: () => context.pop()),
-        const SizedBox(height: AppSpacing.xl),
         if (state.bothDailiesDone)
           BonusEarnedBanner(starsEarnedToday: state.starsEarnedToday)
         else
@@ -194,48 +204,6 @@ class _BonusTrayContent extends ConsumerWidget {
               dayIndex: state.dayIndexFor(task.assignment.dayDate),
             ),
         ],
-      ],
-    );
-  }
-}
-
-class _BonusHeader extends StatelessWidget {
-  const _BonusHeader({required this.onBack});
-
-  final VoidCallback onBack;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        InkWell(
-          onTap: onBack,
-          borderRadius: AppRadius.badgeRadius,
-          child: Container(
-            width: 36,
-            height: 36,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: AppColors.surface,
-              border: Border.all(color: AppColors.surfaceBorder),
-              borderRadius: BorderRadius.circular(11),
-            ),
-            child: const Icon(
-              Icons.arrow_back,
-              size: 18,
-              color: AppColors.textSecondary,
-            ),
-          ),
-        ),
-        Expanded(
-          child: Center(
-            child: Text(
-              context.l10n.bonus_eyebrow.toUpperCase(),
-              style: AppTypography.mono.copyWith(color: AppColors.textTertiary),
-            ),
-          ),
-        ),
-        const SizedBox(width: 36),
       ],
     );
   }

@@ -36,6 +36,7 @@ import 'package:traviato/features/wrap_up/presentation/providers/wrap_up_provide
 
 import 'package:traviato/features/expense/presentation/providers/expense_providers.dart';
 
+import '../../../../helpers/glass_top_bar.dart';
 import '../../../expense/fakes/fake_expense_repository.dart';
 import '../../../wrap_up/fakes/fake_wrap_up_repository.dart';
 import '../../../home/fakes/fake_profile_stats_repository.dart';
@@ -1882,5 +1883,43 @@ void main() {
       );
       expect(toDo, findsOneWidget);
     });
+  });
+
+  testWidgets('Back is pinned over the day, and there while loading and on '
+      'an error (#663)', (tester) async {
+    Future<void> pump(Either<Failure, TripCardEntity> trip) async {
+      await _pump(
+        tester,
+        tripRepo: FakeTripRepository()..tripCardResult = trip,
+        photoRepo: FakePhotoRepository(),
+        noteRepo: FakeJournalNoteRepository()
+          ..notesForTripResult = Right([
+            for (var i = 0; i < 12; i++)
+              buildJournalNoteEntity(
+                id: 'n$i',
+                dayDate: _today,
+                content: 'Note $i',
+              ),
+          ]),
+      );
+      tester.view
+        ..physicalSize = const Size(375, 667)
+        ..devicePixelRatio = 1;
+    }
+
+    await pump(
+      Right(buildTripCard(id: 't1', startDate: _today, endDate: _today)),
+    );
+    await tester.pump(Duration.zero);
+    expectBackInPlace(tester);
+    await tester.pumpAndSettle();
+    await expectPinnedTopBar(tester);
+
+    await tester.pumpWidget(const SizedBox());
+    await pump(const Left(NetworkFailure()));
+    await tester.pumpAndSettle();
+    expect(find.text('Retry'), findsOneWidget);
+    expect(find.byKey(const Key('journal-stars-badge')), findsNothing);
+    expectBackInPlace(tester);
   });
 }

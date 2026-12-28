@@ -12,6 +12,10 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_gradients.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/widgets/async_error_retry_scaffold.dart';
+import '../../../../core/widgets/glass/glass_icon_button.dart';
+import '../../../../core/widgets/glass/glass_pinned_top_bar.dart';
+import '../../../../core/widgets/glass/glass_text_button.dart';
+import '../../../../core/widgets/glass/glass_top_bar.dart';
 import '../../../../core/widgets/show_error_snackbar.dart';
 import '../../../auth/presentation/mutations/auth_mutations.dart';
 import '../../../notifications/presentation/widgets/memory_reminders_settings_row.dart';
@@ -26,7 +30,6 @@ import '../widgets/delete_account_sheet.dart';
 import '../widgets/profile_edit_sheet.dart';
 import '../widgets/profile_header.dart';
 import '../widgets/profile_stats_row.dart';
-import '../widgets/profile_top_bar.dart';
 
 /// The full Profile screen (issue #96), replacing the auth feature's
 /// stopgap (#75) outright.
@@ -54,34 +57,33 @@ class ProfilePage extends ConsumerWidget {
           ),
         ),
         child: SafeArea(
-          child: Column(
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  AppSpacing.xl,
-                  AppSpacing.sm,
-                  AppSpacing.xl,
-                  0,
-                ),
-                child: ProfileTopBar(
-                  onBack: () => _goBack(context),
-                  onEdit: profileAsync.hasValue
-                      ? () => ProfileEditSheet.show(context)
-                      : null,
-                ),
+          top: false,
+          child: GlassPinnedTopBar(
+            bar: GlassTopBar(
+              left: GlassIconButton.back(
+                key: const Key('profile-back-button'),
+                semanticLabel: context.l10n.common_back,
+                onPressed: () => _goBack(context),
               ),
-              Expanded(
-                child: profileAsync.when(
-                  loading: () =>
-                      const Center(child: CircularProgressIndicator()),
-                  error: (error, _) => AsyncErrorRetryScaffold(
-                    message: presentationFailureMessage(error, context.l10n),
-                    onRetry: () => ref.invalidate(profileControllerProvider),
-                  ),
-                  data: (state) => _ProfileContent(state: state),
-                ),
+              title: context.l10n.profile_eyebrow,
+              // No Edit until the profile is loaded.
+              right: profileAsync.hasValue
+                  ? GlassTextButton(
+                      key: const Key('profile-edit-button'),
+                      label: context.l10n.common_edit,
+                      isPrimary: true,
+                      onPressed: () => ProfileEditSheet.show(context),
+                    )
+                  : null,
+            ),
+            child: profileAsync.when(
+              loading: () => const Center(child: CircularProgressIndicator()),
+              error: (error, _) => AsyncErrorRetryScaffold(
+                message: presentationFailureMessage(error, context.l10n),
+                onRetry: () => ref.invalidate(profileControllerProvider),
               ),
-            ],
+              data: (state) => _ProfileContent(state: state),
+            ),
           ),
         ),
       ),
@@ -109,9 +111,9 @@ class _ProfileContent extends ConsumerWidget {
     final isLoggingOut = ref.watch(logoutMutation) is MutationPending;
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(
+      padding: EdgeInsets.fromLTRB(
         AppSpacing.xl,
-        AppSpacing.base,
+        GlassTopBar.heightOf(context) + AppSpacing.base,
         AppSpacing.xl,
         AppSpacing.xxl,
       ),

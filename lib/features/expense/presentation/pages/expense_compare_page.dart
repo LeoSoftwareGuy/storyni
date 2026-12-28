@@ -5,10 +5,13 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/errors/failure_message.dart';
 import '../../../../core/l10n/context_l10n.dart';
 import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/async_error_retry_scaffold.dart';
+import '../../../../core/widgets/glass/glass_icon_button.dart';
+import '../../../../core/widgets/glass/glass_pinned_top_bar.dart';
+import '../../../../core/widgets/glass/glass_text_button.dart';
+import '../../../../core/widgets/glass/glass_top_bar.dart';
 import '../controllers/expense_compare_controller.dart';
 import '../controllers/expense_compare_state.dart';
 import '../widgets/expense_compare_table.dart';
@@ -28,13 +31,39 @@ class ExpenseComparePage extends ConsumerWidget {
       body: DecoratedBox(
         decoration: const BoxDecoration(color: AppColors.background50),
         child: SafeArea(
-          child: compareAsync.when(
-            loading: () => const Center(child: CircularProgressIndicator()),
-            error: (error, _) => AsyncErrorRetryScaffold(
-              message: presentationFailureMessage(error, context.l10n),
-              onRetry: () => ref.invalidate(expenseCompareControllerProvider),
+          top: false,
+          child: GlassPinnedTopBar(
+            bar: GlassTopBar(
+              left: GlassIconButton.back(
+                semanticLabel: context.l10n.common_back,
+                onPressed: () => context.pop(),
+              ),
+              title: context.l10n.compare_eyebrow,
+              right: switch (compareAsync.value) {
+                null => null,
+                ExpenseCompareState(hasAnySelection: true) => GlassTextButton(
+                  label: context.l10n.compare_doneComparing,
+                  isPrimary: true,
+                  onPressed: ref
+                      .read(expenseCompareControllerProvider.notifier)
+                      .clearSelection,
+                ),
+                _ => Text(
+                  context.l10n.compare_pickTwo,
+                  style: AppTypography.chipLabel.copyWith(
+                    color: AppColors.textTertiary,
+                  ),
+                ),
+              },
             ),
-            data: (state) => _CompareContent(state: state),
+            child: compareAsync.when(
+              loading: () => const Center(child: CircularProgressIndicator()),
+              error: (error, _) => AsyncErrorRetryScaffold(
+                message: presentationFailureMessage(error, context.l10n),
+                onRetry: () => ref.invalidate(expenseCompareControllerProvider),
+              ),
+              data: (state) => _CompareContent(state: state),
+            ),
           ),
         ),
       ),
@@ -54,19 +83,13 @@ class _CompareContent extends ConsumerWidget {
     final b = state.summaryB;
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(
+      padding: EdgeInsets.fromLTRB(
         AppSpacing.base,
-        AppSpacing.sm,
+        GlassTopBar.heightOf(context) + AppSpacing.xl,
         AppSpacing.base,
         AppSpacing.xxl,
       ),
       children: [
-        _CompareHeader(
-          hasSelection: state.hasAnySelection,
-          onBack: () => context.pop(),
-          onDoneComparing: notifier.clearSelection,
-        ),
-        const SizedBox(height: AppSpacing.xl),
         Text(
           context.l10n.compare_titleLead,
           style: AppTypography.screenTitle,
@@ -124,88 +147,6 @@ class _CompareContent extends ConsumerWidget {
             ExpenseCompareVerdictCard(a: a, b: b),
           ],
         ],
-      ],
-    );
-  }
-}
-
-class _CompareHeader extends StatelessWidget {
-  const _CompareHeader({
-    required this.hasSelection,
-    required this.onBack,
-    required this.onDoneComparing,
-  });
-
-  final bool hasSelection;
-  final VoidCallback onBack;
-  final VoidCallback onDoneComparing;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        InkWell(
-          onTap: onBack,
-          borderRadius: AppRadius.badgeRadius,
-          child: Container(
-            width: 36,
-            height: 36,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: AppColors.surface,
-              border: Border.all(color: AppColors.surfaceBorder),
-              borderRadius: BorderRadius.circular(11),
-            ),
-            child: const Icon(
-              Icons.arrow_back,
-              size: 18,
-              color: AppColors.textSecondary,
-            ),
-          ),
-        ),
-        Expanded(
-          child: Center(
-            child: Text(
-              context.l10n.compare_eyebrow.toUpperCase(),
-              style: AppTypography.mono.copyWith(color: AppColors.textTertiary),
-            ),
-          ),
-        ),
-        if (hasSelection)
-          InkWell(
-            onTap: onDoneComparing,
-            borderRadius: AppRadius.pillRadius,
-            child: Container(
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.md,
-                vertical: AppSpacing.xs,
-              ),
-              decoration: BoxDecoration(
-                color: AppColors.accentCoralTint,
-                border: Border.all(
-                  color: AppColors.tint(AppColors.accentCoral, .35),
-                ),
-                borderRadius: AppRadius.pillRadius,
-              ),
-              child: Text(
-                context.l10n.compare_doneComparing,
-                style: AppTypography.chipLabel.copyWith(
-                  color: AppColors.accentCoral,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ),
-          )
-        else
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-            child: Text(
-              context.l10n.compare_pickTwo,
-              style: AppTypography.chipLabel.copyWith(
-                color: AppColors.textTertiary,
-              ),
-            ),
-          ),
       ],
     );
   }

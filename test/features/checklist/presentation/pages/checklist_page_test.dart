@@ -9,6 +9,7 @@ import 'package:traviato/features/checklist/domain/entities/checklist_category.d
 import 'package:traviato/features/checklist/presentation/pages/checklist_page.dart';
 import 'package:traviato/features/checklist/presentation/providers/checklist_providers.dart';
 
+import '../../../../helpers/glass_top_bar.dart';
 import '../../fakes/fake_checklist_repository.dart';
 
 Future<void> _pump(
@@ -236,5 +237,32 @@ void main() {
     expect(repo.deleteCallCount, 1);
     expect(find.byKey(const Key('checklist-item-dismiss-i1')), findsOneWidget);
     expect(find.text('Please check your connection.'), findsOneWidget);
+  });
+
+  testWidgets('Back is pinned, and there while loading and on an error '
+      '(#663)', (tester) async {
+    tester.view
+      ..physicalSize = const Size(375, 667)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final repo = FakeChecklistRepository()
+      ..itemsResult = Right([
+        for (var i = 0; i < 20; i++) buildChecklistItemEntity(id: 'i$i'),
+      ]);
+    await _pump(tester, repo: repo);
+    expectBackInPlace(tester);
+    await tester.pumpAndSettle();
+    expect(find.text('CHECKLIST'), findsOneWidget);
+    await expectPinnedTopBar(tester);
+
+    await tester.pumpWidget(const SizedBox());
+    await _pump(
+      tester,
+      repo: FakeChecklistRepository()
+        ..itemsResult = const Left(NetworkFailure()),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Retry'), findsOneWidget);
+    expectBackInPlace(tester);
   });
 }

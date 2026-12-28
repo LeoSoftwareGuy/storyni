@@ -10,6 +10,9 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/async_error_retry_scaffold.dart';
+import '../../../../core/widgets/glass/glass_icon_button.dart';
+import '../../../../core/widgets/glass/glass_pinned_top_bar.dart';
+import '../../../../core/widgets/glass/glass_top_bar.dart';
 import '../../../../core/widgets/show_error_snackbar.dart';
 import '../../../../core/widgets/star_award_toast.dart';
 import '../controllers/plan_controller.dart';
@@ -54,16 +57,47 @@ class PlanPage extends ConsumerWidget {
       body: DecoratedBox(
         decoration: const BoxDecoration(color: AppColors.background50),
         child: SafeArea(
-          child: planAsync.when(
-            loading: () => const Center(child: CircularProgressIndicator()),
-            error: (error, _) => AsyncErrorRetryScaffold(
-              message: presentationFailureMessage(error, context.l10n),
-              onRetry: () => ref.invalidate(planControllerProvider(tripId)),
+          top: false,
+          child: GlassPinnedTopBar(
+            bar: GlassTopBar(
+              left: GlassIconButton.back(
+                semanticLabel: context.l10n.common_back,
+                onPressed: () => context.pop(),
+              ),
+              title: context.l10n.plan_eyebrow,
+              right: planAsync.hasValue
+                  ? Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        GlassIconButton(
+                          key: const Key('plan-checklist-action'),
+                          icon: const Icon(Icons.checklist_outlined),
+                          semanticLabel: context.l10n.home_checklist,
+                          onPressed: () => context.pushNamed(
+                            RouteNames.tripChecklist,
+                            pathParameters: {'tripId': tripId},
+                          ),
+                        ),
+                        const SizedBox(width: AppSpacing.sm),
+                        GlassIconButton.more(
+                          key: const Key('plan-manage-action'),
+                          semanticLabel: context.l10n.journal_editMemory,
+                          onPressed: () => _openManageSheet(context, ref),
+                        ),
+                      ],
+                    )
+                  : null,
             ),
-            data: (state) => _PlanContent(
-              tripId: tripId,
-              state: state,
-              onManageTap: () => _openManageSheet(context, ref),
+            child: planAsync.when(
+              loading: () => const Center(child: CircularProgressIndicator()),
+              error: (error, _) => AsyncErrorRetryScaffold(
+                message: presentationFailureMessage(error, context.l10n),
+                onRetry: () => ref.invalidate(planControllerProvider(tripId)),
+              ),
+              data: (state) => _PlanContent(
+                tripId: tripId,
+                state: state,
+              ),
             ),
           ),
         ),
@@ -76,12 +110,10 @@ class _PlanContent extends ConsumerWidget {
   const _PlanContent({
     required this.tripId,
     required this.state,
-    required this.onManageTap,
   });
 
   final String tripId;
   final PlanState state;
-  final VoidCallback onManageTap;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -89,9 +121,9 @@ class _PlanContent extends ConsumerWidget {
     final doneCount = currentDay.where((q) => q.isCompleted).length;
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(
+      padding: EdgeInsets.fromLTRB(
         AppSpacing.base,
-        AppSpacing.sm,
+        GlassTopBar.heightOf(context) + AppSpacing.base,
         AppSpacing.base,
         AppSpacing.xxl,
       ),
@@ -100,12 +132,6 @@ class _PlanContent extends ConsumerWidget {
           trip: state.trip,
           currentDayNumber: state.currentDayNumber,
           totalDays: state.totalDays,
-          onBack: () => context.pop(),
-          onChecklistTap: () => context.pushNamed(
-            RouteNames.tripChecklist,
-            pathParameters: {'tripId': tripId},
-          ),
-          onManageTap: onManageTap,
         ),
         const SizedBox(height: AppSpacing.base),
         if (!state.hasDateRange)

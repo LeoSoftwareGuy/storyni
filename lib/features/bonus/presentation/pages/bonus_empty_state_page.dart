@@ -11,12 +11,15 @@ import '../../../../core/theme/app_gradients.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/async_error_retry_scaffold.dart';
+import '../../../../core/widgets/glass/glass_icon_button.dart';
+import '../../../../core/widgets/glass/glass_pinned_top_bar.dart';
+import '../../../../core/widgets/glass/glass_stars_badge.dart';
+import '../../../../core/widgets/glass/glass_top_bar.dart';
 import '../../../trip/domain/entities/trip_card_entity.dart';
 import '../../domain/entities/star_summary.dart';
 import '../controllers/bonus_empty_state.dart';
 import '../providers/bonus_empty_state_providers.dart';
 import '../widgets/bonus_empty_hero.dart';
-import '../widgets/bonus_page_top_bar.dart';
 import '../widgets/star_earning_guide.dart';
 import '../widgets/star_summary_block.dart';
 import '../widgets/stars_footer_note.dart';
@@ -70,19 +73,41 @@ class _BonusEmptyStatePageState extends ConsumerState<BonusEmptyStatePage> {
           ),
         ),
         child: SafeArea(
-          child: stateAsync.when(
-            loading: () => const Center(child: CircularProgressIndicator()),
-            error: (error, _) => AsyncErrorRetryScaffold(
-              message: presentationFailureMessage(error, context.l10n),
-              onRetry: () => ref.invalidate(bonusTripCardsProvider),
+          top: false,
+          child: GlassPinnedTopBar(
+            bar: GlassTopBar(
+              left: GlassIconButton.back(
+                semanticLabel: context.l10n.common_back,
+                onPressed: () => context.pop(),
+              ),
+              title: context.l10n.bonus_eyebrow,
+              right: switch (stateAsync.value) {
+                null => null,
+                final state => GlassStarsBadge(
+                  stars: _summaryOf(state).totalStars,
+                ),
+              },
             ),
-            data: (state) => _NoTrayContent(state: state),
+            child: stateAsync.when(
+              loading: () => const Center(child: CircularProgressIndicator()),
+              error: (error, _) => AsyncErrorRetryScaffold(
+                message: presentationFailureMessage(error, context.l10n),
+                onRetry: () => ref.invalidate(bonusTripCardsProvider),
+              ),
+              data: (state) => _NoTrayContent(state: state),
+            ),
           ),
         ),
       ),
     );
   }
 }
+
+StarSummary _summaryOf(BonusEmptyState state) => switch (state) {
+  BonusUpcoming(:final summary) => summary,
+  BonusNothingUpcoming(:final summary) => summary,
+  BonusBrandNew() || BonusTrayActive() => const StarSummary.empty(),
+};
 
 class _NoTrayContent extends StatelessWidget {
   const _NoTrayContent({required this.state});
@@ -91,21 +116,16 @@ class _NoTrayContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final summary = switch (state) {
-      BonusUpcoming(:final summary) => summary,
-      BonusNothingUpcoming(:final summary) => summary,
-      BonusBrandNew() || BonusTrayActive() => const StarSummary.empty(),
-    };
+    final summary = _summaryOf(state);
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(22, 12, 22, 34),
+      padding: EdgeInsets.fromLTRB(
+        22,
+        GlassTopBar.heightOf(context) + 20,
+        22,
+        34,
+      ),
       children: [
-        BonusPageTopBar(
-          eyebrow: context.l10n.bonus_eyebrow,
-          stars: summary.totalStars,
-          onBack: () => context.pop(),
-        ),
-        const SizedBox(height: 20),
         switch (state) {
           final BonusUpcoming upcoming => _UpcomingIntro(state: upcoming),
           _ => _NothingUpcomingIntro(isFirstMemory: !summary.hasStars),

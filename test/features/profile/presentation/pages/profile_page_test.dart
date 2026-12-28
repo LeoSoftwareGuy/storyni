@@ -24,6 +24,7 @@ import 'package:traviato/features/subscription/presentation/widgets/plan_card.da
 import 'package:traviato/features/trip/presentation/providers/trip_providers.dart';
 import 'package:url_launcher_platform_interface/url_launcher_platform_interface.dart';
 
+import '../../../../helpers/glass_top_bar.dart';
 import '../../../auth/fakes/fake_auth_repository.dart';
 import '../../../home/fakes/fake_profile_stats_repository.dart';
 import '../../../subscription/fakes/fake_film_access_repository.dart';
@@ -563,7 +564,7 @@ void main() {
       await _pump(tester, profileRepo: FakeProfileRepository());
 
       expect(find.byKey(const Key('profile-back-button')), findsOneWidget);
-      expect(find.byIcon(Icons.arrow_back), findsOneWidget);
+      expectBackInPlace(tester);
       expect(find.text('PROFILE'), findsOneWidget);
     });
 

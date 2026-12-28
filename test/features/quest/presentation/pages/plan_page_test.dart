@@ -7,6 +7,7 @@ import 'package:intl/intl.dart';
 import 'package:traviato/features/trip/presentation/widgets/create/edit_dates_sheet.dart';
 import 'package:traviato/features/trip/presentation/widgets/create/range_calendar.dart';
 import 'package:traviato/core/config/router/route_constants.dart';
+import 'package:traviato/core/errors/failures.dart';
 import 'package:traviato/core/theme/app_theme.dart';
 import 'package:traviato/core/widgets/app_bottom_nav_bar.dart';
 import 'package:traviato/features/journal/presentation/providers/journal_note_providers.dart';
@@ -17,6 +18,7 @@ import 'package:traviato/features/quest/presentation/widgets/plan_images.dart';
 import 'package:traviato/features/trip/domain/entities/trip_dates_change_entity.dart';
 import 'package:traviato/features/trip/presentation/providers/trip_providers.dart';
 
+import '../../../../helpers/glass_top_bar.dart';
 import '../../../journal/fakes/fake_journal_note_repository.dart';
 import '../../../photo/fakes/fake_photo_repository.dart';
 import '../../../trip/fakes/fake_trip_repository.dart';
@@ -740,4 +742,46 @@ Future<void> tapButton(WidgetTester tester, String label) async {
   await tester.ensureVisible(button);
   await tester.tap(button);
   await tester.pumpAndSettle();
+
+  testWidgets('the top bar is pinned with two 44 pt buttons; on an error '
+      'only Back stays (#663)', (tester) async {
+    tester.view
+      ..physicalSize = const Size(375, 667)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await _pump(
+      tester,
+      tripRepo: FakeTripRepository()
+        ..tripCardResult = Right(
+          buildTripCard(
+            id: 't1',
+            startDate: _today,
+            endDate: _today.add(const Duration(days: 2)),
+          ),
+        ),
+      questRepo: FakeQuestRepository(),
+    );
+    await tester.pumpAndSettle();
+    final checklist = tester.getRect(
+      find.byKey(const Key('plan-checklist-action')),
+    );
+    final more = tester.getRect(find.byKey(const Key('plan-manage-action')));
+    expect(checklist.size, const Size(44, 44));
+    expect(more.size, const Size(44, 44));
+    expect(more.right, 375 - 16);
+    expect(more.left - checklist.right, 8);
+    await expectPinnedTopBar(tester, dy: 24);
+
+    await tester.pumpWidget(const SizedBox());
+    await _pump(
+      tester,
+      tripRepo: FakeTripRepository()
+        ..tripCardResult = const Left(NetworkFailure()),
+      questRepo: FakeQuestRepository(),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Retry'), findsOneWidget);
+    expect(find.byKey(const Key('plan-manage-action')), findsNothing);
+    expectBackInPlace(tester);
+  });
 }
