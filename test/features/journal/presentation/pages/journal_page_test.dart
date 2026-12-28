@@ -779,7 +779,7 @@ void main() {
       expect(find.text('Great day.'), findsOneWidget);
     });
 
-    testWidgets('Done with an empty draft writes nothing and shows no toast', (
+    testWidgets('an empty draft can\'t be saved: Done does nothing (#663)', (
       tester,
     ) async {
       final noteRepo = repoWith(['Great day.']);
@@ -789,7 +789,7 @@ void main() {
       await tester.tap(find.byKey(const Key('note-page-done')));
       await tester.pumpAndSettle();
 
-      expect(find.byKey(const Key('note-page-field')), findsNothing);
+      expect(find.byKey(const Key('note-page-field')), findsOneWidget);
       expect(noteRepo.upsertNoteCallCount, 0);
       expect(find.textContaining('note saved'), findsNothing);
     });
@@ -885,6 +885,7 @@ void main() {
         find.byKey(const Key('photo-note-field')),
         'Boats everywhere.',
       );
+      await tester.pump(); // enables Done
       await tester.tap(find.byKey(const Key('photo-note-done')));
       await tester.pumpAndSettle();
 
@@ -1520,6 +1521,7 @@ void main() {
       find.byKey(const Key('note-page-field')),
       'First line.',
     );
+    await tester.pump(); // enables Done
     await tester.tap(find.byKey(const Key('note-page-done')));
     await tester.pumpAndSettle();
 

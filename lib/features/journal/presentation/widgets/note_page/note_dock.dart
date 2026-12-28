@@ -5,11 +5,14 @@ import 'package:flutter/material.dart';
 
 import '../../../../../core/l10n/context_l10n.dart';
 import '../../../../../core/theme/app_colors.dart';
+import '../../../../../core/theme/app_glass.dart';
 import '../../../../../core/theme/app_gradients.dart';
 import '../../../../../core/theme/app_motion.dart';
-import '../../../../../core/theme/app_radius.dart';
 import '../../../../../core/theme/app_typography.dart';
 import '../../../../../core/widgets/dashed_rrect_border.dart';
+import '../../../../../core/widgets/glass/glass_icon_button.dart';
+import '../../../../../core/widgets/glass/glass_pressable.dart';
+import '../../../../../core/widgets/glass/glass_text_button.dart';
 import 'note_dictation_controller.dart';
 
 /// The note page's bottom dock (docs/design/JOURNAL_NOTE_PAGETURN_SPEC.md
@@ -45,11 +48,26 @@ class NoteDock extends StatelessWidget {
   /// Opens the "Speak in…" sheet (design 2b).
   final VoidCallback onLanguageTap;
 
+  /// The design's 150 pt tool row, 118 on a small phone.
+  static bool _isSmall(BuildContext context) =>
+      MediaQuery.sizeOf(context).height <= 700;
+  static double topPaddingOf(BuildContext context) =>
+      _isSmall(context) ? 14 : 30;
+  static double bottomPaddingOf(BuildContext context) =>
+      _isSmall(context) ? 19 : 35;
+
   @override
   Widget build(BuildContext context) {
+    // The same on both sides, so the mic stays centred: the pill's width.
+    final sideWidth = 30 + MediaQuery.textScalerOf(context).scale(36);
     return Container(
       key: const Key('note-page-dock'),
-      padding: EdgeInsets.fromLTRB(30, 12, 22, bottomPadding),
+      padding: EdgeInsets.fromLTRB(
+        22,
+        topPaddingOf(context),
+        22,
+        bottomPadding,
+      ),
       decoration: const BoxDecoration(
         color: AppColors.paperDock,
         border: Border(top: BorderSide(color: AppColors.paperRule)),
@@ -79,18 +97,27 @@ class NoteDock extends StatelessWidget {
               ],
               Row(
                 children: [
-                  _AaButton(onTap: onAaTap, accented: unavailable),
+                  SizedBox(
+                    width: sideWidth,
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: _AaButton(onTap: onAaTap, accented: unavailable),
+                    ),
+                  ),
                   Expanded(
                     child: unavailable
                         ? const _UnavailableMic()
                         : _MicButton(listening: listening, onTap: onMicTap),
                   ),
-                  _LanguageSlot(
-                    code: code,
-                    wordCount: draftWordCount,
-                    isLocked: listening,
-                    hasWarning: unavailable,
-                    onTap: onLanguageTap,
+                  SizedBox(
+                    width: sideWidth,
+                    child: _LanguageSlot(
+                      code: code,
+                      wordCount: draftWordCount,
+                      isLocked: listening,
+                      hasWarning: unavailable,
+                      onTap: onLanguageTap,
+                    ),
                   ),
                 ],
               ),
@@ -128,32 +155,15 @@ class _AaButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      label: context.l10n.note_typeSemantics,
-      excludeSemantics: true,
-      child: Material(
-        color: accented
-            ? AppColors.tint(AppColors.primary, .14)
-            : Colors.transparent,
-        shape: CircleBorder(
-          side: BorderSide(
-            color: accented
-                ? AppColors.primary
-                : AppColors.tint(AppColors.paperInk, .2),
-            width: accented ? 1.5 : 1,
-          ),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          key: const Key('note-page-aa'),
-          onTap: onTap,
-          child: SizedBox(
-            width: 48,
-            height: 48,
-            child: Center(child: Text('Aa', style: AppTypography.noteDockAa)),
-          ),
-        ),
+    return GlassPressable(
+      key: const Key('note-page-aa'),
+      semanticLabel: context.l10n.note_typeSemantics,
+      onPressed: onTap,
+      surface: GlassSurfaceKind.paper,
+      isPrimary: accented,
+      child: SizedBox.square(
+        dimension: GlassIconButton.size,
+        child: Center(child: Text('Aa', style: AppTypography.noteDockAa)),
       ),
     );
   }
@@ -165,7 +175,7 @@ class _MicButton extends StatelessWidget {
   final bool listening;
   final VoidCallback onTap;
 
-  static const _size = 68.0;
+  static const _size = 60.0;
 
   @override
   Widget build(BuildContext context) {
@@ -193,19 +203,19 @@ class _MicButton extends StatelessWidget {
             height: _size,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              gradient: AppGradients.primaryCta,
+              gradient: AppGradients.mic,
               boxShadow: [
                 BoxShadow(
-                  color: AppColors.tint(AppColors.primary, .35),
-                  offset: const Offset(0, 10),
-                  blurRadius: 24,
+                  color: AppColors.tint(AppColors.micEnd, .30),
+                  offset: const Offset(0, 8),
+                  blurRadius: 22,
                 ),
               ],
             ),
             child: const Icon(
               Icons.mic_rounded,
-              color: AppColors.background,
-              size: 28,
+              color: AppColors.paperInk,
+              size: 24,
             ),
           );
 
@@ -223,11 +233,12 @@ class _MicButton extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             if (listening) _PulsingRing(child: face) else face,
-            const SizedBox(height: 6),
+            const SizedBox(height: 8),
             Text(
               listening
                   ? context.l10n.dictation_tapToStop
                   : context.l10n.dictation_tapToTalk,
+              textAlign: TextAlign.center,
               style: AppTypography.noteDockLabel,
             ),
           ],
@@ -437,95 +448,53 @@ class _LanguageSlot extends StatelessWidget {
   final bool hasWarning;
   final VoidCallback onTap;
 
-  static const width = 56.0;
-
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final chip = Stack(
-      clipBehavior: Clip.none,
+    return Column(
+      mainAxisSize: MainAxisSize.min,
       children: [
-        Container(
-          key: const Key('note-page-language-chip'),
-          height: 30,
-          padding: const EdgeInsets.symmetric(horizontal: 9),
-          decoration: BoxDecoration(
-            color: AppColors.paper,
-            border: Border.all(color: AppColors.tint(AppColors.paperInk, .2)),
-            borderRadius: AppRadius.pillRadius,
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                code,
-                style: AppTypography.mono.copyWith(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w600,
-                  letterSpacing: 0,
-                  color: AppColors.paperInk,
-                ),
-              ),
-              if (!isLocked) ...[
-                const SizedBox(width: 3),
-                Text(
-                  '▾',
-                  style: AppTypography.caption.copyWith(
-                    fontSize: 8,
-                    color: AppColors.paperInkMuted,
+        Stack(
+          clipBehavior: Clip.none,
+          children: [
+            GlassTextButton(
+              key: const Key('note-page-language-slot'),
+              label: isLocked ? code : '$code ▾',
+              semanticLabel: l10n.dictation_languageSemantics(code),
+              size: GlassTextButtonSize.small,
+              surface: GlassSurfaceKind.paper,
+              onPressed: isLocked ? null : onTap,
+            ),
+            if (hasWarning)
+              Positioned(
+                top: 2,
+                right: 2,
+                child: IgnorePointer(
+                  child: Container(
+                    key: const Key('note-page-language-warning-dot'),
+                    width: 9,
+                    height: 9,
+                    decoration: BoxDecoration(
+                      color: AppColors.primary,
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: AppColors.paperDock,
+                        width: 1.5,
+                      ),
+                    ),
                   ),
                 ),
-              ],
-            ],
-          ),
-        ),
-        if (hasWarning)
-          Positioned(
-            top: -2,
-            right: -2,
-            child: Container(
-              key: const Key('note-page-language-warning-dot'),
-              width: 9,
-              height: 9,
-              decoration: BoxDecoration(
-                color: AppColors.primary,
-                shape: BoxShape.circle,
-                border: Border.all(color: AppColors.paperDock, width: 1.5),
               ),
-            ),
-          ),
-      ],
-    );
-    return SizedBox(
-      width: width,
-      child: Semantics(
-        button: true,
-        enabled: !isLocked,
-        label: l10n.dictation_languageSemantics(code),
-        excludeSemantics: true,
-        child: GestureDetector(
-          key: const Key('note-page-language-slot'),
-          behavior: HitTestBehavior.opaque,
-          onTap: isLocked ? null : onTap,
-          // ≥48pt tall hit area, like Aa.
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 48),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Opacity(opacity: isLocked ? .45 : 1, child: chip),
-                const SizedBox(height: 4),
-                Text(
-                  l10n.note_wordCountShort(wordCount),
-                  key: const Key('note-page-word-counter'),
-                  style: AppTypography.noteDockCounter,
-                ),
-              ],
-            ),
-          ),
+          ],
         ),
-      ),
+        const SizedBox(height: 2),
+        Text(
+          l10n.note_wordCountShort(wordCount),
+          key: const Key('note-page-word-counter'),
+          maxLines: 1,
+          style: AppTypography.noteDockCounter,
+        ),
+      ],
     );
   }
 }
@@ -535,7 +504,7 @@ class _LanguageSlot extends StatelessWidget {
 class _UnavailableMic extends StatelessWidget {
   const _UnavailableMic();
 
-  static const _size = 68.0;
+  static const _size = 60.0;
 
   @override
   Widget build(BuildContext context) {
@@ -564,9 +533,10 @@ class _UnavailableMic extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: 8),
           Text(
             context.l10n.dictation_notAvailable,
+            textAlign: TextAlign.center,
             style: AppTypography.noteDockLabel.copyWith(
               color: AppColors.paperInkMuted,
             ),

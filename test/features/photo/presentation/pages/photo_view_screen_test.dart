@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
+import 'package:traviato/core/widgets/glass/glass_text_button.dart';
 import 'package:traviato/features/bonus/presentation/providers/bonus_task_providers.dart';
 import 'package:traviato/features/journal/presentation/controllers/journal_controller.dart';
 import 'package:traviato/features/journal/presentation/providers/journal_note_providers.dart';
@@ -10,6 +11,7 @@ import 'package:traviato/features/photo/presentation/providers/photo_providers.d
 import 'package:traviato/features/quest/presentation/providers/quest_providers.dart';
 import 'package:traviato/features/trip/presentation/providers/trip_providers.dart';
 
+import '../../../../helpers/field_border.dart';
 import '../../../bonus/fakes/fake_bonus_task_repository.dart';
 import '../../../journal/fakes/fake_journal_note_repository.dart';
 import '../../../quest/fakes/fake_quest_repository.dart';
@@ -184,6 +186,15 @@ void main() {
       expect(find.byKey(const Key('photo-note-editor')), findsOneWidget);
       expect(find.byKey(const Key('photo-note-field')), findsOneWidget);
       expect(find.byKey(const Key('photo-note-counter')), findsOneWidget);
+      expectNoFieldBorder(tester, find.byKey(const Key('photo-note-field')));
+
+      VoidCallback? done() => tester
+          .widget<GlassTextButton>(find.byKey(const Key('photo-note-done')))
+          .onPressed;
+      expect(done(), isNull);
+      await tester.enterText(find.byKey(const Key('photo-note-field')), 'x');
+      await tester.pump();
+      expect(done(), isNotNull);
     });
 
     testWidgets('Done saves a new note on the photo', (tester) async {
@@ -196,6 +207,7 @@ void main() {
         find.byKey(const Key('photo-note-field')),
         'Boats everywhere.',
       );
+      await tester.pump(); // enables Done
       await tester.tap(find.byKey(const Key('photo-note-done')));
       await tester.pumpAndSettle();
 

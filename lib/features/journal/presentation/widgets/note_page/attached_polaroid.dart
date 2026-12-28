@@ -31,6 +31,12 @@ const _height = 112.0;
 class AttachedPolaroid extends StatelessWidget {
   const AttachedPolaroid({required this.attachment, super.key});
 
+  /// The polaroid with its paddings: its height unless the text beside it
+  /// is taller.
+  static const double height = _top + _height + _bottom;
+  static const _top = 6.0;
+  static const _bottom = 18.0;
+
   final NotePhotoAttachment attachment;
 
   @override
@@ -39,7 +45,7 @@ class AttachedPolaroid extends StatelessWidget {
     final line = attachment.line?.trim();
     return Padding(
       key: const Key('note-page-attached-photo'),
-      padding: const EdgeInsets.only(top: 6, bottom: 18),
+      padding: const EdgeInsets.only(top: _top, bottom: _bottom),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

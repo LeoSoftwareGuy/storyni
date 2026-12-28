@@ -76,6 +76,13 @@ abstract class AppGradients {
     ],
   );
 
+  /// The note editor's mic (#663).
+  static const LinearGradient mic = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [AppColors.micStart, AppColors.micEnd],
+  );
+
   /// Primary CTA / star-bar gradient — FAB, packing-progress bar, "View
   /// wrap-up" button. The plain primary button stays flat [AppColors.primary].
   static const LinearGradient primaryCta = LinearGradient(

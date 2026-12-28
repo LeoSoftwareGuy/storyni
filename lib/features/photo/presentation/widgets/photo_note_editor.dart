@@ -2,7 +2,11 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/l10n/context_l10n.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_inputs.dart';
+import '../../../../core/theme/app_motion.dart';
 import '../../../../core/theme/app_typography.dart';
+import '../../../../core/widgets/glass/glass_text_button.dart';
+import '../../../../core/widgets/glass/glass_top_bar.dart';
 import '../../domain/entities/photo_entity.dart';
 import 'storage_photo_image.dart';
 
@@ -46,17 +50,26 @@ class _PhotoNoteEditorState extends State<PhotoNoteEditor> {
   late final TextEditingController _controller = TextEditingController(
     text: widget.initialText,
   )..addListener(_changed);
+  final _focus = FocusNode();
   bool _isSaving = false;
   bool _saveFailed = false;
 
   int get _length => _controller.text.trim().length;
   bool get _isTooLong => _length > photoNoteMaxLength;
 
+  /// Nothing written and no saved note to clear: nothing for Done to do
+  /// (as the paper note editor, #663).
+  bool get _canFinish =>
+      !_isTooLong &&
+      !_isSaving &&
+      (_length > 0 || widget.initialText.trim().isNotEmpty);
+
   void _changed() => setState(() => _saveFailed = false);
 
   @override
   void dispose() {
     _controller.dispose();
+    _focus.dispose();
     super.dispose();
   }
 
@@ -74,198 +87,221 @@ class _PhotoNoteEditorState extends State<PhotoNoteEditor> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final border = _isTooLong || _saveFailed
-        ? AppColors.accentCoral
-        : AppColors.tint(AppColors.primary, .5);
+    final hasError = _isTooLong || _saveFailed;
     final counter = _isTooLong
         ? l10n.photoView_noteTooLong(_length, photoNoteMaxLength)
         : '$_length / $photoNoteMaxLength';
-    return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+    return Column(
+      children: [
+        GlassTopBar(
+          left: GlassTextButton(
+            key: const Key('photo-note-cancel'),
+            label: l10n.common_cancel,
+            onPressed: widget.onCancel,
+          ),
+          title: l10n.photoView_noteTitle,
+          right: GlassTextButton(
+            key: const Key('photo-note-done'),
+            label: l10n.common_done,
+            isPrimary: true,
+            onPressed: _canFinish ? _done : null,
+          ),
+        ),
+        Expanded(
+          child: SafeArea(
+            top: false,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(22, 16, 22, 16),
+              child: _body(l10n, counter, hasError: hasError),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _body(
+    AppLocalizations l10n,
+    String counter, {
+    required bool hasError,
+  }) {
+    final style = AppTypography.photoNoteBody;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
           children: [
-            SizedBox(
-              height: 52,
-              child: Row(
-                children: [
-                  TextButton(
-                    key: const Key('photo-note-cancel'),
-                    onPressed: widget.onCancel,
-                    style: TextButton.styleFrom(
-                      minimumSize: const Size(64, 44),
-                      foregroundColor: AppColors.textSecondary,
-                    ),
-                    child: Text(l10n.common_cancel),
-                  ),
-                  Expanded(
-                    child: Center(
-                      child: Text(
-                        l10n.photoView_noteTitle.toUpperCase(),
-                        style: AppTypography.mono.copyWith(
-                          fontSize: 12,
-                          color: AppColors.textSecondary,
-                        ),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(10),
+              child: SizedBox(
+                width: 56,
+                height: 56,
+                child: widget.photo.imageUrl == null
+                    ? const ColoredBox(color: AppColors.surface)
+                    : StoragePhotoImage(
+                        url: widget.photo.imageUrl!,
+                        storagePath: widget.photo.storagePath,
+                        fit: BoxFit.cover,
+                        decodeSize: const Size(168, 168),
                       ),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    widget.timeLabel,
+                    style: AppTypography.serif(
+                      fontSize: 20,
+                      color: AppColors.textPrimary,
                     ),
                   ),
-                  TextButton(
-                    key: const Key('photo-note-done'),
-                    onPressed: _isTooLong || _isSaving ? null : _done,
-                    style: TextButton.styleFrom(
-                      minimumSize: const Size(64, 44),
-                      foregroundColor: AppColors.primary,
-                      disabledForegroundColor: AppColors.textTertiary,
-                    ),
-                    child: Text(
-                      l10n.common_done,
-                      style: const TextStyle(fontWeight: FontWeight.w600),
+                  const SizedBox(height: 2),
+                  Text(
+                    widget.dayStamp,
+                    key: const Key('photo-note-stamp'),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTypography.mono.copyWith(
+                      color: AppColors.textTertiary,
                     ),
                   ),
                 ],
               ),
             ),
-            const SizedBox(height: 8),
-            Row(
+          ],
+        ),
+        const SizedBox(height: 14),
+        Expanded(
+          child: _Card(
+            focusNode: _focus,
+            hasError: hasError,
+            child: Stack(
               children: [
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(10),
-                  child: SizedBox(
-                    width: 56,
-                    height: 56,
-                    child: widget.photo.imageUrl == null
-                        ? const ColoredBox(color: AppColors.surface)
-                        : StoragePhotoImage(
-                            url: widget.photo.imageUrl!,
-                            storagePath: widget.photo.storagePath,
-                            fit: BoxFit.cover,
-                            decodeSize: const Size(168, 168),
-                          ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(18, 16, 18, 30),
+                  child: TextField(
+                    key: const Key('photo-note-field'),
+                    controller: _controller,
+                    focusNode: _focus,
+                    autofocus: true,
+                    expands: true,
+                    maxLines: null,
+                    minLines: null,
+                    textAlignVertical: TextAlignVertical.top,
+                    textCapitalization: TextCapitalization.sentences,
+                    cursorColor: AppColors.primary,
+                    style: style,
+                    decoration: AppInputs.bare(
+                      hintText: l10n.photoView_notePlaceholder,
+                      hintStyle: style.copyWith(
+                        color: AppColors.textTertiary,
+                      ),
+                    ),
                   ),
                 ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        widget.timeLabel,
-                        style: AppTypography.serif(
-                          fontSize: 20,
-                          color: AppColors.textPrimary,
-                        ),
+                Positioned(
+                  right: 14,
+                  bottom: 10,
+                  child: Semantics(
+                    liveRegion: true,
+                    child: Text(
+                      counter,
+                      key: const Key('photo-note-counter'),
+                      style: AppTypography.mono.copyWith(
+                        fontSize: 10,
+                        color: _isTooLong
+                            ? AppColors.accentCoral
+                            : AppColors.textTertiary,
                       ),
-                      const SizedBox(height: 2),
-                      Text(
-                        widget.dayStamp,
-                        key: const Key('photo-note-stamp'),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppTypography.mono.copyWith(
-                          color: AppColors.textTertiary,
-                        ),
-                      ),
-                    ],
+                    ),
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 14),
-            Expanded(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: AppColors.surface,
-                  borderRadius: BorderRadius.circular(18),
-                  border: Border.all(color: border),
+          ),
+        ),
+        if (_saveFailed)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Row(
+              children: [
+                Text(
+                  '${l10n.photoView_noteSaveFailed} · ',
+                  key: const Key('photo-note-save-failed'),
+                  style: AppTypography.caption.copyWith(
+                    fontSize: 11,
+                    color: AppColors.accentCoral,
+                  ),
                 ),
-                child: Stack(
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 14, 16, 30),
-                      child: TextField(
-                        key: const Key('photo-note-field'),
-                        controller: _controller,
-                        autofocus: true,
-                        expands: true,
-                        maxLines: null,
-                        minLines: null,
-                        textAlignVertical: TextAlignVertical.top,
-                        textCapitalization: TextCapitalization.sentences,
-                        cursorColor: AppColors.primary,
-                        style: AppTypography.serif(
-                          fontSize: 17,
-                          height: 1.55,
-                          fontStyle: FontStyle.italic,
-                          color: AppColors.textPrimary,
-                        ),
-                        decoration: InputDecoration.collapsed(
-                          hintText: l10n.photoView_notePlaceholder,
-                          hintStyle: AppTypography.serif(
-                            fontSize: 17,
-                            height: 1.55,
-                            fontStyle: FontStyle.italic,
-                            color: AppColors.textTertiary,
-                          ),
-                        ),
-                      ),
-                    ),
-                    Positioned(
-                      right: 14,
-                      bottom: 10,
-                      child: Semantics(
-                        liveRegion: true,
-                        child: Text(
-                          counter,
-                          key: const Key('photo-note-counter'),
-                          style: AppTypography.mono.copyWith(
-                            fontSize: 10,
-                            color: _isTooLong
-                                ? AppColors.accentCoral
-                                : AppColors.textTertiary,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            if (_saveFailed)
-              Padding(
-                padding: const EdgeInsets.only(top: 8),
-                child: Row(
-                  children: [
-                    Text(
-                      '${l10n.photoView_noteSaveFailed} · ',
-                      key: const Key('photo-note-save-failed'),
+                GestureDetector(
+                  key: const Key('photo-note-retry'),
+                  behavior: HitTestBehavior.opaque,
+                  onTap: _done,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 8),
+                    child: Text(
+                      l10n.common_retry,
                       style: AppTypography.caption.copyWith(
                         fontSize: 11,
+                        fontWeight: FontWeight.w600,
                         color: AppColors.accentCoral,
                       ),
                     ),
-                    GestureDetector(
-                      key: const Key('photo-note-retry'),
-                      behavior: HitTestBehavior.opaque,
-                      onTap: _done,
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 8),
-                        child: Text(
-                          l10n.common_retry,
-                          style: AppTypography.caption.copyWith(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w600,
-                            color: AppColors.accentCoral,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// The note's card: the editor's only border (#662), amber with a soft ring
+/// while typing, coral when the note is too long or didn't save.
+class _Card extends StatelessWidget {
+  const _Card({
+    required this.focusNode,
+    required this.hasError,
+    required this.child,
+  });
+
+  final FocusNode focusNode;
+  final bool hasError;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: focusNode,
+      builder: (context, child) {
+        final accent = hasError ? AppColors.accentCoral : AppColors.primary;
+        final isFocused = focusNode.hasFocus;
+        return AnimatedContainer(
+          key: const Key('photo-note-card-box'),
+          duration: AppMotion.noteCardFocusDuration,
+          decoration: BoxDecoration(
+            color: AppColors.surface,
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(
+              color: isFocused || hasError
+                  ? accent
+                  : AppColors.tint(AppColors.textSecondary, .18),
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: AppColors.tint(accent, isFocused ? .14 : 0),
+                spreadRadius: 3,
               ),
-          ],
-        ),
-      ),
+            ],
+          ),
+          child: child,
+        );
+      },
+      child: child,
     );
   }
 }

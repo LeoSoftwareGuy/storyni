@@ -43,7 +43,7 @@ class NoteTitlePage extends StatelessWidget {
     return DecoratedBox(
       key: const Key('note-title-page'),
       decoration: const BoxDecoration(
-        color: AppColors.paper,
+        color: AppColors.paperSheet,
         borderRadius: notePageRadius,
       ),
       child: ClipRRect(
@@ -177,7 +177,7 @@ class NotePageBack extends StatelessWidget {
     return const DecoratedBox(
       key: Key('note-page-back'),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.horizontal(left: Radius.circular(16)),
+        borderRadius: BorderRadius.horizontal(left: Radius.circular(28)),
         gradient: LinearGradient(
           begin: Alignment.centerRight,
           end: Alignment.centerLeft,

@@ -73,8 +73,7 @@ void main() {
   ) async {
     await _open(tester);
 
-    expect(find.text('EN'), findsOneWidget);
-    expect(find.text('▾'), findsOneWidget);
+    expect(find.text('EN ▾'), findsOneWidget);
     expect(find.text('0 W'), findsOneWidget);
     expect(find.text('Tap to talk'), findsOneWidget);
   });
@@ -98,7 +97,7 @@ void main() {
 
     await tester.tap(find.byKey(const Key('dictation-row-ru')));
     await tester.pumpAndSettle();
-    expect(find.text('RU'), findsOneWidget);
+    expect(find.text('RU ▾'), findsOneWidget);
     final stored = await SharedPreferences.getInstance();
     expect(stored.getString('dictation_language'), 'ru');
 
@@ -110,7 +109,7 @@ void main() {
     // 2c · locked while listening: status shows the language; no caret;
     // tapping the chip does nothing.
     expect(find.text('LISTENING · RU · 0:00'), findsOneWidget);
-    expect(find.text('▾'), findsNothing);
+    expect(find.textContaining('▾'), findsNothing);
     await tester.tap(_slot, warnIfMissed: false);
     await tester.pump();
     expect(find.text('Speak in…'), findsNothing);
@@ -164,7 +163,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byKey(const Key('note-page-mic-unavailable')), findsNothing);
-    expect(find.text('RU'), findsOneWidget);
+    expect(find.text('RU ▾'), findsOneWidget);
     expect(_service.listenCallCount, 0);
   });
 
@@ -172,7 +171,7 @@ void main() {
     tester,
   ) async {
     await _open(tester, locale: const Locale('ru'));
-    expect(find.text('RU'), findsOneWidget);
+    expect(find.text('RU ▾'), findsOneWidget);
     expect(find.text('Нажмите, чтобы говорить'), findsOneWidget);
   });
 
