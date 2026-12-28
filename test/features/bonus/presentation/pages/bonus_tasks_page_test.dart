@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:go_router/go_router.dart';
+import 'package:traviato/core/errors/failures.dart';
 import 'package:traviato/features/bonus/domain/entities/bonus_task_assignment_entity.dart';
 import 'package:traviato/features/bonus/domain/entities/bonus_task_template_entity.dart';
 import 'package:traviato/features/bonus/presentation/pages/bonus_tasks_page.dart';
@@ -12,6 +13,7 @@ import 'package:traviato/features/photo/presentation/providers/photo_providers.d
 import 'package:traviato/features/quest/presentation/providers/quest_providers.dart';
 import 'package:traviato/features/trip/presentation/providers/trip_providers.dart';
 
+import '../../../../helpers/glass_top_bar.dart';
 import '../../../journal/fakes/fake_journal_note_repository.dart';
 import '../../../photo/fakes/fake_photo_repository.dart';
 import '../../../quest/fakes/fake_quest_repository.dart';
@@ -247,5 +249,29 @@ void main() {
         expect(tester.takeException(), isNull);
       });
     }
+  });
+
+  testWidgets('Back is in place with the tray and on an error (#663)', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      tripRepo: _activeTripRepo(),
+      bonusRepo: FakeBonusTaskRepository()..templates = _regularPair(),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('BONUS TASKS'), findsOneWidget);
+    expectBackInPlace(tester);
+
+    await tester.pumpWidget(const SizedBox());
+    await _pump(
+      tester,
+      tripRepo: FakeTripRepository()
+        ..tripCardResult = const Left(NetworkFailure()),
+      bonusRepo: FakeBonusTaskRepository(),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Retry'), findsOneWidget);
+    expectBackInPlace(tester);
   });
 }

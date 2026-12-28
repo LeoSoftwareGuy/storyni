@@ -7,8 +7,11 @@ import '../../../../core/errors/failure_message.dart';
 import '../../../../core/l10n/context_l10n.dart';
 import '../../../../core/theme/app_gradients.dart';
 import '../../../../core/widgets/async_error_retry_scaffold.dart';
+import '../../../../core/widgets/glass/glass_icon_button.dart';
+import '../../../../core/widgets/glass/glass_pinned_top_bar.dart';
+import '../../../../core/widgets/glass/glass_stars_badge.dart';
+import '../../../../core/widgets/glass/glass_top_bar.dart';
 import '../providers/bonus_empty_state_providers.dart';
-import '../widgets/bonus_page_top_bar.dart';
 import '../widgets/star_memory_row.dart';
 
 /// "All memories ›" from the Bonus page's star summary (#219): every
@@ -28,34 +31,47 @@ class StarsByMemoryPage extends ConsumerWidget {
           ),
         ),
         child: SafeArea(
-          child: summaryAsync.when(
-            loading: () => const Center(child: CircularProgressIndicator()),
-            error: (error, _) => AsyncErrorRetryScaffold(
-              message: presentationFailureMessage(error, context.l10n),
-              onRetry: () => ref.invalidate(bonusTripCardsProvider),
+          top: false,
+          child: GlassPinnedTopBar(
+            bar: GlassTopBar(
+              left: GlassIconButton.back(
+                semanticLabel: context.l10n.common_back,
+                onPressed: () => context.pop(),
+              ),
+              title: context.l10n.stars_allMemoriesTitle,
+              right: switch (summaryAsync.value) {
+                null => null,
+                final summary => GlassStarsBadge(stars: summary.totalStars),
+              },
             ),
-            data: (summary) => ListView(
-              padding: const EdgeInsets.fromLTRB(22, 12, 22, 34),
-              children: [
-                BonusPageTopBar(
-                  eyebrow: context.l10n.stars_allMemoriesTitle,
-                  stars: summary.totalStars,
-                  onBack: () => context.pop(),
+            child: summaryAsync.when(
+              loading: () => const Center(child: CircularProgressIndicator()),
+              error: (error, _) => AsyncErrorRetryScaffold(
+                message: presentationFailureMessage(error, context.l10n),
+                onRetry: () => ref.invalidate(bonusTripCardsProvider),
+              ),
+              data: (summary) => ListView(
+                padding: EdgeInsets.fromLTRB(
+                  22,
+                  GlassTopBar.heightOf(context) + 20,
+                  22,
+                  34,
                 ),
-                const SizedBox(height: 20),
-                for (final m in summary.byMemory) ...[
-                  StarMemoryRow(
-                    total: m,
-                    onTap: m.trip == null
-                        ? null
-                        : () => context.pushNamed(
-                            RouteNames.tripJournal,
-                            pathParameters: {'tripId': m.trip!.id},
-                          ),
-                  ),
-                  const SizedBox(height: 8),
+                children: [
+                  for (final m in summary.byMemory) ...[
+                    StarMemoryRow(
+                      total: m,
+                      onTap: m.trip == null
+                          ? null
+                          : () => context.pushNamed(
+                              RouteNames.tripJournal,
+                              pathParameters: {'tripId': m.trip!.id},
+                            ),
+                    ),
+                    const SizedBox(height: 8),
+                  ],
                 ],
-              ],
+              ),
             ),
           ),
         ),

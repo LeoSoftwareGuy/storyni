@@ -10,59 +10,25 @@ import '../../../trip/domain/entities/trip_card_entity.dart';
 import 'plan_images.dart';
 import 'trip_date_range_mono.dart';
 
-/// Back / mono `THE PLAN` / ☑ Checklist / ⋯ Manage, the trip name, and
-/// the cover banner. `docs/design/README.md` § 5.
+/// The trip name and the cover banner, under the page's glass top bar.
+/// `docs/design/README.md` § 5.
 class PlanHeader extends StatelessWidget {
   const PlanHeader({
     required this.trip,
     required this.currentDayNumber,
     required this.totalDays,
-    required this.onBack,
-    required this.onChecklistTap,
-    required this.onManageTap,
     super.key,
   });
 
   final TripCardEntity trip;
   final int? currentDayNumber;
   final int totalDays;
-  final VoidCallback onBack;
-  final VoidCallback onChecklistTap;
-  final VoidCallback onManageTap;
 
   @override
   Widget build(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          children: [
-            _IconButton(icon: Icons.arrow_back, onTap: onBack),
-            Expanded(
-              child: Center(
-                child: Text(
-                  context.l10n.plan_eyebrow.toUpperCase(),
-                  style: AppTypography.mono.copyWith(
-                    color: AppColors.textTertiary,
-                  ),
-                ),
-              ),
-            ),
-            _IconButton(
-              key: const Key('plan-checklist-action'),
-              icon: Icons.checklist_outlined,
-              onTap: onChecklistTap,
-              iconColor: AppColors.primary,
-            ),
-            const SizedBox(width: AppSpacing.sm),
-            _IconButton(
-              key: const Key('plan-manage-action'),
-              icon: Icons.more_horiz,
-              onTap: onManageTap,
-            ),
-          ],
-        ),
-        const SizedBox(height: AppSpacing.base),
         Text(
           trip.name,
           maxLines: 1,
@@ -145,42 +111,6 @@ class PlanHeader extends StatelessWidget {
           ),
         ),
       ],
-    );
-  }
-}
-
-class _IconButton extends StatelessWidget {
-  const _IconButton({
-    required this.icon,
-    required this.onTap,
-    this.iconColor,
-    super.key,
-  });
-
-  final IconData icon;
-  final VoidCallback onTap;
-  final Color? iconColor;
-
-  @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: AppRadius.badgeRadius,
-      child: Container(
-        width: 36,
-        height: 36,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: AppColors.surface,
-          border: Border.all(color: AppColors.surfaceBorder),
-          borderRadius: BorderRadius.circular(11),
-        ),
-        child: Icon(
-          icon,
-          size: 18,
-          color: iconColor ?? AppColors.textSecondary,
-        ),
-      ),
     );
   }
 }

@@ -10,6 +10,9 @@ import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/async_error_retry_scaffold.dart';
+import '../../../../core/widgets/glass/glass_icon_button.dart';
+import '../../../../core/widgets/glass/glass_pinned_top_bar.dart';
+import '../../../../core/widgets/glass/glass_top_bar.dart';
 import '../../../../core/widgets/show_error_snackbar.dart';
 import '../../../../core/widgets/star_award_toast.dart';
 import '../../domain/entities/checklist_item_entity.dart';
@@ -68,14 +71,24 @@ class ChecklistPage extends ConsumerWidget {
       body: DecoratedBox(
         decoration: const BoxDecoration(color: AppColors.background50),
         child: SafeArea(
-          child: checklistAsync.when(
-            loading: () => const Center(child: CircularProgressIndicator()),
-            error: (error, _) => AsyncErrorRetryScaffold(
-              message: presentationFailureMessage(error, context.l10n),
-              onRetry: () =>
-                  ref.invalidate(checklistControllerProvider(tripId)),
+          top: false,
+          child: GlassPinnedTopBar(
+            bar: GlassTopBar(
+              left: GlassIconButton.back(
+                semanticLabel: context.l10n.common_back,
+                onPressed: () => context.pop(),
+              ),
+              title: context.l10n.home_checklist,
             ),
-            data: (state) => _ChecklistContent(tripId: tripId, state: state),
+            child: checklistAsync.when(
+              loading: () => const Center(child: CircularProgressIndicator()),
+              error: (error, _) => AsyncErrorRetryScaffold(
+                message: presentationFailureMessage(error, context.l10n),
+                onRetry: () =>
+                    ref.invalidate(checklistControllerProvider(tripId)),
+              ),
+              data: (state) => _ChecklistContent(tripId: tripId, state: state),
+            ),
           ),
         ),
       ),
@@ -95,14 +108,17 @@ class _ChecklistContent extends ConsumerWidget {
     final itemsForCategory = state.itemsForSelectedCategory;
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(
+      padding: EdgeInsets.fromLTRB(
         AppSpacing.base,
-        AppSpacing.sm,
+        GlassTopBar.heightOf(context) + AppSpacing.base,
         AppSpacing.base,
         AppSpacing.xxl,
       ),
       children: [
-        _ChecklistHeader(onBack: () => context.pop()),
+        Text(
+          context.l10n.checklist_title,
+          style: AppTypography.screenTitle.copyWith(fontSize: 26),
+        ),
         const SizedBox(height: AppSpacing.xl),
         ChecklistProgressBar(
           checkedCount: state.checkedCount,
@@ -137,60 +153,6 @@ class _ChecklistContent extends ConsumerWidget {
             category: state.selectedCategory,
             title: title,
           ),
-        ),
-      ],
-    );
-  }
-}
-
-class _ChecklistHeader extends StatelessWidget {
-  const _ChecklistHeader({required this.onBack});
-
-  final VoidCallback onBack;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            InkWell(
-              onTap: onBack,
-              borderRadius: AppRadius.badgeRadius,
-              child: Container(
-                width: 36,
-                height: 36,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: AppColors.surface,
-                  border: Border.all(color: AppColors.surfaceBorder),
-                  borderRadius: BorderRadius.circular(11),
-                ),
-                child: const Icon(
-                  Icons.arrow_back,
-                  size: 18,
-                  color: AppColors.textSecondary,
-                ),
-              ),
-            ),
-            Expanded(
-              child: Center(
-                child: Text(
-                  context.l10n.home_checklist.toUpperCase(),
-                  style: AppTypography.mono.copyWith(
-                    color: AppColors.textTertiary,
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(width: 36),
-          ],
-        ),
-        const SizedBox(height: AppSpacing.base),
-        Text(
-          context.l10n.checklist_title,
-          style: AppTypography.screenTitle.copyWith(fontSize: 26),
         ),
       ],
     );

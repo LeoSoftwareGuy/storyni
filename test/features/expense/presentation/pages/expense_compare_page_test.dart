@@ -2,11 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
+import 'package:traviato/core/errors/failures.dart';
 import 'package:traviato/core/theme/app_theme.dart';
+import 'package:traviato/core/widgets/glass/glass_text_button.dart';
 import 'package:traviato/features/expense/domain/entities/expense_category.dart';
 import 'package:traviato/features/expense/presentation/pages/expense_compare_page.dart';
 import 'package:traviato/features/expense/presentation/providers/expense_providers.dart';
 
+import '../../../../helpers/glass_top_bar.dart';
 import '../../fakes/fake_expense_repository.dart';
 
 Future<void> _pump(
@@ -81,11 +84,13 @@ void main() {
       expect(find.text('FINANCIAL COMPARISON'), findsOneWidget);
       expect(find.text('Transport'), findsOneWidget);
       expect(find.textContaining('more overall'), findsOneWidget); // verdict
-      expect(find.text('✕ Done comparing'), findsOneWidget);
+      expect(find.text('Done'), findsOneWidget);
+      expect(find.bySemanticsLabel('Done comparing'), findsOneWidget);
+      expect(tester.getSize(find.text('COMPARE')).width, greaterThan(0));
     },
   );
 
-  testWidgets('"Done comparing" clears both picks', (tester) async {
+  testWidgets('Done clears both picks', (tester) async {
     final repo = FakeExpenseRepository()
       ..summariesResult = Right([
         buildExpenseSummaryEntity(tripId: 't1', tripName: 'Iceland'),
@@ -101,7 +106,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('FINANCIAL COMPARISON'), findsOneWidget);
 
-    await tester.tap(find.text('✕ Done comparing'));
+    await tester.tap(find.text('Done'));
     await tester.pumpAndSettle();
 
     expect(find.text('FINANCIAL COMPARISON'), findsNothing);
@@ -132,5 +137,38 @@ void main() {
       find.text('Pick two memories to put their spending side by side.'),
       findsOneWidget,
     );
+  });
+
+  testWidgets('Back is pinned, and there on an error; Done comparing is a '
+      '44 pt capsule (#663)', (tester) async {
+    tester.view
+      ..physicalSize = const Size(375, 667)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final repo = FakeExpenseRepository()
+      ..summariesResult = Right([
+        for (var i = 0; i < 12; i++)
+          buildExpenseSummaryEntity(tripId: 't$i', tripName: 'Trip $i'),
+      ])
+      ..expensesForTripResult = const Right([]);
+    await _pump(tester, repo: repo);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Trip 0'));
+    await tester.pumpAndSettle();
+    final done = tester.getRect(find.byType(GlassTextButton));
+    expect(done.height, 44);
+    expect(done.right, 375 - 16);
+    await expectPinnedTopBar(tester);
+
+    await tester.pumpWidget(const SizedBox());
+    await _pump(
+      tester,
+      repo: FakeExpenseRepository()
+        ..summariesResult = const Left(NetworkFailure()),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Retry'), findsOneWidget);
+    expect(find.byType(GlassTextButton), findsNothing);
+    expectBackInPlace(tester);
   });
 }

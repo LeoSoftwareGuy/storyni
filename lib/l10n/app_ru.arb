@@ -1398,7 +1398,7 @@
   "@compare_needTwo": {
     "x-review": "pending"
   },
-  "compare_doneComparing": "✕ Закончить",
+  "compare_doneComparing": "Закончить сравнение",
   "@compare_doneComparing": {
     "x-review": "pending"
   },

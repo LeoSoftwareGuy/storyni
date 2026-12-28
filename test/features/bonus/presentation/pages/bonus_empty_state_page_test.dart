@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:traviato/core/config/router/route_constants.dart';
 import 'package:traviato/core/errors/failures.dart';
 import 'package:traviato/core/theme/app_typography.dart';
+import 'package:traviato/core/widgets/glass/glass_stars_badge.dart';
 import 'package:traviato/features/bonus/domain/entities/bonus_task_template_entity.dart';
 import 'package:traviato/features/bonus/domain/entities/star_ledger_group_entity.dart';
 import 'package:traviato/features/bonus/presentation/pages/bonus_empty_state_page.dart';
@@ -18,6 +19,7 @@ import 'package:traviato/features/quest/presentation/providers/quest_providers.d
 import 'package:traviato/features/trip/domain/entities/trip_card_entity.dart';
 import 'package:traviato/features/trip/presentation/providers/trip_providers.dart';
 
+import '../../../../helpers/glass_top_bar.dart';
 import '../../../../helpers/localized_app.dart';
 import '../../../journal/fakes/fake_journal_note_repository.dart';
 import '../../../photo/fakes/fake_photo_repository.dart';
@@ -449,5 +451,24 @@ void main() {
         findsOneWidget,
       );
     });
+  });
+
+  testWidgets('Back and the stars badge are in the bar; on an error only '
+      'Back (#663)', (tester) async {
+    await _pump(tester, trips: [_lisbon], stars: _fortySevenStars);
+    await tester.pumpAndSettle();
+    expectBackInPlace(tester);
+    expect(find.bySemanticsLabel('47 stars'), findsOneWidget);
+    expect(tester.getRect(find.byType(GlassStarsBadge)).right, 390 - 16);
+
+    await tester.pumpWidget(const SizedBox());
+    await _pump(
+      tester,
+      tripRepo: FakeTripRepository()
+        ..tripsResult = const Left(NetworkFailure()),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(GlassStarsBadge), findsNothing);
+    expectBackInPlace(tester);
   });
 }
