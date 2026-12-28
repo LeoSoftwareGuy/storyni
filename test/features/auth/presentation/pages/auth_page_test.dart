@@ -14,6 +14,7 @@ import 'package:traviato/features/auth/presentation/widgets/confirm_email_card.d
 import 'package:traviato/features/auth/presentation/pages/forgot_password_page.dart';
 import 'package:traviato/features/auth/presentation/pages/set_new_password_page.dart';
 
+import '../../../../helpers/glass_top_bar.dart';
 import '../../../../helpers/localized_app.dart';
 import '../../fakes/fake_auth_repository.dart';
 
@@ -26,6 +27,13 @@ Widget _wrap(FakeAuthRepository repo, AuthMode mode) => ProviderScope(
 );
 
 void main() {
+  testWidgets('Back is where every page has it (#663)', (tester) async {
+    final repo = FakeAuthRepository();
+    addTearDown(repo.dispose);
+    await tester.pumpWidget(_wrap(repo, AuthMode.login));
+    expectBackInPlace(tester);
+  });
+
   testWidgets('the toggle switches mode and the name field appears only '
       'in signup', (tester) async {
     final repo = FakeAuthRepository();

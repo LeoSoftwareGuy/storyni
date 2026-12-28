@@ -57,10 +57,15 @@ set. Mockup copy showing other numbers is adjusted at implementation.
 ## Glass controls (#663)
 
 Design `docs/design/glass-controls/`; code `lib/core/widgets/glass/`, tokens
-`lib/core/theme/app_glass.dart`. Screens move to them one PR at a time. So
-far: Journal, Profile, Plan, Checklist, Compare, Bonus tasks and Stars by
-memory have the pinned top bar, with Back in the same place on each, also
-while the page loads or shows an error.
+`lib/core/theme/app_glass.dart`. Journal, Kept memory, Profile, Plan,
+Checklist, Compare, Bonus tasks, Stars by memory, Log in / Create account and
+Forgot password have the pinned top bar, with Back in the same place on each,
+also while the page loads or shows an error. The photo view, the kept photos'
+viewer, the film player, the building screen (× on the right) and Create
+memory have their own controls at the same height, and the sheets' Cancel,
+Save, Done and × are glass capsules and circles too. Left as they are: Save
+and Rename beside a field, dialog buttons, the photo view's ‹ ›, a quest
+row's ⋯, and the Home / Expenses nav bar.
 
 - **`GlassIconButton`** (44 pt circle: back, ⋯, × or any icon) and
   **`GlassTextButton`** (44 pt capsule; amber-tinted for Edit / Done / Save,
@@ -82,7 +87,8 @@ while the page loads or shows an error.
   first 24 pt.
 - **No blur, a solid tint instead**: while iOS's Reduce Transparency or Low
   Power Mode is on (followed live, `GlassSupportStream.swift`), on a phone
-  under 6 GB of RAM, and under a `GlassScope(blur: false)`.
+  under 6 GB of RAM, and under a `GlassScope(blur: false)`: every sheet, the
+  film player and the building screen.
 
 ## 1. Guest landing ✅
 
@@ -1529,7 +1535,8 @@ while the page loads or shows an error.
   ✦) and every note in full, in time order with its time on the phone's
   clock (an old one-a-day note says EARLIER NOTE instead, #402). The plan, read-only and collapsed, at the end.
 - Full-screen viewer over all photos: swipe / tap zones, pinch, swipe down
-  to close, progress split by day, caption + bonus task; slideshow every
+  to close, progress split by day, caption + bonus task; × and ▶ / ❚❚
+  (Slideshow / Pause to screen readers) as glass circles; slideshow every
   3.2s with crossfade and slow zoom (no zoom under reduced motion).
 - Home opens it directly for every kept memory (#281). A kept film opened
   elsewhere (Journal → View wrap-up) offers "Open memory" in its HUD.

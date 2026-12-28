@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_radius.dart';
 import '../theme/app_spacing.dart';
+import 'glass/glass_scope.dart';
 import 'rise_in.dart';
 
 /// Sheet background gradient — `docs/design/README.md` § Shared: Add-expense
@@ -68,7 +69,8 @@ class BottomSheetChrome extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: AppSpacing.md),
-                  Flexible(child: child),
+                  // The sheet is opaque: a blur would show nothing (#663).
+                  Flexible(child: GlassScope(blur: false, child: child)),
                 ],
               ),
             ),

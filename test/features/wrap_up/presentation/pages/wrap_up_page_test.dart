@@ -13,6 +13,7 @@ import 'package:traviato/core/events/global_event.dart';
 import 'package:traviato/core/events/global_event_bus.dart';
 import 'package:traviato/core/theme/app_motion.dart';
 import 'package:traviato/core/theme/app_theme.dart';
+import 'package:traviato/core/widgets/glass/glass_scope.dart';
 import 'package:traviato/features/photo/presentation/providers/photo_providers.dart';
 import 'package:traviato/features/subscription/domain/entities/film_access_entity.dart';
 import 'package:traviato/features/subscription/domain/entities/film_option_entity.dart';
@@ -590,7 +591,11 @@ void main() {
       await tester.tap(find.text('Opener'));
       await _settle(tester);
 
-      await tester.tap(find.byIcon(Icons.close));
+      // Over a playing film the glass controls never blur (#663).
+      final close = find.byKey(const Key('wrap-up-hud-close'));
+      expect(GlassScope.blurOf(tester.element(close)), isFalse);
+
+      await tester.tap(close);
       await _settle(tester);
 
       expect(find.text('Opener'), findsOneWidget);
@@ -961,14 +966,14 @@ void main() {
       await _settle(tester);
 
       final mute = find.byKey(const Key('wrap-up-hud-mute'));
-      expect(find.byTooltip('Mute music'), findsOneWidget);
+      expect(find.bySemanticsLabel('Mute music'), findsOneWidget);
       await tester.tap(mute);
       await tester.pump();
       expect(
         tester.widget<SkyStoryCanvas>(find.byType(SkyStoryCanvas)).muted,
         isTrue,
       );
-      expect(find.byTooltip('Play music'), findsOneWidget);
+      expect(find.bySemanticsLabel('Play music'), findsOneWidget);
       await tester.tap(mute);
       await tester.pump();
       expect(

@@ -13,10 +13,19 @@ import '../../theme/app_typography.dart';
 ///
 /// Give it the full screen width, from the screen's top edge.
 class GlassTopBar extends StatelessWidget {
-  const GlassTopBar({this.left, this.title, this.right, super.key});
+  const GlassTopBar({
+    this.left,
+    this.title,
+    this.center,
+    this.right,
+    super.key,
+  }) : assert(title == null || center == null, 'One or the other');
 
   final Widget? left;
   final String? title;
+
+  /// In the title's place: a photo's position and its chevrons.
+  final Widget? center;
 
   /// One control, or a [Row] of them.
   final Widget? right;
@@ -42,21 +51,36 @@ class GlassTopBar extends StatelessWidget {
         sideInset,
         0,
       ),
-      child: SizedBox(
-        height: rowHeight,
-        child: CustomMultiChildLayout(
-          delegate: _BarLayout(),
-          children: [
-            if (left case final left?) LayoutId(id: _Slot.left, child: left),
-            if (right case final right?)
-              LayoutId(id: _Slot.right, child: right),
-            if (title case final title?)
-              LayoutId(
-                id: _Slot.title,
-                child: _Title(title),
-              ),
-          ],
-        ),
+      child: GlassBarRow(
+        left: left,
+        center: title == null ? center : _Title(title!),
+        right: right,
+      ),
+    );
+  }
+}
+
+/// The bar's row alone, for a sheet's header: [center] in the middle of the
+/// row whatever the widths of [left] and [right].
+class GlassBarRow extends StatelessWidget {
+  const GlassBarRow({this.left, this.center, this.right, super.key});
+
+  final Widget? left;
+  final Widget? center;
+  final Widget? right;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: GlassTopBar.rowHeight,
+      child: CustomMultiChildLayout(
+        delegate: _BarLayout(),
+        children: [
+          if (left case final left?) LayoutId(id: _Slot.left, child: left),
+          if (right case final right?) LayoutId(id: _Slot.right, child: right),
+          if (center case final center?)
+            LayoutId(id: _Slot.title, child: center),
+        ],
       ),
     );
   }

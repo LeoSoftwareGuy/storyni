@@ -14,6 +14,7 @@ import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/bottom_sheet_chrome.dart';
+import '../../../../core/widgets/glass/glass_text_button.dart';
 import '../../../../core/widgets/show_error_snackbar.dart';
 import '../../../journal/presentation/providers/journal_note_providers.dart';
 import '../../../photo/domain/entities/photo_entity.dart';
@@ -248,9 +249,10 @@ class _ManageMemorySheetState extends ConsumerState<ManageMemorySheet> {
                   style: AppTypography.screenTitle.copyWith(fontSize: 21),
                 ),
               ),
-              TextButton(
+              GlassTextButton(
+                label: l10n.common_done,
+                isPrimary: true,
                 onPressed: () => Navigator.of(context).pop(),
-                child: Text(l10n.common_done),
               ),
             ],
           ),

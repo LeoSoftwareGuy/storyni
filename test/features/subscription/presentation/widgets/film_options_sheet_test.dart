@@ -136,7 +136,7 @@ void main() {
     expect(tester.getSize(find.byType(BottomSheetChrome)).width, 393);
     expect(
       tester.getTopRight(find.byKey(const Key('film-options-close'))).dx,
-      closeTo(391, 1),
+      closeTo(393 - 16, 1),
     );
     expect(repo.bought, [(FilmOptionKind.filmPass, 't1')]);
     await tester.pump(FilmOptionsSheet.successHold);

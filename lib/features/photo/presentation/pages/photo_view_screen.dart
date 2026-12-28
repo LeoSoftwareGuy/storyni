@@ -9,6 +9,8 @@ import '../../../../core/l10n/context_l10n.dart';
 import '../../../../core/l10n/l10n_dates.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
+import '../../../../core/widgets/glass/glass_icon_button.dart';
+import '../../../../core/widgets/glass/glass_top_bar.dart';
 import '../../../../core/widgets/show_error_snackbar.dart';
 import '../../../../core/widgets/star_award_toast.dart';
 import '../../../journal/domain/entities/journal_note_entity.dart';
@@ -426,100 +428,47 @@ class _TopBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return SizedBox(
-      height: 52,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        child: Row(
-          children: [
-            _RoundButton(
-              key: const Key('photo-view-close'),
-              icon: Icons.close_rounded,
-              iconSize: 19,
-              label: l10n.photoView_close,
-              onTap: onClose,
-            ),
-            Expanded(
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  _ChevronButton(
-                    key: const Key('photo-view-previous'),
-                    icon: Icons.chevron_left_rounded,
-                    label: l10n.photoView_previous,
-                    onTap: onPrevious,
-                  ),
-                  Semantics(
-                    liveRegion: true,
-                    label: l10n.photoView_position(index + 1, total),
-                    excludeSemantics: true,
-                    child: Text(
-                      '${index + 1} / $total',
-                      key: const Key('photo-view-count'),
-                      style: AppTypography.mono.copyWith(
-                        fontSize: 12,
-                        color: AppColors.textSecondary,
-                      ),
-                    ),
-                  ),
-                  _ChevronButton(
-                    key: const Key('photo-view-next'),
-                    icon: Icons.chevron_right_rounded,
-                    label: l10n.photoView_next,
-                    onTap: onNext,
-                  ),
-                ],
+    return GlassTopBar(
+      left: GlassIconButton.close(
+        key: const Key('photo-view-close'),
+        semanticLabel: l10n.photoView_close,
+        onPressed: onClose,
+      ),
+      center: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          _ChevronButton(
+            key: const Key('photo-view-previous'),
+            icon: Icons.chevron_left_rounded,
+            label: l10n.photoView_previous,
+            onTap: onPrevious,
+          ),
+          Semantics(
+            liveRegion: true,
+            label: l10n.photoView_position(index + 1, total),
+            excludeSemantics: true,
+            child: Text(
+              '${index + 1} / $total',
+              key: const Key('photo-view-count'),
+              style: AppTypography.mono.copyWith(
+                fontSize: 12,
+                color: AppColors.textSecondary,
               ),
             ),
-            _RoundButton(
-              key: const Key('photo-view-delete'),
-              icon: Icons.delete_outline_rounded,
-              iconSize: 19,
-              label: l10n.photo_deleteSemantics,
-              onTap: onDelete,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// A 44 px round icon button: `raised @ .85`, a 1 px border.
-class _RoundButton extends StatelessWidget {
-  const _RoundButton({
-    required this.icon,
-    required this.iconSize,
-    required this.label,
-    required this.onTap,
-    super.key,
-  });
-
-  final IconData icon;
-  final double iconSize;
-  final String label;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      label: label,
-      excludeSemantics: true,
-      onTap: onTap,
-      child: Material(
-        color: AppColors.tint(AppColors.sheetRaised, .85),
-        shape: const CircleBorder(
-          side: BorderSide(color: AppColors.hairline),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onTap,
-          child: SizedBox.square(
-            dimension: 44,
-            child: Icon(icon, size: iconSize, color: AppColors.textPrimary),
           ),
-        ),
+          _ChevronButton(
+            key: const Key('photo-view-next'),
+            icon: Icons.chevron_right_rounded,
+            label: l10n.photoView_next,
+            onTap: onNext,
+          ),
+        ],
+      ),
+      right: GlassIconButton(
+        key: const Key('photo-view-delete'),
+        icon: const Icon(Icons.delete_outline_rounded),
+        semanticLabel: l10n.photo_deleteSemantics,
+        onPressed: onDelete,
       ),
     );
   }

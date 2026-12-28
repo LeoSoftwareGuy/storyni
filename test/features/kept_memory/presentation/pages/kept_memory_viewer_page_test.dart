@@ -175,7 +175,7 @@ void main() {
   group('slideshow', () {
     testWidgets('advances every 3.2s and loops at the end', (tester) async {
       await _pump(tester, initialIndex: 3, autoplay: true);
-      expect(find.text('❚❚ Pause'), findsOneWidget);
+      expect(find.bySemanticsLabel('Pause'), findsOneWidget);
 
       await tester.pump(slideshowInterval);
       expect(_position(tester), 'DAY 2 · 5 / 5');
@@ -204,7 +204,7 @@ void main() {
 
       await tester.tap(find.byKey(const Key('kept-memory-viewer-play')));
       await tester.pump();
-      expect(find.text('▶ Slideshow'), findsOneWidget);
+      expect(find.bySemanticsLabel('Slideshow'), findsOneWidget);
 
       await tester.pump(slideshowInterval * 2);
       expect(_position(tester), 'DAY 1 · 1 / 5');

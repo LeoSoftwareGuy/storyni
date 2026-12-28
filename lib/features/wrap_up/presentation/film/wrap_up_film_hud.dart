@@ -13,6 +13,10 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
+import '../../../../core/widgets/glass/glass_glyph.dart';
+import '../../../../core/widgets/glass/glass_icon_button.dart';
+import '../../../../core/widgets/glass/glass_scope.dart';
+import '../../../../core/widgets/glass/glass_top_bar.dart';
 import '../../../../core/widgets/show_error_snackbar.dart';
 import '../mutations/wrap_up_mutations.dart';
 import '../pages/film_export_spike_page.dart';
@@ -142,79 +146,75 @@ class WrapUpFilmHud extends ConsumerWidget {
       child: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.all(AppSpacing.lg),
-            child: Row(
-              children: [
-                _HudScrim(
-                  child: IconButton(
-                    icon: const Icon(Icons.close, color: AppColors.textOnPhoto),
+            padding: const EdgeInsets.fromLTRB(
+              GlassTopBar.sideInset,
+              GlassTopBar.topGap,
+              GlassTopBar.sideInset,
+              0,
+            ),
+            // No blur over a playing film (#663).
+            child: GlassScope(
+              blur: false,
+              child: Row(
+                children: [
+                  GlassIconButton.close(
+                    key: const Key('wrap-up-hud-close'),
+                    semanticLabel: MaterialLocalizations.of(
+                      context,
+                    ).closeButtonTooltip,
                     onPressed: () => _close(context),
                   ),
-                ),
-                if (onToggleMute != null) ...[
-                  const SizedBox(width: AppSpacing.sm),
-                  _HudScrim(
-                    child: IconButton(
+                  if (onToggleMute != null) ...[
+                    const SizedBox(width: AppSpacing.sm),
+                    GlassIconButton(
                       key: const Key('wrap-up-hud-mute'),
-                      tooltip: muted
+                      semanticLabel: muted
                           ? context.l10n.wrapUp_unmute
                           : context.l10n.wrapUp_mute,
                       icon: Icon(
                         muted
                             ? Icons.volume_off_rounded
                             : Icons.volume_up_rounded,
-                        color: AppColors.textOnPhoto,
                       ),
                       onPressed: onToggleMute,
                     ),
-                  ),
-                ],
-                if (onMore != null) ...[
-                  const SizedBox(width: AppSpacing.sm),
-                  _HudScrim(
-                    child: IconButton(
+                  ],
+                  if (onMore != null) ...[
+                    const SizedBox(width: AppSpacing.sm),
+                    GlassIconButton(
                       key: const Key('wrap-up-hud-more'),
-                      tooltip: context.l10n.filmSave_options,
-                      icon: const Icon(
-                        Icons.more_horiz_rounded,
-                        color: AppColors.textOnPhoto,
-                      ),
+                      semanticLabel: context.l10n.filmSave_options,
+                      icon: const GlassGlyph(GlassGlyphShape.more),
                       onPressed: onMore,
                     ),
-                  ),
-                ],
-                // The director's Plan inspector (#328): debug builds, and
-                // PLAN_INSPECTOR builds (#440).
-                if (hasPlanInspector) ...[
-                  const SizedBox(width: AppSpacing.sm),
-                  _HudScrim(
-                    child: IconButton(
+                  ],
+                  // The director's Plan inspector (#328): debug builds, and
+                  // PLAN_INSPECTOR builds (#440).
+                  if (hasPlanInspector) ...[
+                    const SizedBox(width: AppSpacing.sm),
+                    GlassIconButton(
                       key: const Key('wrap-up-hud-film-plan'),
-                      tooltip: 'Plan inspector',
+                      semanticLabel: 'Plan inspector',
                       icon: const Icon(
                         Icons.movie_filter_outlined,
-                        color: AppColors.textOnPhoto,
                       ),
                       onPressed: () => context.pushNamed(
                         RouteNames.tripFilmPlan,
                         pathParameters: {'tripId': tripId},
                       ),
                     ),
-                  ),
-                ],
-                // The video export spike (#617): the same builds, iOS only
-                // (the encoder is AVAssetWriter).
-                if (hasPlanInspector &&
-                    exportTap != null &&
-                    Platform.isIOS) ...[
-                  const SizedBox(width: AppSpacing.sm),
-                  _HudScrim(
-                    child: IconButton(
+                  ],
+                  // The video export spike (#617): the same builds, iOS only
+                  // (the encoder is AVAssetWriter).
+                  if (hasPlanInspector &&
+                      exportTap != null &&
+                      Platform.isIOS) ...[
+                    const SizedBox(width: AppSpacing.sm),
+                    GlassIconButton(
                       key: const Key('wrap-up-hud-export-test'),
-                      tooltip: 'Export test',
+                      semanticLabel: 'Export test',
                       icon: const Icon(
                         Icons.movie_creation_outlined,
-                        color: AppColors.textOnPhoto,
                       ),
                       onPressed: () => FilmExportSpikePage.open(
                         context,
@@ -222,15 +222,15 @@ class WrapUpFilmHud extends ConsumerWidget {
                         photoUrls: photoUrls,
                       ),
                     ),
-                  ),
+                  ],
+                  const Spacer(),
+                  if (isPublished && isOutOfDate)
+                    Flexible(
+                      flex: 6,
+                      child: FilmOutOfDateChip(tripId: tripId),
+                    ),
                 ],
-                const Spacer(),
-                if (isPublished && isOutOfDate)
-                  Flexible(
-                    flex: 6,
-                    child: FilmOutOfDateChip(tripId: tripId),
-                  ),
-              ],
+              ),
             ),
           ),
           const Spacer(),
@@ -349,25 +349,6 @@ class WrapUpFilmHud extends ConsumerWidget {
             ),
         ],
       ),
-    );
-  }
-}
-
-/// A soft dark backdrop so HUD controls stay legible over any part of the
-/// film, without a hard bar cutting across the frame.
-class _HudScrim extends StatelessWidget {
-  const _HudScrim({required this.child});
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: const BoxDecoration(
-        color: AppColors.scrim,
-        shape: BoxShape.circle,
-      ),
-      child: child,
     );
   }
 }

@@ -5,10 +5,11 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/l10n/context_l10n.dart';
 import '../../../../core/places/place_index_provider.dart';
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_gradients.dart';
 import '../../../../core/utils/announce.dart';
 import '../../../../core/utils/app_haptics.dart';
+import '../../../../core/widgets/glass/glass_icon_button.dart';
+import '../../../../core/widgets/glass/glass_top_bar.dart';
 import '../../../../core/widgets/show_failure_snackbar.dart';
 import '../../../notifications/presentation/widgets/notification_permission_prompt.dart';
 import '../../domain/entities/trip_place.dart';
@@ -251,17 +252,11 @@ class _CreateMemoryPageState extends ConsumerState<CreateMemoryPage> {
                 height: SkyMetrics.height,
                 child: Align(
                   alignment: Alignment.topLeft,
-                  child: Padding(
-                    // Under the status bar, over the sky.
-                    padding: EdgeInsets.only(
-                      top: MediaQuery.paddingOf(context).top + 3,
-                    ),
-                    child: rise(
-                      curves.takeoffContent,
-                      _JourneyHeader(
-                        step: draft.step,
-                        onCancel: () => context.pop(),
-                      ),
+                  child: rise(
+                    curves.takeoffContent,
+                    _JourneyHeader(
+                      step: draft.step,
+                      onCancel: () => context.pop(),
                     ),
                   ),
                 ),
@@ -323,40 +318,17 @@ class _JourneyHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 0, 22, 0),
-      child: Row(
-        children: [
-          Semantics(
-            button: true,
-            label: l10n.common_cancel,
-            excludeSemantics: true,
-            child: InkWell(
-              onTap: onCancel,
-              customBorder: const CircleBorder(),
-              child: Container(
-                width: 36,
-                height: 36,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: AppColors.tint(AppColors.background, .55),
-                ),
-                child: const Icon(
-                  Icons.close,
-                  size: 16,
-                  color: AppColors.textSecondary,
-                ),
-              ),
-            ),
-          ),
-          // No visible step count (#529): the sky balloon shows the
-          // progress; screen readers still hear it.
-          Semantics(
-            container: true,
-            label: l10n.createMemory_stepOf(step.index + 1, CreateStep.count),
-            child: const SizedBox.shrink(),
-          ),
-        ],
+    return GlassTopBar(
+      left: GlassIconButton.close(
+        semanticLabel: l10n.common_cancel,
+        onPressed: onCancel,
+      ),
+      // No visible step count (#529): the sky balloon shows the progress;
+      // screen readers still hear it.
+      center: Semantics(
+        container: true,
+        label: l10n.createMemory_stepOf(step.index + 1, CreateStep.count),
+        child: const SizedBox.shrink(),
       ),
     );
   }

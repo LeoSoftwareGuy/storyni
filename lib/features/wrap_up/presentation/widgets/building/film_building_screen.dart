@@ -9,6 +9,9 @@ import '../../../../../core/l10n/context_l10n.dart';
 import '../../../../../core/theme/app_colors.dart';
 import '../../../../../core/theme/app_typography.dart';
 import '../../../../../core/widgets/balloon/balloon_motion.dart';
+import '../../../../../core/widgets/glass/glass_icon_button.dart';
+import '../../../../../core/widgets/glass/glass_scope.dart';
+import '../../../../../core/widgets/glass/glass_top_bar.dart';
 import 'film_building_scene.dart';
 
 /// Why a film build failed, as the building screen tells it (#618).
@@ -201,9 +204,25 @@ class _FilmBuildingScreenState extends State<FilmBuildingScreen>
           ),
           // Close first in focus order (§8).
           Positioned(
-            top: math.max(56, padding.top + 8),
-            right: 16,
-            child: _CloseButton(onTap: widget.onClose),
+            top: 0,
+            left: 0,
+            right: 0,
+            child: GlassScope(
+              // The balloon moves every frame behind it.
+              blur: false,
+              child: GlassTopBar(
+                right: Semantics(
+                  container: true,
+                  explicitChildNodes: true,
+                  sortKey: const OrdinalSortKey(0),
+                  child: GlassIconButton.close(
+                    key: const Key('film-building-close'),
+                    semanticLabel: l10n.filmBuild_close,
+                    onPressed: widget.onClose,
+                  ),
+                ),
+              ),
+            ),
           ),
           Positioned(
             left: 28,
@@ -360,37 +379,4 @@ class _ScenePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_ScenePainter old) => true;
-}
-
-/// 44 × 44, navy at 45 % with a muted 22 % border (§2.1).
-class _CloseButton extends StatelessWidget {
-  const _CloseButton({required this.onTap});
-
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      label: context.l10n.filmBuild_close,
-      sortKey: const OrdinalSortKey(0),
-      child: Material(
-        color: AppColors.buildCloseFill,
-        shape: CircleBorder(
-          side: BorderSide(color: AppColors.tint(AppColors.textSecondary, .22)),
-        ),
-        child: InkWell(
-          key: const Key('film-building-close'),
-          customBorder: const CircleBorder(),
-          onTap: onTap,
-          child: const SizedBox.square(
-            dimension: 44,
-            child: ExcludeSemantics(
-              child: Icon(Icons.close, color: AppColors.textPrimary, size: 22),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
 }

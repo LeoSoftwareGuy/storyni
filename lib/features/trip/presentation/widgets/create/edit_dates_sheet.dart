@@ -6,6 +6,8 @@ import '../../../../../core/theme/app_spacing.dart';
 import '../../../../../core/theme/app_typography.dart';
 import '../../../../../core/utils/app_haptics.dart';
 import '../../../../../core/widgets/bottom_sheet_chrome.dart';
+import '../../../../../core/widgets/glass/glass_text_button.dart';
+import '../../../../../core/widgets/glass/glass_top_bar.dart';
 import '../../controllers/day_range.dart';
 import '../../controllers/day_range_format.dart';
 import 'dates_field.dart';
@@ -195,24 +197,32 @@ class _EditDatesSheetState extends State<EditDatesSheet> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+          padding: const EdgeInsets.symmetric(
+            horizontal: GlassTopBar.sideInset,
+          ),
           child: Row(
             children: [
-              TextButton(
+              GlassTextButton(
+                label: l10n.common_cancel,
                 onPressed: () => Navigator.of(context).pop(),
-                child: Text(l10n.common_cancel),
               ),
+              const SizedBox(width: GlassTopBar.titleGap),
               Expanded(
-                child: Text(
-                  l10n.editDates_title.toUpperCase(),
-                  textAlign: TextAlign.center,
-                  style: AppTypography.mono.copyWith(
-                    color: AppColors.textTertiary,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    l10n.editDates_title.toUpperCase(),
+                    style: AppTypography.mono.copyWith(
+                      color: AppColors.textTertiary,
+                    ),
                   ),
                 ),
               ),
-              TextButton(
+              const SizedBox(width: GlassTopBar.titleGap),
+              GlassTextButton(
                 key: const Key('edit-dates-save'),
+                label: l10n.common_save,
+                isPrimary: true,
                 // Disabled until the range is complete (a lone first tap
                 // is still waiting for its second).
                 onPressed:
@@ -222,7 +232,6 @@ class _EditDatesSheetState extends State<EditDatesSheet> {
                         _blockedMessage == null
                     ? () => _save(confirmed: false)
                     : null,
-                child: Text(l10n.common_save),
               ),
             ],
           ),

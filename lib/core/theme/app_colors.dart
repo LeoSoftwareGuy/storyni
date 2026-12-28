@@ -180,9 +180,6 @@ abstract class AppColors {
   /// The polaroids' soft shadow: black at 25 %.
   static const Color buildCardShadow = Color(0x40000000);
 
-  /// The close button's fill on the sky: navy at 45 %.
-  static const Color buildCloseFill = Color(0x730C0F27);
-
   /// The veil behind the status bar over a photo hero (#663).
   static const Color heroVeil = Color(0xFF07091A);
 

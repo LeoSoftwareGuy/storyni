@@ -5,6 +5,7 @@ If an issue, spec or design disagrees with a line here, **this file wins**: ask 
 
 ## 2026-12
 
+- 2026-12-28 · ui · Glass on the last screens (#663, PR 6): the kept photos' viewer starts and pauses its slideshow with an icon (was "▶ Slideshow" / "❚❚ Pause"), so the day and position fit between the buttons in Russian too; the film player's row moves to the standard height with the same order (×, mute, ⋯); the building screen's × stays on the right (proposed by Claude).
 - 2026-12-28 · journal · The note editors (#663, PR 5): the photo caption editor's Done follows the paper one's rule (disabled only while empty with no saved note); while dictating, the paper Done stays enabled, as words may be on their way; a photo note's polaroid sits inside the writing card and scrolls with the text; with little height (small phone, keyboard up) the memory's name takes one line (proposed by Claude).
 - 2026-12-28 · kept memory · The new hero (#663, PR 4) is 46 % of the screen at least and grows with a long name or large text, so the 40 pt title never runs under the top bar's buttons; "Play the film" shrinks its content beside a wide Slideshow, which never truncates (proposed by Claude).
 - 2026-12-28 · journal · The Journal's glass bar (#663, PR 3): the page's end clears it by the prototype's 150 pt plus the safe area (the spec's sum gives less); on a zoomed 320 pt screen where even icons-only doesn't fit, the whole bar scales down (proposed by Claude).

@@ -10,6 +10,8 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/bottom_sheet_chrome.dart';
+import '../../../../core/widgets/glass/glass_icon_button.dart';
+import '../../../../core/widgets/glass/glass_top_bar.dart';
 import '../../../journal/presentation/widgets/note_page/hand_drawn_balloon.dart';
 import '../../domain/entities/film_option_entity.dart';
 import '../../domain/entities/film_purchase_result.dart';
@@ -315,12 +317,10 @@ class _FilmOptionsSheetState extends ConsumerState<FilmOptionsSheet> {
         // Always reachable, also while the store is open.
         Positioned(
           top: 0,
-          right: 2,
-          child: IconButton(
+          right: GlassTopBar.sideInset,
+          child: GlassIconButton.close(
             key: const Key('film-options-close'),
-            tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
-            constraints: const BoxConstraints.tightFor(width: 44, height: 44),
-            icon: const Icon(Icons.close, color: AppColors.textSecondary),
+            semanticLabel: MaterialLocalizations.of(context).closeButtonTooltip,
             onPressed: () => Navigator.of(context).pop(),
           ),
         ),

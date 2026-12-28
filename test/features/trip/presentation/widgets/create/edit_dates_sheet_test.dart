@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:traviato/core/theme/app_theme.dart';
+import 'package:traviato/core/widgets/glass/glass_text_button.dart';
 import 'package:traviato/features/trip/presentation/controllers/day_range.dart';
 import 'package:traviato/features/trip/presentation/widgets/create/edit_dates_sheet.dart';
 import 'package:traviato/features/trip/presentation/widgets/create/range_calendar.dart';
@@ -99,7 +100,7 @@ void main() {
 
   testWidgets('Save waits for a complete range', (tester) async {
     await _open(tester, []);
-    TextButton save() =>
+    GlassTextButton save() =>
         tester.widget(find.byKey(const Key('edit-dates-save')));
 
     await _tapDay(tester, '10'); // a first tap alone is not a range
@@ -188,7 +189,7 @@ void main() {
     expect(find.text('2 photos fall outside'), findsOneWidget);
     expect(
       tester
-          .widget<TextButton>(find.byKey(const Key('edit-dates-save')))
+          .widget<GlassTextButton>(find.byKey(const Key('edit-dates-save')))
           .onPressed,
       isNull,
     );
