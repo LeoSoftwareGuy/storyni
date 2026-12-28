@@ -1512,7 +1512,10 @@ while the page loads or shows an error.
 
 - `/memory/:tripId`, design `docs/design/kept-memory/` (option 1b). Every
   photo and note of a kept memory, day by day, with the film on top.
-- Hero (cover, KEPT FOREVER · dates, title, days · photos · notes · ✦),
+- Glass top bar (#663): Back and ⋯ straight over the photo, also while the
+  page loads or shows an error; the dark fade and the memory's name in the
+  bar come only once the hero has scrolled away.
+- Hero, 46 % of the screen, taller for a long name (cover, KEPT FOREVER · dates, title, days · photos · notes · ✦),
   **Play the film** (ends on "Back to memory") and **Slideshow**.
 - One chapter per day with content: photo strip (bonus-task photos marked
   ✦) and every note in full, in time order with its time on the phone's

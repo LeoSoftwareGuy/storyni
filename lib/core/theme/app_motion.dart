@@ -156,6 +156,7 @@ abstract class AppMotion {
   static const glassPressScale = .94;
   static const glassItemPressScale = .95;
   static const glassFilmPressScale = .96;
+  static const glassWidePressScale = .97;
 
   /// The Journal's bar widening as its Film label changes.
   static const glassBarDuration = Duration(milliseconds: 200);

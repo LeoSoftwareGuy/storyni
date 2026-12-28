@@ -5,12 +5,13 @@ import 'package:fpdart/fpdart.dart';
 import 'package:go_router/go_router.dart';
 import 'package:traviato/core/config/router/route_constants.dart';
 import 'package:traviato/core/errors/failures.dart';
-import 'package:traviato/core/theme/app_theme.dart';
+import 'package:traviato/core/widgets/glass/glass_text_button.dart';
 import 'package:traviato/features/bonus/presentation/providers/bonus_task_providers.dart';
 import 'package:traviato/features/journal/domain/entities/journal_note_entity.dart';
 import 'package:traviato/features/journal/presentation/providers/journal_note_providers.dart';
 import 'package:traviato/features/kept_memory/presentation/pages/kept_memory_page.dart';
 import 'package:traviato/features/kept_memory/presentation/pages/kept_memory_viewer_page.dart';
+import 'package:traviato/features/kept_memory/presentation/widgets/kept_memory_hero.dart';
 import 'package:traviato/features/photo/domain/entities/photo_entity.dart';
 import 'package:traviato/features/photo/presentation/providers/photo_providers.dart';
 import 'package:traviato/features/quest/domain/entities/quest_entity.dart';
@@ -20,6 +21,8 @@ import 'package:traviato/features/trip/presentation/providers/trip_providers.dar
 import 'package:traviato/features/wrap_up/domain/entities/wrap_up_moment.dart';
 import 'package:traviato/features/wrap_up/presentation/providers/wrap_up_providers.dart';
 
+import '../../../../helpers/glass_top_bar.dart';
+import '../../../../helpers/localized_app.dart';
 import '../../../bonus/fakes/fake_bonus_task_repository.dart';
 import '../../../journal/fakes/fake_journal_note_repository.dart';
 import '../../../photo/fakes/fake_photo_repository.dart';
@@ -27,8 +30,10 @@ import '../../../quest/fakes/fake_quest_repository.dart';
 import '../../../trip/fakes/fake_trip_repository.dart';
 import '../../../wrap_up/fakes/fake_wrap_up_repository.dart';
 
-final _trip = buildTripCard(
-  name: 'One long road',
+final _trip = _tripNamed('One long road');
+
+TripCardEntity _tripNamed(String name) => buildTripCard(
+  name: name,
   startDate: DateTime(2026, 8, 12),
   endDate: DateTime(2026, 8, 16),
   durationDays: 5,
@@ -95,8 +100,12 @@ Future<void> _pump(
   List<QuestEntity> quests = const [],
   Failure? tripFailure,
   FakeWrapUpRepository? wrapUpRepo,
+  TripCardEntity? trip,
+  Size size = const Size(420, 3000),
+  Locale locale = const Locale('en'),
+  double textScale = 1,
 }) async {
-  tester.view.physicalSize = const Size(420, 3000);
+  tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
 
@@ -125,7 +134,7 @@ Future<void> _pump(
         tripRepositoryProvider.overrideWithValue(
           FakeTripRepository()
             ..tripCardResult = tripFailure == null
-                ? Right(_trip)
+                ? Right(trip ?? _trip)
                 : Left(tripFailure),
         ),
         photoRepositoryProvider.overrideWithValue(
@@ -145,7 +154,13 @@ Future<void> _pump(
           wrapUpRepo ?? FakeWrapUpRepository(),
         ),
       ],
-      child: MaterialApp.router(theme: AppTheme.dark, routerConfig: router),
+      child: MediaQuery(
+        data: MediaQueryData(
+          size: size,
+          textScaler: TextScaler.linear(textScale),
+        ),
+        child: localizedRouterApp(locale: locale, routerConfig: router),
+      ),
     ),
   );
   await tester.pumpAndSettle();
@@ -254,10 +269,10 @@ void main() {
   testWidgets('with no photos, the slideshow is off', (tester) async {
     await _pump(tester, photos: const []);
 
-    final slideshow = tester.widget<InkWell>(
+    final slideshow = tester.widget<GlassTextButton>(
       find.byKey(const Key('kept-memory-slideshow')),
     );
-    expect(slideshow.onTap, isNull);
+    expect(slideshow.onPressed, isNull);
     expect(find.text('5 DAYS · 2 NOTES · ✦46'), findsOneWidget);
   });
 
@@ -270,6 +285,7 @@ void main() {
     );
 
     expect(find.text('Retry'), findsOneWidget);
+    expectBackInPlace(tester);
   });
 
   testWidgets('a kept film whose photos changed offers a rebuild (#294)', (
@@ -318,5 +334,76 @@ void main() {
 
     // The film is fetched again, so it plays under a new name.
     expect(wrapUpRepo.getOrGenerateCallCount, greaterThan(filmLoads));
+  });
+
+  group('glass top bar over the hero (#663)', () {
+    const se = Size(375, 667);
+    double opacityOf(WidgetTester tester, String key) =>
+        tester.widget<AnimatedOpacity>(find.byKey(Key(key))).opacity;
+
+    testWidgets('the hero is 46 % of the screen; the fade and the name in the '
+        'bar wait until it has scrolled away', (tester) async {
+      await _pump(tester, size: se);
+      final hero = tester.getSize(find.byType(KeptMemoryHero)).height;
+      expect(hero, closeTo(667 * .46, .01));
+      expectBackInPlace(tester);
+      final position = tester
+          .state<ScrollableState>(find.byType(Scrollable).first)
+          .position;
+      Future<void> scrollPast(double past) async {
+        position.jumpTo(hero - 80 + past);
+        await tester.pump();
+      }
+
+      await scrollPast(-1);
+      expect(opacityOf(tester, 'glass-scroll-fade'), 0);
+      expect(opacityOf(tester, 'glass-bar-title'), 0);
+      await scrollPast(24);
+      expect(opacityOf(tester, 'glass-scroll-fade'), 1);
+      expect(opacityOf(tester, 'glass-bar-title'), closeTo(4 / 30, .001));
+      await scrollPast(50);
+      expect(opacityOf(tester, 'glass-bar-title'), 1);
+      expect(find.text('ONE LONG ROAD'), findsOneWidget);
+      expectBackInPlace(tester);
+      position.jumpTo(0);
+      await tester.pump();
+      expect(opacityOf(tester, 'glass-bar-title'), 0);
+    });
+
+    testWidgets('a long name in Russian with the largest text: the hero grows '
+        'and nothing overlaps', (tester) async {
+      const name = 'Мамин юбилей и длинная дорога домой через всю Карелию';
+      await _pump(
+        tester,
+        size: se,
+        locale: const Locale('ru'),
+        textScale: 1.35,
+        trip: _tripNamed(name),
+      );
+      expect(tester.takeException(), isNull);
+      expect(
+        tester.getSize(find.byType(KeptMemoryHero)).height,
+        greaterThan(667 * .46),
+      );
+      expect(tester.getTopLeft(find.text(name)).dy, greaterThan(50));
+    });
+
+    testWidgets('Play the film and Slideshow are 56 high, side by side', (
+      tester,
+    ) async {
+      await _pump(tester, size: se);
+      final play = tester.getRect(
+        find.byKey(const Key('kept-memory-play-film')),
+      );
+      final slideshow = tester.getRect(
+        find.byKey(const Key('kept-memory-slideshow')),
+      );
+      expect(play.height, 56);
+      expect(slideshow.height, 56);
+      expect(slideshow.left - play.right, 10);
+      expect(play.left, 22);
+      expect(slideshow.right, 375 - 22);
+      expect(find.text('▶'), findsNothing);
+    });
   });
 }

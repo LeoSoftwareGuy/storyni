@@ -13,9 +13,16 @@ import 'cover_options.dart';
 /// custom upload's storage path (signed for display since `trip-photos` is
 /// a private bucket), or a themed placeholder when neither is set yet.
 class TripCoverImage extends ConsumerWidget {
-  const TripCoverImage({this.imagePath, super.key});
+  const TripCoverImage({
+    this.imagePath,
+    this.alignment = Alignment.center,
+    super.key,
+  });
 
   final String? imagePath;
+
+  /// The part of the photo kept when the box crops it.
+  final Alignment alignment;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -26,6 +33,7 @@ class TripCoverImage extends ConsumerWidget {
     if (assetPath != null) {
       return _SizedCover(
         image: (decode) => _sized(AssetImage(assetPath), decode),
+        alignment: alignment,
       );
     }
 
@@ -38,6 +46,7 @@ class TripCoverImage extends ConsumerWidget {
           CachedNetworkImageProvider(url, cacheKey: storageCacheKey(url)),
           decode,
         ),
+        alignment: alignment,
         loading: true,
       ),
     );
@@ -63,9 +72,14 @@ class TripCoverImage extends ConsumerWidget {
 
 /// A cover filling its box, decoded at the size the box shows it.
 class _SizedCover extends StatelessWidget {
-  const _SizedCover({required this.image, this.loading = false});
+  const _SizedCover({
+    required this.image,
+    required this.alignment,
+    this.loading = false,
+  });
 
   final ImageProvider Function(int decodeSide) image;
+  final Alignment alignment;
 
   /// Shows the surface colour until it arrives (a network cover).
   final bool loading;
@@ -83,6 +97,7 @@ class _SizedCover extends StatelessWidget {
         return Image(
           image: image(TripCoverImage.decodeSideFor(size, dpr)),
           fit: BoxFit.cover,
+          alignment: alignment,
           filterQuality: FilterQuality.high,
           frameBuilder: loading
               ? (context, child, frame, wasSynchronouslyLoaded) =>

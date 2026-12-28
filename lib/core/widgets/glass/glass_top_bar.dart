@@ -1,7 +1,9 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
+import '../../theme/app_motion.dart';
 import '../../theme/app_typography.dart';
 
 /// The one top bar (#663): [left] and [right] controls 16 from the screen's
@@ -51,21 +53,63 @@ class GlassTopBar extends StatelessWidget {
             if (title case final title?)
               LayoutId(
                 id: _Slot.title,
-                child: Semantics(
-                  header: true,
-                  child: Text(
-                    title.toUpperCase(),
-                    maxLines: 1,
-                    softWrap: false,
-                    overflow: TextOverflow.ellipsis,
-                    textAlign: TextAlign.center,
-                    style: AppTypography.glassBarTitle,
-                  ),
-                ),
+                child: _Title(title),
               ),
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Tells the [GlassTopBar] below it how visible its title is: over a photo
+/// hero there's none until the hero has scrolled away.
+class GlassTitleOpacity extends InheritedWidget {
+  const GlassTitleOpacity({
+    required this.opacity,
+    required super.child,
+    super.key,
+  });
+
+  final ValueListenable<double> opacity;
+
+  @override
+  bool updateShouldNotify(GlassTitleOpacity oldWidget) =>
+      oldWidget.opacity != opacity;
+}
+
+class _Title extends StatelessWidget {
+  const _Title(this.title);
+
+  final String title;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Semantics(
+      header: true,
+      child: Text(
+        title.toUpperCase(),
+        maxLines: 1,
+        softWrap: false,
+        overflow: TextOverflow.ellipsis,
+        textAlign: TextAlign.center,
+        style: AppTypography.glassBarTitle,
+      ),
+    );
+    final opacity = context
+        .dependOnInheritedWidgetOfExactType<GlassTitleOpacity>()
+        ?.opacity;
+    if (opacity == null) return text;
+    // At 0 it's hidden from screen readers too.
+    return ValueListenableBuilder<double>(
+      valueListenable: opacity,
+      builder: (context, value, child) => AnimatedOpacity(
+        key: const Key('glass-bar-title'),
+        opacity: value,
+        duration: AppMotion.glassFadeDuration,
+        child: child,
+      ),
+      child: text,
     );
   }
 }

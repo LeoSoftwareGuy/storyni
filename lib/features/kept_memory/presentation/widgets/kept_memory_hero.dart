@@ -1,30 +1,30 @@
-import 'dart:ui';
-
 import 'package:flutter/material.dart';
 
 import '../../../../core/l10n/context_l10n.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_gradients.dart';
 import '../../../../core/theme/app_typography.dart';
+import '../../../../core/widgets/glass/glass_top_bar.dart';
 import '../../../trip/presentation/widgets/trip_cover_image.dart';
 import '../../domain/entities/kept_memory.dart';
 import '../kept_memory_labels.dart';
 
-/// The Kept Memory page's 330-tall cover (#279, spec § 3.1): back and ⋯
-/// over the photo, then eyebrow, title and counts at the bottom left.
+/// The Kept Memory page's cover (#279, #663): eyebrow, title and counts at
+/// the bottom left, the page's glass top bar floating over it.
 class KeptMemoryHero extends StatelessWidget {
-  const KeptMemoryHero({
-    required this.memory,
-    required this.onBack,
-    required this.onMore,
-    super.key,
-  });
+  const KeptMemoryHero({required this.memory, super.key});
 
-  static const double height = 330;
+  /// Of the screen's height, status bar included. A long name makes the
+  /// hero taller, so it never runs under the top bar's buttons.
+  static const double heightFactor = .46;
+  static const double _topScrimHeight = 140;
+  static const double _bottomScrimFactor = .62;
+
+  /// The mono lines' tracking over [AppTypography.eyebrowTracking]'s .14em.
+  static const double _kickerTracking = .18 / .14;
+  static const double _metaTracking = .16 / .14;
 
   final KeptMemory memory;
-  final VoidCallback onBack;
-  final VoidCallback onMore;
 
   @override
   Widget build(BuildContext context) {
@@ -39,119 +39,87 @@ class KeptMemoryHero extends StatelessWidget {
     ].join(' · ');
     final meta = KeptMemoryLabels.meta(memory, context.l10n);
 
-    return SizedBox(
-      height: height + MediaQuery.paddingOf(context).top,
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          TripCoverImage(imagePath: trip.coverImagePath),
-          DecoratedBox(
+    return Stack(
+      children: [
+        Positioned.fill(
+          child: TripCoverImage(
+            imagePath: trip.coverImagePath,
+            // The design's focus, 50 % / 30 %.
+            alignment: const Alignment(0, -.4),
+          ),
+        ),
+        Positioned(
+          left: 0,
+          right: 0,
+          top: 0,
+          height: _topScrimHeight,
+          child: DecoratedBox(
             decoration: BoxDecoration(
-              gradient: AppGradients.keptMemoryHeroScrim,
+              gradient: AppGradients.keptMemoryHeroTopScrim,
             ),
           ),
-          Positioned(
-            top: MediaQuery.paddingOf(context).top + 10,
-            left: 22,
-            right: 22,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                _HeroRoundButton(
-                  key: const Key('kept-memory-back'),
-                  icon: Icons.arrow_back,
-                  semanticLabel: MaterialLocalizations.of(
-                    context,
-                  ).backButtonTooltip,
-                  onTap: onBack,
-                ),
-                _HeroRoundButton(
-                  key: const Key('kept-memory-more'),
-                  icon: Icons.more_horiz,
-                  semanticLabel: context.l10n.keptMemory_more,
-                  onTap: onMore,
-                ),
-              ],
-            ),
-          ),
-          Positioned(
-            left: 22,
-            right: 22,
-            bottom: 16,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (eyebrow.isNotEmpty)
-                  Text(
-                    eyebrow.toUpperCase(),
-                    style: AppTypography.mono.copyWith(
-                      color: AppColors.primaryLight,
-                    ),
-                  ),
-                const SizedBox(height: 8),
-                // User content — shown exactly as written.
-                Text(
-                  trip.name,
-                  style: AppTypography.serif(
-                    fontSize: 34,
-                    height: 1.05,
-                    color: AppColors.textPrimary,
-                  ),
-                ),
-                if (meta.isNotEmpty) ...[
-                  const SizedBox(height: 10),
-                  Text(
-                    meta.toUpperCase(),
-                    style: AppTypography.mono.copyWith(
-                      fontSize: 10,
-                      color: AppColors.textSecondary,
-                    ),
-                  ),
-                ],
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// 38px round button over the cover — background-tinted glass.
-class _HeroRoundButton extends StatelessWidget {
-  const _HeroRoundButton({
-    required this.icon,
-    required this.semanticLabel,
-    required this.onTap,
-    super.key,
-  });
-
-  final IconData icon;
-  final String semanticLabel;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return ClipOval(
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
-        child: Material(
-          color: AppColors.tint(AppColors.background, .6),
-          child: InkWell(
-            onTap: onTap,
-            child: SizedBox.square(
-              dimension: 38,
-              child: Icon(
-                icon,
-                size: 18,
-                color: AppColors.textPrimary,
-                semanticLabel: semanticLabel,
+        ),
+        Positioned.fill(
+          child: FractionallySizedBox(
+            alignment: Alignment.bottomCenter,
+            heightFactor: _bottomScrimFactor,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: AppGradients.keptMemoryHeroScrim,
               ),
             ),
           ),
         ),
-      ),
+        Container(
+          width: double.infinity,
+          constraints: BoxConstraints(
+            minHeight: MediaQuery.sizeOf(context).height * heightFactor,
+          ),
+          padding: EdgeInsets.fromLTRB(
+            22,
+            GlassTopBar.heightOf(context) + 16,
+            22,
+            18,
+          ),
+          alignment: Alignment.bottomLeft,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            spacing: 8,
+            children: [
+              if (eyebrow.isNotEmpty)
+                Text(
+                  eyebrow.toUpperCase(),
+                  style: AppTypography.mono.copyWith(
+                    fontSize: 10,
+                    letterSpacing:
+                        AppTypography.eyebrowTracking(10) * _kickerTracking,
+                    color: AppColors.primaryLight,
+                  ),
+                ),
+              // User content — shown exactly as written.
+              Text(
+                trip.name,
+                style: AppTypography.serif(
+                  fontSize: 40,
+                  height: 1.05,
+                  color: AppColors.textPrimary,
+                ),
+              ),
+              if (meta.isNotEmpty)
+                Text(
+                  meta.toUpperCase(),
+                  style: AppTypography.mono.copyWith(
+                    fontSize: 10.5,
+                    letterSpacing:
+                        AppTypography.eyebrowTracking(10.5) * _metaTracking,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }

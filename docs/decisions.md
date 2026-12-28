@@ -5,6 +5,7 @@ If an issue, spec or design disagrees with a line here, **this file wins**: ask 
 
 ## 2026-12
 
+- 2026-12-28 · kept memory · The new hero (#663, PR 4) is 46 % of the screen at least and grows with a long name or large text, so the 40 pt title never runs under the top bar's buttons; "Play the film" shrinks its content beside a wide Slideshow, which never truncates (proposed by Claude).
 - 2026-12-28 · journal · The Journal's glass bar (#663, PR 3): the page's end clears it by the prototype's 150 pt plus the safe area (the spec's sum gives less); on a zoomed 320 pt screen where even icons-only doesn't fit, the whole bar scales down (proposed by Claude).
 - 2026-12-28 · process · #663's phone testing happens once, from a Release build of main after its last PR; every phone check is on one checklist on the issue, and fixes go into one follow-up PR (Leo).
 - 2026-12-28 · ui · The glass top bar on ordinary pages (#663, PR 2): Back shows while a page loads and on an error, the right-hand controls only once it's loaded; the stars badge is one component with ✦ everywhere (the Journal's had a star icon); Compare's button is an amber capsule like other Done buttons (was coral) (proposed by Claude) and reads "Done" / «Готово», with "Done comparing" kept for screen readers (Leo, #665).
