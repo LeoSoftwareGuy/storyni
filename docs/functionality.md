@@ -69,6 +69,13 @@ while the page loads or shows an error.
   tint instead of glass.
 - **`GlassStarsBadge`**: "✦ 47" as a 44 pt capsule; on the Journal it opens
   Bonus tasks, on the Bonus pages it's only a label.
+- **`GlassFilmButton`**: the 56 pt solid amber pill, ▶ or ↻; while the film
+  is being made, glass with an amber rim and the balloon.
+- **The Journal's bottom bar** (`JournalCaptureBar`): Photo · Note · Film in
+  one 72 pt glass capsule that hugs its content, 26 pt over the screen's
+  edge (16 without a home indicator). If the labels don't fit (Russian with
+  large text), Photo and Note show icons only. It and the top bar read the
+  page behind them once.
 - **`GlassTopBar`**: controls 16 from the edges and 6 under the safe area,
   the title centred on the screen. **`GlassPinnedTopBar`** keeps it over a
   scrolling page, with a dark fade (no blur) growing behind it over the
@@ -271,14 +278,12 @@ while the page loads or shows an error.
   Notes fold at 4 lines ("more" / "less"); long-press → Edit / Delete (with
   a confirm), or on iOS swipe left → Delete. A saved note's slot opens and
   the card drops in with one orange glow; a deleted one folds away (#407;
-  crossfades under reduced motion). A floating Photo | Note bar — since #424 in the Home nav's style (same surface,
-  icons and labels, two equal halves, no balloon; the balloon moved to Home's
-  "+"; since #483 a narrower frosted glass capsule, centred, ≥ 44 pt
-  targets) — is the Journal's only bottom control — no app bottom bar there (#410); an empty
+  crossfades under reduced motion). A floating glass Photo · Note · Film bar
+  (#663; see Glass controls above) is the Journal's only bottom control — no app bottom bar there (#410); an empty
   day shows a notebook page with "Write the first note ✦1". The Journal
   opens on the logical today (after midnight, the evening before).
   photos strip ("TODAY'S PHOTOS · N", **add tile awards ✦2** on successful photo,
-  tiles → the photo view (the floating bar's third action, **Film** / **Watch again** once kept / **Preview** while the film plays as a preview (#600) / **Making…** with a small balloon while the film builds after its building screen was closed (#618), opens the film for any past memory, #577); no time label or badge on a tile; a photo set to
+  tiles → the photo view (the floating bar's third action, **Film** / **Watch again** once kept / **Preview** while the film plays as a preview (#600) / **Making…** with the balloon while the film builds after its building screen was closed (#618), opens the film for any past memory, #577); no time label or badge on a tile; a photo set to
   "Don't show" is dimmed with an eye-slash mark (#577); long-press a timeline
   photo (450 ms) → a sheet with its preview and Delete photo → "Delete this photo?" confirm, then it folds
   away like a note (#424). The **photo view** (#577,
@@ -1592,9 +1597,9 @@ film plays as a preview reads **Preview** («Предпоказ»; same amber pi
 ▶; screen reader "Preview film"): `film_access` says preview **and** the
 first free film is used (`film_plan`). Before the first free film is used
 the next film played is the free one, so it still reads **Film**. A kept
-film reads **Watch again**. The label is read again after a film starts,
+film reads **Watch again** with a ↻, the same solid amber (#663). The label is read again after a film starts,
 is unlocked or bought. While a film builds with its building screen closed
-(#618), the pill turns navy with an amber border, a 24 pt balloon and
+(#618), the pill turns to glass with an amber rim, a 28 pt balloon and
 **Making…** («Собираем…»; screen reader "Making your film"), whatever it
 read before; a tap reopens the building screen where the build is. When
 the build finishes it reads as before and the next tap opens the film
