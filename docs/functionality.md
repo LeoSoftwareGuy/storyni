@@ -8,6 +8,7 @@
 Read only the section for the feature you're changing (search for its heading).
 
 - **Product language**: memory / stars / wrap-up wording, the Storyni name, EN + RU UI.
+- **Glass controls** (#663): the shared top-bar buttons, the pinned top bar and when they don't blur.
 - **1. Guest landing**: pre-auth marketing screen.
 - **2. Auth**: sign-up / log-in, forgot password and reset link, Google and Apple sign-in.
 - **3. Home**: header, stats, Happening now, Coming up, Kept forever grid, bottom nav balloon.
@@ -52,6 +53,25 @@ set. Mockup copy showing other numbers is adjusted at implementation.
 - UI languages: **English and Russian** (#220), following the phone by default
   with an override in You → Settings. Estonian users read the app in English;
   journal **dictation** also offers Estonian (#218, #245).
+
+## Glass controls (#663)
+
+Design `docs/design/glass-controls/`; code `lib/core/widgets/glass/`, tokens
+`lib/core/theme/app_glass.dart`. The components are in; screens move to them
+one PR at a time, so no screen uses them yet.
+
+- **`GlassIconButton`** (44 pt circle: back, ⋯, × or any icon) and
+  **`GlassTextButton`** (44 pt capsule; amber-tinted for Edit / Done / Save,
+  plain for Cancel; 56 and 36 pt sizes). Pressed, they shrink to 94 % and
+  lighten; disabled, they dim. On the note editor's paper they take an ink
+  tint instead of glass.
+- **`GlassTopBar`**: controls 16 from the edges and 6 under the safe area,
+  the title centred on the screen. **`GlassPinnedTopBar`** keeps it over a
+  scrolling page, with a dark fade (no blur) growing behind it over the
+  first 24 pt.
+- **No blur, a solid tint instead**: while iOS's Reduce Transparency or Low
+  Power Mode is on (followed live, `GlassSupportStream.swift`), on a phone
+  under 6 GB of RAM, and under a `GlassScope(blur: false)`.
 
 ## 1. Guest landing ✅
 

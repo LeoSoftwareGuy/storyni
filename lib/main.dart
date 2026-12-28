@@ -15,6 +15,7 @@ import 'core/l10n/context_l10n.dart';
 import 'core/places/place_license.dart';
 import 'core/theme/app_theme.dart';
 import 'core/theme/app_typography.dart';
+import 'core/widgets/glass/glass_support.dart';
 import 'features/auth/data/datasources/auth_deep_links.dart';
 import 'features/auth/presentation/widgets/auth_link_failure_listener.dart';
 import 'features/notifications/presentation/controllers/bonus_notifications_lifecycle_controller.dart';
@@ -36,8 +37,9 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   // Save video's temporary files left by a save cut short (#617).
   unawaited(FilmSaveFiles().cleanUp());
-  // The films' effects are picked from the phone's memory (#634).
-  unawaited(FilmEffectTier.load());
+  // The films' effects and the glass controls' blur are picked from the
+  // phone's memory (#634, #663); awaited below, before the first frame.
+  final memoryRead = FilmEffectTier.load();
   // Plan inspector builds log the app's memory (#634).
   FilmMemoryProbe.start();
   registerPlaceListLicense();
@@ -67,6 +69,7 @@ Future<void> main() async {
   final initialLanguage = await const AppLanguagePrefs().read();
   final initialDictationLanguage = await const DictationLanguagePrefs().read();
   final initialReduceFlashing = await const ReduceFlashingPrefs().read();
+  await memoryRead;
   // Disable Riverpod's silent auto-retry; retries are handled explicitly with
   // Retry buttons (guidelines doc 02).
   runApp(
@@ -139,10 +142,13 @@ class TraviatoApp extends ConsumerWidget {
       routerConfig: ref.watch(routerProvider),
       builder: (context, child) => MediaQuery.withClampedTextScaling(
         maxScaleFactor: AppTypography.maxTextScale,
-        child: LocaleFade(
-          locale: locale,
-          child: AuthLinkFailureListener(
-            child: child ?? const SizedBox.shrink(),
+        child: GlassSupport(
+          isLowMemory: FilmEffectTier.light,
+          child: LocaleFade(
+            locale: locale,
+            child: AuthLinkFailureListener(
+              child: child ?? const SizedBox.shrink(),
+            ),
           ),
         ),
       ),

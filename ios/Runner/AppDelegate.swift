@@ -22,5 +22,9 @@ import UserNotifications
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "FilmVideoEncoder") {
       FilmVideoEncoder.register(with: registrar)
     }
+    // Reduce Transparency and Low Power Mode for the glass controls (#663).
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "GlassSupportStream") {
+      GlassSupportStream.register(with: registrar)
+    }
   }
 }

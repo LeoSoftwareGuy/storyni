@@ -150,4 +150,11 @@ abstract class AppMotion {
 
   /// The film controls' fade in and out (#479).
   static const filmHudFade = Duration(milliseconds: 250);
+
+  /// A glass control's press and release (#663).
+  static const glassPressDuration = Duration(milliseconds: 120);
+  static const glassPressScale = .94;
+
+  /// The pinned top bar's scroll fade (#663).
+  static const glassFadeDuration = Duration(milliseconds: 200);
 }
