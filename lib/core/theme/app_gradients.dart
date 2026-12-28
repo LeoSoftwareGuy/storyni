@@ -51,18 +51,29 @@ abstract class AppGradients {
     ],
   );
 
-  /// Kept Memory hero scrim (#279): solid [AppColors.background] at the
-  /// bottom edge, .55 by the middle, a light .15 veil at the top — deeper
-  /// than [photoScrim] so the title sits on the cover like a book jacket.
+  /// Kept Memory hero (#663): over the bottom 62 %, clear to solid
+  /// [AppColors.background], so the title is readable and the photo melts
+  /// into the page.
   static LinearGradient get keptMemoryHeroScrim => LinearGradient(
-    begin: Alignment.bottomCenter,
-    end: Alignment.topCenter,
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
     colors: [
+      AppColors.tint(AppColors.background, 0),
+      AppColors.tint(AppColors.background, .75),
       AppColors.background,
-      AppColors.background.withValues(alpha: .55),
-      AppColors.background.withValues(alpha: .15),
     ],
-    stops: const [.04, .46, 1],
+    stops: const [0, .55, 1],
+  );
+
+  /// Kept Memory hero, the top 140 pt: keeps the status bar readable over a
+  /// bright sky.
+  static LinearGradient get keptMemoryHeroTopScrim => LinearGradient(
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+    colors: [
+      AppColors.tint(AppColors.heroVeil, .45),
+      AppColors.tint(AppColors.heroVeil, 0),
+    ],
   );
 
   /// Primary CTA / star-bar gradient — FAB, packing-progress bar, "View

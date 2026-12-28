@@ -175,6 +175,9 @@ abstract class AppColors {
   /// The close button's fill on the sky: navy at 45 %.
   static const Color buildCloseFill = Color(0x730C0F27);
 
+  /// The veil behind the status bar over a photo hero (#663).
+  static const Color heroVeil = Color(0xFF07091A);
+
   /// Tints an accent [color] to the given [opacity] (0–1) for icon-chip
   /// fills, card washes and borders — the 10–18% alpha fills used throughout
   /// the redesign (e.g. `AppColors.tint(AppColors.primary, .16)`).

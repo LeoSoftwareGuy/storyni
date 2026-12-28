@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
@@ -187,30 +188,35 @@ abstract final class AppGlass {
     shadows: [_drop(.5, 14, 40), _drop(.35, 1, 2)],
   );
 
-  /// The Film button: solid amber with a glass sheen.
-  static GlassLook film({required bool isPressed}) => GlassLook(
-    fills: [isPressed ? AppColors.balloonShade : AppColors.primary],
-    sheen: LinearGradient(
-      begin: Alignment.topCenter,
-      end: Alignment.bottomCenter,
-      colors: [
-        AppColors.tint(Colors.white, isPressed ? .14 : .22),
-        AppColors.tint(Colors.white, 0),
-      ],
-      stops: const [0, .5],
-    ),
-    rim: Colors.transparent,
-    rimWidth: 0,
-    topHighlight: AppColors.tint(Colors.white, isPressed ? .3 : .4),
-    bottomEdge: isPressed ? null : const Color(0x40783C00),
-    shadows: [
-      BoxShadow(
-        color: AppColors.tint(AppColors.primary, isPressed ? .25 : .30),
-        offset: Offset(0, isPressed ? 3 : 6),
-        blurRadius: isPressed ? 10 : 18,
-      ),
-    ],
-  );
+  /// The Film button: solid amber with a glass sheen. [glow] is its amber
+  /// shadow at rest.
+  static GlassLook film({required bool isPressed, double glow = .30}) =>
+      GlassLook(
+        fills: [isPressed ? AppColors.balloonShade : AppColors.primary],
+        sheen: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            AppColors.tint(Colors.white, isPressed ? .14 : .22),
+            AppColors.tint(Colors.white, 0),
+          ],
+          stops: const [0, .5],
+        ),
+        rim: Colors.transparent,
+        rimWidth: 0,
+        topHighlight: AppColors.tint(Colors.white, isPressed ? .3 : .4),
+        bottomEdge: isPressed ? null : const Color(0x40783C00),
+        shadows: [
+          BoxShadow(
+            color: AppColors.tint(
+              AppColors.primary,
+              isPressed ? math.min(.25, glow) : glow,
+            ),
+            offset: Offset(0, isPressed ? 3 : 6),
+            blurRadius: isPressed ? 10 : 18,
+          ),
+        ],
+      );
 
   /// The Film button while the film is being made: glass, amber rim.
   static GlassLook making({required bool blurred}) => GlassLook(
