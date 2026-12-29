@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/experimental/mutation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/errors/presentation_failure_exception.dart';
+import '../../../analytics/domain/analytics_event.dart';
+import '../../../analytics/presentation/controllers/analytics_consent_controller.dart';
 import '../../domain/entities/expense_category.dart';
 import '../../domain/entities/expense_entity.dart';
 import '../controllers/expense_list_controller.dart';
@@ -33,6 +35,9 @@ Future<ExpenseEntity> runAddExpense({
       (failure) => throw PresentationFailureException(failure),
       (expense) {
         controller.applyExpenseAdded(expense);
+        tsx
+            .get(analyticsConsentControllerProvider.notifier)
+            .track(AnalyticsEvent.expenseAdded);
         return expense;
       },
     );

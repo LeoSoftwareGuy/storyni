@@ -1,7 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 /// The Director's line icons, from the design's 24 × 24 paths (#672).
-enum DirectorIconShape { photos, clapperboard, sent, notSent, chevron }
+enum DirectorIconShape { photos, shield, clapperboard, sent, notSent, chevron }
 
 class DirectorIcon extends StatelessWidget {
   const DirectorIcon(
@@ -62,6 +62,26 @@ class _IconPainter extends CustomPainter {
               ..lineTo(12, 13)
               ..lineTo(16, 17),
             stroke(1.8),
+          );
+      case DirectorIconShape.shield:
+        canvas
+          ..drawPath(
+            Path()
+              ..moveTo(12, 3)
+              ..lineTo(19.5, 6)
+              ..lineTo(19.5, 11.5)
+              ..cubicTo(19.5, 16.1, 16.3, 19.7, 12, 21)
+              ..cubicTo(7.7, 19.7, 4.5, 16.1, 4.5, 11.5)
+              ..lineTo(4.5, 6)
+              ..close(),
+            stroke(1.8),
+          )
+          ..drawPath(
+            Path()
+              ..moveTo(8.8, 12.2)
+              ..lineTo(11, 14.4)
+              ..lineTo(15.3, 9.8),
+            stroke(1.8, round: true),
           );
       case DirectorIconShape.clapperboard:
         canvas

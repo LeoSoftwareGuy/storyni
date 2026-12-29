@@ -98,8 +98,8 @@ void main() {
     for (final row in [
       'Small copies of its photos',
       'Its notes and captions',
-      'Its name, places, dates and times',
-      'Its vibes and day titles',
+      'Its name, vibes, places, dates and times',
+      'Its day titles',
       'Your name and email',
       'Your contacts',
       'Your other memories',

@@ -5,6 +5,8 @@ import 'package:fpdart/fpdart.dart';
 import '../../../../core/errors/presentation_failure_exception.dart';
 import '../../../../core/events/global_event.dart';
 import '../../../../core/events/global_event_bus.dart';
+import '../../../analytics/domain/analytics_event.dart';
+import '../../../analytics/presentation/controllers/analytics_consent_controller.dart';
 import '../../domain/entities/journal_note_entity.dart';
 import '../controllers/journal_controller.dart';
 import '../providers/journal_note_providers.dart';
@@ -38,6 +40,9 @@ Future<JournalNoteEntity> runCreateNote({
       (failure) => throw PresentationFailureException(failure),
       (note) {
         controller.applyNoteSaved(note);
+        tsx
+            .get(analyticsConsentControllerProvider.notifier)
+            .track(AnalyticsEvent.noteAdded);
         tsx.get(globalEventBusProvider).add(const StarsAwardedDispatched());
         return note;
       },

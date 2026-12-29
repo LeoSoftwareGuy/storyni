@@ -25,4 +25,7 @@ abstract interface class BonusNotificationLocalDataSource {
   });
 
   Future<void> cancelArrival(String tripId);
+
+  /// Cancels every reminder, the ones already shown included.
+  Future<void> cancelAll();
 }

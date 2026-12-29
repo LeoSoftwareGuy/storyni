@@ -78,6 +78,8 @@ dependencies:
   # other audio.
   just_audio: ^0.10.6
   audio_session: ^0.2.4
+  # Analytics and crash reports (#670): PostHog's official SDK, EU Cloud.
+  posthog_flutter: ^6.7.1
 
 dev_dependencies:
   flutter_test:
@@ -219,6 +221,10 @@ flutter:
 
   assets:
     - .env
+    # The UI fonts google_fonts would otherwise download (#682): the same
+    # files, found by name. A new weight needs its file here and in
+    # test/core/theme/bundled_fonts_test.dart.
+    - assets/google_fonts/
     - assets/audio/
     - assets/sfx/
     - assets/film/field_notes/green/

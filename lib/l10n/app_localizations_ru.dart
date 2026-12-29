@@ -3883,10 +3883,11 @@ class AppLocalizationsRu extends AppLocalizations {
   String get director_sentNotes => 'Его заметки и подписи';
 
   @override
-  String get director_sentMemory => 'Его название, места, даты и время';
+  String get director_sentMemory =>
+      'Его название, настроение, места, даты и время';
 
   @override
-  String get director_sentVibes => 'Его настроение и названия дней';
+  String get director_sentDayTitles => 'Названия дней';
 
   @override
   String get director_notSentLabel => 'Не отправляется';
@@ -3916,4 +3917,75 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get director_a11yStage =>
       'Пример: разрозненные фото и заметка от руки собираются в страницу фильма — заметка становится заголовком над лучшим фото.';
+
+  @override
+  String get director_titleProfile => 'Включить режиссёра Storyni';
+
+  @override
+  String get director_kicker => 'Как создаются ваши фильмы';
+
+  @override
+  String get director_headline => 'Знакомьтесь:\nрежиссёр Storyni';
+
+  @override
+  String get director_factTraining =>
+      'Никогда не используется для обучения ИИ.';
+
+  @override
+  String get director_notNow => 'Не сейчас';
+
+  @override
+  String get director_profileSection => 'Фильмы';
+
+  @override
+  String get director_profileTitle => 'Режиссёр Storyni';
+
+  @override
+  String get director_profileLine =>
+      'Ваш ИИ-режиссёр: создаёт фильмы из ваших заметок и лучших фото. Использует Claude от Anthropic.';
+
+  @override
+  String get director_offTitle => 'Выключить\nрежиссёра Storyni?';
+
+  @override
+  String get director_offMessage =>
+      'Для новых фильмов нужен режиссёр Storyni. Уже готовые фильмы продолжат воспроизводиться.';
+
+  @override
+  String get director_offKeep => 'Оставить';
+
+  @override
+  String get director_offTurnOff => 'Выключить';
+
+  @override
+  String get analytics_headline => 'Помогите улучшить\nStoryni';
+
+  @override
+  String get analytics_sentence =>
+      'Делитесь анонимными данными об использовании и сбоях: так мы увидим, что работает, и исправим ошибки.';
+
+  @override
+  String get analytics_factSent =>
+      'Отправляются: какими функциями вы пользуетесь, сбои, версия и язык приложения, модель iPhone.';
+
+  @override
+  String get analytics_factNever =>
+      'Никогда не отправляются: ваши фото, заметки, подписи, места, имя и email.';
+
+  @override
+  String get analytics_factWhere =>
+      'Данные хранит PostHog в ЕС под случайным ID. Изменить выбор можно в профиле.';
+
+  @override
+  String get analytics_allow => 'Разрешить';
+
+  @override
+  String get analytics_notNow => 'Не сейчас';
+
+  @override
+  String get analytics_settingsTitle =>
+      'Отправлять данные об использовании и сбоях';
+
+  @override
+  String get analytics_settingsLine => 'Анонимно. Помогает улучшать Storyni.';
 }

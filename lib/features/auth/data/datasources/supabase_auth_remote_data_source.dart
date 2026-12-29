@@ -12,6 +12,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/constants/supabase_constants.dart';
 import '../../../../core/errors/exceptions.dart';
+import '../../../analytics/data/analytics_prefs.dart';
 import '../../domain/entities/signup_result.dart';
 import '../models/user_model.dart';
 import 'auth_deep_links.dart';
@@ -19,10 +20,15 @@ import 'auth_exception_mapper.dart';
 import 'auth_remote_data_source.dart';
 
 class SupabaseAuthRemoteDataSource implements AuthRemoteDataSource {
-  SupabaseAuthRemoteDataSource({required SupabaseClient client})
-    : _client = client;
+  SupabaseAuthRemoteDataSource({
+    required SupabaseClient client,
+    Future<void> Function()? emptyPhotoCache,
+  }) : _client = client,
+       _emptyPhotoCache =
+           emptyPhotoCache ?? (() => DefaultCacheManager().emptyCache());
 
   final SupabaseClient _client;
+  final Future<void> Function() _emptyPhotoCache;
   final _googleSignIn = GoogleSignIn.instance;
   bool _googleSignInInitialized = false;
 
@@ -312,6 +318,9 @@ class SupabaseAuthRemoteDataSource implements AuthRemoteDataSource {
       throw const NetworkException();
     } catch (e) {
       throw UnknownException(message: e.toString());
+    } finally {
+      // Offline, signOut throws though the session is already gone here.
+      if (_client.auth.currentUser == null) await _clearPhotoCache();
     }
   }
 
@@ -331,7 +340,11 @@ class SupabaseAuthRemoteDataSource implements AuthRemoteDataSource {
           : null;
       await _client.functions.invoke(
         EdgeFunctions.deleteAccount,
-        body: {'apple_authorization_code': ?appleCode},
+        body: {
+          'apple_authorization_code': ?appleCode,
+          // PostHog's random ids, which only this phone knows (#670).
+          'analytics_ids': await const AnalyticsPrefs().ids(user.id),
+        },
       );
     } on SignInCancelledException {
       rethrow;
@@ -382,8 +395,12 @@ class SupabaseAuthRemoteDataSource implements AuthRemoteDataSource {
     } catch (_) {
       // Only per-account flags; harmless if left.
     }
+    await _clearPhotoCache();
+  }
+
+  Future<void> _clearPhotoCache() async {
     try {
-      await DefaultCacheManager().emptyCache();
+      await _emptyPhotoCache();
     } catch (_) {
       // The cache manager clears old files itself.
     }

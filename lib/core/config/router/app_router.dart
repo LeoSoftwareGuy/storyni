@@ -4,6 +4,8 @@ import 'package:go_router/go_router.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../film_debug_flags.dart';
+import '../../../features/analytics/presentation/controllers/analytics_consent_controller.dart';
+import '../../../features/analytics/presentation/pages/analytics_consent_page.dart';
 import '../../../features/auth/presentation/controllers/auth_controller.dart';
 import '../../../features/auth/presentation/controllers/auth_state.dart';
 import '../../../features/auth/presentation/controllers/password_recovery_controller.dart';
@@ -24,6 +26,8 @@ import '../../../features/journal/presentation/pages/journal_page.dart';
 import '../../../features/kept_memory/presentation/pages/kept_memory_page.dart';
 import '../../../features/profile/presentation/pages/profile_page.dart';
 import '../../../features/quest/presentation/pages/plan_page.dart';
+import '../../../features/storyni_director/presentation/controllers/director_onboarding_controller.dart';
+import '../../../features/storyni_director/presentation/pages/meet_director_page.dart';
 import '../../../features/trip/presentation/pages/create_memory_page.dart';
 import '../../../features/wrap_up/presentation/pages/film_plan_inspector_page.dart';
 import '../../../features/wrap_up/presentation/pages/golden_vows_preview_page.dart';
@@ -45,6 +49,15 @@ GoRouter router(Ref ref) {
   ref.listen<AuthState>(authControllerProvider, (_, _) => authRefresh.value++);
   ref.listen<bool>(
     passwordRecoveryControllerProvider,
+    (_, _) => authRefresh.value++,
+  );
+  ref.listen<DirectorOnboarding>(
+    directorOnboardingControllerProvider,
+    (_, _) => authRefresh.value++,
+  );
+
+  ref.listen<AnalyticsConsent>(
+    analyticsConsentControllerProvider,
     (_, _) => authRefresh.value++,
   );
 
@@ -71,8 +84,29 @@ GoRouter router(Ref ref) {
         if (ref.read(passwordRecoveryControllerProvider)) {
           return isResetPassword ? null : RoutePaths.resetPassword;
         }
-        if (isSplash || isAuthRoute || isGuestLanding || isResetPassword) {
-          return RoutePaths.home;
+        final isMeetDirector = loc == RoutePaths.meetDirector;
+        final isAnalyticsConsent = loc == RoutePaths.analyticsConsent;
+        if (isSplash ||
+            isAuthRoute ||
+            isGuestLanding ||
+            isResetPassword ||
+            isMeetDirector ||
+            isAnalyticsConsent) {
+          // Once per account, before Home (#672), then the analytics
+          // consent (#670).
+          return switch (ref.read(directorOnboardingControllerProvider)) {
+            DirectorOnboarding.checking => isSplash ? null : RoutePaths.splash,
+            DirectorOnboarding.ask =>
+              isMeetDirector ? null : RoutePaths.meetDirector,
+            DirectorOnboarding.done => switch (ref.read(
+              analyticsConsentControllerProvider,
+            )) {
+              AnalyticsConsent.checking => isSplash ? null : RoutePaths.splash,
+              AnalyticsConsent.notAsked =>
+                isAnalyticsConsent ? null : RoutePaths.analyticsConsent,
+              _ => RoutePaths.home,
+            },
+          };
         }
         return null;
       }
@@ -114,6 +148,16 @@ GoRouter router(Ref ref) {
         path: RoutePaths.resetPassword,
         name: RouteNames.resetPassword,
         builder: (context, state) => const SetNewPasswordPage(),
+      ),
+      GoRoute(
+        path: RoutePaths.meetDirector,
+        name: RouteNames.meetDirector,
+        builder: (context, state) => const MeetDirectorPage(),
+      ),
+      GoRoute(
+        path: RoutePaths.analyticsConsent,
+        name: RouteNames.analyticsConsent,
+        builder: (context, state) => const AnalyticsConsentPage(),
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navShell) =>

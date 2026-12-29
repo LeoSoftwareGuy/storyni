@@ -3797,10 +3797,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get director_sentNotes => 'Its notes and captions';
 
   @override
-  String get director_sentMemory => 'Its name, places, dates and times';
+  String get director_sentMemory => 'Its name, vibes, places, dates and times';
 
   @override
-  String get director_sentVibes => 'Its vibes and day titles';
+  String get director_sentDayTitles => 'Its day titles';
 
   @override
   String get director_notSentLabel => 'Not sent';
@@ -3830,4 +3830,73 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get director_a11yStage =>
       'Example: loose photos and a handwritten note come together into a film page, with the note as its title over the best photo.';
+
+  @override
+  String get director_titleProfile => 'Turn on the Storyni Director';
+
+  @override
+  String get director_kicker => 'How your films get made';
+
+  @override
+  String get director_headline => 'Meet the\nStoryni Director';
+
+  @override
+  String get director_factTraining => 'Never used to train AI.';
+
+  @override
+  String get director_notNow => 'Not now';
+
+  @override
+  String get director_profileSection => 'Films';
+
+  @override
+  String get director_profileTitle => 'Storyni Director';
+
+  @override
+  String get director_profileLine =>
+      'Your AI film director: makes your films from your notes and best photos. Powered by Claude by Anthropic.';
+
+  @override
+  String get director_offTitle => 'Turn off the\nStoryni Director?';
+
+  @override
+  String get director_offMessage =>
+      'New films need the Storyni Director. Films you already have keep playing.';
+
+  @override
+  String get director_offKeep => 'Keep it on';
+
+  @override
+  String get director_offTurnOff => 'Turn off';
+
+  @override
+  String get analytics_headline => 'Help improve\nStoryni';
+
+  @override
+  String get analytics_sentence =>
+      'Share anonymous usage and crash reports, so we can see what works and fix what breaks.';
+
+  @override
+  String get analytics_factSent =>
+      'Sent: which features you use, any crashes, your app version, language and iPhone model.';
+
+  @override
+  String get analytics_factNever =>
+      'Never sent: your photos, notes, captions, places, name or email.';
+
+  @override
+  String get analytics_factWhere =>
+      'Kept by PostHog in the EU, under a random ID. Change it anytime in Profile.';
+
+  @override
+  String get analytics_allow => 'Allow';
+
+  @override
+  String get analytics_notNow => 'Not now';
+
+  @override
+  String get analytics_settingsTitle => 'Share usage and crash reports';
+
+  @override
+  String get analytics_settingsLine => 'Anonymous. Helps improve Storyni.';
 }

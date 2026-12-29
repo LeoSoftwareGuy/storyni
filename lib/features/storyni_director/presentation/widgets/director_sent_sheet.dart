@@ -42,7 +42,7 @@ class DirectorSentSheet extends StatelessWidget {
             l10n.director_sentPhotos,
             l10n.director_sentNotes,
             l10n.director_sentMemory,
-            l10n.director_sentVibes,
+            l10n.director_sentDayTitles,
           ],
         ),
         _Group(

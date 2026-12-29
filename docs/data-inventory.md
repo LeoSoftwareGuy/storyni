@@ -2,7 +2,7 @@
 
 What personal data Storyni collects or creates, where it goes, how long it stays and how it is deleted. The source for the privacy policy and the App Store privacy label (#656, #670).
 
-Facts come from the code as of 2026-12-29 (`main` at `9c2786a0`). Anything the code can't show is marked **Unsure** and listed in [§8](#8-to-confirm-before-the-policy-is-published). Not legal advice.
+Facts come from the code as of 2026-12-29 (`main` at `a60eb410`), plus what Leo confirmed about vendor settings. Anything the code can't show is marked **Unsure** and listed in [§8](#8-to-confirm-before-the-policy-is-published). Not legal advice.
 
 **Update this file in any PR that adds a table, a column with user data, an SDK or an outside service.**
 
@@ -13,11 +13,11 @@ Facts come from the code as of 2026-12-29 (`main` at `9c2786a0`). Anything the c
 3. [What goes to Anthropic](#3-what-goes-to-anthropic)
 4. [What stays on the phone](#4-what-stays-on-the-phone)
 5. [Logs and error reports](#5-logs-and-error-reports)
-6. [PostHog (not live yet, #670)](#6-posthog-not-live-yet-670)
+6. [PostHog](#6-posthog)
 7. [Deletion](#7-deletion)
 8. [To confirm before the policy is published](#8-to-confirm-before-the-policy-is-published)
 9. [App Store privacy label](#9-app-store-privacy-label)
-10. [Gaps found while writing this](#10-gaps-found-while-writing-this)
+10. [Gaps](#10-gaps)
 
 ## 1. Who receives data
 
@@ -27,8 +27,8 @@ Facts come from the code as of 2026-12-29 (`main` at `9c2786a0`). Anything the c
 | **Anthropic** (Claude API) | Photos in the film, all of the memory's notes, captions, places (§3) | Describes photos and picks the film's words | **Unsure**: the code sets no region |
 | **RevenueCat** | Supabase user id, purchases and subscription state; whatever its SDK sends by default | Film passes and Pro | **Unsure** |
 | **Apple** | Payment (we never see card details); Sign in with Apple; possibly dictation audio (§4) | Purchases, sign-in, dictation | Apple |
-| **Google** | Google sign-in, if chosen. Also the phone's IP address when the app downloads its fonts (Roboto, Fraunces) from `fonts.gstatic.com`, and when it shows a Google profile picture | Sign-in, fonts, avatar | Google |
-| **PostHog** | Nothing yet (§6) | Analytics and crash reports, after #670 | EU Cloud, Frankfurt |
+| **Google** | Google sign-in, if chosen; the phone's IP address when the app shows a Google profile picture. Fonts are bundled, so nothing is fetched for them (#682) | Sign-in, avatar | Google |
+| **PostHog** | Usage events and crash reports under a random id, only after the user allows it (§6) | Improving the app, fixing crashes | EU Cloud, Frankfurt |
 
 No ads, no ad SDKs, no data sold, no tracking across other apps. Places are looked up in a list bundled with the app, so no map or geocoding service gets a location.
 
@@ -53,7 +53,7 @@ All in Supabase. "Account" means it's kept until the user deletes the item, its 
 | **Storyni Director answer**: on or off, which wording was shown, when | `storyni_director` | Proof of permission for the AI (#672) | Account |
 | **AI refresh counters** | `director_refreshes`, `director_locks` | Daily limits | Goes with the memory |
 | **Purchases**: product, store, transaction id, pass balance, unlocked films, Pro status and expiry | `film_pass_ledger`, `film_unlocks`, `entitlements` | Giving what was bought | Account (the ledger and first-film id outlast a deleted memory) |
-| **Purchase webhook events**: event id, type, user id, time | `revenuecat_events` | Not crediting twice | No limit; the user id is removed on Delete account |
+| **Purchase webhook events**: event id, type, user id, time | `revenuecat_events` | Not crediting twice | No limit; the user id is removed on Delete account, and never stored for an account that's gone (#683) |
 | **Film error reports** | `client_events` | Fixing bugs | 90 days at most (§5) |
 
 `photos.people_tags` exists and the app reads it, but nothing in the app writes it.
@@ -68,7 +68,7 @@ All in Supabase. "Account" means it's kept until the user deletes the item, its 
 
 Sent by the `generate_wrap_up` server function, never by the phone. Model `claude-sonnet-5`.
 
-**Permission (#672):** only for an account that turned the Storyni Director on; the server checks before every call, and sends nothing if the check fails.
+**Permission (#672):** only for an account that turned the Storyni Director on. The app asks right after sign-up, naming Anthropic, and again when Film is tapped while it's off; a Profile switch turns it off. The server checks before every call, and sends nothing if the check fails.
 
 **When:** a film is built and the AI is due to look (`film-refresh-rules.md`: at most 3 counted runs a memory and 12 a person a day). A locked preview gets one run. Memories with no film built send nothing.
 
@@ -92,9 +92,10 @@ Anthropic's terms, read 2026-12-29 (contract terms, not code; re-check before re
 |---|---|---|
 | Sign-in session | Kept by `supabase_flutter` | Log out, Delete account |
 | Settings: language, dictation language, reduce flashing, reminders, last expense category | Phone-wide, not per account | Uninstall (kept on purpose after Delete account, #658) |
-| Per-account flags (`*_<user id>`) | e.g. "second memory note seen" | Delete account, uninstall |
-| Cached photos | Shared image cache | Delete account; **not** by Log out |
-| Reminders | Scheduled locally; some include the memory's name. No push service | See §10 |
+| Per-account flags (`*_<user id>`) | e.g. "second memory note seen"; the analytics answer and the account's random PostHog ids | Delete account, uninstall |
+| Analytics waiting to be sent | Events from before the user is asked: in memory only. After Allow, PostHog's SDK may keep unsent events and crash reports on disk | Not now, signing out or closing the app, for the first kind. **Unsure** for the SDK's own queue |
+| Cached photos | Shared image cache | Log out (#681), Delete account. Kept if a session ends by itself |
+| Reminders | Scheduled locally; some include the memory's name. No push service | Signing out, however it happens (#681) |
 | Exported video | A temporary file, deleted when the save sheet closes or at next launch. The saved copy is in the user's Photos | The user |
 
 **Permissions:** camera, photo library (add and pick), location, microphone, speech recognition, notifications.
@@ -109,17 +110,27 @@ Anthropic's terms, read 2026-12-29 (contract terms, not code; re-check before re
 - **Supabase's own request and sign-in logs** probably include IP addresses. **Unsure**: platform behaviour, not in our code.
 - **Phone logs**: some errors are written to the device's own log. They aren't sent to us.
 
-## 6. PostHog (not live yet, #670)
+## 6. PostHog
 
-**Nothing is sent today: the SDK isn't in the app.** This is the plan from #670; rewrite it as fact when each PR lands.
+Details, with every event: `docs/analytics.md`.
 
-- **What:** product events (e.g. `memory_created`, `purchase_completed`) and crash reports, with app language, app version, phone model and plan type.
-- **Never:** email, name, note text, captions, photos or places. Session replay off.
-- **When:** only after the user opts in; changeable in Profile.
-- **Where:** PostHog Cloud EU, `https://eu.i.posthog.com`, project 423842.
-- **Kept:** PostHog's pricing page says 1 year for events on the free plan (read 2026-12-29). Error-tracking retention isn't stated: **Unsure**.
-- **IP address:** PostHog receives it with every request, like any server. The SDK can turn off location lookup from it; discarding it is a project setting to check.
-- **Deletion:** PostHog's API deletes a person and queues deletion of their events. It isn't instant.
+- **When:** only after the user taps **Allow** on "Help improve Storyni", once per account on each phone. The SDK isn't started before that. One switch covers events and crash reports, and Profile turns it off. The few events from before the question wait in memory: Allow sends them, Not now forgets them.
+- **Who it says you are:** a random id made by PostHog, never the user id, a hash of it or the email. We don't store it on our server; only the phone knows which account it belongs to. A reinstall or a second phone gets a new one.
+- **Where:** PostHog Cloud EU (Frankfurt), project 423842.
+
+| Sent | What |
+|---|---|
+| Events | What was done, not what was written: e.g. app opened, memory created, note added, film watched, video saved, purchase completed |
+| Details of an event | Only numbers, yes / no and names from the code: which film style, how many memories, sign-up method (email, Apple, Google), which product was bought, where a sheet was opened from |
+| With each event | App version, phone model, a session id, SDK version, whether it's a test build |
+| About the person | App language, app version, phone model, plan (free / pass / Pro) |
+| Crash reports | The error's type and stack trace. The message is always replaced, since it could quote a note |
+
+- **Never sent:** email, name, note text, captions, photos, places, memory names, our user or memory ids. A filter on the phone drops anything not on the list.
+- **Off:** session replay, screen recording, automatic capture of taps and screens, location from the IP address, surveys, ads.
+- **IP address:** PostHog receives it with each request, as any server does, and the project is set to **discard it** (Leo, 2026-12-29).
+- **Kept:** PostHog's pricing page says 1 year for events on the free plan (read 2026-12-29). Crash report retention isn't stated: **Unsure**.
+- **Deleted:** with Delete account (§7). Turning the switch off stops sending; what was sent stays until Delete account or PostHog's own limit.
 
 ## 7. Deletion
 
@@ -136,20 +147,21 @@ Files are removed after the row, best effort: if that step fails, the file stays
 **Delete account**, in this order; if a step fails, it stops and can be retried:
 
 1. Sign in with Apple users: the Apple token is revoked. If that fails, nothing is deleted.
-2. All files under the user's folder in both buckets.
-3. The RevenueCat customer record.
-4. The user id in `revenuecat_events` is blanked; event id, type and time stay.
-5. The sign-in user. Every table above goes with it (a CI test checks this).
-6. On the phone: session, per-account flags and photo cache.
+2. PostHog: the phone sends the account's random ids, and the server deletes those persons and queues their events for deletion, with a service-account key that can only write persons. If that fails, nothing of ours is deleted.
+3. All files under the user's folder in both buckets.
+4. The RevenueCat customer record.
+5. The user id in `revenuecat_events` is blanked; event id, type and time stay.
+6. The sign-in user. Every table above goes with it (a CI test checks this).
+7. On the phone: session, per-account flags, photo cache and reminders.
 
-**Not removed by us:** Apple's purchase records (and an active Pro subscription, which the user must cancel with Apple), videos saved to Photos, anything Anthropic still holds, server logs until they expire, and Supabase backups if the plan has them (**Unsure**). PostHog data is added in #670.
+**Not removed by us:** Apple's purchase records (and an active Pro subscription, which the user must cancel with Apple), videos saved to Photos, anything Anthropic still holds, server logs until they expire, and Supabase backups if the plan has them (**Unsure**). **PostHog data from an earlier install or another phone** isn't deleted either: its random id isn't known to us, and it holds nothing that names the user. PostHog deletes events some time after the request, not at once.
 
 ## 8. To confirm before the policy is published
 
 1. Supabase: project region, log retention, backups and how long they're kept, and that IP addresses are logged.
 2. Anthropic: processing location, the data processing terms, whether our model is a "Covered Model" (§3), and that the account has no setting that allows training.
 3. RevenueCat: storage location, what the SDK sends by default, retention.
-4. PostHog: error-tracking retention, and "discard client IP data" switched on.
+4. PostHog: crash report retention, and what its SDK keeps on the phone after the switch is turned off.
 5. Data processing agreements in place with all four, and the transfer basis for any US processing.
 6. Which company or person is the data controller, and a contact email.
 7. Legal basis per purpose. Likely contract for the app itself, consent for analytics, legitimate interest for `client_events`.
@@ -171,26 +183,27 @@ Apple counts data as collected when it leaves the phone and is kept longer than 
 | Location: Precise Location | Yes (GPS from photos, unrounded) | Yes | App Functionality |
 | Purchases: Purchase History | Yes | Yes | App Functionality |
 | Identifiers: User ID | Yes | Yes | App Functionality |
-| Diagnostics: Crash Data | Yes (`client_events`) | **Yes** | App Functionality |
-| Usage Data: Product Interaction | Only once #670 ships | Depends on the id chosen in #670 | Analytics |
+| Diagnostics: Crash Data | Yes (`client_events`; PostHog) | **Yes** | App Functionality |
+| Usage Data: Product Interaction | Yes (PostHog, opt-in) | No: a random id we don't store with the account | Analytics |
 | Audio Data | Probably no: we never receive it | – | **Unsure**: check Apple's rule for its own speech service |
 | Financial Info | Probably no: trip expenses fit Other User Content | – | **Unsure** |
 | Identifiers: Device ID | **Unsure**: check RevenueCat's and PostHog's own label guidance | – | – |
 
-Two points about #670's "not linked to identity":
-
-- **Crash Data must be declared as linked anyway**, because `client_events` stores the user id. The label has one answer per type.
-- A **hashed user id is still linkable**, since we can compute the hash from the account. A random id not stored with the account supports "not linked" better.
+**Crash Data must be declared as linked**, although PostHog's crash reports aren't: `client_events` stores the user id, and the label has one answer per type.
 
 No `PrivacyInfo.xcprivacy` for the app itself was found in `ios/`. Check in Xcode whether one is needed before submission.
 
-## 10. Gaps found while writing this
+## 10. Gaps
 
-Not fixed here; each needs a decision or its own issue.
+**Open**
 
-1. **Fixed by #672: the app now asks before anything goes to Anthropic**, and names it. Left: the sign-up screen and the Profile switch. App Store Guideline 5.1.2(i)'s exact wording still needs a check on Apple's page before release.
-2. **A deleted account's id can come back.** If Apple renews Pro after Delete account, RevenueCat's webhook stores the user id in `revenuecat_events` again: `apply_pro_event` finds no row but doesn't fail, and the event is then recorded with the id.
-3. **Deleted notes can survive in films.** `wrap_ups` keeps copies of note text. A draft is rebuilt on its next open; a kept film is frozen.
-4. **Reminders may outlive the account.** No code was found that cancels scheduled reminders on Log out or Delete account, and some show the memory's name.
-5. **Log out leaves cached photos on the phone.** Only Delete account clears them.
-6. **Fonts come from Google at runtime**, which sends Google the user's IP address before any consent. Bundling Roboto and Fraunces, as the film fonts are, ends that.
+1. **Deleted notes and captions can survive in films (#684).** `wrap_ups` keeps copies in the film and in the AI run's record. A draft's film is rebuilt on its next open, its AI record only on the next AI run; a kept film keeps both. Decided by Leo, not built yet: deleting will also remove the text from kept films. Until it ships, the policy can't say deleted text is gone everywhere.
+2. **Webhook rows from before #683** may still hold the id of an account deleted earlier.
+3. App Store Guideline 5.1.2(i)'s exact wording still needs a check on Apple's page before release.
+
+**Closed**
+
+- The app asks before anything goes to Anthropic, and names it (#672).
+- A deleted account's id no longer comes back through RevenueCat (#683).
+- Signing out cancels reminders, and Log out clears cached photos (#681).
+- Fonts are bundled, not fetched from Google (#682).

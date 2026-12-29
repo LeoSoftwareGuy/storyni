@@ -348,21 +348,13 @@ class DirectorPainter extends CustomPainter {
           ..dispose();
       });
 
-  /// The balloon with a tiny clapperboard hanging off its basket, in a
-  /// 62 × 94 drawing.
   void _stamp(Canvas canvas, DirectorBox box) => _in(canvas, box, (rect) {
-    const art = Size(62, 94);
+    const art = directorBalloonArt;
     final k = math.min(rect.width / art.width, rect.height / art.height);
     canvas
       ..scale(k)
       ..translate(-art.width / 2, -art.height / 2);
-    BalloonDrawing.paint(
-      canvas,
-      center: const Offset(30, 42),
-      height: BalloonDrawing.artboard.height,
-      pose: BalloonPose(alpha: box.opacity),
-    );
-    paintDirectorClapper(canvas, opacity: box.opacity);
+    paintDirectorBalloon(canvas, opacity: box.opacity);
   });
 
   void _corner(Canvas canvas, DirectorBox box, (double, double) direction) =>
@@ -403,6 +395,20 @@ class DirectorPainter extends CustomPainter {
       !listEquals(old.photos, photos) ||
       old.sample != sample ||
       old.time != time;
+}
+
+/// The size [paintDirectorBalloon] draws at.
+const directorBalloonArt = Size(62, 94);
+
+/// The balloon with a tiny clapperboard hanging off its basket.
+void paintDirectorBalloon(Canvas canvas, {double opacity = 1}) {
+  BalloonDrawing.paint(
+    canvas,
+    center: const Offset(30, 42),
+    height: BalloonDrawing.artboard.height,
+    pose: BalloonPose(alpha: opacity),
+  );
+  paintDirectorClapper(canvas, opacity: opacity);
 }
 
 /// The clapperboard on its cream line, in the balloon drawing's units

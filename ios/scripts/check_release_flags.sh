@@ -28,6 +28,10 @@ for define in $(echo "${DART_DEFINES:-}" | tr ',' ' '); do
       echo "error: this archive was built with --dart-define=${value} (the Plan inspector and export test): run flutter build ipa, then archive again."
       exit 1
       ;;
+    ANALYTICS_DEV=*)
+      echo "error: this archive was built with --dart-define=${value} (its analytics would be tagged as dev): run flutter build ipa, then archive again."
+      exit 1
+      ;;
   esac
 done
 exit 0

@@ -21,6 +21,8 @@ import '../../../../core/theme/app_typography.dart';
 import '../../../../core/utils/storage_cache_key.dart';
 import '../../../../core/widgets/app_snackbar.dart';
 import '../../../../core/widgets/show_failure_snackbar.dart';
+import '../../../analytics/domain/analytics_event.dart';
+import '../../../analytics/presentation/controllers/analytics_consent_controller.dart';
 import '../../../subscription/presentation/providers/subscription_providers.dart';
 import '../../../subscription/domain/entities/film_purchase_result.dart';
 import '../../../subscription/presentation/controllers/film_credit_watch.dart';
@@ -164,7 +166,16 @@ class _WrapUpPageState extends ConsumerState<WrapUpPage> {
   final _frameTap = FilmFrameTap();
 
   /// Save video (#617, PR 3): one save at a time, for this film.
-  final _save = FilmSaveController();
+  late final _save = FilmSaveController(
+    onSaved: () => _trackFilm(AnalyticsEvent.videoSaved),
+    onShared: () => _trackFilm(AnalyticsEvent.videoShared),
+  );
+
+  late final _analytics = ref.read(analyticsConsentControllerProvider.notifier);
+
+  /// Each once per opening of the player (#670).
+  bool _trackedPreview = false;
+  bool _trackedEnd = false;
 
   /// The film options sheet or the save sheet is up: the controls hide.
   bool _saveSheetsOpen = false;
@@ -222,6 +233,31 @@ class _WrapUpPageState extends ConsumerState<WrapUpPage> {
     super.dispose();
   }
 
+  /// [event] with the film that plays now.
+  void _trackFilm(
+    AnalyticsEvent event, [
+    Map<AnalyticsProperty, Object> more = const {},
+  ]) {
+    if (!mounted) return;
+    final state = ref.read(wrapUpControllerProvider(widget.tripId)).value;
+    _analytics.track(event, {
+      if (state != null) AnalyticsProperty.filmTemplate: _playingFilm(state),
+      ...more,
+    });
+  }
+
+  /// A pass of the full film ended. A preview stops before its own end.
+  Future<void> _trackWatchedToEnd() async {
+    if (_trackedEnd || !_analytics.isOn) return;
+    _trackedEnd = true;
+    final isFirst = await ref
+        .read(filmAccessRepositoryProvider)
+        .isFirstFilm(widget.tripId);
+    _trackFilm(AnalyticsEvent.filmWatchedToEnd, {
+      AnalyticsProperty.isFirstFilm: ?isFirst.toNullable(),
+    });
+  }
+
   void _setHudVisible(bool visible) {
     if (visible == _hudVisible) return;
     setState(() {
@@ -265,6 +301,9 @@ class _WrapUpPageState extends ConsumerState<WrapUpPage> {
       isPreview: state.wrapUp.isPreview,
       holdStart: _building,
     )..addListener(_onGate);
+    if (state.wrapUp.refreshCapped) {
+      _analytics.track(AnalyticsEvent.refreshCapHit);
+    }
     if (!_filmStarted && !state.wrapUp.isPublished) {
       _filmStarted = true;
       if (_building) {
@@ -280,6 +319,10 @@ class _WrapUpPageState extends ConsumerState<WrapUpPage> {
   /// clock): the rebuild then waits for the frame.
   void _onGate() {
     if (!mounted) return;
+    if (!_trackedPreview && (_gate?.reached ?? false)) {
+      _trackedPreview = true;
+      _trackFilm(AnalyticsEvent.previewSeen);
+    }
     if (SchedulerBinding.instance.schedulerPhase ==
         SchedulerPhase.persistentCallbacks) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -482,6 +525,7 @@ class _WrapUpPageState extends ConsumerState<WrapUpPage> {
 
   /// A pass ended: the controls come back and stay until a tap.
   bool _onFilmLoop(FilmLoopNotification _) {
+    unawaited(_trackWatchedToEnd());
     _hudTimer?.cancel();
     _setHudVisible(true);
     if (!_endedPass) setState(() => _endedPass = true);

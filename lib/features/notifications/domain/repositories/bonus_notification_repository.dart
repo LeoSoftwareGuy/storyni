@@ -32,4 +32,7 @@ abstract interface class BonusNotificationRepository {
   });
 
   Future<Either<Failure, void>> cancelArrival(String tripId);
+
+  /// Cancels every reminder, the ones already shown included.
+  Future<Either<Failure, void>> cancelAll();
 }

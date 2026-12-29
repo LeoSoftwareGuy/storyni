@@ -16,8 +16,13 @@ class FakeFilmAccessRepository implements FilmAccessRepository {
     FilmAccessEntity(isFull: true),
   );
   Either<Failure, FilmPlanEntity> planResult = const Right(FilmPlanEntity());
+  Either<Failure, bool> firstFilmResult = const Right(true);
   final startCalls = <String>[];
   final unlockCalls = <String>[];
+
+  @override
+  Future<Either<Failure, bool>> isFirstFilm(String tripId) async =>
+      firstFilmResult;
 
   @override
   Future<Either<Failure, FilmAccessEntity>> filmAccess(String tripId) async =>

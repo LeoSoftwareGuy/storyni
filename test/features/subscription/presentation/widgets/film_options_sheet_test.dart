@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:traviato/core/errors/failures.dart';
 import 'package:traviato/core/widgets/bottom_sheet_chrome.dart';
+import 'package:traviato/features/analytics/presentation/controllers/analytics_consent_controller.dart';
 import 'package:traviato/features/subscription/data/film_pass_links.dart';
 import 'package:traviato/features/subscription/domain/entities/film_option_entity.dart';
 import 'package:traviato/features/subscription/domain/entities/film_purchase_result.dart';
@@ -14,15 +15,18 @@ import 'package:traviato/features/subscription/presentation/widgets/film_option_
 import 'package:traviato/features/subscription/presentation/widgets/film_options_sheet.dart';
 
 import '../../../../helpers/localized_app.dart';
+import '../../../analytics/fakes/fake_analytics_client.dart';
 import '../../fakes/fake_film_purchase_repository.dart';
 
 void main() {
   late FakeFilmPurchaseRepository repo;
   late List<FilmOptionsOutcome?> outcomes;
+  late RecordingAnalytics analytics;
 
   setUp(() {
     repo = FakeFilmPurchaseRepository();
     outcomes = [];
+    analytics = RecordingAnalytics();
   });
 
   Future<void> open(
@@ -36,6 +40,7 @@ void main() {
       ProviderScope(
         overrides: [
           filmPurchaseRepositoryProvider.overrideWithValue(repo),
+          analyticsConsentControllerProvider.overrideWith(() => analytics),
           filmPassLinksProvider.overrideWithValue(
             links ?? FilmPassLinks(terms: Uri.parse('https://example.com')),
           ),
@@ -225,6 +230,76 @@ void main() {
     await tester.tap(find.byKey(const Key('film-options-buy')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('film-options-confirming')), findsOneWidget);
+  });
+
+  group('analytics (#670)', () {
+    const shown = 'unlock_sheet_shown source=preview';
+
+    testWidgets('closed without buying: the option that was selected', (
+      tester,
+    ) async {
+      await open(tester);
+      await tester.tap(find.byKey(const Key('film-option-pro')));
+      await tester.pump();
+      await tester.tap(find.byKey(const Key('film-options-close')));
+      await tester.pumpAndSettle();
+      expect(analytics.tracked, [
+        shown,
+        'unlock_sheet_closed_without_purchase source=preview '
+            'product=pro_yearly',
+      ]);
+    });
+
+    testWidgets('a purchase counts once, though credited later', (
+      tester,
+    ) async {
+      repo
+        ..buyResult = const Right(
+          FilmPurchaseDone(
+            isPro: false,
+            passes: 0,
+            confirmed: false,
+            wait: FilmCreditWait(kind: FilmOptionKind.filmPass, tripId: 't1'),
+          ),
+        )
+        ..creditLooks = [
+          const FilmPurchaseDone(isPro: false, passes: 0, filmUnlocked: true),
+        ];
+      await open(tester);
+      await tester.tap(find.byKey(const Key('film-options-buy')));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 3));
+      await tester.pump(FilmOptionsSheet.successHold);
+      await tester.pumpAndSettle();
+      expect(analytics.tracked, [
+        shown,
+        'purchase_completed source=preview product=film_pass_1',
+      ]);
+    });
+
+    testWidgets('Ask to Buy counts only once approved', (tester) async {
+      repo
+        ..buyResult = const Right(
+          FilmPurchasePending(
+            wait: FilmCreditWait(kind: FilmOptionKind.filmPass, tripId: 't1'),
+          ),
+        )
+        ..creditLooks = [
+          const FilmPurchaseDone(isPro: false, passes: 0, filmUnlocked: true),
+        ];
+      await open(tester);
+      await tester.tap(find.byKey(const Key('film-options-buy')));
+      await tester.pump();
+      await tester.pump();
+      expect(analytics.tracked, [shown]);
+      await tester.pump(const Duration(seconds: 3));
+      await tester.pump(FilmOptionsSheet.successHold);
+      await tester.pumpAndSettle();
+      expect(analytics.tracked, [
+        shown,
+        'purchase_completed source=preview product=film_pass_1',
+      ]);
+    });
   });
 
   group('the credit lands later (#603)', () {

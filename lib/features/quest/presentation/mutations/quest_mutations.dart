@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/errors/presentation_failure_exception.dart';
 import '../../../../core/events/global_event.dart';
 import '../../../../core/events/global_event_bus.dart';
+import '../../../analytics/domain/analytics_event.dart';
+import '../../../analytics/presentation/controllers/analytics_consent_controller.dart';
 import '../../domain/entities/quest_entity.dart';
 import '../controllers/plan_controller.dart';
 import '../providers/quest_providers.dart';
@@ -56,6 +58,9 @@ Future<QuestEntity> runAddQuest({
         quest,
       ) {
         controller.applyQuestUpserted(quest);
+        tsx
+            .get(analyticsConsentControllerProvider.notifier)
+            .track(AnalyticsEvent.planItemAdded);
         return quest;
       },
     );

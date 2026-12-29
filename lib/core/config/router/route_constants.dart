@@ -5,6 +5,8 @@ abstract class RoutePaths {
   static const signup = '/signup';
   static const forgotPassword = '/forgot-password';
   static const resetPassword = '/reset-password';
+  static const meetDirector = '/meet-director';
+  static const analyticsConsent = '/analytics-consent';
   static const home = '/home';
   static const expenses = '/expenses';
   static const expensesCompare = '/expenses/compare';
@@ -44,6 +46,8 @@ abstract class RouteNames {
   static const signup = 'signup';
   static const forgotPassword = 'forgotPassword';
   static const resetPassword = 'resetPassword';
+  static const meetDirector = 'meetDirector';
+  static const analyticsConsent = 'analyticsConsent';
   static const home = 'home';
   static const expenses = 'expenses';
   static const expensesCompare = 'expensesCompare';

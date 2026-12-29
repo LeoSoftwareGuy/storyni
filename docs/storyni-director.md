@@ -22,7 +22,7 @@ Decided by Leo on 2026-12-29 (issue #672). Name changed from "Storyni Magic" to 
 - *"Only small copies of a memory's photos and its notes are sent, and only to make your film."*
 - *"Never used to train AI."* (Anthropic's Commercial Terms: Anthropic may not train models on customer content from paid API use. Re-check the wording before release and quote it in `docs/data-inventory.md`.)
 - *"You can turn it off anytime in Profile."*
-- **What's sent** (in a "What exactly is sent" sheet): small copies of the memory's photos, its notes and captions, its name, places, dates and times, its vibes and day titles. **Not sent:** name, email, contacts, other memories.
+- **What's sent** (in a "What exactly is sent" sheet): small copies of the memory's photos, its notes and captions, its name, vibes, places, dates and times, its day titles. **Not sent:** name, email, contacts, other memories.
 
 ## The flow
 

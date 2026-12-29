@@ -84,6 +84,31 @@ Deno.test("TEST is acknowledged and changes nothing", async () => {
   assertEquals(store.pro.size, 0);
 });
 
+Deno.test("an event for a deleted account changes nothing and stores no user id (#683)", async () => {
+  for (const event of [buildEvent({ type: "RENEWAL" }), buildPassEvent()]) {
+    const { deps, store, logs } = setup();
+    store.deletedUsers.add(APP_USER_ID);
+    const r = await send(deps, event);
+    assertEquals(r.status, 200);
+    assertEquals(store.pro.size, 0);
+    assertEquals(store.ledger.length, 0);
+    assertEquals(store.recordedUsers, [null]);
+    assertEquals(logs.some((l) => l.includes(APP_USER_ID)), false);
+    assertEquals((await send(deps, event)).body.duplicate, true);
+  }
+});
+
+Deno.test("when the account can't be checked: 500, and the retry applies (#683)", async () => {
+  const { deps, store } = setup();
+  store.authDown = true;
+  assertEquals((await send(deps, buildPassEvent())).status, 500);
+  assertEquals(store.events.size, 0);
+  store.authDown = false;
+  assertEquals((await send(deps, buildPassEvent())).status, 200);
+  assertEquals(store.ledger.length, 1);
+  assertEquals(store.recordedUsers, [APP_USER_ID]);
+});
+
 Deno.test("an anonymous RevenueCat id is acknowledged, not applied", async () => {
   const { deps, store, logs } = setup();
   const r = await send(

@@ -13,6 +13,10 @@ class FakeFilmAccessRemoteDataSource implements FilmAccessRemoteDataSource {
     const FilmAccessModel(isFull: true, passes: 0),
   ];
   final unlockCalls = <String>[];
+  String? firstFilmTripId;
+
+  @override
+  Future<bool> holdsFirstFilm(String tripId) async => tripId == firstFilmTripId;
 
   @override
   Future<FilmAccessModel> filmAccess(String tripId) async =>

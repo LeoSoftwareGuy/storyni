@@ -9,20 +9,30 @@ import 'glass_pressable.dart';
 import 'glass_surface.dart';
 
 /// A full-width sheet button (#672): solid amber like the Film button
-/// ([GlassWideButton.filled], 56 pt) or plain glass (48 pt). A long label
+/// ([GlassWideButton.filled], 56 pt), or 48 pt glass, plain or amber-tinted
+/// ([GlassWideButton.tinted]). A long label
 /// wraps and the button grows.
 class GlassWideButton extends StatelessWidget {
   const GlassWideButton({
     required this.label,
     required this.onPressed,
     super.key,
-  }) : isFilled = false;
+  }) : isFilled = false,
+       isTinted = false;
+
+  const GlassWideButton.tinted({
+    required this.label,
+    required this.onPressed,
+    super.key,
+  }) : isFilled = false,
+       isTinted = true;
 
   const GlassWideButton.filled({
     required this.label,
     required this.onPressed,
     super.key,
-  }) : isFilled = true;
+  }) : isFilled = true,
+       isTinted = false;
 
   static const double filledHeight = 56;
   static const double glassHeight = 48;
@@ -31,6 +41,7 @@ class GlassWideButton extends StatelessWidget {
   final String label;
   final VoidCallback onPressed;
   final bool isFilled;
+  final bool isTinted;
 
   @override
   Widget build(BuildContext context) {
@@ -57,6 +68,7 @@ class GlassWideButton extends StatelessWidget {
       return GlassPressable(
         semanticLabel: label,
         onPressed: onPressed,
+        isPrimary: isTinted,
         child: child,
       );
     }

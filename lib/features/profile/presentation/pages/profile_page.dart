@@ -17,10 +17,14 @@ import '../../../../core/widgets/glass/glass_pinned_top_bar.dart';
 import '../../../../core/widgets/glass/glass_text_button.dart';
 import '../../../../core/widgets/glass/glass_top_bar.dart';
 import '../../../../core/widgets/show_error_snackbar.dart';
+import '../../../analytics/data/analytics_config.dart';
+import '../../../analytics/presentation/widgets/analytics_settings_row.dart';
+import '../../../analytics/presentation/widgets/crash_test_row.dart';
 import '../../../auth/presentation/mutations/auth_mutations.dart';
 import '../../../notifications/presentation/widgets/memory_reminders_settings_row.dart';
 import '../../../settings/presentation/widgets/language_settings_row.dart';
 import '../../../settings/presentation/widgets/reduce_flashing_settings_row.dart';
+import '../../../storyni_director/presentation/widgets/director_profile_section.dart';
 import '../../../subscription/presentation/widgets/plan_section.dart';
 import '../controllers/profile_controller.dart';
 import '../controllers/profile_state.dart';
@@ -128,6 +132,8 @@ class _ProfileContent extends ConsumerWidget {
         const SizedBox(height: AppSpacing.xl),
         const PlanSection(),
         const SizedBox(height: AppSpacing.xl),
+        const DirectorProfileSection(),
+        const SizedBox(height: AppSpacing.xl),
         AchievementsGrid(achievements: state.achievements),
         const SizedBox(height: AppSpacing.xxl),
         const LanguageSettingsSection(),
@@ -135,6 +141,8 @@ class _ProfileContent extends ConsumerWidget {
         const MemoryRemindersSettingsRow(),
         const SizedBox(height: AppSpacing.sm),
         const ReduceFlashingSettingsRow(),
+        const AnalyticsSettingsRow(),
+        if (AnalyticsConfig.isDevAnalytics) const CrashTestRow(),
         const SizedBox(height: AppSpacing.xl),
         SizedBox(
           width: double.infinity,

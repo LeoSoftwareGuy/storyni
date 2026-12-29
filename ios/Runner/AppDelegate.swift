@@ -1,6 +1,7 @@
 import Flutter
 import UIKit
 import UserNotifications
+import posthog_flutter
 
 @main
 @objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
@@ -17,6 +18,14 @@ import UserNotifications
   }
 
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
+    // Before PostHog can start: what may leave the phone (#670).
+    PosthogFlutterPlugin.addBeforeSend { event in
+      guard let sent = CrashReportFilter.filter(event: event.event, properties: event.properties) else {
+        return nil
+      }
+      event.properties = sent
+      return event
+    }
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
     // The film's video export (#617).
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "FilmVideoEncoder") {

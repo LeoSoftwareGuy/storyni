@@ -20,6 +20,15 @@ function supabaseStore(client: any): WebhookStore {
       if (error) throw new Error(`revenuecat_events: ${error.message}`);
       return data !== null;
     },
+    async userExists(userId) {
+      const { error } = await client.auth.admin.getUserById(userId);
+      // Any other error is thrown, so RevenueCat retries: a purchase is
+      // never dropped because Auth was down.
+      if (error && error.status !== 404) {
+        throw new Error(`auth user: ${error.message}`);
+      }
+      return !error;
+    },
     async record(eventId, type, appUserId) {
       const { error } = await client.from("revenuecat_events")
         .upsert({ id: eventId, type, app_user_id: appUserId }, {

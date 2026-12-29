@@ -520,6 +520,18 @@ row's ⋯, and the Home / Expenses nav bar.
   before the copies, or a failed upload) for the photos the Director hasn't
   described yet: 4 at a time, for 2 minutes at most. A photo without a copy
   still plays in the film but isn't sent; the photo itself never is.
+- **Meet the Storyni Director (#672, STORYNI-DIRECTOR.md §1):** a full
+  screen between signing in and Home, with **Turn on** and **Not now**,
+  shown once per account: only when the server has no answer for it, so
+  accounts from before it see it once too. The check holds the app's start
+  for 5 s at most; when it fails (offline) Home opens and the next start
+  checks again. The phone then remembers that the account was asked
+  (`storyni_director_asked_<user id>`).
+- **Profile → FILMS (#672, §6):** the Storyni Director switch, under Your
+  plan. On opens the Turn on sheet titled "Turn on the Storyni Director"
+  (no film starts); off asks "Turn off the Storyni Director?" with **Keep
+  it on** and **Turn off**, one size. An answer that can't be read shows
+  Retry, never "off".
 - **The Turn on sheet (#672, `docs/design/storyni-director/` §5):** the Film
   button never changes. With the Director off, tapping it on a memory that
   has no film yet opens *"Your film needs the Storyni Director"*: the
@@ -534,8 +546,8 @@ row's ⋯, and the Home / Expenses nav bar.
 - **Storyni Director permission (#672, `docs/storyni-director.md`):** the AI
   runs only for an account that turned the Director on. Until then a
   memory's first film isn't made (the server refuses it); a film already
-  made keeps playing, with new photos added by code. The sign-up
-  screen and the Profile switch come in the next PR.
+  made keeps playing, with new photos added by code. The app
+  asks in three places: after sign-up, on the Film button, in Profile.
 - **The film comes from facts, not loose vibes (#507; was #433's vibes
   alone):** first match wins — Romantic vibe → Golden Vows; Nightlife →
   Neon Night (Last Round is paused); **Hiking & camping** → Field Notes;
@@ -1517,6 +1529,15 @@ row's ⋯, and the Home / Expenses nav bar.
   demo account) shows "Pro" with no renewal date.
 - **Settings → Reduce flashing** (#363, default off): films with flashes (Neon
   Night) play their softer version. Always on while the phone reduces motion.
+- **Settings → Share usage and crash reports** (#670): the one switch for
+  analytics and crash reports. Hidden in a build that sends none.
+- **"Help improve Storyni"** (#670): asked once per account on each phone,
+  right after "Meet the Storyni Director" and before Home, with **Allow** and
+  **Not now**, one size. Nothing is sent, and PostHog isn't started, before
+  Allow. What is sent, and from which builds: `docs/analytics.md`.
+- **Log out (#681)** also empties the photo cache. Signing out, however it
+  happens, cancels every reminder, the ones already shown included; they're
+  scheduled again for the account that signs in next.
 - **Delete account (#656, App Store 5.1.1(v)):** a red "Delete account"
   text button under Log out opens a sheet: what goes (every memory with
   its photos, notes, quests and expenses, and every film; it can't be
@@ -1532,9 +1553,11 @@ row's ⋯, and the Home / Expenses nav bar.
   photo cache, and the router shows the landing screen.
   Server: the `delete_account` edge function (JWT; deletes only the
   caller), in order, each step safe to retry: revoke the Apple token
-  (Apple users only; Apple's `/auth/token` then `/auth/revoke`), every
-  Storage file under `<user id>/` in `trip-photos` and `avatars`, the
-  RevenueCat customer (an unknown one counts as done), the user's id in
+  (Apple users only; Apple's `/auth/token` then `/auth/revoke`), the
+  account's PostHog data (#670; by the random ids the app sends, needs the
+  `POSTHOG_PERSONAL_API_KEY` secret when there are any), every Storage file
+  under `<user id>/` in `trip-photos` and `avatars`, the RevenueCat
+  customer (an unknown one counts as done), the user's id in
   `revenuecat_events` (set to null, rows kept), then the auth user, from
   which every table cascades. A failed step returns 500 with its name and
   logs `delete_account_failed` (user id, step, error) and keeps the auth
@@ -1580,6 +1603,7 @@ on #647's archive).
 | Re-run director | Plan inspector's top bar | `hasPlanInspector` in the app; on the server only accounts in the `WRAP_UP_DEV_USER_IDS` secret, else 403 `dev_only` (none when unset) |
 | Sample film previews (Sky Story, Golden Vows, Neon Night, Field Notes, First Snow, Last Round; "Preview this memory") | Plan inspector's top bar and Sky Story section | `kDebugMode` (buttons and `/debug/…` routes) |
 | Export test (export the playing film, timings, heat, memory, per-second report, Copy report, Save to Photos) | film player's top bar, iOS | `hasPlanInspector` |
+| Crash test (a Dart error, a native crash; #670) | Profile, under Share usage and crash reports | `ANALYTICS_DEV` (refused in an archive) |
 | Memory log (`FilmMemoryProbe`, `tmp/filmmem.log` every 2 s) | none, a file in the app's container | `hasPlanInspector`, iOS |
 | Test hooks (`FilmTextCanvas.debugImageDrawn`, `SkText.debugDrawn`, `FilmEffectTier.debugPhysicalBytes`) | none | set by tests only |
 | `tool/film_memory_check` (memory and save timings on a phone), `tool/film_export_check` (Simulator export check) | separate entry points, never `lib/main.dart` | built only by hand with `-t tool/…` |
