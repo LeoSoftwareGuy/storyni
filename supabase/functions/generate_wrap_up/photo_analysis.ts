@@ -3,9 +3,8 @@
 //
 // Photos go to Anthropic as signed Storage URLs that Anthropic fetches
 // itself (#332): the function never holds image bytes, so its memory and
-// CPU don't grow with the number of photos. Where Storage image transforms
-// work (Pro / local) the URLs point at a ~512px render; otherwise at the
-// stored file, which Anthropic resizes at a higher token cost.
+// CPU don't grow with the number of photos. The URLs point at the ~512px
+// copy the app stores next to each photo, never at the photo itself (#672).
 //
 // The model only describes what it sees. It never guesses names,
 // identities, ages, ethnicity or relationships — `people` is a count.
@@ -30,7 +29,6 @@ export const ANALYSIS_BATCH_SIZE = 20;
 const ANALYSIS_CONCURRENCY = 3;
 const ANALYSIS_MAX_TOKENS = 4096;
 const ANALYSIS_ATTEMPTS = 2;
-const IMAGE_SIZE = 512;
 const SIGNED_URL_SECONDS = 300;
 
 export const SETTINGS = [
@@ -251,55 +249,22 @@ export async function loadCachedAnalysis(
   );
 }
 
-const TRANSFORM = {
-  width: IMAGE_SIZE,
-  height: IMAGE_SIZE,
-  resize: "contain",
-  quality: 70,
-} as const;
-
-// Whether Storage serves ~512px renders on this project: one small fetch of
-// [samplePath]'s render. Off on hosted projects without image transforms.
-export async function imageTransformsWork(
-  client: SupabaseClient,
-  samplePath: string,
-  fetchImpl: FetchLike = fetch,
-): Promise<boolean> {
-  try {
-    const { data } = await client.storage.from(PHOTO_BUCKET).createSignedUrl(
-      samplePath,
-      SIGNED_URL_SECONDS,
-      { transform: TRANSFORM },
-    );
-    if (!data?.signedUrl) return false;
-    const response = await fetchImpl(data.signedUrl);
-    const type = response.headers.get("content-type") ?? "";
-    await response.body?.cancel();
-    return response.ok && type.startsWith("image/");
-  } catch {
-    return false;
-  }
+// Where a photo's small copy is stored (#672), next to the original. The app
+// makes it (`small_photo_path.dart` has the same rule).
+export function smallPhotoPath(storagePath: string): string {
+  const dot = storagePath.lastIndexOf(".");
+  const base = dot > storagePath.lastIndexOf("/")
+    ? storagePath.slice(0, dot)
+    : storagePath;
+  return `${base}.small.jpg`;
 }
 
-// Signs URLs Anthropic can fetch for a few minutes — the ~512px render
-// when [useTransform], else the stored file.
-export function storageImageUrlSigner(
-  client: SupabaseClient,
-  useTransform: boolean,
-): ImageUrlSigner {
+// Signs URLs Anthropic can fetch for a few minutes, of the small copies and
+// nothing else: a photo without one is null, never its stored file.
+export function storageImageUrlSigner(client: SupabaseClient): ImageUrlSigner {
   const bucket = client.storage.from(PHOTO_BUCKET);
-  if (useTransform) {
-    return (paths) =>
-      Promise.all(paths.map(async (path) => {
-        const { data } = await bucket.createSignedUrl(
-          path,
-          SIGNED_URL_SECONDS,
-          { transform: TRANSFORM },
-        );
-        return data?.signedUrl ?? null;
-      }));
-  }
-  return async (paths) => {
+  return async (storagePaths) => {
+    const paths = storagePaths.map(smallPhotoPath);
     const { data, error } = await bucket.createSignedUrls(
       paths,
       SIGNED_URL_SECONDS,
@@ -320,8 +285,7 @@ export interface AnalysisDeps {
   model: string;
   fetchImpl?: FetchLike;
   log?: LogLike;
-  // Overridable in tests; by default Storage signed URLs, 512px renders
-  // when the project supports them.
+  // Overridable in tests; by default signed URLs of the small copies.
   signImageUrls?: ImageUrlSigner;
 }
 
@@ -415,14 +379,7 @@ export async function analysePhotos(
   const run: AnalysisRun = { analysed: [], usage: [], failedIds: [] };
   if (photos.length === 0) return run;
   const signImageUrls = deps.signImageUrls ??
-    storageImageUrlSigner(
-      deps.client,
-      await imageTransformsWork(
-        deps.client,
-        photos[0].storage_path,
-        deps.fetchImpl,
-      ),
-    );
+    storageImageUrlSigner(deps.client);
   // Batch tags are unique per run, so dup groups never collide with a
   // cached row's tag from an earlier run.
   const stamp = Date.now().toString(36);

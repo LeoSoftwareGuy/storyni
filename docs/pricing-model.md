@@ -50,7 +50,7 @@ Decided by Leo on 2026-12-19; the first free film and the name Pro on 2026-12-20
 ## Costs this protects
 
 - AI runs only for films: one run per preview, plus refreshes only for unlocked films.
-- Rough estimate on Supabase Pro (512 px photos): about €0.10–0.30 per preview. **To verify** with `docs/director-cost-baseline.md` after the Pro upgrade.
+- Rough estimate with the 512 px small copies (#672): about €0.10–0.30 per preview. **To verify** with `docs/director-cost-baseline.md` after the first real run.
 - Safety net: the daily AI limits, plus a monthly spending limit on the Anthropic API account.
 
 ## Decided against

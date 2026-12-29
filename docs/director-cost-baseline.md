@@ -1,10 +1,10 @@
 # Director cost baseline (Wrap-Up Film v2)
 
 What the director (#328) really costs per memory, measured on the hosted project so
-the same memories can be compared after upgrading to **Supabase Pro**.
+the same memories can be compared after a change.
 
-The one thing that changes on Pro: the photo-analysis call gets **~512px Storage renders**
-instead of the **full-size files** (#333 picks this automatically). The plan call
+The baseline sent **full-size files**. Since #672 the photo-analysis call gets the
+**512 px copies** the app stores (see the estimate below). The plan call
 doesn't see images, so its cost shouldn't change.
 
 ## Setup at the time of measuring
@@ -41,19 +41,38 @@ The split assumes its two plan calls were the same size as its later two-attempt
 | Мое день рождение, 29 | 1 | 6,192 / 1,460 | $0.027 |
 | Оман | 1 | 24,151 / 3,475 | $0.083 |
 
-## How to compare after upgrading to Pro
+## Small copies (#672, 2026-12-29): estimate
 
-1. **Confirm 512px renders are used.** After the upgrade, a director run should cost far
-   less per photo. If it doesn't, check that image transformations are enabled for the project in the
-   Supabase dashboard.
+Since #672 the Director gets the 512 px copies the app stores, on any Supabase plan, so
+the Pro upgrade no longer changes this cost. Not measured yet; worked out from Anthropic's
+formula, `ceil(width / 28) x ceil(height / 28)` tokens an image, at most 4,784:
+
+- a full-size photo sits at or near that cap, which matches the ~4,300-4,800 above;
+- a 512 x 384 copy is 266 tokens, a 288 x 512 one 209. With the prompt's share, about
+  350 input tokens a photo.
+
+The descriptions Claude writes (output) and the plan call cost the same as before.
+
+| Memory | Photos sent | Measured before | Estimated with small copies |
+|---|---|---|---|
+| Оман | 120 | $1.377 | ~$0.30 |
+| ADE-Amsterdam 2026 | 28 | $0.374 | ~$0.13 |
+| Мое день рождение, 29 | 21 | $0.258 | ~$0.09 |
+
+Fill in the measured numbers under "Results with small copies" after the first real run.
+
+## How to measure it
+
+1. **Confirm the small copies are used.** A director run should cost far less per photo
+   than the baseline.
 2. **Make the director analyse photos again.** Analyses are cached per photo, so rerunning
-   these memories on Pro would only pay for the plan and show nothing new. Either:
+   these memories would only pay for the plan and show nothing new. Either:
    - run the director on a memory that has **never been analysed** (simplest), or
    - delete one memory's cached rows, which is a write to the live database (dashboard
      SQL editor, owner's decision):
      `delete from photo_analysis where trip_id = '<trip id>';`
      then **Re-run director** in the Plan inspector.
-3. **Read the result** with the query below and fill in a "Pro" row next to the baseline.
+3. **Read the result** with the query below and fill in a row below.
    Compare **input tokens per photo** (analysis input ÷ photos sent). That number
    isolates the image-size effect.
 
@@ -78,9 +97,9 @@ order by w.director->>'ran_at' desc;
 Only the latest run per memory is stored. Older runs are only in the `generate_wrap_up`
 logs (`director_usage` lines).
 
-## Pro results
+## Results with small copies
 
-_To fill in after the upgrade._
+_To fill in after the first real run._
 
 | Memory | Photos sent | Analysis in / out tokens | Input tokens per photo | Analysis cost | Total |
 |---|---|---|---|---|---|

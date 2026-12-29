@@ -55,7 +55,58 @@ final class PhotoRemoteDataSourceProvider
 }
 
 String _$photoRemoteDataSourceHash() =>
-    r'a59819a300dc12839324c06d5172f2facdbe58d1';
+    r'887f14b8f37dee9ca7cff5eacddc6078fc3200ad';
+
+/// The small copies the Storyni Director looks at (#672).
+
+@ProviderFor(smallPhotoCopies)
+final smallPhotoCopiesProvider = SmallPhotoCopiesProvider._();
+
+/// The small copies the Storyni Director looks at (#672).
+
+final class SmallPhotoCopiesProvider
+    extends
+        $FunctionalProvider<
+          SmallPhotoCopies,
+          SmallPhotoCopies,
+          SmallPhotoCopies
+        >
+    with $Provider<SmallPhotoCopies> {
+  /// The small copies the Storyni Director looks at (#672).
+  SmallPhotoCopiesProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'smallPhotoCopiesProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$smallPhotoCopiesHash();
+
+  @$internal
+  @override
+  $ProviderElement<SmallPhotoCopies> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  SmallPhotoCopies create(Ref ref) {
+    return smallPhotoCopies(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(SmallPhotoCopies value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<SmallPhotoCopies>(value),
+    );
+  }
+}
+
+String _$smallPhotoCopiesHash() => r'9cbe1450218d4ec49c6cb4a088c7ab1800991196';
 
 @ProviderFor(photoRepository)
 final photoRepositoryProvider = PhotoRepositoryProvider._();
