@@ -30,6 +30,7 @@ class NotePageRoute extends PageRouteBuilder<String> {
     required String stamp,
     required String title,
     required String existingText,
+    bool inKeptFilm = false,
     required int photoCount,
     bool isNew = false,
     PhotoEntity? photo,
@@ -43,6 +44,7 @@ class NotePageRoute extends PageRouteBuilder<String> {
            stamp: stamp,
            title: title,
            existingText: existingText,
+           inKeptFilm: inKeptFilm,
            photoCount: photoCount,
            isNew: isNew,
            photo: photo,
@@ -67,6 +69,7 @@ class NotePage extends ConsumerStatefulWidget {
     required this.stamp,
     required this.title,
     required this.existingText,
+    this.inKeptFilm = false,
     required this.photoCount,
     this.isNew = false,
     this.photo,
@@ -79,6 +82,9 @@ class NotePage extends ConsumerStatefulWidget {
   final String stamp;
   final String title;
   final String existingText;
+
+  /// The memory's film is kept: deleting the note says so (#684).
+  final bool inKeptFilm;
   final int photoCount;
 
   /// A new note (#579): no day / date / "New note" / time line, on the
@@ -227,7 +233,12 @@ class _NotePageState extends ConsumerState<NotePage>
         context: context,
         builder: (context) => AlertDialog(
           title: Text(context.l10n.note_deleteTitle),
-          content: Text(context.l10n.note_deleteBody),
+          content: Text(
+            [
+              context.l10n.note_deleteBody,
+              if (widget.inKeptFilm) context.l10n.timeline_deleteUpdatesFilm,
+            ].join('\n\n'),
+          ),
           actions: [
             TextButton(
               key: const Key('note-page-keep-note'),

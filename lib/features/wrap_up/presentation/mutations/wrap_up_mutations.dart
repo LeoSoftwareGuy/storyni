@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/experimental/mutation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -7,6 +10,33 @@ import '../../../../core/events/global_event_bus.dart';
 import '../../../settings/presentation/controllers/app_language_controller.dart';
 import '../controllers/wrap_up_controller.dart';
 import '../providers/wrap_up_providers.dart';
+
+/// After a note or photo is deleted (#684): the film goes on without it. A
+/// draft builds again on its next open; a kept film ([isKept]) is rebuilt at
+/// once, by code, in the background. If that fails its next open does it:
+/// the database has marked it.
+void refreshFilmAfterDelete(
+  MutationTransaction tsx, {
+  required String tripId,
+  required bool isKept,
+}) {
+  if (isKept) {
+    final repo = tsx.get(wrapUpRepositoryProvider);
+    final language = tsx.get(resolvedAppLanguageProvider).code!;
+    unawaited(
+      // Never throws: a failure is a Left.
+      repo.rebuildKept(tripId, language: language).then((result) {
+        result.fold(
+          (failure) => debugPrint('Kept film not rebuilt yet: $failure'),
+          (_) {},
+        );
+      }),
+    );
+  }
+  tsx
+      .get(globalEventBusProvider)
+      .add(FilmPhotosChangedDispatched(tripId: tripId));
+}
 
 final publishWrapUpMutation = Mutation<void>();
 final rebuildKeptFilmMutation = Mutation<void>();

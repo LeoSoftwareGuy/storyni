@@ -425,6 +425,7 @@ class _JournalContentState extends ConsumerState<_JournalContent> {
           photo: photo,
           dayNumber: _dayNumberOf(photo),
           hasNote: _state.notes.any((n) => n.photoId == photo.id),
+          inKeptFilm: _state.trip.isKeptForever,
         );
         if (confirmed && mounted) _deletePhoto(photo);
       case null:
@@ -578,6 +579,7 @@ class _JournalContentState extends ConsumerState<_JournalContent> {
           '${noteDayStamp(context, _state, note.dayDate)} · '
           '${l10n.note_stampEdit(L10nDates.clock(l10n.localeName, use24h: use24h).format(note.localTakenAt))}',
       existingText: note.content,
+      inKeptFilm: _state.trip.isKeptForever,
       dictated: dictated,
       onPhoto: photo == null ? null : notePhotoAttachment(context, photo),
     );
@@ -609,9 +611,12 @@ class _JournalContentState extends ConsumerState<_JournalContent> {
       context.l10n.localeName,
       use24h: MediaQuery.alwaysUse24HourFormatOf(context),
     ).format(note.localTakenAt);
-    if (await DeleteNoteSheet.confirm(context, time: time) && mounted) {
-      _delete(note);
-    }
+    final confirmed = await DeleteNoteSheet.confirm(
+      context,
+      time: time,
+      inKeptFilm: _state.trip.isKeptForever,
+    );
+    if (confirmed && mounted) _delete(note);
   }
 
   /// The card folds away first (#407, spec §7); then the note goes and the

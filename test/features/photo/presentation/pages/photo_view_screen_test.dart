@@ -10,12 +10,14 @@ import 'package:traviato/features/photo/presentation/pages/photo_view_screen.dar
 import 'package:traviato/features/photo/presentation/providers/photo_providers.dart';
 import 'package:traviato/features/quest/presentation/providers/quest_providers.dart';
 import 'package:traviato/features/trip/presentation/providers/trip_providers.dart';
+import 'package:traviato/features/wrap_up/presentation/providers/wrap_up_providers.dart';
 
 import '../../../../helpers/field_border.dart';
 import '../../../bonus/fakes/fake_bonus_task_repository.dart';
 import '../../../journal/fakes/fake_journal_note_repository.dart';
 import '../../../quest/fakes/fake_quest_repository.dart';
 import '../../../trip/fakes/fake_trip_repository.dart';
+import '../../../wrap_up/fakes/fake_wrap_up_repository.dart';
 import '../../fakes/fake_photo_repository.dart';
 
 const _tripId = 't1';
@@ -62,11 +64,25 @@ Future<void> _open(
   required FakePhotoRepository photoRepo,
   FakeJournalNoteRepository? noteRepo,
   String photoId = 'p0',
+  FakeWrapUpRepository? keptFilm,
 }) async {
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
-        tripRepositoryProvider.overrideWithValue(FakeTripRepository()),
+        tripRepositoryProvider.overrideWithValue(
+          keptFilm == null
+              ? FakeTripRepository()
+              : (FakeTripRepository()
+                  ..tripCardResult = Right(
+                    buildTripCard(
+                      id: _tripId,
+                      wrapUpPublishedAt: DateTime(2026, 9),
+                    ),
+                  )),
+        ),
+        wrapUpRepositoryProvider.overrideWithValue(
+          keptFilm ?? FakeWrapUpRepository(),
+        ),
         photoRepositoryProvider.overrideWithValue(photoRepo),
         journalNoteRepositoryProvider.overrideWithValue(
           noteRepo ?? FakeJournalNoteRepository(),
@@ -291,6 +307,7 @@ void main() {
       await tester.tap(find.byKey(const Key('photo-view-delete')));
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('photo-delete-sheet')), findsOneWidget);
+      expect(find.byKey(const Key('photo-delete-film')), findsNothing);
 
       await tester.tap(find.byKey(const Key('photo-delete-keep')));
       await tester.pumpAndSettle();
@@ -311,6 +328,20 @@ void main() {
 
       expect(repo.deletedPhotoIds, ['p0']);
       expect(find.text('1 / 2'), findsOneWidget);
+    });
+
+    testWidgets('on a kept film the sheet says it updates, and it does '
+        '(#684)', (tester) async {
+      final film = FakeWrapUpRepository();
+      await _open(tester, photoRepo: _repo(), keptFilm: film);
+
+      await tester.tap(find.byKey(const Key('photo-view-delete')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('photo-delete-film')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('photo-delete-confirm')));
+      await tester.pumpAndSettle();
+
+      expect(film.rebuildKeptCallCount, 1);
     });
 
     testWidgets('deleting the only photo closes the screen', (tester) async {

@@ -2884,6 +2884,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'It\'s removed from this day and won\'t appear in your film. Photos stay. This can\'t be undone.';
 
   @override
+  String get timeline_deleteUpdatesFilm =>
+      'If it\'s in your film, the film will be updated without it.';
+
+  @override
   String get timeline_keep => 'Keep';
 
   @override

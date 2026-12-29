@@ -34,11 +34,14 @@ class SupabaseWrapUpRemoteDataSource implements WrapUpRemoteDataSource {
   }) async {
     _guardAuthenticated();
     try {
-      final existing = await _client
-          .from(Tables.wrapUps)
-          .select('content, generated_at, published_at')
-          .eq('trip_id', tripId)
-          .maybeSingle();
+      var existing = await _storedFilm(tripId);
+      // A note or photo it may show was deleted (#684): the function builds
+      // it again from what's left first. If that fails the film doesn't
+      // play, rather than play the deleted words.
+      if (existing != null && isKeptWithDeletedWords(existing)) {
+        await rebuildKept(tripId, language: language);
+        existing = await _storedFilm(tripId);
+      }
       // Kept forever → frozen, read as stored. A draft always goes through
       // the function, which rebuilds it from current photos/notes (and only
       // calls the AI when its inputs changed) so it never goes stale (#187).
@@ -75,10 +78,18 @@ class SupabaseWrapUpRemoteDataSource implements WrapUpRemoteDataSource {
       throw mapFunctionException(e);
     } on SocketException {
       throw const NetworkException();
+    } on AppException {
+      rethrow;
     } catch (e) {
       throw UnknownException(message: e.toString());
     }
   }
+
+  Future<Map<String, dynamic>?> _storedFilm(String tripId) => _client
+      .from(Tables.wrapUps)
+      .select('content, generated_at, published_at, words_deleted_at')
+      .eq('trip_id', tripId)
+      .maybeSingle();
 
   @override
   Future<bool> hasFilm(String tripId) async {
@@ -197,6 +208,11 @@ Map<String, Object> routePreviewBody(
 /// Anything else (a draft, or no film yet) goes through `generate_wrap_up`.
 bool isFrozenWrapUpRow(Map<String, dynamic> row) =>
     row['content'] != null && row['published_at'] != null;
+
+/// A kept film marked by the database because its memory lost a note or a
+/// photo since it was built (#684).
+bool isKeptWithDeletedWords(Map<String, dynamic> row) =>
+    isFrozenWrapUpRow(row) && row['words_deleted_at'] != null;
 
 AppException _mapPostgrestException(PostgrestException e) {
   if (e.code == PostgresErrors.insufficientPrivilege) {

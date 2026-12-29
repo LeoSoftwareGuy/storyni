@@ -2698,6 +2698,8 @@
   "@timeline_deleteTitle": {"description": "Delete-note confirm sheet (#401); {time} is the note's time.", "placeholders": {"time": {"type": "String"}}},
   "timeline_deleteBody": "It's removed from this day and won't appear in your film. Photos stay. This can't be undone.",
   "@timeline_deleteBody": {"description": "Delete-note confirm sheet (#401)."},
+  "timeline_deleteUpdatesFilm": "If it's in your film, the film will be updated without it.",
+  "@timeline_deleteUpdatesFilm": {"description": "Delete-note and delete-photo sheets, when the memory's film is kept (#684)."},
   "timeline_keep": "Keep",
   "@timeline_keep": {"description": "Delete-note confirm sheet (#401): keeps the note."},
   "timeline_noteUpdated": "Note updated",

@@ -2865,6 +2865,10 @@
   "@timeline_deleteBody": {
     "x-review": "pending"
   },
+  "timeline_deleteUpdatesFilm": "Если это есть в вашем фильме, он обновится уже без этого.",
+  "@timeline_deleteUpdatesFilm": {
+    "x-review": "pending"
+  },
   "timeline_keep": "Оставить",
   "@timeline_keep": {
     "x-review": "pending"
