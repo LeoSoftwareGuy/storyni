@@ -3956,4 +3956,36 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get director_offTurnOff => 'Выключить';
+
+  @override
+  String get analytics_headline => 'Помогите улучшить\nStoryni';
+
+  @override
+  String get analytics_sentence =>
+      'Делитесь анонимными данными об использовании и сбоях: так мы увидим, что работает, и исправим ошибки.';
+
+  @override
+  String get analytics_factSent =>
+      'Отправляются: какими функциями вы пользуетесь, сбои, версия и язык приложения, модель iPhone.';
+
+  @override
+  String get analytics_factNever =>
+      'Никогда не отправляются: ваши фото, заметки, подписи, места, имя и email.';
+
+  @override
+  String get analytics_factWhere =>
+      'Данные хранит PostHog в ЕС под случайным ID. Изменить выбор можно в профиле.';
+
+  @override
+  String get analytics_allow => 'Разрешить';
+
+  @override
+  String get analytics_notNow => 'Не сейчас';
+
+  @override
+  String get analytics_settingsTitle =>
+      'Отправлять данные об использовании и сбоях';
+
+  @override
+  String get analytics_settingsLine => 'Анонимно. Помогает улучшать Storyni.';
 }

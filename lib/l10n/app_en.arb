@@ -3715,5 +3715,41 @@
   "director_offTurnOff": "Turn off",
   "@director_offTurnOff": {
     "description": "Turn-off dialog: confirm."
+  },
+  "analytics_headline": "Help improve\nStoryni",
+  "@analytics_headline": {
+    "description": "Consent screen after sign-up: headline, two lines."
+  },
+  "analytics_sentence": "Share anonymous usage and crash reports, so we can see what works and fix what breaks.",
+  "@analytics_sentence": {
+    "description": "Consent screen."
+  },
+  "analytics_factSent": "Sent: which features you use, any crashes, your app version, language and iPhone model.",
+  "@analytics_factSent": {
+    "description": "Consent screen."
+  },
+  "analytics_factNever": "Never sent: your photos, notes, captions, places, name or email.",
+  "@analytics_factNever": {
+    "description": "Consent screen."
+  },
+  "analytics_factWhere": "Kept by PostHog in the EU, under a random ID. Change it anytime in Profile.",
+  "@analytics_factWhere": {
+    "description": "Consent screen. PostHog is a company name."
+  },
+  "analytics_allow": "Allow",
+  "@analytics_allow": {
+    "description": "Consent screen button."
+  },
+  "analytics_notNow": "Not now",
+  "@analytics_notNow": {
+    "description": "Consent screen button."
+  },
+  "analytics_settingsTitle": "Share usage and crash reports",
+  "@analytics_settingsTitle": {
+    "description": "Profile settings switch."
+  },
+  "analytics_settingsLine": "Anonymous. Helps improve Storyni.",
+  "@analytics_settingsLine": {
+    "description": "Under the Profile settings switch."
   }
 }

@@ -4,6 +4,8 @@ import 'package:go_router/go_router.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../film_debug_flags.dart';
+import '../../../features/analytics/presentation/controllers/analytics_consent_controller.dart';
+import '../../../features/analytics/presentation/pages/analytics_consent_page.dart';
 import '../../../features/auth/presentation/controllers/auth_controller.dart';
 import '../../../features/auth/presentation/controllers/auth_state.dart';
 import '../../../features/auth/presentation/controllers/password_recovery_controller.dart';
@@ -54,6 +56,11 @@ GoRouter router(Ref ref) {
     (_, _) => authRefresh.value++,
   );
 
+  ref.listen<AnalyticsConsent>(
+    analyticsConsentControllerProvider,
+    (_, _) => authRefresh.value++,
+  );
+
   return GoRouter(
     initialLocation: RoutePaths.splash,
     refreshListenable: authRefresh,
@@ -78,17 +85,27 @@ GoRouter router(Ref ref) {
           return isResetPassword ? null : RoutePaths.resetPassword;
         }
         final isMeetDirector = loc == RoutePaths.meetDirector;
+        final isAnalyticsConsent = loc == RoutePaths.analyticsConsent;
         if (isSplash ||
             isAuthRoute ||
             isGuestLanding ||
             isResetPassword ||
-            isMeetDirector) {
-          // Once per account, before Home (#672).
+            isMeetDirector ||
+            isAnalyticsConsent) {
+          // Once per account, before Home (#672), then the analytics
+          // consent (#670).
           return switch (ref.read(directorOnboardingControllerProvider)) {
             DirectorOnboarding.checking => isSplash ? null : RoutePaths.splash,
             DirectorOnboarding.ask =>
               isMeetDirector ? null : RoutePaths.meetDirector,
-            DirectorOnboarding.done => RoutePaths.home,
+            DirectorOnboarding.done => switch (ref.read(
+              analyticsConsentControllerProvider,
+            )) {
+              AnalyticsConsent.checking => isSplash ? null : RoutePaths.splash,
+              AnalyticsConsent.notAsked =>
+                isAnalyticsConsent ? null : RoutePaths.analyticsConsent,
+              _ => RoutePaths.home,
+            },
           };
         }
         return null;
@@ -136,6 +153,11 @@ GoRouter router(Ref ref) {
         path: RoutePaths.meetDirector,
         name: RouteNames.meetDirector,
         builder: (context, state) => const MeetDirectorPage(),
+      ),
+      GoRoute(
+        path: RoutePaths.analyticsConsent,
+        name: RouteNames.analyticsConsent,
+        builder: (context, state) => const AnalyticsConsentPage(),
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navShell) =>

@@ -4,6 +4,7 @@
 
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 import { handleRequest } from "./handler.ts";
+import { deletePostHogPersons } from "./posthog.ts";
 import { appleConfigFrom, revokeAppleAuthorizationCode } from "./apple.ts";
 
 const REVENUECAT_SUBSCRIBERS = "https://api.revenuecat.com/v1/subscribers";
@@ -13,6 +14,7 @@ Deno.serve((req) => {
   const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
   const anonKey = Deno.env.get("SUPABASE_ANON_KEY")!;
   const revenueCatSecretKey = Deno.env.get("REVENUECAT_SECRET_API_KEY")!;
+  const postHogKey = Deno.env.get("POSTHOG_PERSONAL_API_KEY");
   const apple = appleConfigFrom((name) => Deno.env.get(name));
 
   const service = createClient(supabaseUrl, serviceRoleKey);
@@ -63,6 +65,9 @@ Deno.serve((req) => {
       const { error } = await service.auth.admin.deleteUser(userId);
       if (error && error.status !== 404) throw new Error(error.message);
     },
+    deleteAnalytics: postHogKey
+      ? (ids) => deletePostHogPersons(ids, postHogKey)
+      : undefined,
     revokeApple: apple
       ? (code) => revokeAppleAuthorizationCode(code, apple)
       : undefined,

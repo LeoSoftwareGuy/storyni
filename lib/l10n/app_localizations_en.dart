@@ -3868,4 +3868,35 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get director_offTurnOff => 'Turn off';
+
+  @override
+  String get analytics_headline => 'Help improve\nStoryni';
+
+  @override
+  String get analytics_sentence =>
+      'Share anonymous usage and crash reports, so we can see what works and fix what breaks.';
+
+  @override
+  String get analytics_factSent =>
+      'Sent: which features you use, any crashes, your app version, language and iPhone model.';
+
+  @override
+  String get analytics_factNever =>
+      'Never sent: your photos, notes, captions, places, name or email.';
+
+  @override
+  String get analytics_factWhere =>
+      'Kept by PostHog in the EU, under a random ID. Change it anytime in Profile.';
+
+  @override
+  String get analytics_allow => 'Allow';
+
+  @override
+  String get analytics_notNow => 'Not now';
+
+  @override
+  String get analytics_settingsTitle => 'Share usage and crash reports';
+
+  @override
+  String get analytics_settingsLine => 'Anonymous. Helps improve Storyni.';
 }

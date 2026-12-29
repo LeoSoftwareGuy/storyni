@@ -72,6 +72,12 @@
 	<string>Storyni lets you add photos from your library to your memories.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
 	<string>Storyni turns what you say into text for your journal notes. Your device may use Apple's speech service to do this.</string>
+	<!-- PostHog (#670): never starts or hooks anything by itself; the app
+	     sets it up only once the user has allowed it. -->
+	<key>com.posthog.posthog.AUTO_INIT</key>
+	<false/>
+	<key>com.posthog.posthog.CAPTURE_PUSH_NOTIFICATION_OPENED</key>
+	<false/>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

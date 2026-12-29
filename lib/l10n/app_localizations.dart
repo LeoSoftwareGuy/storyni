@@ -5850,6 +5850,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Turn off'**
   String get director_offTurnOff;
+
+  /// Consent screen after sign-up: headline, two lines.
+  ///
+  /// In en, this message translates to:
+  /// **'Help improve\nStoryni'**
+  String get analytics_headline;
+
+  /// Consent screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Share anonymous usage and crash reports, so we can see what works and fix what breaks.'**
+  String get analytics_sentence;
+
+  /// Consent screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent: which features you use, any crashes, your app version, language and iPhone model.'**
+  String get analytics_factSent;
+
+  /// Consent screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Never sent: your photos, notes, captions, places, name or email.'**
+  String get analytics_factNever;
+
+  /// Consent screen. PostHog is a company name.
+  ///
+  /// In en, this message translates to:
+  /// **'Kept by PostHog in the EU, under a random ID. Change it anytime in Profile.'**
+  String get analytics_factWhere;
+
+  /// Consent screen button.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow'**
+  String get analytics_allow;
+
+  /// Consent screen button.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get analytics_notNow;
+
+  /// Profile settings switch.
+  ///
+  /// In en, this message translates to:
+  /// **'Share usage and crash reports'**
+  String get analytics_settingsTitle;
+
+  /// Under the Profile settings switch.
+  ///
+  /// In en, this message translates to:
+  /// **'Anonymous. Helps improve Storyni.'**
+  String get analytics_settingsLine;
 }
 
 class _AppLocalizationsDelegate

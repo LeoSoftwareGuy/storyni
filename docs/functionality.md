@@ -1529,6 +1529,12 @@ row's ⋯, and the Home / Expenses nav bar.
   demo account) shows "Pro" with no renewal date.
 - **Settings → Reduce flashing** (#363, default off): films with flashes (Neon
   Night) play their softer version. Always on while the phone reduces motion.
+- **Settings → Share usage and crash reports** (#670): the one switch for
+  analytics and crash reports. Hidden in a build that sends none.
+- **"Help improve Storyni"** (#670): asked once per account on each phone,
+  right after "Meet the Storyni Director" and before Home, with **Allow** and
+  **Not now**, one size. Nothing is sent, and PostHog isn't started, before
+  Allow. What is sent, and from which builds: `docs/analytics.md`.
 - **Delete account (#656, App Store 5.1.1(v)):** a red "Delete account"
   text button under Log out opens a sheet: what goes (every memory with
   its photos, notes, quests and expenses, and every film; it can't be
@@ -1544,9 +1550,11 @@ row's ⋯, and the Home / Expenses nav bar.
   photo cache, and the router shows the landing screen.
   Server: the `delete_account` edge function (JWT; deletes only the
   caller), in order, each step safe to retry: revoke the Apple token
-  (Apple users only; Apple's `/auth/token` then `/auth/revoke`), every
-  Storage file under `<user id>/` in `trip-photos` and `avatars`, the
-  RevenueCat customer (an unknown one counts as done), the user's id in
+  (Apple users only; Apple's `/auth/token` then `/auth/revoke`), the
+  account's PostHog data (#670; by the random ids the app sends, needs the
+  `POSTHOG_PERSONAL_API_KEY` secret when there are any), every Storage file
+  under `<user id>/` in `trip-photos` and `avatars`, the RevenueCat
+  customer (an unknown one counts as done), the user's id in
   `revenuecat_events` (set to null, rows kept), then the auth user, from
   which every table cascades. A failed step returns 500 with its name and
   logs `delete_account_failed` (user id, step, error) and keeps the auth
