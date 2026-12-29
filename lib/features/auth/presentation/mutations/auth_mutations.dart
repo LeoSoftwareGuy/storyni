@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/experimental/mutation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/errors/presentation_failure_exception.dart';
+import '../../../analytics/presentation/controllers/analytics_consent_controller.dart';
 import '../../domain/entities/signup_result.dart';
 import '../providers/auth_providers.dart';
 
@@ -123,7 +124,12 @@ Future<void> runUpdatePassword({
 Future<bool> runDeleteAccount({required WidgetRef ref}) {
   return deleteAccountMutation.run(ref, (tsx) async {
     final repo = tsx.get(authRepositoryProvider);
-    return (await repo.deleteAccount()).fold(
+    // Nothing more is sent to PostHog while its data is deleted (#670).
+    final analytics = tsx.get(analyticsConsentControllerProvider.notifier);
+    await analytics.pause();
+    final result = await repo.deleteAccount();
+    if (!result.getOrElse((_) => false)) analytics.resume();
+    return result.fold(
       (failure) => throw PresentationFailureException(failure),
       (deleted) => deleted,
     );

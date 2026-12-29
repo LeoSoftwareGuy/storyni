@@ -12,6 +12,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/constants/supabase_constants.dart';
 import '../../../../core/errors/exceptions.dart';
+import '../../../analytics/data/analytics_prefs.dart';
 import '../../domain/entities/signup_result.dart';
 import '../models/user_model.dart';
 import 'auth_deep_links.dart';
@@ -331,7 +332,11 @@ class SupabaseAuthRemoteDataSource implements AuthRemoteDataSource {
           : null;
       await _client.functions.invoke(
         EdgeFunctions.deleteAccount,
-        body: {'apple_authorization_code': ?appleCode},
+        body: {
+          'apple_authorization_code': ?appleCode,
+          // PostHog's random ids, which only this phone knows (#670).
+          'analytics_ids': await const AnalyticsPrefs().ids(user.id),
+        },
       );
     } on SignInCancelledException {
       rethrow;

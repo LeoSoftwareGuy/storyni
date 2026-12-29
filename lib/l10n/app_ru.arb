@@ -3984,5 +3984,41 @@
   "director_offTurnOff": "Выключить",
   "@director_offTurnOff": {
     "x-review": "pending"
+  },
+  "analytics_headline": "Помогите улучшить\nStoryni",
+  "@analytics_headline": {
+    "x-review": "pending"
+  },
+  "analytics_sentence": "Делитесь анонимными данными об использовании и сбоях: так мы увидим, что работает, и исправим ошибки.",
+  "@analytics_sentence": {
+    "x-review": "pending"
+  },
+  "analytics_factSent": "Отправляются: какими функциями вы пользуетесь, сбои, версия и язык приложения, модель iPhone.",
+  "@analytics_factSent": {
+    "x-review": "pending"
+  },
+  "analytics_factNever": "Никогда не отправляются: ваши фото, заметки, подписи, места, имя и email.",
+  "@analytics_factNever": {
+    "x-review": "pending"
+  },
+  "analytics_factWhere": "Данные хранит PostHog в ЕС под случайным ID. Изменить выбор можно в профиле.",
+  "@analytics_factWhere": {
+    "x-review": "pending"
+  },
+  "analytics_allow": "Разрешить",
+  "@analytics_allow": {
+    "x-review": "pending"
+  },
+  "analytics_notNow": "Не сейчас",
+  "@analytics_notNow": {
+    "x-review": "pending"
+  },
+  "analytics_settingsTitle": "Отправлять данные об использовании и сбоях",
+  "@analytics_settingsTitle": {
+    "x-review": "pending"
+  },
+  "analytics_settingsLine": "Анонимно. Помогает улучшать Storyni.",
+  "@analytics_settingsLine": {
+    "x-review": "pending"
   }
 }

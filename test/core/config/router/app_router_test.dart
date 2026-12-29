@@ -8,6 +8,8 @@ import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:traviato/core/config/router/app_router.dart';
 import 'package:traviato/core/config/router/route_constants.dart';
+import 'package:traviato/features/analytics/presentation/pages/analytics_consent_page.dart';
+import 'package:traviato/features/analytics/presentation/providers/analytics_providers.dart';
 import 'package:traviato/features/auth/domain/entities/user_entity.dart';
 import 'package:traviato/features/home/domain/entities/profile_stats_entity.dart';
 import 'package:traviato/features/home/presentation/providers/profile_stats_provider.dart';
@@ -20,6 +22,7 @@ import 'package:traviato/features/storyni_director/presentation/pages/meet_direc
 import 'package:traviato/features/trip/presentation/providers/trip_providers.dart';
 import 'package:traviato/main.dart';
 
+import '../../../features/analytics/fakes/fake_analytics_client.dart';
 import '../../../features/auth/fakes/fake_auth_repository.dart';
 import '../../../features/profile/fakes/fake_profile_repository.dart';
 import '../../../features/storyni_director/fakes/fake_storyni_director_controller.dart';
@@ -112,6 +115,49 @@ void main() {
     expect(find.byType(MeetDirectorPage), findsNothing);
     expect(find.text('Hello, ada'), findsOneWidget);
     expect(director.answers, [false]);
+  });
+
+  testWidgets('the analytics question comes right after the Director, then '
+      'Home (#670)', (tester) async {
+    final repo = FakeAuthRepository();
+    addTearDown(repo.dispose);
+    final analytics = FakeAnalyticsClient();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          authRepositoryProvider.overrideWithValue(repo),
+          tripRepositoryProvider.overrideWithValue(
+            FakeTripRepository()..tripsResult = const Right([]),
+          ),
+          storyniDirectorControllerProvider.overrideWith(
+            () => FakeStoryniDirectorController(enabled: null),
+          ),
+          analyticsClientProvider.overrideWithValue(analytics),
+          profileRepositoryProvider.overrideWithValue(FakeProfileRepository()),
+        ],
+        child: const TraviatoApp(),
+      ),
+    );
+    await tester.pump();
+    repo.emit(
+      const UserEntity(id: 'u1', email: 'ada@example.com', username: 'ada'),
+    );
+    // Bounded pumps: the Director's animation loops.
+    for (var i = 0; i < 8; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(find.byType(MeetDirectorPage), findsOneWidget);
+    await tester.tap(find.byKey(const Key('meet-director-not-now')));
+    await tester.pumpAndSettle();
+    expect(find.byType(AnalyticsConsentPage), findsOneWidget);
+    expect(find.text('Hello, ada'), findsNothing);
+    expect(analytics.calls, isNot(contains('app_opened')));
+
+    await tester.tap(find.byKey(const Key('analytics-allow')));
+    await tester.pumpAndSettle();
+    expect(find.byType(AnalyticsConsentPage), findsNothing);
+    expect(find.text('Hello, ada'), findsOneWidget);
+    expect(analytics.calls.last, 'app_opened');
   });
 
   testWidgets('deleting the account from Profile lands on the guest landing '
