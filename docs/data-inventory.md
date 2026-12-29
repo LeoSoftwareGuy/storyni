@@ -76,7 +76,12 @@ Sent by the `generate_wrap_up` server function, never by the phone. Model `claud
 
 Neither request includes the email, username, GPS coordinates, plans, checklists or expenses. The signed photo link does contain the user id in its path, and notes contain whatever the user wrote. Photos can show other people.
 
-Anthropic's retention and whether it trains on API data are contract terms, not code: **Unsure**.
+**Photo size:** about 512 px copies if the Supabase plan includes image transformations; otherwise the stored photo, up to about 2048 px. Which one applies is **Unsure**: it depends on the plan, not the code.
+
+Anthropic's terms, read 2026-12-29 (contract terms, not code; re-check before release):
+
+- **Training:** "Anthropic may not train models on Customer Content from Services." ([Commercial Terms](https://www.anthropic.com/legal/commercial-terms), section B, effective June 17, 2025). Feedback we choose to send Anthropic is treated separately.
+- **Retention:** API inputs and outputs are deleted "within 30 days of receipt or generation" ([Privacy Center](https://privacy.claude.com/en/articles/7996866-how-long-do-you-store-my-organization-s-data)). Exceptions include the law and usage-policy enforcement: flagged content is kept up to 2 years, and its safety scores up to 7. The page also mentions separate retention for some "Covered Models"; whether ours is one is **Unsure**.
 
 ## 4. What stays on the phone
 
@@ -139,7 +144,7 @@ Files are removed after the row, best effort: if that step fails, the file stays
 ## 8. To confirm before the policy is published
 
 1. Supabase: project region, log retention, backups and how long they're kept, and that IP addresses are logged.
-2. Anthropic: API retention, no training on our data, processing location, and the data processing terms.
+2. Anthropic: processing location, the data processing terms, whether our model is a "Covered Model" (§3), and that the account has no setting that allows training.
 3. RevenueCat: storage location, what the SDK sends by default, retention.
 4. PostHog: error-tracking retention, and "discard client IP data" switched on.
 5. Data processing agreements in place with all four, and the transfer basis for any US processing.
@@ -180,7 +185,7 @@ No `PrivacyInfo.xcprivacy` for the app itself was found in `ios/`. Check in Xcod
 
 Not fixed here; each needs a decision or its own issue.
 
-1. **The app never says photos and notes go to an AI company.** The English strings contain no user-facing mention of AI or Anthropic, and there's no permission step. App Store Guideline 5.1.2(i) asks for clear disclosure and explicit permission before sharing personal data with third-party AI (as reported by [TechCrunch](https://techcrunch.com/2025/11/13/apples-new-app-review-guidelines-clamp-down-on-apps-sharing-personal-data-with-third-party-ai); Apple's own page wasn't checked). Likely a **release blocker**.
+1. **The app never says photos and notes go to an AI company.** The English strings contain no user-facing mention of AI or Anthropic, and there's no permission step. App Store Guideline 5.1.2(i) asks for clear disclosure and explicit permission before sharing personal data with third-party AI (as reported by [TechCrunch](https://techcrunch.com/2025/11/13/apples-new-app-review-guidelines-clamp-down-on-apps-sharing-personal-data-with-third-party-ai); Apple's exact wording still needs a check on its page). A **release blocker**, being fixed as the Storyni Director permission (#672).
 2. **A deleted account's id can come back.** If Apple renews Pro after Delete account, RevenueCat's webhook stores the user id in `revenuecat_events` again: `apply_pro_event` finds no row but doesn't fail, and the event is then recorded with the id.
 3. **Deleted notes can survive in films.** `wrap_ups` keeps copies of note text. A draft is rebuilt on its next open; a kept film is frozen.
 4. **Reminders may outlive the account.** No code was found that cancels scheduled reminders on Log out or Delete account, and some show the memory's name.
