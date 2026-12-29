@@ -3797,10 +3797,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get director_sentNotes => 'Its notes and captions';
 
   @override
-  String get director_sentMemory => 'Its name, places, dates and times';
+  String get director_sentMemory => 'Its name, vibes, places, dates and times';
 
   @override
-  String get director_sentVibes => 'Its vibes and day titles';
+  String get director_sentDayTitles => 'Its day titles';
 
   @override
   String get director_notSentLabel => 'Not sent';
@@ -3830,4 +3830,42 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get director_a11yStage =>
       'Example: loose photos and a handwritten note come together into a film page, with the note as its title over the best photo.';
+
+  @override
+  String get director_titleProfile => 'Turn on the Storyni Director';
+
+  @override
+  String get director_kicker => 'How your films get made';
+
+  @override
+  String get director_headline => 'Meet the\nStoryni Director';
+
+  @override
+  String get director_factTraining => 'Never used to train AI.';
+
+  @override
+  String get director_notNow => 'Not now';
+
+  @override
+  String get director_profileSection => 'Films';
+
+  @override
+  String get director_profileTitle => 'Storyni Director';
+
+  @override
+  String get director_profileLine =>
+      'Your AI film director: makes your films from your notes and best photos. Powered by Claude by Anthropic.';
+
+  @override
+  String get director_offTitle => 'Turn off the\nStoryni Director?';
+
+  @override
+  String get director_offMessage =>
+      'New films need the Storyni Director. Films you already have keep playing.';
+
+  @override
+  String get director_offKeep => 'Keep it on';
+
+  @override
+  String get director_offTurnOff => 'Turn off';
 }

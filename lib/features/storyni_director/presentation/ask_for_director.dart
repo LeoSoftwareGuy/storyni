@@ -8,9 +8,17 @@ import 'widgets/director_turn_on_sheet.dart';
 
 /// Shows the Turn on sheet; true when the user turned the Storyni Director
 /// on (#672).
-Future<bool> askForDirector(BuildContext context, WidgetRef ref) async {
+Future<bool> askForDirector(
+  BuildContext context,
+  WidgetRef ref, {
+  bool fromProfile = false,
+}) async {
   final director = ref.read(storyniDirectorControllerProvider.notifier);
-  if (!await DirectorTurnOnSheet.show(context)) return false;
+  final yes = await DirectorTurnOnSheet.show(
+    context,
+    fromProfile: fromProfile,
+  );
+  if (!yes) return false;
   // Not waited for: a film build waits until it's saved.
   unawaited(director.answer(enabled: true));
   return true;

@@ -5716,14 +5716,14 @@ abstract class AppLocalizations {
   /// Sent: the memory's name, and the places, dates and times in it.
   ///
   /// In en, this message translates to:
-  /// **'Its name, places, dates and times'**
+  /// **'Its name, vibes, places, dates and times'**
   String get director_sentMemory;
 
   /// Sent.
   ///
   /// In en, this message translates to:
-  /// **'Its vibes and day titles'**
-  String get director_sentVibes;
+  /// **'Its day titles'**
+  String get director_sentDayTitles;
 
   /// Group label, shown in capitals.
   ///
@@ -5778,6 +5778,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Example: loose photos and a handwritten note come together into a film page, with the note as its title over the best photo.'**
   String get director_a11yStage;
+
+  /// Title of the Turn on sheet opened from the Profile switch.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on the Storyni Director'**
+  String get director_titleProfile;
+
+  /// Small label over the sign-up screen's headline; shown in capitals.
+  ///
+  /// In en, this message translates to:
+  /// **'How your films get made'**
+  String get director_kicker;
+
+  /// Headline of the sign-up screen, on two lines.
+  ///
+  /// In en, this message translates to:
+  /// **'Meet the\nStoryni Director'**
+  String get director_headline;
+
+  /// On the sign-up screen: Anthropic doesn't train on what is sent.
+  ///
+  /// In en, this message translates to:
+  /// **'Never used to train AI.'**
+  String get director_factTraining;
+
+  /// The sign-up screen's second answer: the Director stays off.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get director_notNow;
+
+  /// Profile section label; shown in capitals.
+  ///
+  /// In en, this message translates to:
+  /// **'Films'**
+  String get director_profileSection;
+
+  /// Profile row with the on/off switch.
+  ///
+  /// In en, this message translates to:
+  /// **'Storyni Director'**
+  String get director_profileTitle;
+
+  /// Under the Profile row's title.
+  ///
+  /// In en, this message translates to:
+  /// **'Your AI film director: makes your films from your notes and best photos. Powered by Claude by Anthropic.'**
+  String get director_profileLine;
+
+  /// Title of the turn-off dialog, on two lines.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off the\nStoryni Director?'**
+  String get director_offTitle;
+
+  /// The turn-off dialog's message.
+  ///
+  /// In en, this message translates to:
+  /// **'New films need the Storyni Director. Films you already have keep playing.'**
+  String get director_offMessage;
+
+  /// Turn-off dialog: change nothing.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep it on'**
+  String get director_offKeep;
+
+  /// Turn-off dialog: confirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off'**
+  String get director_offTurnOff;
 }
 
 class _AppLocalizationsDelegate

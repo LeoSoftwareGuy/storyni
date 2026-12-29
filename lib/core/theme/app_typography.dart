@@ -224,6 +224,37 @@ abstract class AppTypography {
   );
 
   // The Storyni Director's sheets (#672, STORYNI-DIRECTOR.md §4–5).
+  /// The sign-up screen's kicker and headline (smaller on a short phone).
+  static TextStyle get directorEyebrow => GoogleFonts.jetBrainsMono(
+    fontSize: 10,
+    fontWeight: FontWeight.w500,
+    letterSpacing: 10 * .2,
+    color: AppColors.primaryLight,
+  );
+
+  static TextStyle directorHeadline({required bool isCompact}) => serif(
+    fontSize: isCompact ? 29 : 34,
+    height: 1.1,
+    color: AppColors.textPrimary,
+  );
+
+  /// The Profile row, and the turn-off dialog's title.
+  static TextStyle get directorProfileTitle => GoogleFonts.roboto(
+    fontSize: 16,
+    fontWeight: FontWeight.w600,
+    color: AppColors.textPrimary,
+  );
+
+  static TextStyle get directorProfileLine => GoogleFonts.roboto(
+    fontSize: 13,
+    height: 1.45,
+    fontWeight: FontWeight.w400,
+    color: AppColors.textSecondary,
+  );
+
+  static TextStyle get directorDialogTitle =>
+      serif(fontSize: 21, height: 1.2, color: AppColors.textPrimary);
+
   static TextStyle get directorSheetTitle =>
       serif(fontSize: 24, height: 1.2, color: AppColors.textPrimary);
 

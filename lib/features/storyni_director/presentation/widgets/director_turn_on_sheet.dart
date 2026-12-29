@@ -3,24 +3,30 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../../../core/l10n/context_l10n.dart';
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/glass/glass_wide_button.dart';
+import 'director_fact.dart';
 import 'director_icon.dart';
-import 'director_sent_sheet.dart';
+import 'director_sent_link.dart';
 import 'director_sheet_frame.dart';
 import 'director_stage.dart';
 
 /// The Turn on sheet (#672, STORYNI-DIRECTOR.md §5), titled for a film that
-/// needs the Director. Only asks: the caller saves the answer.
+/// needs the Director or, [fromProfile], for its switch. Only asks: the
+/// caller saves the answer.
 class DirectorTurnOnSheet extends StatelessWidget {
-  const DirectorTurnOnSheet({super.key});
+  const DirectorTurnOnSheet({this.fromProfile = false, super.key});
+
+  final bool fromProfile;
 
   /// True on Turn on; false on Cancel, ×, a drag or a tap outside.
-  static Future<bool> show(BuildContext context) async =>
+  static Future<bool> show(
+    BuildContext context, {
+    bool fromProfile = false,
+  }) async =>
       await DirectorSheetFrame.show<bool>(
         context,
-        (_) => const DirectorTurnOnSheet(),
+        (_) => DirectorTurnOnSheet(fromProfile: fromProfile),
       ) ??
       false;
 
@@ -32,7 +38,7 @@ class DirectorTurnOnSheet extends StatelessWidget {
     final l10n = context.l10n;
     final isShort = MediaQuery.sizeOf(context).height < _shortScreen;
     return DirectorSheetFrame(
-      title: l10n.director_titleFilm,
+      title: fromProfile ? l10n.director_titleProfile : l10n.director_titleFilm,
       bottomPadding: math.max(16, MediaQuery.viewPaddingOf(context).bottom - 6),
       actions: [
         GlassWideButton.filled(
@@ -57,72 +63,15 @@ class DirectorTurnOnSheet extends StatelessWidget {
           style: AppTypography.directorSentence,
         ),
         const SizedBox(height: 12),
-        _Fact(DirectorIconShape.photos, l10n.director_factSent),
+        DirectorFact(DirectorIconShape.photos, l10n.director_factSent),
         const SizedBox(height: 9),
-        _Fact(DirectorIconShape.clapperboard, l10n.director_factProvider),
-        const SizedBox(height: 10),
-        const Center(child: _SentLink()),
-      ],
-    );
-  }
-}
-
-class _Fact extends StatelessWidget {
-  const _Fact(this.icon, this.text);
-
-  final DirectorIconShape icon;
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => Row(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Padding(
-        padding: const EdgeInsets.only(top: 1),
-        child: DirectorIcon(icon, size: 18, color: AppColors.primaryLight),
-      ),
-      const SizedBox(width: 11),
-      Expanded(child: Text(text, style: AppTypography.directorFact)),
-    ],
-  );
-}
-
-/// "What exactly is sent ›".
-class _SentLink extends StatelessWidget {
-  const _SentLink();
-
-  @override
-  Widget build(BuildContext context) {
-    void open() => DirectorSentSheet.show(context);
-    final label = context.l10n.director_sentLink;
-    return Semantics(
-      button: true,
-      label: label,
-      onTap: open,
-      excludeSemantics: true,
-      child: GestureDetector(
-        key: const Key('director-sent-link'),
-        behavior: HitTestBehavior.opaque,
-        onTap: open,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 44),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 6),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Flexible(child: Text(label, style: AppTypography.directorLink)),
-                const SizedBox(width: 6),
-                const DirectorIcon(
-                  DirectorIconShape.chevron,
-                  size: 14,
-                  color: AppColors.primaryLight,
-                ),
-              ],
-            ),
-          ),
+        DirectorFact(
+          DirectorIconShape.clapperboard,
+          l10n.director_factProvider,
         ),
-      ),
+        const SizedBox(height: 10),
+        const Center(child: DirectorSentLink()),
+      ],
     );
   }
 }

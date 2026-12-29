@@ -21,6 +21,7 @@ import 'package:traviato/features/subscription/domain/entities/film_plan_entity.
 import 'package:traviato/features/subscription/domain/entities/film_purchase_result.dart';
 import 'package:traviato/features/subscription/presentation/providers/subscription_providers.dart';
 import 'package:traviato/features/subscription/presentation/widgets/plan_card.dart';
+import 'package:traviato/features/storyni_director/presentation/controllers/storyni_director_controller.dart';
 import 'package:traviato/features/trip/presentation/providers/trip_providers.dart';
 import 'package:url_launcher_platform_interface/url_launcher_platform_interface.dart';
 
@@ -30,6 +31,7 @@ import '../../../home/fakes/fake_profile_stats_repository.dart';
 import '../../../subscription/fakes/fake_film_access_repository.dart';
 import '../../../subscription/fakes/fake_film_purchase_repository.dart';
 import '../../../subscription/fakes/fake_subscription_repository.dart';
+import '../../../storyni_director/fakes/fake_storyni_director_controller.dart';
 import '../../../trip/fakes/fake_trip_repository.dart';
 import '../../fakes/fake_profile_repository.dart';
 import '../../fakes/fake_url_launcher_platform.dart';
@@ -71,6 +73,9 @@ Future<void> _pump(
     ProviderScope(
       retry: (_, _) => null,
       overrides: [
+        storyniDirectorControllerProvider.overrideWith(
+          FakeStoryniDirectorController.new,
+        ),
         profileRepositoryProvider.overrideWithValue(profileRepo),
         authRepositoryProvider.overrideWithValue(resolvedAuthRepo),
         profileStatsRepositoryProvider.overrideWithValue(
@@ -133,6 +138,9 @@ Future<void> _pumpWithRouter(
     ProviderScope(
       retry: (_, _) => null,
       overrides: [
+        storyniDirectorControllerProvider.overrideWith(
+          FakeStoryniDirectorController.new,
+        ),
         profileRepositoryProvider.overrideWithValue(profileRepo),
         authRepositoryProvider.overrideWithValue(authRepo),
         profileStatsRepositoryProvider.overrideWithValue(

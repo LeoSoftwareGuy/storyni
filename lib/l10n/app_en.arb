@@ -3624,12 +3624,12 @@
   "@director_sentNotes": {
     "description": "Sent."
   },
-  "director_sentMemory": "Its name, places, dates and times",
+  "director_sentMemory": "Its name, vibes, places, dates and times",
   "@director_sentMemory": {
     "description": "Sent: the memory's name, and the places, dates and times in it."
   },
-  "director_sentVibes": "Its vibes and day titles",
-  "@director_sentVibes": {
+  "director_sentDayTitles": "Its day titles",
+  "@director_sentDayTitles": {
     "description": "Sent."
   },
   "director_notSentLabel": "Not sent",
@@ -3667,5 +3667,53 @@
   "director_a11yStage": "Example: loose photos and a handwritten note come together into a film page, with the note as its title over the best photo.",
   "@director_a11yStage": {
     "description": "Screen reader: the animation."
+  },
+  "director_titleProfile": "Turn on the Storyni Director",
+  "@director_titleProfile": {
+    "description": "Title of the Turn on sheet opened from the Profile switch."
+  },
+  "director_kicker": "How your films get made",
+  "@director_kicker": {
+    "description": "Small label over the sign-up screen's headline; shown in capitals."
+  },
+  "director_headline": "Meet the\nStoryni Director",
+  "@director_headline": {
+    "description": "Headline of the sign-up screen, on two lines."
+  },
+  "director_factTraining": "Never used to train AI.",
+  "@director_factTraining": {
+    "description": "On the sign-up screen: Anthropic doesn't train on what is sent."
+  },
+  "director_notNow": "Not now",
+  "@director_notNow": {
+    "description": "The sign-up screen's second answer: the Director stays off."
+  },
+  "director_profileSection": "Films",
+  "@director_profileSection": {
+    "description": "Profile section label; shown in capitals."
+  },
+  "director_profileTitle": "Storyni Director",
+  "@director_profileTitle": {
+    "description": "Profile row with the on/off switch."
+  },
+  "director_profileLine": "Your AI film director: makes your films from your notes and best photos. Powered by Claude by Anthropic.",
+  "@director_profileLine": {
+    "description": "Under the Profile row's title."
+  },
+  "director_offTitle": "Turn off the\nStoryni Director?",
+  "@director_offTitle": {
+    "description": "Title of the turn-off dialog, on two lines."
+  },
+  "director_offMessage": "New films need the Storyni Director. Films you already have keep playing.",
+  "@director_offMessage": {
+    "description": "The turn-off dialog's message."
+  },
+  "director_offKeep": "Keep it on",
+  "@director_offKeep": {
+    "description": "Turn-off dialog: change nothing."
+  },
+  "director_offTurnOff": "Turn off",
+  "@director_offTurnOff": {
+    "description": "Turn-off dialog: confirm."
   }
 }

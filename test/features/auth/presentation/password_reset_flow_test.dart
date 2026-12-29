@@ -2,15 +2,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:traviato/core/errors/failures.dart';
 import 'package:traviato/features/auth/domain/entities/user_entity.dart';
 import 'package:traviato/features/auth/presentation/pages/forgot_password_page.dart';
 import 'package:traviato/features/auth/presentation/providers/auth_providers.dart';
 import 'package:traviato/features/profile/presentation/providers/profile_providers.dart';
+import 'package:traviato/features/storyni_director/presentation/controllers/storyni_director_controller.dart';
 import 'package:traviato/features/trip/presentation/providers/trip_providers.dart';
 import 'package:traviato/main.dart';
 
 import '../../profile/fakes/fake_profile_repository.dart';
+import '../../storyni_director/fakes/fake_storyni_director_controller.dart';
 import '../../trip/fakes/fake_trip_repository.dart';
 import '../fakes/fake_auth_repository.dart';
 
@@ -30,6 +33,9 @@ Future<FakeAuthRepository> _pumpApp(WidgetTester tester) async {
       overrides: [
         authRepositoryProvider.overrideWithValue(repo),
         tripRepositoryProvider.overrideWithValue(tripRepo),
+        storyniDirectorControllerProvider.overrideWith(
+          FakeStoryniDirectorController.new,
+        ),
         profileRepositoryProvider.overrideWithValue(FakeProfileRepository()),
       ],
       child: const TraviatoApp(),
@@ -57,6 +63,8 @@ Future<void> _openLogin(WidgetTester tester, FakeAuthRepository repo) async {
 }
 
 void main() {
+  setUp(() => SharedPreferences.setMockInitialValues({}));
+
   testWidgets('Forgot password? sends a link to the typed email and shows '
       'Check your email', (tester) async {
     final repo = await _pumpApp(tester);

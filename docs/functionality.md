@@ -520,6 +520,18 @@ row's ⋯, and the Home / Expenses nav bar.
   before the copies, or a failed upload) for the photos the Director hasn't
   described yet: 4 at a time, for 2 minutes at most. A photo without a copy
   still plays in the film but isn't sent; the photo itself never is.
+- **Meet the Storyni Director (#672, STORYNI-DIRECTOR.md §1):** a full
+  screen between signing in and Home, with **Turn on** and **Not now**,
+  shown once per account: only when the server has no answer for it, so
+  accounts from before it see it once too. The check holds the app's start
+  for 5 s at most; when it fails (offline) Home opens and the next start
+  checks again. The phone then remembers that the account was asked
+  (`storyni_director_asked_<user id>`).
+- **Profile → FILMS (#672, §6):** the Storyni Director switch, under Your
+  plan. On opens the Turn on sheet titled "Turn on the Storyni Director"
+  (no film starts); off asks "Turn off the Storyni Director?" with **Keep
+  it on** and **Turn off**, one size. An answer that can't be read shows
+  Retry, never "off".
 - **The Turn on sheet (#672, `docs/design/storyni-director/` §5):** the Film
   button never changes. With the Director off, tapping it on a memory that
   has no film yet opens *"Your film needs the Storyni Director"*: the
@@ -534,8 +546,8 @@ row's ⋯, and the Home / Expenses nav bar.
 - **Storyni Director permission (#672, `docs/storyni-director.md`):** the AI
   runs only for an account that turned the Director on. Until then a
   memory's first film isn't made (the server refuses it); a film already
-  made keeps playing, with new photos added by code. The sign-up
-  screen and the Profile switch come in the next PR.
+  made keeps playing, with new photos added by code. The app
+  asks in three places: after sign-up, on the Film button, in Profile.
 - **The film comes from facts, not loose vibes (#507; was #433's vibes
   alone):** first match wins — Romantic vibe → Golden Vows; Nightlife →
   Neon Night (Last Round is paused); **Hiking & camping** → Field Notes;

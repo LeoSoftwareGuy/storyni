@@ -3893,12 +3893,12 @@
   "@director_sentNotes": {
     "x-review": "pending"
   },
-  "director_sentMemory": "Его название, места, даты и время",
+  "director_sentMemory": "Его название, настроение, места, даты и время",
   "@director_sentMemory": {
     "x-review": "pending"
   },
-  "director_sentVibes": "Его настроение и названия дней",
-  "@director_sentVibes": {
+  "director_sentDayTitles": "Названия дней",
+  "@director_sentDayTitles": {
     "x-review": "pending"
   },
   "director_notSentLabel": "Не отправляется",
@@ -3935,6 +3935,54 @@
   },
   "director_a11yStage": "Пример: разрозненные фото и заметка от руки собираются в страницу фильма — заметка становится заголовком над лучшим фото.",
   "@director_a11yStage": {
+    "x-review": "pending"
+  },
+  "director_titleProfile": "Включить режиссёра Storyni",
+  "@director_titleProfile": {
+    "x-review": "pending"
+  },
+  "director_kicker": "Как создаются ваши фильмы",
+  "@director_kicker": {
+    "x-review": "pending"
+  },
+  "director_headline": "Знакомьтесь:\nрежиссёр Storyni",
+  "@director_headline": {
+    "x-review": "pending"
+  },
+  "director_factTraining": "Никогда не используется для обучения ИИ.",
+  "@director_factTraining": {
+    "x-review": "pending"
+  },
+  "director_notNow": "Не сейчас",
+  "@director_notNow": {
+    "x-review": "pending"
+  },
+  "director_profileSection": "Фильмы",
+  "@director_profileSection": {
+    "x-review": "pending"
+  },
+  "director_profileTitle": "Режиссёр Storyni",
+  "@director_profileTitle": {
+    "x-review": "pending"
+  },
+  "director_profileLine": "Ваш ИИ-режиссёр: создаёт фильмы из ваших заметок и лучших фото. Использует Claude от Anthropic.",
+  "@director_profileLine": {
+    "x-review": "pending"
+  },
+  "director_offTitle": "Выключить\nрежиссёра Storyni?",
+  "@director_offTitle": {
+    "x-review": "pending"
+  },
+  "director_offMessage": "Для новых фильмов нужен режиссёр Storyni. Уже готовые фильмы продолжат воспроизводиться.",
+  "@director_offMessage": {
+    "x-review": "pending"
+  },
+  "director_offKeep": "Оставить",
+  "@director_offKeep": {
+    "x-review": "pending"
+  },
+  "director_offTurnOff": "Выключить",
+  "@director_offTurnOff": {
     "x-review": "pending"
   }
 }
