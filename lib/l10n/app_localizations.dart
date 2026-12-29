@@ -5640,6 +5640,144 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Couldn\'t finish deleting your account. Try again.'**
   String get deleteAccount_failed;
+
+  /// Storyni Director (#672): the Turn on sheet's title, opened from the Film button. "Storyni Director" is the name of the AI that makes films.
+  ///
+  /// In en, this message translates to:
+  /// **'Your film needs the Storyni Director'**
+  String get director_titleFilm;
+
+  /// What the Storyni Director does.
+  ///
+  /// In en, this message translates to:
+  /// **'It reads your notes and picks your best photos, so your film tells your story.'**
+  String get director_sentence;
+
+  /// What is sent to the AI, in short.
+  ///
+  /// In en, this message translates to:
+  /// **'Only small copies of a memory’s photos and its notes are sent, and only to make your film.'**
+  String get director_factSent;
+
+  /// Names the AI company; required by App Review 5.1.2(i).
+  ///
+  /// In en, this message translates to:
+  /// **'Powered by Claude, an AI by Anthropic. Turn it off anytime in Profile.'**
+  String get director_factProvider;
+
+  /// The link to the list of what is sent, and that sheet's title.
+  ///
+  /// In en, this message translates to:
+  /// **'What exactly is sent'**
+  String get director_sentLink;
+
+  /// Turns the Storyni Director on.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on'**
+  String get director_turnOn;
+
+  /// Closes the Turn on sheet; nothing changes.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get director_cancel;
+
+  /// Screen reader: a Director sheet's ×.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get director_close;
+
+  /// Lead line over the list of what is sent.
+  ///
+  /// In en, this message translates to:
+  /// **'Each time a film is made, from that memory only:'**
+  String get director_sentLead;
+
+  /// Group label, shown in capitals.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent'**
+  String get director_sentLabel;
+
+  /// Sent: "its" is the memory's.
+  ///
+  /// In en, this message translates to:
+  /// **'Small copies of its photos'**
+  String get director_sentPhotos;
+
+  /// Sent.
+  ///
+  /// In en, this message translates to:
+  /// **'Its notes and captions'**
+  String get director_sentNotes;
+
+  /// Sent: the memory's name, and the places, dates and times in it.
+  ///
+  /// In en, this message translates to:
+  /// **'Its name, places, dates and times'**
+  String get director_sentMemory;
+
+  /// Sent.
+  ///
+  /// In en, this message translates to:
+  /// **'Its vibes and day titles'**
+  String get director_sentVibes;
+
+  /// Group label, shown in capitals.
+  ///
+  /// In en, this message translates to:
+  /// **'Not sent'**
+  String get director_notSentLabel;
+
+  /// Not sent.
+  ///
+  /// In en, this message translates to:
+  /// **'Your name and email'**
+  String get director_notSentName;
+
+  /// Not sent.
+  ///
+  /// In en, this message translates to:
+  /// **'Your contacts'**
+  String get director_notSentContacts;
+
+  /// Not sent.
+  ///
+  /// In en, this message translates to:
+  /// **'Your other memories'**
+  String get director_notSentMemories;
+
+  /// Closes the list of what is sent.
+  ///
+  /// In en, this message translates to:
+  /// **'Got it'**
+  String get director_gotIt;
+
+  /// The sample memory's handwritten note, in the animation.
+  ///
+  /// In en, this message translates to:
+  /// **'Up before sunrise, and the whole sky was balloons.'**
+  String get director_sampleNote;
+
+  /// The film title the sample note becomes: part of the note, in quotes.
+  ///
+  /// In en, this message translates to:
+  /// **'“The whole sky was balloons.”'**
+  String get director_sampleTitle;
+
+  /// Small label over the sample film page, shown in capitals.
+  ///
+  /// In en, this message translates to:
+  /// **'Day 1 · sample'**
+  String get director_sampleKicker;
+
+  /// Screen reader: the animation.
+  ///
+  /// In en, this message translates to:
+  /// **'Example: loose photos and a handwritten note come together into a film page, with the note as its title over the best photo.'**
+  String get director_a11yStage;
 }
 
 class _AppLocalizationsDelegate

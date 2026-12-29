@@ -22,7 +22,7 @@ Decided by Leo on 2026-12-29 (issue #672). Name changed from "Storyni Magic" to 
 - *"Only small copies of a memory's photos and its notes are sent, and only to make your film."*
 - *"Never used to train AI."* (Anthropic's Commercial Terms: Anthropic may not train models on customer content from paid API use. Re-check the wording before release and quote it in `docs/data-inventory.md`.)
 - *"You can turn it off anytime in Profile."*
-- **What's sent** (in a "What exactly is sent" sheet): small copies of the memory's photos, its notes, captions, day titles, places and dates. **Not sent:** name, email, contacts, other memories.
+- **What's sent** (in a "What exactly is sent" sheet): small copies of the memory's photos, its notes and captions, its name, places, dates and times, its vibes and day titles. **Not sent:** name, email, contacts, other memories.
 
 ## The flow
 
@@ -45,7 +45,7 @@ Nothing goes to Anthropic before **Turn on**.
 
 - **The Film button never changes its label because of the Director.** It stays short and consistent (fits iPhone SE in Russian); the sheet explains on tap.
 - The **sheet** (*"Your film needs the Storyni Director"* / «Для фильма нужен режиссёр Storyni») is short: the main sentence, the Claude/Anthropic line, a "What exactly is sent" link, **Turn on** and **Cancel**. Not the full onboarding screen.
-- The **unlock sheet only appears when the Director is on**, so nobody can pay for a film that can't be made.
+- The **unlock sheet only appears when the Director is on**, so nobody can pay for a film that can't be made. On a preview made earlier, with the Director now off, the unlock button (and "Use 1 Film pass") opens the Turn on sheet first.
 
 ### 3. Profile
 

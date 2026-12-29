@@ -5,6 +5,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../../../../core/errors/failures.dart';
 import '../../../../core/events/global_event.dart';
 import '../../../../core/events/global_event_bus.dart';
+import '../../../storyni_director/presentation/controllers/storyni_director_controller.dart';
 import '../../domain/entities/wrap_up_entity.dart';
 import '../providers/wrap_up_providers.dart';
 
@@ -105,9 +106,7 @@ class FilmBuildController extends _$FilmBuildController {
     // change another provider's state: a microtask later.
     await Future<void>.microtask(() {});
     if (ref.mounted) state = FilmBuildState.building(startedAt);
-    final result = await ref
-        .read(wrapUpRepositoryProvider)
-        .getOrGenerate(tripId, language: language);
+    final result = await _build(language);
     _inFlight = null;
     if (!ref.mounted) return result;
     result.fold((_) => state = const FilmBuildState.idle(), (wrapUp) {
@@ -116,6 +115,21 @@ class FilmBuildController extends _$FilmBuildController {
       state = const FilmBuildState.ready();
     });
     return result;
+  }
+
+  /// The server decides whether the AI may run (#672), so it must have the
+  /// newest Storyni Director answer first: a "Turn off" given offline is
+  /// sent before any film is asked for.
+  Future<Either<Failure, WrapUpEntity>> _build(String language) async {
+    final synced = await ref
+        .read(storyniDirectorControllerProvider.notifier)
+        .sync();
+    return synced.fold(
+      (failure) async => Left(failure),
+      (_) => ref
+          .read(wrapUpRepositoryProvider)
+          .getOrGenerate(tripId, language: language),
+    );
   }
 
   /// The player has the film: the next open builds again (a draft

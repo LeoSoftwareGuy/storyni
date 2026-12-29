@@ -3844,5 +3844,97 @@
   "deleteAccount_failed": "Не удалось удалить аккаунт до конца. Попробуйте ещё раз.",
   "@deleteAccount_failed": {
     "x-review": "pending"
+  },
+  "director_titleFilm": "Для фильма нужен режиссёр Storyni",
+  "@director_titleFilm": {
+    "x-review": "pending"
+  },
+  "director_sentence": "Он читает ваши заметки и выбирает лучшие фото, чтобы фильм рассказал именно вашу историю.",
+  "@director_sentence": {
+    "x-review": "pending"
+  },
+  "director_factSent": "Отправляются только уменьшенные копии фото и заметки воспоминания, и только для вашего фильма.",
+  "@director_factSent": {
+    "x-review": "pending"
+  },
+  "director_factProvider": "Использует Claude (ИИ от Anthropic). Можно выключить в любой момент в профиле.",
+  "@director_factProvider": {
+    "x-review": "pending"
+  },
+  "director_sentLink": "Что именно отправляется",
+  "@director_sentLink": {
+    "x-review": "pending"
+  },
+  "director_turnOn": "Включить",
+  "@director_turnOn": {
+    "x-review": "pending"
+  },
+  "director_cancel": "Отмена",
+  "@director_cancel": {
+    "x-review": "pending"
+  },
+  "director_close": "Закрыть",
+  "@director_close": {
+    "x-review": "pending"
+  },
+  "director_sentLead": "Для каждого создания фильма из воспоминания:",
+  "@director_sentLead": {
+    "x-review": "pending"
+  },
+  "director_sentLabel": "Отправляется",
+  "@director_sentLabel": {
+    "x-review": "pending"
+  },
+  "director_sentPhotos": "Уменьшенные копии его фото",
+  "@director_sentPhotos": {
+    "x-review": "pending"
+  },
+  "director_sentNotes": "Его заметки и подписи",
+  "@director_sentNotes": {
+    "x-review": "pending"
+  },
+  "director_sentMemory": "Его название, места, даты и время",
+  "@director_sentMemory": {
+    "x-review": "pending"
+  },
+  "director_sentVibes": "Его настроение и названия дней",
+  "@director_sentVibes": {
+    "x-review": "pending"
+  },
+  "director_notSentLabel": "Не отправляется",
+  "@director_notSentLabel": {
+    "x-review": "pending"
+  },
+  "director_notSentName": "Ваше имя и почта",
+  "@director_notSentName": {
+    "x-review": "pending"
+  },
+  "director_notSentContacts": "Ваши контакты",
+  "@director_notSentContacts": {
+    "x-review": "pending"
+  },
+  "director_notSentMemories": "Другие ваши воспоминания",
+  "@director_notSentMemories": {
+    "x-review": "pending"
+  },
+  "director_gotIt": "Понятно",
+  "@director_gotIt": {
+    "x-review": "pending"
+  },
+  "director_sampleNote": "Встали до рассвета, а всё небо было в шарах.",
+  "@director_sampleNote": {
+    "x-review": "pending"
+  },
+  "director_sampleTitle": "«Всё небо было в шарах.»",
+  "@director_sampleTitle": {
+    "x-review": "pending"
+  },
+  "director_sampleKicker": "День 1 · пример",
+  "@director_sampleKicker": {
+    "x-review": "pending"
+  },
+  "director_a11yStage": "Пример: разрозненные фото и заметка от руки собираются в страницу фильма — заметка становится заголовком над лучшим фото.",
+  "@director_a11yStage": {
+    "x-review": "pending"
   }
 }

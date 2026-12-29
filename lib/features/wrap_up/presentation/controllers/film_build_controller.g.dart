@@ -98,7 +98,7 @@ final class FilmBuildControllerProvider
 }
 
 String _$filmBuildControllerHash() =>
-    r'84f1c23b577131459c734ca34effc952c702845f';
+    r'b9356bf5db539320182a3e44da3f5e1aaef62ee2';
 
 /// One film build per memory that outlives the screen (#618): closing the
 /// building screen doesn't cancel it. The player's controller waits on it

@@ -15,6 +15,10 @@ abstract interface class WrapUpRepository {
     required String language,
   });
 
+  /// Whether the memory has a film already, kept or a draft: it plays with
+  /// the Storyni Director off, where a first film needs it (#672).
+  Future<Either<Failure, bool>> hasFilm(String tripId);
+
   /// "Keep forever" — sets `published_at`. Direct client update, allowed by
   /// the `published_at`-scoped column grant from #93 (content/generated_at
   /// stay service-role-only).

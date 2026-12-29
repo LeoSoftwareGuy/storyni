@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:go_router/go_router.dart';
+import 'package:traviato/features/storyni_director/presentation/controllers/storyni_director_controller.dart';
 import 'package:traviato/core/config/router/route_constants.dart';
 import 'package:traviato/features/home/presentation/providers/profile_stats_provider.dart';
 import 'package:traviato/features/journal/presentation/pages/journal_page.dart';
@@ -12,6 +13,7 @@ import 'package:traviato/features/quest/presentation/providers/quest_providers.d
 import 'package:traviato/features/subscription/presentation/providers/subscription_providers.dart';
 import 'package:traviato/features/trip/presentation/providers/trip_providers.dart';
 
+import '../../storyni_director/fakes/fake_storyni_director_controller.dart';
 import '../../../helpers/localized_app.dart';
 import '../../home/fakes/fake_profile_stats_repository.dart';
 import '../../photo/fakes/fake_photo_repository.dart';
@@ -47,6 +49,9 @@ Future<void> _pump(
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
+        storyniDirectorControllerProvider.overrideWith(
+          FakeStoryniDirectorController.new,
+        ),
         tripRepositoryProvider.overrideWithValue(
           FakeTripRepository()
             ..tripCardResult = Right(

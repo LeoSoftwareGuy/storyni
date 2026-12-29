@@ -63,7 +63,27 @@ class SupabaseWrapUpRemoteDataSource implements WrapUpRemoteDataSource {
     } on PostgrestException catch (e) {
       throw _mapPostgrestException(e);
     } on FunctionException catch (e) {
-      throw _mapFunctionException(e);
+      throw mapFunctionException(e);
+    } on SocketException {
+      throw const NetworkException();
+    } catch (e) {
+      throw UnknownException(message: e.toString());
+    }
+  }
+
+  @override
+  Future<bool> hasFilm(String tripId) async {
+    _guardAuthenticated();
+    try {
+      final row = await _client
+          .from(Tables.wrapUps)
+          .select('trip_id')
+          .eq('trip_id', tripId)
+          .not('content', 'is', null)
+          .maybeSingle();
+      return row != null;
+    } on PostgrestException catch (e) {
+      throw _mapPostgrestException(e);
     } on SocketException {
       throw const NetworkException();
     } catch (e) {
@@ -106,7 +126,7 @@ class SupabaseWrapUpRemoteDataSource implements WrapUpRemoteDataSource {
       }
       return template;
     } on FunctionException catch (e) {
-      throw _mapFunctionException(e);
+      throw mapFunctionException(e);
     } on SocketException {
       throw const NetworkException();
     } on AppException {
@@ -125,7 +145,7 @@ class SupabaseWrapUpRemoteDataSource implements WrapUpRemoteDataSource {
         body: generateWrapUpBody(tripId, language, rebuild: true),
       );
     } on FunctionException catch (e) {
-      throw _mapFunctionException(e);
+      throw mapFunctionException(e);
     } on SocketException {
       throw const NetworkException();
     } catch (e) {
@@ -183,7 +203,7 @@ AppException _mapPostgrestException(PostgrestException e) {
   return DatabaseException(message: e.message);
 }
 
-AppException _mapFunctionException(FunctionException e) {
+AppException mapFunctionException(FunctionException e) {
   final details = e.details;
   final message = details is Map && details['error'] is String
       ? details['error'] as String
@@ -191,6 +211,10 @@ AppException _mapFunctionException(FunctionException e) {
   switch (e.status) {
     case 401:
       return AuthenticationException(message: message);
+    case 403
+        when details is Map &&
+            details['code'] == EdgeFunctions.storyniDirectorOff:
+      return StoryniDirectorOffException(message: message);
     case 403:
       return PermissionException(message: message);
     case 404:

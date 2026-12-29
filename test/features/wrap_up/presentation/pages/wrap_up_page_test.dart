@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:go_router/go_router.dart';
+import 'package:traviato/features/storyni_director/presentation/controllers/storyni_director_controller.dart';
 import 'package:traviato/core/config/router/route_constants.dart';
 import 'package:traviato/core/errors/failures.dart';
 import 'package:traviato/core/events/global_event.dart';
@@ -47,6 +48,7 @@ import 'package:traviato/features/wrap_up/presentation/film/export/film_video_en
 import 'package:traviato/features/wrap_up/presentation/providers/client_event_providers.dart';
 import 'package:traviato/features/wrap_up/presentation/providers/wrap_up_providers.dart';
 
+import '../../../storyni_director/fakes/fake_storyni_director_controller.dart';
 import '../../../photo/fakes/fake_photo_repository.dart';
 import '../../../subscription/fakes/fake_film_access_repository.dart';
 import '../../../trip/fakes/fake_trip_repository.dart';
@@ -64,6 +66,7 @@ Future<void> _pump(
   FakeFilmAccessRepository? filmAccessRepo,
   FakeFilmPurchaseRepository? filmPurchaseRepo,
   FakeClientEventRepository? clientEvents,
+  FakeStoryniDirectorController? director,
   String initialLocation = '/wrap-up',
   bool building = false,
 }) async {
@@ -124,6 +127,9 @@ Future<void> _pump(
       // failure test stuck in a loading state until retries exhaust.
       retry: (_, _) => null,
       overrides: [
+        storyniDirectorControllerProvider.overrideWith(
+          () => director ?? FakeStoryniDirectorController(),
+        ),
         wrapUpRepositoryProvider.overrideWithValue(wrapUpRepo),
         photoRepositoryProvider.overrideWithValue(
           photoRepo ?? (FakePhotoRepository()..photosResult = const Right([])),
@@ -287,6 +293,52 @@ void main() {
       expect(find.text('Boom.'), findsNothing);
       expect(find.byKey(const Key('film-building-try-again')), findsOneWidget);
       await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('refused for the Storyni Director: it asks, and Turn on '
+        'builds again (#672)', (tester) async {
+      final repo = FakeWrapUpRepository()
+        ..getOrGenerateResult = const Left(StoryniDirectorOffFailure());
+      // The app still thinks it's on: turned off on another phone.
+      final director = FakeStoryniDirectorController();
+      await _pump(
+        tester,
+        wrapUpRepo: repo,
+        building: true,
+        director: director,
+      );
+      await pumpFor(tester, const Duration(seconds: 1));
+      expect(
+        find.text('Your film needs the Storyni Director'),
+        findsOneWidget,
+      );
+      expect(find.text('We couldn’t make your film'), findsNothing);
+
+      repo.getOrGenerateResult = null;
+      await tester.tap(find.byKey(const Key('director-turn-on')));
+      await pumpFor(tester, const Duration(milliseconds: 600));
+      expect(director.answers, [true]);
+      expect(repo.getOrGenerateCallCount, 2);
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('refused for the Storyni Director: Cancel closes the film '
+        '(#672)', (tester) async {
+      final repo = FakeWrapUpRepository()
+        ..getOrGenerateResult = const Left(StoryniDirectorOffFailure());
+      await _pump(
+        tester,
+        wrapUpRepo: repo,
+        initialLocation: '/opener',
+        building: true,
+        director: FakeStoryniDirectorController(enabled: false),
+      );
+      await tester.tap(find.text('Opener'));
+      await pumpFor(tester, const Duration(seconds: 1));
+      await tester.tap(find.byKey(const Key('director-cancel')));
+      await pumpFor(tester, const Duration(seconds: 1));
+      expect(find.text('Opener').hitTestable(), findsOneWidget);
+      expect(repo.getOrGenerateCallCount, 1);
     });
 
     testWidgets('Close leaves without cancelling; reopening picks it up', (
@@ -892,6 +944,77 @@ void main() {
         await _settle(tester);
         expect(find.text('Unlock your film'), findsNothing);
         expect(find.byKey(const Key('film-preview-end-card')), findsNothing);
+        await tester.pump(const Duration(seconds: 3));
+        await tester.pumpWidget(const SizedBox());
+      });
+
+      testWidgets('with the Storyni Director off, unlocking asks for it '
+          'first (#672)', (tester) async {
+        final director = FakeStoryniDirectorController(enabled: false);
+        await _pump(
+          tester,
+          wrapUpRepo: preview(),
+          photoRepo: photos,
+          filmAccessRepo: FakeFilmAccessRepository()
+            ..startResult = const Right(FilmAccessEntity(isFull: false)),
+          director: director,
+        );
+        await _settle(tester);
+        for (var i = 0; i < 40; i++) {
+          await tester.pump(const Duration(milliseconds: 500));
+        }
+        final sheet = find.text('Your film needs the Storyni Director');
+        await tester.tap(find.text('Unlock your full film'));
+        await _settle(tester);
+        expect(sheet, findsOneWidget);
+        expect(find.text('Unlock your film'), findsNothing);
+
+        // Cancel: the frozen frame and its card, nothing changed.
+        await tester.tap(find.byKey(const Key('director-cancel')));
+        await _settle(tester);
+        expect(sheet, findsNothing);
+        expect(director.answers, isEmpty);
+        expect(find.byKey(const Key('film-preview-end-card')), findsOneWidget);
+
+        // Turn on: the unlock sheet follows.
+        await tester.tap(find.text('Unlock your full film'));
+        await _settle(tester);
+        await tester.tap(find.byKey(const Key('director-turn-on')));
+        await _settle(tester, iterations: 20);
+        expect(director.answers, [true]);
+        expect(sheet, findsNothing);
+        expect(find.text('Unlock your film'), findsOneWidget);
+        await tester.pumpWidget(const SizedBox());
+      });
+
+      testWidgets('with the Storyni Director off, no pass is spent before a '
+          'yes (#672)', (tester) async {
+        final access = FakeFilmAccessRepository()
+          ..startResult = const Right(
+            FilmAccessEntity(isFull: false, passes: 1),
+          );
+        await _pump(
+          tester,
+          wrapUpRepo: preview(),
+          photoRepo: photos,
+          filmAccessRepo: access,
+          director: FakeStoryniDirectorController(enabled: false),
+        );
+        await _settle(tester);
+        for (var i = 0; i < 40; i++) {
+          await tester.pump(const Duration(milliseconds: 500));
+        }
+        await tester.tap(find.text('Use 1 Film pass'));
+        await _settle(tester);
+        await tester.tap(find.byKey(const Key('director-cancel')));
+        await _settle(tester);
+        expect(access.unlockCalls, isEmpty);
+
+        await tester.tap(find.text('Use 1 Film pass'));
+        await _settle(tester);
+        await tester.tap(find.byKey(const Key('director-turn-on')));
+        await _settle(tester);
+        expect(access.unlockCalls, ['t1']);
         await tester.pump(const Duration(seconds: 3));
         await tester.pumpWidget(const SizedBox());
       });

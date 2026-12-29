@@ -223,6 +223,66 @@ abstract class AppTypography {
     color: AppColors.textPrimary,
   );
 
+  // The Storyni Director's sheets (#672, STORYNI-DIRECTOR.md §4–5).
+  static TextStyle get directorSheetTitle =>
+      serif(fontSize: 24, height: 1.2, color: AppColors.textPrimary);
+
+  static TextStyle get directorSentence => GoogleFonts.roboto(
+    fontSize: 15,
+    height: 1.5,
+    fontWeight: FontWeight.w400,
+    color: AppColors.directorSentence,
+  );
+
+  static TextStyle get directorLead => GoogleFonts.roboto(
+    fontSize: 13.5,
+    height: 1.45,
+    fontWeight: FontWeight.w400,
+    color: AppColors.directorSentence,
+  );
+
+  static TextStyle get directorFact => GoogleFonts.roboto(
+    fontSize: 13,
+    height: 1.42,
+    fontWeight: FontWeight.w400,
+    color: AppColors.directorFact,
+  );
+
+  static TextStyle get directorLink => GoogleFonts.roboto(
+    fontSize: 14,
+    fontWeight: FontWeight.w500,
+    color: AppColors.primaryLight,
+    decoration: TextDecoration.underline,
+    decorationColor: AppColors.tint(AppColors.primaryLight, .45),
+  );
+
+  static TextStyle get directorGroupLabel => GoogleFonts.jetBrainsMono(
+    fontSize: 10,
+    fontWeight: FontWeight.w500,
+    letterSpacing: 10 * .16,
+    color: AppColors.label,
+  );
+
+  static TextStyle get directorRow => GoogleFonts.roboto(
+    fontSize: 14.5,
+    height: 1.35,
+    fontWeight: FontWeight.w400,
+    color: AppGlass.labelSecondary,
+  );
+
+  /// The full-width buttons' labels: the amber one and the glass one.
+  static TextStyle glassWideLabel({required bool isFilled}) =>
+      GoogleFonts.roboto(
+        fontSize: isFilled ? 16.5 : 15.5,
+        fontWeight: isFilled ? FontWeight.w600 : FontWeight.w500,
+      );
+
+  /// The animation's small label over the title; its size is set per frame.
+  static TextStyle get directorKicker => GoogleFonts.jetBrainsMono(
+    fontWeight: FontWeight.w500,
+    color: AppColors.primaryLight,
+  );
+
   static TextStyle get buttonLabel => GoogleFonts.roboto(
     fontSize: 15,
     height: 18 / 15,
