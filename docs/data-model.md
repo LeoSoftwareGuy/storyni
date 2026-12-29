@@ -1043,7 +1043,9 @@ Read with the service role (the dashboard's SQL editor), e.g.
 `profile_stats_view`, `expense_summary_view`. All `security_invoker`.
 
 ## Storage — unchanged
-`trip-photos` `{user_id}/{trip_id}/{photo_id}.{ext}` owner-only; `avatars`.
+`trip-photos` `{user_id}/{trip_id}/{photo_id}.{ext}` owner-only, with a
+512 px JPEG beside each photo, `{photo_id}.small.jpg` (#672): the only file
+of a photo that Anthropic is given a link to, deleted with it; `avatars`.
 Postgres can't delete Storage files, so Delete account's `delete_account`
 function removes everything under `{user_id}/` in both before it deletes
 the auth user (#656).

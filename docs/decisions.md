@@ -5,6 +5,7 @@ If an issue, spec or design disagrees with a line here, **this file wins**: ask 
 
 ## 2026-12
 
+- 2026-12-29 · photos · The small copies' backfill runs on the phone, memory by memory, just before a film is built (4 at a time, 2 min at most), and only for photos the Director hasn't described: edge functions can't resize images cheaply, and a described photo is never sent again. A photo with no copy plays in the film but isn't sent (proposed by Claude, #672).
 - 2026-12-29 · films · With the Storyni Director off, unlocking a preview (the unlock button, a Film pass, Save video on a preview) opens the Turn on sheet first, then goes on (Leo, #672).
 - 2026-12-29 · films · "What exactly is sent" also lists the memory's name and vibes (Leo, #672), and the times of its notes and photos, which are sent too (proposed by Claude: the list must be true). The list and the requests to Anthropic change together, with a new wording version.
 - 2026-12-29 · photos · Only real small copies go to Anthropic: a ~512 px JPEG stored next to each original at upload, plus one backfill for existing photos; never the original, and no dependence on Supabase's image transformations (Leo, #672; its own PR).

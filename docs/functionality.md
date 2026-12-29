@@ -514,6 +514,12 @@ row's ⋯, and the Home / Expenses nav bar.
   AI doesn't run (the film plays by code). A lock keeps two opens from
   both calling the AI; dev Plan inspector re-runs are never counted. Kept
   films are frozen and never use the AI.
+- **Small copies (#672):** the Director is only ever given links to a 512 px
+  JPEG the app stores beside each photo (`SmallPhotoCopies`), made at upload.
+  Before a film is built the app makes the ones still missing (photos from
+  before the copies, or a failed upload) for the photos the Director hasn't
+  described yet: 4 at a time, for 2 minutes at most. A photo without a copy
+  still plays in the film but isn't sent; the photo itself never is.
 - **The Turn on sheet (#672, `docs/design/storyni-director/` §5):** the Film
   button never changes. With the Director off, tapping it on a memory that
   has no film yet opens *"Your film needs the Storyni Director"*: the
