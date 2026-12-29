@@ -514,6 +514,11 @@ row's ⋯, and the Home / Expenses nav bar.
   AI doesn't run (the film plays by code). A lock keeps two opens from
   both calling the AI; dev Plan inspector re-runs are never counted. Kept
   films are frozen and never use the AI.
+- **Storyni Director permission (#672, `docs/storyni-director.md`):** the AI
+  runs only for an account that turned the Director on. Until then a
+  memory's first film isn't made (the server refuses it); a film already
+  made keeps playing, with new photos added by code. The screens that ask
+  come in the next PRs.
 - **The film comes from facts, not loose vibes (#507; was #433's vibes
   alone):** first match wins — Romantic vibe → Golden Vows; Nightlife →
   Neon Night (Last Round is paused); **Hiking & camping** → Field Notes;

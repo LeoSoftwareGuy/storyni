@@ -21,6 +21,7 @@ Read only the section for the table you're changing (search for its heading). Th
   - per film: `content.sky` (#345, #463), `content.golden_vows` (#346, #458, #460), `content.neon_night` (#363, #444–#473, #564), Field Notes (#495, #500), First Snow (#508, #512, #557), Sunkissed (#551, #557, #559, #562);
   - shared: the real story (#398), chosen lines (#419), times where they happened (#461), wall-clock and photo Edit time (#468, #483), the Journal day is the truth (#468), readable clauses (#469), variety first (#503), words as sentences (#505), films follow the trip (#561), shown and featured (#564), film contract (#561).
 - **`photo_analysis`**: the director's cached photo analysis.
+- **`storyni_director`** (#672): whether the account lets the AI make its films.
 - **`client_events`** (#632): what the app reports about itself (a film's playback hand-over); insert-only, unreadable through the API.
 - **Views**, **Storage**, **Seeds**, **Countries** (#487), **Open questions**, **Resolved**.
 
@@ -986,6 +987,25 @@ The film (migration `20261220130000_keep_film_needs_unlock`):
   `film_access_unavailable`). Dev reruns are never gated. The response
   carries `access: 'full' | 'preview'` (not stored; the player confirms
   with `start_film`).
+
+### `storyni_director` (#672)
+`user_id PK/FK auth.users cascade, enabled, wording_version (what the user
+was told is sent), updated_at`. One row per account that has answered; no
+row = never asked, which is off too. Owner select only; written only by
+`set_storyni_director(p_enabled, p_wording_version,
+p_answered_seconds_ago = 0)` (`authenticated`, the caller's own row): an
+answer given offline is sent later with its age, the newest answer wins,
+and the stored row is returned.
+
+`generate_wrap_up` reads it before any AI run (`director_consent.ts`). On
+= `enabled` and a `wording_version` of at least `wordingVersion` in
+`generate_wrap_up/storyni_director.json`; raise that number when what is
+sent changes, and everyone is asked again. Off: a memory's first film is
+refused with 403 `storyni_director_off`; a film already made is rebuilt by
+code with its stored picks; a dev rerun is refused. If the read fails
+(logged `director_consent_unavailable`) nothing is sent: a first film
+answers 503 `director_consent_unavailable`. Rules:
+`docs/storyni-director.md`.
 
 ### `client_events` (#632)
 
