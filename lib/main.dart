@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:purchases_flutter/purchases_flutter.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -43,6 +44,8 @@ Future<void> main() async {
   // Plan inspector builds log the app's memory (#634).
   FilmMemoryProbe.start();
   registerPlaceListLicense();
+  // Never ask Google for a font: they are all bundled (#682).
+  GoogleFonts.config.allowRuntimeFetching = false;
   // Storyni is designed for portrait phones only (#479); Info.plist and the
   // Android manifest lock it too, this keeps both platforms in step.
   await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
