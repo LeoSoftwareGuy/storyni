@@ -52,6 +52,11 @@
         <meta-data
             android:name="flutterEmbedding"
             android:value="2" />
+        <!-- PostHog (#670): never starts by itself; the app sets it up only
+             once the user has allowed it. -->
+        <meta-data
+            android:name="com.posthog.posthog.AUTO_INIT"
+            android:value="false" />
         <!-- flutter_local_notifications (#65): lets the plugin actually show
              scheduled notifications and re-arm them after a device reboot. -->
         <receiver android:exported="false" android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver" />
