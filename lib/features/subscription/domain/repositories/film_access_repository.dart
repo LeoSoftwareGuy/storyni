@@ -16,4 +16,8 @@ abstract interface class FilmAccessRepository {
 
   /// The account's passes, Pro and first free film.
   Future<Either<Failure, FilmPlanEntity>> filmPlan();
+
+  /// Whether [tripId]'s film is the account's first free one, or would be if
+  /// it played now.
+  Future<Either<Failure, bool>> isFirstFilm(String tripId);
 }

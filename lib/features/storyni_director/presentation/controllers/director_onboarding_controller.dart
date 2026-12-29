@@ -5,6 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../analytics/domain/analytics_event.dart';
+import '../../../analytics/presentation/controllers/analytics_consent_controller.dart';
 import '../../../auth/presentation/controllers/auth_controller.dart';
 import 'storyni_director_controller.dart';
 
@@ -45,11 +47,18 @@ class DirectorOnboardingController extends _$DirectorOnboardingController {
       _find(userId)
           .timeout(_longestCheck, onTimeout: () => DirectorOnboarding.done)
           .then((found) {
-            if (ref.mounted && check == _check) state = found;
+            if (!ref.mounted || check != _check) return;
+            state = found;
+            if (found == DirectorOnboarding.ask) {
+              _analytics.track(AnalyticsEvent.directorOnboardingShown);
+            }
           }),
     );
     return DirectorOnboarding.checking;
   }
+
+  AnalyticsConsentController get _analytics =>
+      ref.read(analyticsConsentControllerProvider.notifier);
 
   /// The screen's answer: Turn on or Not now. The app goes on at once.
   void answer({required bool enabled}) {
@@ -60,6 +69,13 @@ class DirectorOnboardingController extends _$DirectorOnboardingController {
           .read(storyniDirectorControllerProvider.notifier)
           .answer(enabled: enabled),
     );
+    if (enabled) {
+      _analytics.track(AnalyticsEvent.directorTurnedOn, {
+        AnalyticsProperty.source: 'onboarding',
+      });
+    } else {
+      _analytics.track(AnalyticsEvent.directorNotNow);
+    }
     unawaited(_remember(userId));
     _check++;
     state = DirectorOnboarding.done;

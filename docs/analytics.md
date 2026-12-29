@@ -19,13 +19,37 @@ Issue #670. PostHog Cloud EU (`https://eu.i.posthog.com`, project 423842). Every
 | `$session_id` | Random, for session length |
 | `$process_person_profile`, `$geoip_disable` | Switches for PostHog, not data about the user |
 
-Person properties: `app_language`, `app_version`, `device_model`. Plan type (free / pass / Pro) comes with the events PR.
+Person properties: `app_language`, `app_version`, `device_model`, and `plan` (`free`, `pass` with passes left, `pro`) once the app has read it.
 
 ## Events
 
 | Event | When |
 |---|---|
 | `app_opened` | Once per app start, when analytics is allowed (also right after Allow) |
+| `signup_finished` | On Allow, for an account less than a day old. `method`: `email`, `apple`, `google` |
+| `director_onboarding_shown` | "Meet the Storyni Director" comes up |
+| `director_turned_on` | `source`: `onboarding`, `film_sheet`, `profile` |
+| `director_not_now` | Not now on the onboarding screen (not on the Turn on sheet) |
+| `director_turned_off` | Confirmed in Profile |
+| `memory_created` | `memory_index`: how many memories the user has with this one (left out if Home hasn't loaded; deleted ones don't count) |
+| `photo_added`, `note_added`, `plan_item_added`, `checklist_item_added`, `expense_added` | Once per item, after the server has it. Edits don't count |
+| `film_button_tapped` | The Journal's Film button. `is_ready`: false when it's dimmed; `is_first_film` |
+| `film_watched_to_end` | The full film reached its end, once per opening. `film_template`, `is_first_film` |
+| `preview_seen` | A preview reached its stop, once per opening. `film_template` |
+| `refresh_cap_hit` | A film opened with changes waiting and the day's refreshes used |
+| `unlock_sheet_shown` | `source`: `preview`, `profile` |
+| `unlock_sheet_closed_without_purchase` | `source`, `product` (the option selected when it closed) |
+| `purchase_completed` | The App Store charged. `source`, `product`. Not counted: an Ask to Buy approved after the sheet has closed |
+| `video_saved` | The video reached Photos. `film_template` |
+| `video_shared` | Sent from the share sheet, not just opened. `film_template` |
+
+`product` is `film_pass_1`, `film_pass_3` or `pro_yearly`. `film_template` is `sky_story`, `golden_vows`, `neon_night`, `field_notes`, `first_snow`, `sunkissed` or `classic`. `is_first_film` is the account's first free film, or the one that would be; it's left out when it can't be read (offline).
+
+The filter lets through only an event's own properties, and only numbers, yes / no and names from the code, so text a user wrote can't pass.
+
+**Before the user is asked.** The Director's screen comes before the consent screen, so events from then wait in memory (20 at most). Allow sends them; Not now, signing out or closing the app forgets them.
+
+**No `signup_started`.** Consent comes after signing up, so it could only ever be sent by people who finished, and would always equal `signup_finished`. The funnel covers people who allowed analytics only.
 
 ## Crash reports
 

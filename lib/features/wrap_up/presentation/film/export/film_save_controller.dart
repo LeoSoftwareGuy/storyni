@@ -55,6 +55,8 @@ class FilmSaveController extends ChangeNotifier with WidgetsBindingObserver {
     FilmSaveFiles? files,
     FilmExportSpike Function(FilmFrameSource source)? makeExport,
     Future<void> Function({required bool awake})? keepAwake,
+    this.onSaved,
+    this.onShared,
   }) : _encoder = encoder,
        _files = files ?? FilmSaveFiles(),
        _makeExport =
@@ -63,6 +65,12 @@ class FilmSaveController extends ChangeNotifier with WidgetsBindingObserver {
        _keepAwake = keepAwake ?? _wakelock {
     WidgetsBinding.instance.addObserver(this);
   }
+
+  /// The video reached Photos.
+  final VoidCallback? onSaved;
+
+  /// The video was sent somewhere from the share sheet.
+  final VoidCallback? onShared;
 
   final FilmVideoEncoder _encoder;
   final FilmSaveFiles _files;
@@ -115,7 +123,7 @@ class FilmSaveController extends ChangeNotifier with WidgetsBindingObserver {
     _sharing = true;
     if (!_disposed) notifyListeners();
     try {
-      await _encoder.share(path);
+      if (await _encoder.share(path)) onShared?.call();
     } catch (error) {
       // The sheet couldn't open: the video is still in Photos.
       developer.log('share failed: $error', name: 'FilmSave');
@@ -235,6 +243,7 @@ class FilmSaveController extends ChangeNotifier with WidgetsBindingObserver {
         return;
       }
       _set(FilmSavePhase.saved);
+      onSaved?.call();
     } catch (error, stack) {
       debugPrint('Save video failed: $error\n$stack');
       if (identical(_export, export)) {

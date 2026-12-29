@@ -29,6 +29,9 @@ class PostHogAnalyticsClient implements AnalyticsClient {
   var _language = '';
 
   @override
+  String? plan;
+
+  @override
   Future<void> start({required String userId, required String language}) =>
       _run('start', () async {
         _language = language;
@@ -61,8 +64,18 @@ class PostHogAnalyticsClient implements AnalyticsClient {
   });
 
   @override
-  Future<void> capture(AnalyticsEvent event) => _run('capture', () async {
-    if (_isOn) await _posthog.capture(eventName: event.wireName);
+  Future<void> capture(
+    AnalyticsEvent event, [
+    Map<AnalyticsProperty, Object> properties = const {},
+  ]) => _run('capture', () async {
+    if (!_isOn) return;
+    await _posthog.capture(
+      eventName: event.wireName,
+      properties: {
+        for (final MapEntry(:key, :value) in properties.entries)
+          key.wireName: value,
+      },
+    );
   });
 
   /// Everything the SDK would collect by itself is off, except crashes.
@@ -74,6 +87,7 @@ class PostHogAnalyticsClient implements AnalyticsClient {
         AnalyticsFilter(
           environment: _config.environment,
           language: () => _language,
+          plan: () => plan,
         ).call,
       ],
     );

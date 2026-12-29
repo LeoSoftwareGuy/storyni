@@ -2,6 +2,7 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../../core/providers/supabase_providers.dart';
+import '../../../analytics/presentation/controllers/analytics_consent_controller.dart';
 import '../../data/datasources/entitlements_remote_data_source.dart';
 import '../../data/film_pass_links.dart';
 import '../../domain/entities/film_plan_entity.dart';
@@ -75,7 +76,12 @@ FilmPassLinks filmPassLinks(Ref ref) =>
 Future<FilmPlanEntity> filmPlan(Ref ref) async =>
     (await ref.watch(filmAccessRepositoryProvider).filmPlan()).fold(
       (failure) => throw failure,
-      (plan) => plan,
+      (plan) {
+        ref
+            .read(analyticsConsentControllerProvider.notifier)
+            .setPlan(isPro: plan.isProActive, hasPasses: plan.passes > 0);
+        return plan;
+      },
     );
 
 /// Whether [tripId]'s film plays as a preview (#600, FILM_PASSES.md §8):

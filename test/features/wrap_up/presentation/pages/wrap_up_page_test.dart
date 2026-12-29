@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:go_router/go_router.dart';
+import 'package:traviato/features/analytics/presentation/controllers/analytics_consent_controller.dart';
 import 'package:traviato/features/storyni_director/presentation/controllers/storyni_director_controller.dart';
 import 'package:traviato/core/config/router/route_constants.dart';
 import 'package:traviato/core/errors/failures.dart';
@@ -48,6 +49,7 @@ import 'package:traviato/features/wrap_up/presentation/film/export/film_video_en
 import 'package:traviato/features/wrap_up/presentation/providers/client_event_providers.dart';
 import 'package:traviato/features/wrap_up/presentation/providers/wrap_up_providers.dart';
 
+import '../../../analytics/fakes/fake_analytics_client.dart';
 import '../../../storyni_director/fakes/fake_storyni_director_controller.dart';
 import '../../../photo/fakes/fake_photo_repository.dart';
 import '../../../subscription/fakes/fake_film_access_repository.dart';
@@ -69,6 +71,7 @@ Future<void> _pump(
   FakeStoryniDirectorController? director,
   String initialLocation = '/wrap-up',
   bool building = false,
+  RecordingAnalytics? analytics,
 }) async {
   final router = GoRouter(
     initialLocation: initialLocation,
@@ -131,6 +134,8 @@ Future<void> _pump(
           () => director ?? FakeStoryniDirectorController(),
         ),
         wrapUpRepositoryProvider.overrideWithValue(wrapUpRepo),
+        if (analytics != null)
+          analyticsConsentControllerProvider.overrideWith(() => analytics),
         photoRepositoryProvider.overrideWithValue(
           photoRepo ?? (FakePhotoRepository()..photosResult = const Right([])),
         ),
@@ -551,6 +556,39 @@ void main() {
     });
   });
 
+  testWidgets('analytics: a film watched to its end counts once, and the '
+      'refresh cap (#670)', (tester) async {
+    final analytics = RecordingAnalytics();
+    await _pump(
+      tester,
+      analytics: analytics,
+      wrapUpRepo: FakeWrapUpRepository()
+        ..getOrGenerateResult = Right(
+          buildWrapUpEntity(
+            coverPhoto: const WrapUpCoverPhoto(),
+            refreshCapped: true,
+          ),
+        ),
+    );
+    await _settle(tester);
+    late Element film;
+    tester
+        .element(
+          find.byWidgetPredicate(
+            (w) => w is NotificationListener<FilmLoopNotification>,
+          ),
+        )
+        .visitChildren((child) => film = child);
+    const FilmLoopNotification().dispatch(film);
+    await tester.pump();
+    const FilmLoopNotification().dispatch(film);
+    await tester.pump();
+    expect(analytics.tracked, [
+      'refresh_cap_hit',
+      'film_watched_to_end film_template=classic is_first_film=true',
+    ]);
+  });
+
   group('film refresh rules (#596)', () {
     testWidgets('a draft says it updates as you add photos and notes', (
       tester,
@@ -883,6 +921,7 @@ void main() {
       testWidgets('the preview ends on its card; a pass plays on', (
         tester,
       ) async {
+        final analytics = RecordingAnalytics();
         final access = FakeFilmAccessRepository()
           ..startResult = const Right(
             FilmAccessEntity(isFull: false, passes: 2),
@@ -890,6 +929,7 @@ void main() {
         await _pump(
           tester,
           wrapUpRepo: preview(),
+          analytics: analytics,
           photoRepo: photos,
           filmAccessRepo: access,
         );
@@ -902,6 +942,7 @@ void main() {
         }
         expect(find.byKey(const Key('film-preview-end-card')), findsOneWidget);
         expect(find.text('Watch the whole film'), findsOneWidget);
+        expect(analytics.tracked, ['preview_seen film_template=sky_story']);
         expect(find.textContaining('more seconds'), findsOneWidget);
 
         await tester.tap(find.text('Use 1 Film pass'));

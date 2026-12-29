@@ -25,6 +25,7 @@ abstract class Tables {
   static const userAchievements = 'user_achievements';
   static const entitlements = 'entitlements';
   static const clientEvents = 'client_events';
+  static const filmUnlocks = 'film_unlocks';
 
   /// Whether the account lets the AI make its films (#672).
   static const storyniDirector = 'storyni_director';

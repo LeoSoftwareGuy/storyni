@@ -34,12 +34,21 @@ class AnalyticsConsentController extends _$AnalyticsConsentController {
   var _check = 0;
   var _hasSentAppOpened = false;
 
+  /// What happened before the user was asked, such as the Storyni Director's
+  /// screen. In memory only: Allow sends it, anything else forgets it.
+  final _held = <(AnalyticsEvent, Map<AnalyticsProperty, Object>)>[];
+  static const _mostHeld = 20;
+
+  /// An account this young at Allow has just signed up.
+  static const _newAccount = Duration(days: 1);
+
   @override
   AnalyticsConsent build() {
     final client = ref.watch(analyticsClientProvider);
+    if (client == null) return AnalyticsConsent.unavailable;
     final userId = ref.watch(authControllerProvider.select((s) => s.user?.id));
     final check = ++_check;
-    if (client == null) return AnalyticsConsent.unavailable;
+    _held.clear();
     if (userId == null) {
       unawaited(client.stop());
       return AnalyticsConsent.unavailable;
@@ -56,12 +65,57 @@ class AnalyticsConsentController extends _$AnalyticsConsentController {
   void answer({required bool allowed}) {
     final userId = ref.read(authControllerProvider).user?.id;
     if (userId == null || state == AnalyticsConsent.unavailable) return;
+    final isFirstAnswer = state == AnalyticsConsent.notAsked;
     _check++;
     unawaited(_store(userId, allowed: allowed));
+    if (allowed && isFirstAnswer) _holdSignup();
     _apply(
       allowed ? AnalyticsConsent.allowed : AnalyticsConsent.declined,
       userId,
     );
+  }
+
+  /// Whether events are sent now: skip work done only for [track].
+  bool get isOn => state == AnalyticsConsent.allowed;
+
+  /// Sends [event] if the user allowed it.
+  void track(
+    AnalyticsEvent event, [
+    Map<AnalyticsProperty, Object> properties = const {},
+  ]) {
+    switch (state) {
+      case AnalyticsConsent.allowed:
+        unawaited(
+          ref.read(analyticsClientProvider)?.capture(event, properties),
+        );
+      case AnalyticsConsent.checking || AnalyticsConsent.notAsked:
+        if (_held.length < _mostHeld) _held.add((event, properties));
+      case AnalyticsConsent.unavailable || AnalyticsConsent.declined:
+        break;
+    }
+  }
+
+  /// The plan sent with later events.
+  void setPlan({required bool isPro, required bool hasPasses}) =>
+      ref.read(analyticsClientProvider)?.plan = isPro
+      ? 'pro'
+      : hasPasses
+      ? 'pass'
+      : 'free';
+
+  /// Signing up comes before the question, so it's told apart by the
+  /// account's age.
+  void _holdSignup() {
+    final user = ref.read(authControllerProvider).user;
+    final createdAt = user?.createdAt;
+    if (createdAt == null ||
+        DateTime.now().difference(createdAt) > _newAccount) {
+      return;
+    }
+    _held.insert(0, (
+      AnalyticsEvent.signupFinished,
+      {AnalyticsProperty.method: user?.provider ?? 'email'},
+    ));
   }
 
   /// Around Delete account: nothing may be sent once the server deletes
@@ -79,6 +133,7 @@ class AnalyticsConsentController extends _$AnalyticsConsentController {
     final client = ref.read(analyticsClientProvider);
     if (client == null) return;
     if (consent != AnalyticsConsent.allowed) {
+      if (consent == AnalyticsConsent.declined) _held.clear();
       unawaited(client.stop());
       return;
     }
@@ -88,9 +143,14 @@ class AnalyticsConsentController extends _$AnalyticsConsentController {
         language: ref.read(appLocaleProvider).languageCode,
       ),
     );
-    if (_hasSentAppOpened) return;
-    _hasSentAppOpened = true;
-    unawaited(client.capture(AnalyticsEvent.appOpened));
+    if (!_hasSentAppOpened) {
+      _hasSentAppOpened = true;
+      track(AnalyticsEvent.appOpened);
+    }
+    for (final (event, properties) in _held) {
+      track(event, properties);
+    }
+    _held.clear();
   }
 
   /// An answer that can't be read counts as no for this start.

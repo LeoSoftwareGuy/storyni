@@ -6,7 +6,11 @@ import 'package:posthog_flutter/src/error_tracking/dart_exception_processor.dart
 import 'package:traviato/features/analytics/data/analytics_filter.dart';
 
 void main() {
-  final filter = AnalyticsFilter(environment: 'dev', language: () => 'en');
+  final filter = AnalyticsFilter(
+    environment: 'dev',
+    language: () => 'en',
+    plan: () => null,
+  );
   const secret = 'Dinner with Ada in Muscat';
 
   /// The report the SDK builds for [error], as our filter sends it.

@@ -20,7 +20,9 @@ enum CrashReportFilter {
   private static let imageKeys: Set<String> = [
     "arch", "debug_id", "image_addr", "image_size", "image_vmaddr", "type",
   ]
-  private static let personKeys: Set<String> = ["app_language", "app_version", "device_model"]
+  private static let personKeys: Set<String> = [
+    "app_language", "app_version", "device_model", "plan",
+  ]
   private static let swiftTypes: Set<String> = ["Assertion failed", "Fatal error", "Precondition failed"]
 
   /// The properties to send for `event`, or nil to drop it.

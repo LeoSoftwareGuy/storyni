@@ -7,6 +7,8 @@ import '../../../../core/l10n/context_l10n.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
+import '../../../analytics/domain/analytics_event.dart';
+import '../../../analytics/presentation/controllers/analytics_consent_controller.dart';
 import '../ask_for_director.dart';
 import '../controllers/storyni_director_controller.dart';
 import 'director_icon.dart';
@@ -28,7 +30,9 @@ class DirectorProfileSection extends ConsumerWidget {
       return;
     }
     final director = ref.read(storyniDirectorControllerProvider.notifier);
+    final analytics = ref.read(analyticsConsentControllerProvider.notifier);
     if (await DirectorOffDialog.show(context)) {
+      analytics.track(AnalyticsEvent.directorTurnedOff);
       // Applies at once; a film build waits until it's saved.
       unawaited(director.answer(enabled: false));
     }

@@ -4,10 +4,12 @@ import 'package:fpdart/fpdart.dart';
 import 'package:traviato/core/errors/failures.dart';
 import 'package:traviato/core/events/global_event.dart';
 import 'package:traviato/core/events/global_event_bus.dart';
+import 'package:traviato/features/analytics/presentation/controllers/analytics_consent_controller.dart';
 import 'package:traviato/features/home/presentation/controllers/home_controller.dart';
 import 'package:traviato/features/home/presentation/controllers/home_state.dart';
 import 'package:traviato/features/trip/presentation/providers/trip_providers.dart';
 
+import '../../../analytics/fakes/fake_analytics_client.dart';
 import '../../../trip/fakes/fake_trip_repository.dart';
 
 void main() {
@@ -47,6 +49,28 @@ void main() {
 
     expect(latest, isA<AsyncError<HomeState>>());
     expect((latest! as AsyncError<HomeState>).error, isA<Exception>());
+  });
+
+  test('a new memory is tracked with which one it is (#670)', () async {
+    final bus = GlobalEventBus();
+    addTearDown(bus.dispose);
+    final analytics = RecordingAnalytics();
+    final container = ProviderContainer(
+      overrides: [
+        tripRepositoryProvider.overrideWithValue(
+          FakeTripRepository()..tripsResult = Right([buildTripCard(id: 't1')]),
+        ),
+        globalEventBusProvider.overrideWithValue(bus),
+        analyticsConsentControllerProvider.overrideWith(() => analytics),
+      ],
+    );
+    addTearDown(container.dispose);
+    container.listen(homeControllerProvider, (_, _) {});
+    await container.read(homeControllerProvider.future);
+
+    bus.add(TripCreatedDispatched(trip: buildTripCard(id: 't2')));
+    await Future<void>.delayed(Duration.zero);
+    expect(analytics.tracked, ['memory_created memory_index=2']);
   });
 
   test('prepends a trip created elsewhere via the event bus', () async {

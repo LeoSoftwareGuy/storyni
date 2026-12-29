@@ -8,6 +8,7 @@ import 'package:fpdart/fpdart.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:traviato/features/analytics/presentation/controllers/analytics_consent_controller.dart';
 import 'package:traviato/features/storyni_director/presentation/controllers/storyni_director_controller.dart';
 import 'package:traviato/core/config/router/route_constants.dart';
 import 'package:traviato/core/errors/failures.dart';
@@ -37,6 +38,7 @@ import 'package:traviato/features/wrap_up/presentation/providers/wrap_up_provide
 
 import 'package:traviato/features/expense/presentation/providers/expense_providers.dart';
 
+import '../../../analytics/fakes/fake_analytics_client.dart';
 import '../../../storyni_director/fakes/fake_storyni_director_controller.dart';
 import '../../../../helpers/glass_top_bar.dart';
 import '../../../expense/fakes/fake_expense_repository.dart';
@@ -71,6 +73,7 @@ Future<void> _pump(
   FakeWhoosh? whoosh,
   FakeWrapUpRepository? wrapUpRepo,
   FakeStoryniDirectorController? director,
+  RecordingAnalytics? analytics,
 }) async {
   // A tall phone, so a whole day's timeline is laid out (#401).
   tester.view
@@ -101,6 +104,8 @@ Future<void> _pump(
         storyniDirectorControllerProvider.overrideWith(
           () => director ?? FakeStoryniDirectorController(),
         ),
+        if (analytics != null)
+          analyticsConsentControllerProvider.overrideWith(() => analytics),
         tripRepositoryProvider.overrideWithValue(tripRepo),
         photoRepositoryProvider.overrideWithValue(photoRepo),
         journalNoteRepositoryProvider.overrideWithValue(noteRepo),
@@ -1150,11 +1155,13 @@ void main() {
         ..notesForTripResult = Right([
           buildJournalNoteEntity(id: 'n1', dayDate: _today),
         ]);
+      final analytics = RecordingAnalytics();
       await _pump(
         tester,
         tripRepo: tripRepo,
         photoRepo: photoRepo,
         noteRepo: noteRepo,
+        analytics: analytics,
       );
       await tester.pumpAndSettle();
 
@@ -1162,6 +1169,9 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Wrap-up'), findsOneWidget);
+      expect(analytics.tracked, [
+        'film_button_tapped is_ready=true is_first_film=true',
+      ]);
     },
   );
 

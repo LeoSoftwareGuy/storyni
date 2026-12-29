@@ -35,6 +35,8 @@ import '../../../../core/widgets/show_error_snackbar.dart';
 import '../../../../core/utils/app_haptics.dart';
 import '../../../../core/widgets/sky_time_picker/sky_time_picker.dart';
 import '../../../../core/widgets/star_award_toast.dart';
+import '../../../analytics/domain/analytics_event.dart';
+import '../../../analytics/presentation/controllers/analytics_consent_controller.dart';
 import '../../../home/domain/entities/profile_stats_entity.dart';
 import '../../../home/presentation/controllers/profile_stats_controller.dart';
 import '../../../photo/domain/entities/photo_entity.dart';
@@ -347,6 +349,7 @@ class _JournalContentState extends ConsumerState<_JournalContent> {
   /// locked "View wrap-up" button. A memory's first film needs the Storyni
   /// Director (#672): while it's off, the Turn on sheet comes first.
   Future<void> _openFilm(JournalState state) async {
+    if (!_openingFilm) unawaited(_trackFilmTap(state));
     if (!state.trip.isKeptForever && !state.wrapReady) {
       final askLine = wrapUpAskLine(context.l10n, state);
       if (askLine != null) showAppSnackbar(context, askLine);
@@ -368,6 +371,18 @@ class _JournalContentState extends ConsumerState<_JournalContent> {
         pathParameters: {'tripId': _tripId},
       ),
     );
+  }
+
+  Future<void> _trackFilmTap(JournalState state) async {
+    final analytics = ref.read(analyticsConsentControllerProvider.notifier);
+    if (!analytics.isOn) return;
+    final isFirst = await ref
+        .read(filmAccessRepositoryProvider)
+        .isFirstFilm(_tripId);
+    analytics.track(AnalyticsEvent.filmButtonTapped, {
+      AnalyticsProperty.isReady: state.trip.isKeptForever || state.wrapReady,
+      AnalyticsProperty.isFirstFilm: ?isFirst.toNullable(),
+    });
   }
 
   /// The Storyni Director is off and this memory has no film yet. A film

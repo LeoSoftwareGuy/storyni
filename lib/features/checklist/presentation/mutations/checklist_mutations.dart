@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/experimental/mutation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/errors/presentation_failure_exception.dart';
+import '../../../analytics/domain/analytics_event.dart';
+import '../../../analytics/presentation/controllers/analytics_consent_controller.dart';
 import '../../domain/entities/checklist_category.dart';
 import '../../domain/entities/checklist_item_entity.dart';
 import '../controllers/checklist_controller.dart';
@@ -82,6 +84,9 @@ Future<ChecklistItemEntity> runAddChecklistItem({
         item,
       ) {
         controller.applyItemUpserted(item);
+        tsx
+            .get(analyticsConsentControllerProvider.notifier)
+            .track(AnalyticsEvent.checklistItemAdded);
         return item;
       },
     );

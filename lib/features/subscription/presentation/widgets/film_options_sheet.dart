@@ -12,6 +12,8 @@ import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/bottom_sheet_chrome.dart';
 import '../../../../core/widgets/glass/glass_icon_button.dart';
 import '../../../../core/widgets/glass/glass_top_bar.dart';
+import '../../../analytics/domain/analytics_event.dart';
+import '../../../analytics/presentation/controllers/analytics_consent_controller.dart';
 import '../../../journal/presentation/widgets/note_page/hand_drawn_balloon.dart';
 import '../../domain/entities/film_option_entity.dart';
 import '../../domain/entities/film_purchase_result.dart';
@@ -127,14 +129,43 @@ class _FilmOptionsSheetState extends ConsumerState<FilmOptionsSheet> {
   Timer? _close;
   FilmCreditWatch? _watch;
 
+  late final AnalyticsConsentController _analytics;
+
+  /// Nothing is under way or done: closing now is closing without a purchase.
+  bool get _isBrowsing => _phase == _Phase.options || _phase == _Phase.failed;
+
+  Map<AnalyticsProperty, Object> get _trackedSource => {
+    AnalyticsProperty.source: widget.fromProfile ? 'profile' : 'preview',
+  };
+
+  void _trackPurchase(FilmOptionKind kind) => _analytics.track(
+    AnalyticsEvent.purchaseCompleted,
+    {..._trackedSource, AnalyticsProperty.product: _productOf(kind)},
+  );
+
+  static String _productOf(FilmOptionKind kind) => switch (kind) {
+    FilmOptionKind.filmPass => 'film_pass_1',
+    FilmOptionKind.threePasses => 'film_pass_3',
+    FilmOptionKind.pro => 'pro_yearly',
+  };
+
   @override
   void initState() {
     super.initState();
+    _analytics = ref.read(analyticsConsentControllerProvider.notifier)
+      ..track(AnalyticsEvent.unlockSheetShown, _trackedSource);
     unawaited(_loadOptions());
   }
 
   @override
   void dispose() {
+    if (_isBrowsing) {
+      final selected = _selected;
+      _analytics.track(AnalyticsEvent.unlockSheetClosed, {
+        ..._trackedSource,
+        if (selected != null) AnalyticsProperty.product: _productOf(selected),
+      });
+    }
     _close?.cancel();
     _watch?.stop();
     super.dispose();
@@ -151,6 +182,8 @@ class _FilmOptionsSheetState extends ConsumerState<FilmOptionsSheet> {
       check: () async => (await repo.checkCredit(wait)).getOrElse((_) => null),
       onCredited: (done) {
         if (!mounted) return;
+        // Ask to Buy, approved: only now was anything paid.
+        if (phase == _Phase.pending) _trackPurchase(wait.kind);
         _succeed(
           FilmOptionsOutcome(
             filmUnlocked: done.filmUnlocked,
@@ -210,6 +243,8 @@ class _FilmOptionsSheetState extends ConsumerState<FilmOptionsSheet> {
     final result = await ref
         .read(filmPurchaseRepositoryProvider)
         .buy(option, tripId: widget.tripId);
+    // Charged, credited yet or not, and also if the sheet was closed.
+    if (result.toNullable() is FilmPurchaseDone) _trackPurchase(option.kind);
     if (!mounted) return;
     result.fold(
       (_) => setState(() => _phase = _Phase.failed),

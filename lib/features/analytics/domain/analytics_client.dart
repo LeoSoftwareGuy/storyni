@@ -12,5 +12,12 @@ abstract interface class AnalyticsClient {
   Future<void> stop();
 
   /// Ignored unless started.
-  Future<void> capture(AnalyticsEvent event);
+  Future<void> capture(
+    AnalyticsEvent event, [
+    Map<AnalyticsProperty, Object> properties,
+  ]);
+
+  /// The user's plan, sent with later events: `free`, `pass` or `pro`. Null
+  /// when it isn't known.
+  set plan(String? plan);
 }

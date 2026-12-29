@@ -2,11 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:traviato/core/errors/failures.dart';
+import 'package:traviato/features/analytics/presentation/controllers/analytics_consent_controller.dart';
 import 'package:traviato/features/storyni_director/domain/entities/storyni_director_answer.dart';
 import 'package:traviato/features/storyni_director/presentation/controllers/storyni_director_controller.dart';
 import 'package:traviato/features/storyni_director/presentation/widgets/director_profile_section.dart';
 
 import '../../../helpers/localized_app.dart';
+import '../../analytics/fakes/fake_analytics_client.dart';
 import '../fakes/fake_storyni_director_controller.dart';
 
 class _FailsOnce extends FakeStoryniDirectorController {
@@ -18,11 +20,14 @@ class _FailsOnce extends FakeStoryniDirectorController {
 }
 
 void main() {
+  late RecordingAnalytics analytics;
+
   Future<void> open(
     WidgetTester tester,
     FakeStoryniDirectorController director,
   ) async {
     setScreenSize(tester, width: 375, height: 667);
+    analytics = RecordingAnalytics();
     tester.platformDispatcher.accessibilityFeaturesTestValue =
         const FakeAccessibilityFeatures(disableAnimations: true);
     addTearDown(tester.platformDispatcher.clearAllTestValues);
@@ -31,6 +36,7 @@ void main() {
         retry: (_, _) => null,
         overrides: [
           storyniDirectorControllerProvider.overrideWith(() => director),
+          analyticsConsentControllerProvider.overrideWith(() => analytics),
         ],
         child: localizedApp(
           locale: const Locale('en'),
@@ -72,6 +78,7 @@ void main() {
     await tester.tap(find.byKey(const Key('director-off-confirm')));
     await tester.pumpAndSettle();
     expect(director.answers, [false]);
+    expect(analytics.tracked, ['director_turned_off']);
     expect(isOn(tester), isFalse);
   });
 
@@ -92,6 +99,7 @@ void main() {
     await tester.tap(find.byKey(const Key('director-turn-on')));
     await tester.pumpAndSettle();
     expect(director.answers, [true]);
+    expect(analytics.tracked, ['director_turned_on source=profile']);
     expect(isOn(tester), isTrue);
   });
 

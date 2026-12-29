@@ -27,6 +27,7 @@ class _FakeSdk extends PosthogFlutterPlatformInterface {
   Future<String> getDistinctId() async => id;
 
   final registered = <String, Object>{};
+  Map<String, Object>? lastProperties;
 
   @override
   Future<void> register(String key, Object value) async =>
@@ -45,7 +46,10 @@ class _FakeSdk extends PosthogFlutterPlatformInterface {
     Map<String, Object>? userProperties,
     Map<String, Object>? userPropertiesSetOnce,
     Map<String, Object?>? options,
-  }) async => calls.add(eventName);
+  }) async {
+    calls.add(eventName);
+    lastProperties = properties;
+  }
 }
 
 void main() {
@@ -76,6 +80,14 @@ void main() {
     expect(sdk.calls, ['setup', 'optIn', 'app_opened', 'optOut', 'optIn']);
     expect(await prefs.ids('u1'), ['id-1']);
     expect(sdk.registered, {'environment': 'production'});
+  });
+
+  test('an event is sent with its properties', () async {
+    await client.start(userId: 'u1', language: 'en');
+    await client.capture(AnalyticsEvent.memoryCreated, {
+      AnalyticsProperty.memoryIndex: 2,
+    });
+    expect(sdk.lastProperties, {'memory_index': 2});
   });
 
   test('another account never shares an id', () async {
