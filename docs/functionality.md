@@ -528,8 +528,8 @@ row's ⋯, and the Home / Expenses nav bar.
 - **Storyni Director permission (#672, `docs/storyni-director.md`):** the AI
   runs only for an account that turned the Director on. Until then a
   memory's first film isn't made (the server refuses it); a film already
-  made keeps playing, with new photos added by code. The screens that ask
-  come in the next PRs.
+  made keeps playing, with new photos added by code. The sign-up
+  screen and the Profile switch come in the next PR.
 - **The film comes from facts, not loose vibes (#507; was #433's vibes
   alone):** first match wins — Romantic vibe → Golden Vows; Nightlife →
   Neon Night (Last Round is paused); **Hiking & camping** → Field Notes;
