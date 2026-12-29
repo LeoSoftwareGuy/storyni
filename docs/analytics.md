@@ -6,9 +6,9 @@ Issue #670. PostHog Cloud EU (`https://eu.i.posthog.com`, project 423842). Every
 
 - **Opt-in.** The SDK isn't started until the user taps Allow. One switch covers analytics and crash reports.
 - **A random id.** PostHog's own anonymous id, never the Supabase user id or a hash of it. Each account on a phone has its own; a reinstall or a second phone gets a new one.
-- **Only what's listed.** `AnalyticsFilter` drops every other event and property, including those the SDK adds (time zone, locale, device name, screen).
+- **Only what's listed.** `AnalyticsFilter` drops every other event and property, including those the SDK adds (time zone, locale, device name, screen). Native crash reports never pass through Dart, so `ios/Runner/CrashReportFilter.swift` applies the same rules to them: change both together.
 - **Off in the SDK:** session replay, autocapture, screen views, surveys, feature flags, push and lifecycle events, location from IP.
-- **Never sent:** emails, names, note text, captions, photo data, places, memory names or ids.
+- **Never sent:** emails, names, note text, captions, photo data, places, memory names or ids, error messages (they can quote any of these).
 
 ## Sent with every event
 
@@ -26,6 +26,33 @@ Person properties: `app_language`, `app_version`, `device_model`. Plan type (fre
 | Event | When |
 |---|---|
 | `app_opened` | Once per app start, when analytics is allowed (also right after Allow) |
+
+## Crash reports
+
+Sent as PostHog's `$exception`, on the same switch as the events.
+
+| What | How |
+|---|---|
+| Uncaught Dart and Flutter errors | Sent at once |
+| Native iOS crashes | Kept on the phone, sent at the next start. PostHog's iOS SDK calls this experimental |
+| Android's native crashes | Not captured: the filter for them isn't written (iOS only for now) |
+
+**Sent:** the error's type, its stack trace (functions, files, lines, addresses), whether it was fatal, the ids of the libraries in the trace, and "Sent with every event". The message always reads "message not sent".
+
+**Not covered:** a crash before the user allows sharing or before PostHog has started, and errors the app catches. Film hand-overs keep going to `client_events` (#632).
+
+**Switch in PostHog:** exception autocapture has to be on in the project's error tracking settings, or native crashes are thrown away on the phone.
+
+**Symbols.** Dart traces are readable as they are. Native ones need each build's symbols: the Runner target's last build phase, `Upload Crash Symbols`, uploads them when archiving. A failed upload only warns; the symbols stay in the archive.
+
+**Check on a phone:** build with `POSTHOG_UPLOAD_SYMBOLS=1 flutter build ios --release --dart-define=ANALYTICS_DEV=true`. Profile then shows two test buttons under the switch: a Dart error, and a native crash (open the app again to send it).
+
+**Swift tests** (not in CI):
+
+```bash
+flutter build ios --simulator --debug --config-only
+xcodebuild test -workspace ios/Runner.xcworkspace -scheme Runner -only-testing:RunnerTests -destination 'platform=iOS Simulator,name=<simulator>' -clonedSourcePackagesDirPath build/ios/SourcePackages
+```
 
 ## Which builds send
 
@@ -47,6 +74,8 @@ Person properties: `app_language`, `app_version`, `device_model`. Plan type (fre
 
    Until it's set, an account that allowed analytics can't be deleted: nothing is removed and the sheet shows Try again.
 3. **`.env` on every machine that builds the app:** `POSTHOG_API_KEY=<the project token>`.
+4. **Exception autocapture:** turn it on in PostHog's error tracking settings.
+5. **Symbols, on the Mac that archives:** `brew install posthog/tap/hog`, then `hog auth login` (project 423842, EU).
 
 ## Deletion
 

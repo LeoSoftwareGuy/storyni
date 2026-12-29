@@ -1600,6 +1600,7 @@ on #647's archive).
 | Re-run director | Plan inspector's top bar | `hasPlanInspector` in the app; on the server only accounts in the `WRAP_UP_DEV_USER_IDS` secret, else 403 `dev_only` (none when unset) |
 | Sample film previews (Sky Story, Golden Vows, Neon Night, Field Notes, First Snow, Last Round; "Preview this memory") | Plan inspector's top bar and Sky Story section | `kDebugMode` (buttons and `/debug/…` routes) |
 | Export test (export the playing film, timings, heat, memory, per-second report, Copy report, Save to Photos) | film player's top bar, iOS | `hasPlanInspector` |
+| Crash test (a Dart error, a native crash; #670) | Profile, under Share usage and crash reports | `ANALYTICS_DEV` (refused in an archive) |
 | Memory log (`FilmMemoryProbe`, `tmp/filmmem.log` every 2 s) | none, a file in the app's container | `hasPlanInspector`, iOS |
 | Test hooks (`FilmTextCanvas.debugImageDrawn`, `SkText.debugDrawn`, `FilmEffectTier.debugPhysicalBytes`) | none | set by tests only |
 | `tool/film_memory_check` (memory and save timings on a phone), `tool/film_export_check` (Simulator export check) | separate entry points, never `lib/main.dart` | built only by hand with `-t tool/…` |
