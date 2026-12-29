@@ -213,3 +213,41 @@ Deno.test("isAppleUser reads providers or identities", () => {
   assert(!isAppleUser({ app_metadata: { providers: ["email"] } }));
   assert(!isAppleUser({}));
 });
+
+const ANALYTICS_ID = "0190a5b2-7c1e-7d3f-8a4b-1c2d3e4f5a6b";
+
+Deno.test("the app's analytics ids are deleted before the auth user (#670)", async () => {
+  const deleted: string[][] = [];
+  const { d, calls } = deps({
+    deleteAnalytics: (ids) => {
+      deleted.push(ids);
+      return Promise.resolve();
+    },
+  });
+  const res = await handleRequest(
+    request({ analytics_ids: [ANALYTICS_ID, "someone@example.com"] }),
+    d,
+  );
+  assertEquals(res.status, 200);
+  assertEquals(deleted, [[ANALYTICS_ID]]);
+  assertEquals(calls.at(-1), `auth:${USER}`);
+});
+
+Deno.test("analytics that can't be deleted keep the account, to try again (#670)", async () => {
+  for (
+    const deleteAnalytics of [
+      undefined,
+      () => Promise.reject(new Error("posthog delete: 500")),
+    ]
+  ) {
+    const { d, calls, logs } = deps({ deleteAnalytics });
+    const res = await handleRequest(
+      request({ analytics_ids: [ANALYTICS_ID] }),
+      d,
+    );
+    assertEquals(res.status, 500);
+    assertEquals((await res.json()).step, "posthog");
+    assert(!calls.includes(`auth:${USER}`));
+    assertEquals(logs[0].step, "posthog");
+  }
+});

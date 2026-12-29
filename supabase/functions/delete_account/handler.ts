@@ -9,12 +9,16 @@
 //      Apple sheet once more. Nothing is deleted if it fails.
 //   2. Storage: every file under `<user id>/` in `trip-photos` and
 //      `avatars` (Postgres can't delete Storage objects).
-//   3. RevenueCat: the customer record (an unknown one counts as done).
-//   4. `revenuecat_events`: the user's id is removed; the event ids stay so a
+//   3. PostHog: the persons with the random ids the app sends, and their
+//      events (#670). An app that never sent analytics sends no ids.
+//   4. RevenueCat: the customer record (an unknown one counts as done).
+//   5. `revenuecat_events`: the user's id is removed; the event ids stay so a
 //      redelivered webhook isn't credited twice.
-//   5. The auth user: every table cascades from it (profiles, trips and all
+//   6. The auth user: every table cascades from it (profiles, trips and all
 //      under them, entitlements, the pass ledger, client_events…;
 //      `delete_account.test.sql` checks none is missed).
+
+import { analyticsIdsFrom } from "./posthog.ts";
 
 // deno-lint-ignore no-explicit-any
 type SupabaseClient = any;
@@ -42,6 +46,8 @@ export interface Deps {
   clearRevenueCatEvents: (appUserId: string) => Promise<void>;
   // An already deleted user counts as done.
   deleteAuthUser: (userId: string) => Promise<void>;
+  // Absent: the PostHog key isn't set.
+  deleteAnalytics?: (ids: string[]) => Promise<void>;
   // Absent: the Apple secrets aren't set.
   revokeApple?: (authorizationCode: string) => Promise<void>;
   log?: (event: Record<string, unknown>) => void;
@@ -123,6 +129,9 @@ export async function handleRequest(
   const userId: string = user.id;
   const body = await req.json().catch(() => ({}));
   const appleCode = (body as Record<string, unknown>).apple_authorization_code;
+  const analyticsIds = analyticsIdsFrom(
+    (body as Record<string, unknown>).analytics_ids,
+  );
   const log = deps.log ?? ((e) => console.log(JSON.stringify(e)));
 
   const apple = isAppleUser(user);
@@ -150,6 +159,11 @@ export async function handleRequest(
           () => deps.storage.remove(bucket, files.slice(i, i + PAGE)),
         );
       }
+    }
+    if (analyticsIds.length > 0) {
+      const deleteAnalytics = deps.deleteAnalytics;
+      if (!deleteAnalytics) throw new StepError("posthog", "not configured");
+      await step("posthog", () => deleteAnalytics(analyticsIds));
     }
     await step("revenuecat", () => deps.deleteRevenueCatCustomer(userId));
     await step(
