@@ -3916,4 +3916,43 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get director_a11yStage =>
       'Пример: разрозненные фото и заметка от руки собираются в страницу фильма — заметка становится заголовком над лучшим фото.';
+
+  @override
+  String get director_titleProfile => 'Включить режиссёра Storyni';
+
+  @override
+  String get director_kicker => 'Как создаются ваши фильмы';
+
+  @override
+  String get director_headline => 'Знакомьтесь:\nрежиссёр Storyni';
+
+  @override
+  String get director_factTraining =>
+      'Никогда не используется для обучения ИИ.';
+
+  @override
+  String get director_notNow => 'Не сейчас';
+
+  @override
+  String get director_profileSection => 'Фильмы';
+
+  @override
+  String get director_profileTitle => 'Режиссёр Storyni';
+
+  @override
+  String get director_profileLine =>
+      'Ваш ИИ-режиссёр: создаёт фильмы из ваших заметок и лучших фото. Использует Claude от Anthropic.';
+
+  @override
+  String get director_offTitle => 'Выключить\nрежиссёра Storyni?';
+
+  @override
+  String get director_offMessage =>
+      'Для новых фильмов нужен режиссёр Storyni. Уже готовые фильмы продолжат воспроизводиться.';
+
+  @override
+  String get director_offKeep => 'Оставить';
+
+  @override
+  String get director_offTurnOff => 'Выключить';
 }

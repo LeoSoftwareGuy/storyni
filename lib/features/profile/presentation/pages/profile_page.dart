@@ -21,6 +21,7 @@ import '../../../auth/presentation/mutations/auth_mutations.dart';
 import '../../../notifications/presentation/widgets/memory_reminders_settings_row.dart';
 import '../../../settings/presentation/widgets/language_settings_row.dart';
 import '../../../settings/presentation/widgets/reduce_flashing_settings_row.dart';
+import '../../../storyni_director/presentation/widgets/director_profile_section.dart';
 import '../../../subscription/presentation/widgets/plan_section.dart';
 import '../controllers/profile_controller.dart';
 import '../controllers/profile_state.dart';
@@ -127,6 +128,8 @@ class _ProfileContent extends ConsumerWidget {
         ProfileStatsRow(stats: state.stats),
         const SizedBox(height: AppSpacing.xl),
         const PlanSection(),
+        const SizedBox(height: AppSpacing.xl),
+        const DirectorProfileSection(),
         const SizedBox(height: AppSpacing.xl),
         AchievementsGrid(achievements: state.achievements),
         const SizedBox(height: AppSpacing.xxl),
