@@ -445,7 +445,7 @@ final class FilmPlanProvider
   }
 }
 
-String _$filmPlanHash() => r'b1a3fdd6d2d24c980a7d9b6441af3403d6237bbb';
+String _$filmPlanHash() => r'255489d4da3752a30a0f04cbcaaa3e6d64f1a9fc';
 
 /// Whether [tripId]'s film plays as a preview (#600, FILM_PASSES.md §8):
 /// the server says preview **and** the first free film is used. Before that

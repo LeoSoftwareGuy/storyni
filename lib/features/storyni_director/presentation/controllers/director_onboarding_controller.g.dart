@@ -56,7 +56,7 @@ final class DirectorOnboardingControllerProvider
 }
 
 String _$directorOnboardingControllerHash() =>
-    r'8a245a1ddea2d4fa5e3e0bc7b0bf3a44e0f3e80a';
+    r'c82fea2116e390bbf4ce90b260c11d04ed20a6a8';
 
 /// Asks each account once (#672, STORYNI-DIRECTOR.md §1). The server's
 /// answer says whether it was asked; the phone remembers that, so later
