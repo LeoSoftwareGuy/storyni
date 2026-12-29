@@ -1550,10 +1550,10 @@ row's ⋯, and the Home / Expenses nav bar.
   photo cache, and the router shows the landing screen.
   Server: the `delete_account` edge function (JWT; deletes only the
   caller), in order, each step safe to retry: revoke the Apple token
-  (Apple users only; Apple's `/auth/token` then `/auth/revoke`), every
-  Storage file under `<user id>/` in `trip-photos` and `avatars`, the
+  (Apple users only; Apple's `/auth/token` then `/auth/revoke`), the
   account's PostHog data (#670; by the random ids the app sends, needs the
-  `POSTHOG_PERSONAL_API_KEY` secret when there are any), the RevenueCat
+  `POSTHOG_PERSONAL_API_KEY` secret when there are any), every Storage file
+  under `<user id>/` in `trip-photos` and `avatars`, the RevenueCat
   customer (an unknown one counts as done), the user's id in
   `revenuecat_events` (set to null, rows kept), then the auth user, from
   which every table cascades. A failed step returns 500 with its name and

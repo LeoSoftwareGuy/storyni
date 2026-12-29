@@ -7,10 +7,11 @@
 //   1. Sign in with Apple: an Apple user's token is revoked (Apple's
 //      /auth/revoke), from an authorization code the app gets by showing the
 //      Apple sheet once more. Nothing is deleted if it fails.
-//   2. Storage: every file under `<user id>/` in `trip-photos` and
+//   2. PostHog: the persons with the random ids the app sends, and their
+//      events (#670). An app that never sent analytics sends no ids. Before
+//      Storage: nothing of ours is deleted if it fails.
+//   3. Storage: every file under `<user id>/` in `trip-photos` and
 //      `avatars` (Postgres can't delete Storage objects).
-//   3. PostHog: the persons with the random ids the app sends, and their
-//      events (#670). An app that never sent analytics sends no ids.
 //   4. RevenueCat: the customer record (an unknown one counts as done).
 //   5. `revenuecat_events`: the user's id is removed; the event ids stay so a
 //      redelivered webhook isn't credited twice.
@@ -148,6 +149,11 @@ export async function handleRequest(
       if (!revoke) throw new StepError("apple_revoke", "not configured");
       await step("apple_revoke", () => revoke(appleCode as string));
     }
+    if (analyticsIds.length > 0) {
+      const deleteAnalytics = deps.deleteAnalytics;
+      if (!deleteAnalytics) throw new StepError("posthog", "not configured");
+      await step("posthog", () => deleteAnalytics(analyticsIds));
+    }
     for (const bucket of BUCKETS) {
       const files = await step(
         `storage_list:${bucket}`,
@@ -159,11 +165,6 @@ export async function handleRequest(
           () => deps.storage.remove(bucket, files.slice(i, i + PAGE)),
         );
       }
-    }
-    if (analyticsIds.length > 0) {
-      const deleteAnalytics = deps.deleteAnalytics;
-      if (!deleteAnalytics) throw new StepError("posthog", "not configured");
-      await step("posthog", () => deleteAnalytics(analyticsIds));
     }
     await step("revenuecat", () => deps.deleteRevenueCatCustomer(userId));
     await step(

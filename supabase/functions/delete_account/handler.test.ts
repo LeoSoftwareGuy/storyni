@@ -240,14 +240,15 @@ Deno.test("analytics that can't be deleted keep the account, to try again (#670)
       () => Promise.reject(new Error("posthog delete: 500")),
     ]
   ) {
-    const { d, calls, logs } = deps({ deleteAnalytics });
+    const { d, calls, files, logs } = deps({ deleteAnalytics });
     const res = await handleRequest(
       request({ analytics_ids: [ANALYTICS_ID] }),
       d,
     );
     assertEquals(res.status, 500);
     assertEquals((await res.json()).step, "posthog");
-    assert(!calls.includes(`auth:${USER}`));
+    assertEquals(calls, []);
+    assertEquals(files.get("trip-photos")!.size, 4);
     assertEquals(logs[0].step, "posthog");
   }
 });

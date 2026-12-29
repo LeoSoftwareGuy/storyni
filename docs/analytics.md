@@ -45,7 +45,7 @@ Person properties: `app_language`, `app_version`, `device_model`. Plan type (fre
    read -s PH_KEY && supabase secrets set POSTHOG_PERSONAL_API_KEY="$PH_KEY" --project-ref <project-ref>; unset PH_KEY
    ```
 
-   Until it's set, an account that allowed analytics can't be deleted: nothing in PostHog, RevenueCat or the account is removed and the sheet shows Try again.
+   Until it's set, an account that allowed analytics can't be deleted: nothing is removed and the sheet shows Try again.
 3. **`.env` on every machine that builds the app:** `POSTHOG_API_KEY=<the project token>`.
 
 ## Deletion
