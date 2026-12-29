@@ -3,10 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:traviato/features/auth/presentation/providers/auth_providers.dart';
 import 'package:traviato/features/notifications/presentation/providers/notification_providers.dart';
 import 'package:traviato/features/notifications/presentation/widgets/memory_reminders_settings_row.dart';
 import 'package:traviato/features/trip/presentation/providers/trip_providers.dart';
 
+import '../../../auth/fakes/fake_auth_repository.dart';
 import '../../../../helpers/localized_app.dart';
 import '../../../trip/fakes/fake_trip_repository.dart';
 import '../../fakes/fake_bonus_notification_repository.dart';
@@ -16,6 +18,7 @@ void main() {
 
   Widget app() => ProviderScope(
     overrides: [
+      authRepositoryProvider.overrideWithValue(FakeAuthRepository()),
       bonusNotificationRepositoryProvider.overrideWithValue(notifications),
       tripRepositoryProvider.overrideWithValue(
         FakeTripRepository()

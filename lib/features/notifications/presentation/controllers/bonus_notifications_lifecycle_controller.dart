@@ -7,6 +7,8 @@ import '../../../../core/config/router/app_router.dart';
 import '../../../../core/config/router/route_constants.dart';
 import '../../../../core/events/global_event.dart';
 import '../../../../core/events/global_event_bus.dart';
+import '../../../auth/presentation/controllers/auth_controller.dart';
+import '../../../auth/presentation/controllers/auth_state.dart';
 import '../../../settings/presentation/controllers/app_language_controller.dart';
 import '../../../trip/domain/entities/trip_card_entity.dart';
 import '../../../trip/presentation/providers/trip_providers.dart';
@@ -52,7 +54,26 @@ class BonusNotificationsLifecycleController
       if (previous != next) unawaited(rescheduleAll());
     });
 
+    // Reminders name a memory, so they go with the account (#681), and come
+    // back for the one that signs in next. Signed out at launch counts too:
+    // an earlier build left them.
+    ref.listen(authControllerProvider, (previous, next) {
+      if (next.status == AuthStatus.unauthenticated) {
+        unawaited(notificationRepo.cancelAll());
+      } else if (previous?.status == AuthStatus.unauthenticated) {
+        unawaited(rescheduleAll());
+      }
+    });
+
     unawaited(_evaluate());
+  }
+
+  /// A plan still being made when the user signed out would come back.
+  Future<void> _cancelIfSignedOut() async {
+    if (!ref.mounted) return;
+    if (ref.read(authControllerProvider).status == AuthStatus.unauthenticated) {
+      await ref.read(bonusNotificationRepositoryProvider).cancelAll();
+    }
   }
 
   /// Re-plans the active memory's reminders and re-schedules every
@@ -83,6 +104,7 @@ class BonusNotificationsLifecycleController
         (f) => debugPrint('Bonus notification evaluation failed: ${f.message}'),
         (_) {},
       );
+      await _cancelIfSignedOut();
     } catch (e) {
       debugPrint('Bonus notification evaluation threw: $e');
     }
@@ -132,6 +154,7 @@ class BonusNotificationsLifecycleController
       fireAt: BonusNotificationRules.arrivalFireTime(start),
       tripId: trip.id,
     );
+    await _cancelIfSignedOut();
   }
 
   void _onNotificationTap(String? payload) {

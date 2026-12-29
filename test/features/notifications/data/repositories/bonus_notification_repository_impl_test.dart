@@ -42,6 +42,11 @@ class _FakeLocalDataSource implements BonusNotificationLocalDataSource {
   }
 
   @override
+  Future<void> cancelAll() async {
+    if (exception != null) throw exception!;
+  }
+
+  @override
   Future<void> cancelArrival(String tripId) async {
     if (exception != null) throw exception!;
   }

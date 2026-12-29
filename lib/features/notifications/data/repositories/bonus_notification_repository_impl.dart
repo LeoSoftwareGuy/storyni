@@ -40,6 +40,9 @@ class BonusNotificationRepositoryImpl implements BonusNotificationRepository {
   Future<Either<Failure, void>> cancelArrival(String tripId) =>
       _run(() => _local.cancelArrival(tripId));
 
+  @override
+  Future<Either<Failure, void>> cancelAll() => _run(_local.cancelAll);
+
   /// The plugin doesn't have a typed exception hierarchy like Supabase's
   /// (doc 04) — any platform-channel failure is genuinely unexpected here,
   /// so it maps straight to [UnknownFailure] per doc 03's "log and degrade"

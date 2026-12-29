@@ -1535,6 +1535,9 @@ row's ⋯, and the Home / Expenses nav bar.
   right after "Meet the Storyni Director" and before Home, with **Allow** and
   **Not now**, one size. Nothing is sent, and PostHog isn't started, before
   Allow. What is sent, and from which builds: `docs/analytics.md`.
+- **Log out (#681)** also empties the photo cache. Signing out, however it
+  happens, cancels every reminder, the ones already shown included; they're
+  scheduled again for the account that signs in next.
 - **Delete account (#656, App Store 5.1.1(v)):** a red "Delete account"
   text button under Log out opens a sheet: what goes (every memory with
   its photos, notes, quests and expenses, and every film; it can't be

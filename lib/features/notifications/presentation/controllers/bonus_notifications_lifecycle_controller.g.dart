@@ -69,7 +69,7 @@ final class BonusNotificationsLifecycleControllerProvider
 }
 
 String _$bonusNotificationsLifecycleControllerHash() =>
-    r'410a3758648747d121fbb18a98ae6174de0bd947';
+    r'ab44874ac9ed5e34d17682b320b8a83f58cba659';
 
 /// Owns the whole local-notification lifecycle for the memory reminders
 /// (issues #65, #307): plugin init, the arrival-notification reaction to

@@ -14,6 +14,13 @@ class FakeBonusNotificationRepository implements BonusNotificationRepository {
   final replacedReminders = <List<PlannedReminderEntity>>[];
   final scheduledArrival = <(DateTime, String)>[];
   final cancelledArrivalTripIds = <String>[];
+  int cancelAllCalls = 0;
+
+  @override
+  Future<Either<Failure, void>> cancelAll() async {
+    cancelAllCalls++;
+    return nextResult ?? const Right(null);
+  }
 
   @override
   Future<Either<Failure, void>> init({
