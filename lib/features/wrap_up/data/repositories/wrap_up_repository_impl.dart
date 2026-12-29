@@ -20,6 +20,8 @@ class WrapUpRepositoryImpl implements WrapUpRepository {
   }) async {
     try {
       return Right(await _remote.getOrGenerate(tripId, language: language));
+    } on StoryniDirectorOffException {
+      return const Left(StoryniDirectorOffFailure());
     } on AuthenticationException catch (e) {
       return Left(AuthenticationFailure(message: e.message));
     } on PermissionException catch (e) {
@@ -28,6 +30,19 @@ class WrapUpRepositoryImpl implements WrapUpRepository {
       return Left(NotFoundFailure(message: e.message));
     } on ServerException catch (e) {
       return Left(ServerFailure(message: e.message));
+    } on NetworkException {
+      return const Left(NetworkFailure());
+    } on AppException catch (e) {
+      return Left(UnknownFailure(message: e.message));
+    }
+  }
+
+  @override
+  Future<Either<Failure, bool>> hasFilm(String tripId) async {
+    try {
+      return Right(await _remote.hasFilm(tripId));
+    } on AuthenticationException catch (e) {
+      return Left(AuthenticationFailure(message: e.message));
     } on NetworkException {
       return const Left(NetworkFailure());
     } on AppException catch (e) {

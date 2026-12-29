@@ -102,6 +102,12 @@ class FilmLockedException extends DatabaseException {
   const FilmLockedException({required super.message});
 }
 
+/// The Storyni Director is off, so the server won't make a memory's first
+/// film (#672, `storyni_director_off`).
+class StoryniDirectorOffException extends AppException {
+  const StoryniDirectorOffException({required super.message});
+}
+
 class StorageServerException extends AppException {
   const StorageServerException({required super.message});
 }

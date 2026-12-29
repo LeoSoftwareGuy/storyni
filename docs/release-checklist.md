@@ -10,7 +10,8 @@ soon as something is known to block release.
 - [x] **Delete account** in Profile: deletes the auth user and everything linked, including Storage files and `client_events` (#656; Apple Guideline 5.1.1(v)).
 - [ ] **Sign in with Apple revocation secrets** set on the Supabase project: `APPLE_TEAM_ID`, `APPLE_SIGN_IN_KEY_ID`, `APPLE_SIGN_IN_PRIVATE_KEY` (#656). Until then an Apple account can't be deleted (nothing is deleted, the sheet shows Try again). Then delete a test Apple account on the phone.
 - [ ] **Analytics and crash reporting:** PostHog Cloud EU, opt-in (#670; replaces #650's Sentry plan).
-- [ ] **Third-party AI disclosure:** the app doesn't tell users that film photos and notes go to Anthropic, nor ask permission. Check App Store Guideline 5.1.2(i) and decide (`docs/data-inventory.md` §10).
+- [ ] **Storyni Director** (#672, `docs/storyni-director.md`; App Review Guideline 5.1.2(i)): the permission screens are in the app; "small copies" and "What exactly is sent" match what the code sends; the Russian wording is reviewed; Anthropic's terms are re-checked for "Never used to train AI".
+- [ ] **App Review note** in App Store Connect for the Storyni Director, with a screenshot of its screen: it uses Claude by Anthropic, it's the film engine, it asks right after sign-up and when Film is tapped while off, and the free journal works without it (#672).
 - [ ] **Privacy policy** (`PRIVACY_URL` in `.env`): film-playback error reports are linked to the account, used only to fix bugs, kept at most 90 days and deleted with the account (#632, #651); analytics and crash reporting (#670); how to delete an account (#656). Write it, and the App Store privacy label, from `docs/data-inventory.md`, after confirming its §8.
 - [ ] **Russian copy:** review every string marked `x-review: pending` in `lib/l10n/app_ru.arb`.
 

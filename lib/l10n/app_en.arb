@@ -3575,5 +3575,97 @@
   "deleteAccount_pro": "Pro is billed by Apple: deleting your account doesn't cancel it. Cancel it in iPhone Settings › your name › Subscriptions.",
   "deleteAccount_confirm": "Delete forever",
   "deleteAccount_deleting": "Deleting…",
-  "deleteAccount_failed": "Couldn't finish deleting your account. Try again."
+  "deleteAccount_failed": "Couldn't finish deleting your account. Try again.",
+  "director_titleFilm": "Your film needs the Storyni Director",
+  "@director_titleFilm": {
+    "description": "Storyni Director (#672): the Turn on sheet's title, opened from the Film button. \"Storyni Director\" is the name of the AI that makes films."
+  },
+  "director_sentence": "It reads your notes and picks your best photos, so your film tells your story.",
+  "@director_sentence": {
+    "description": "What the Storyni Director does."
+  },
+  "director_factSent": "Only small copies of a memory’s photos and its notes are sent, and only to make your film.",
+  "@director_factSent": {
+    "description": "What is sent to the AI, in short."
+  },
+  "director_factProvider": "Powered by Claude, an AI by Anthropic. Turn it off anytime in Profile.",
+  "@director_factProvider": {
+    "description": "Names the AI company; required by App Review 5.1.2(i)."
+  },
+  "director_sentLink": "What exactly is sent",
+  "@director_sentLink": {
+    "description": "The link to the list of what is sent, and that sheet's title."
+  },
+  "director_turnOn": "Turn on",
+  "@director_turnOn": {
+    "description": "Turns the Storyni Director on."
+  },
+  "director_cancel": "Cancel",
+  "@director_cancel": {
+    "description": "Closes the Turn on sheet; nothing changes."
+  },
+  "director_close": "Close",
+  "@director_close": {
+    "description": "Screen reader: a Director sheet's ×."
+  },
+  "director_sentLead": "Each time a film is made, from that memory only:",
+  "@director_sentLead": {
+    "description": "Lead line over the list of what is sent."
+  },
+  "director_sentLabel": "Sent",
+  "@director_sentLabel": {
+    "description": "Group label, shown in capitals."
+  },
+  "director_sentPhotos": "Small copies of its photos",
+  "@director_sentPhotos": {
+    "description": "Sent: \"its\" is the memory's."
+  },
+  "director_sentNotes": "Its notes and captions",
+  "@director_sentNotes": {
+    "description": "Sent."
+  },
+  "director_sentMemory": "Its name, places, dates and times",
+  "@director_sentMemory": {
+    "description": "Sent: the memory's name, and the places, dates and times in it."
+  },
+  "director_sentVibes": "Its vibes and day titles",
+  "@director_sentVibes": {
+    "description": "Sent."
+  },
+  "director_notSentLabel": "Not sent",
+  "@director_notSentLabel": {
+    "description": "Group label, shown in capitals."
+  },
+  "director_notSentName": "Your name and email",
+  "@director_notSentName": {
+    "description": "Not sent."
+  },
+  "director_notSentContacts": "Your contacts",
+  "@director_notSentContacts": {
+    "description": "Not sent."
+  },
+  "director_notSentMemories": "Your other memories",
+  "@director_notSentMemories": {
+    "description": "Not sent."
+  },
+  "director_gotIt": "Got it",
+  "@director_gotIt": {
+    "description": "Closes the list of what is sent."
+  },
+  "director_sampleNote": "Up before sunrise, and the whole sky was balloons.",
+  "@director_sampleNote": {
+    "description": "The sample memory's handwritten note, in the animation."
+  },
+  "director_sampleTitle": "“The whole sky was balloons.”",
+  "@director_sampleTitle": {
+    "description": "The film title the sample note becomes: part of the note, in quotes."
+  },
+  "director_sampleKicker": "Day 1 · sample",
+  "@director_sampleKicker": {
+    "description": "Small label over the sample film page, shown in capitals."
+  },
+  "director_a11yStage": "Example: loose photos and a handwritten note come together into a film page, with the note as its title over the best photo.",
+  "@director_a11yStage": {
+    "description": "Screen reader: the animation."
+  }
 }

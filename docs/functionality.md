@@ -514,6 +514,28 @@ row's ⋯, and the Home / Expenses nav bar.
   AI doesn't run (the film plays by code). A lock keeps two opens from
   both calling the AI; dev Plan inspector re-runs are never counted. Kept
   films are frozen and never use the AI.
+- **Small copies (#672):** the Director is only ever given links to a 512 px
+  JPEG the app stores beside each photo (`SmallPhotoCopies`), made at upload.
+  Before a film is built the app makes the ones still missing (photos from
+  before the copies, or a failed upload) for the photos the Director hasn't
+  described yet: 4 at a time, for 2 minutes at most. A photo without a copy
+  still plays in the film but isn't sent; the photo itself never is.
+- **The Turn on sheet (#672, `docs/design/storyni-director/` §5):** the Film
+  button never changes. With the Director off, tapping it on a memory that
+  has no film yet opens *"Your film needs the Storyni Director"*: the
+  Director at work on a sample memory (`DirectorPose`, a 5 s loop that is a
+  pure function of time; Reduce Motion shows the finished page), what is
+  sent, Claude and Anthropic by name, the link to *"What exactly is sent"*,
+  **Turn on** and **Cancel** pinned below. Turn on saves the answer and
+  starts the building screen; Cancel, × or a tap outside change nothing. A
+  film already made plays with no sheet. Unlocking a preview asks the same
+  way first. If the server refuses while the app thought it was on (turned
+  off on another phone), the sheet opens over the building screen.
+- **Storyni Director permission (#672, `docs/storyni-director.md`):** the AI
+  runs only for an account that turned the Director on. Until then a
+  memory's first film isn't made (the server refuses it); a film already
+  made keeps playing, with new photos added by code. The sign-up
+  screen and the Profile switch come in the next PR.
 - **The film comes from facts, not loose vibes (#507; was #433's vibes
   alone):** first match wins — Romantic vibe → Golden Vows; Nightlife →
   Neon Night (Last Round is paused); **Hiking & camping** → Field Notes;

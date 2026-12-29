@@ -121,3 +121,11 @@ class FilmLockedFailure extends Failure {
     super.message = 'Unlock this film before keeping it.',
   });
 }
+
+/// The Storyni Director is off, so the server won't make a memory's first
+/// film (#672): the player shows the Turn on sheet.
+class StoryniDirectorOffFailure extends Failure {
+  const StoryniDirectorOffFailure({
+    super.message = 'The Storyni Director is off.',
+  });
+}

@@ -11,7 +11,10 @@ import '../../../expense/presentation/providers/expense_providers.dart';
 import '../../../subscription/presentation/controllers/second_memory_note_controller.dart';
 import '../../../subscription/presentation/providers/subscription_providers.dart';
 import '../../../subscription/presentation/widgets/second_memory_note.dart';
+import '../../../storyni_director/presentation/ask_for_director.dart';
+import '../../../storyni_director/presentation/controllers/storyni_director_controller.dart';
 import '../../../wrap_up/presentation/controllers/film_build_controller.dart';
+import '../../../wrap_up/presentation/providers/wrap_up_providers.dart';
 import '../../../quest/presentation/widgets/manage_memory_sheet.dart';
 import '../../../trip/domain/entities/trip_card_entity.dart';
 import '../../../trip/presentation/journey/journey_choreography.dart';
@@ -158,6 +161,9 @@ class _JournalContentState extends ConsumerState<_JournalContent> {
   final _freshKey = GlobalKey();
 
   String get _tripId => widget.tripId;
+
+  /// A Film tap still looking whether it needs the Storyni Director.
+  bool _openingFilm = false;
   JournalState get _state => widget.state;
 
   @override
@@ -212,6 +218,11 @@ class _JournalContentState extends ConsumerState<_JournalContent> {
     final isEditable =
         state.trip.status == TripStatus.finished && !state.trip.isKeptForever;
 
+    // Read ahead, so a Film tap knows at once whether to ask (#672).
+    if (state.showsFilmEntry) {
+      ref.listen(storyniDirectorControllerProvider, (_, _) {});
+    }
+
     return GlassPinnedTopBar(
       bar: _journalTopBar(
         context,
@@ -234,7 +245,9 @@ class _JournalContentState extends ConsumerState<_JournalContent> {
           ? JournalCaptureBar(
               onPhotoTap: () => _addPhoto(currentDay),
               onNoteTap: () => _newNote(currentDay),
-              onFilmTap: state.showsFilmEntry ? () => _openFilm(state) : null,
+              onFilmTap: state.showsFilmEntry
+                  ? () => unawaited(_openFilm(state))
+                  : null,
               isFilmKept: state.trip.isKeptForever,
               isFilmDimmed: !state.trip.isKeptForever && !state.wrapReady,
               isFilmPreview:
@@ -331,17 +344,42 @@ class _JournalContentState extends ConsumerState<_JournalContent> {
 
   /// The capture bar's Film action (#577): the existing wrap-up player.
   /// A memory still under the content minimum gets the same ask line as the
-  /// locked "View wrap-up" button.
-  void _openFilm(JournalState state) {
+  /// locked "View wrap-up" button. A memory's first film needs the Storyni
+  /// Director (#672): while it's off, the Turn on sheet comes first.
+  Future<void> _openFilm(JournalState state) async {
     if (!state.trip.isKeptForever && !state.wrapReady) {
       final askLine = wrapUpAskLine(context.l10n, state);
       if (askLine != null) showAppSnackbar(context, askLine);
       return;
     }
-    context.pushNamed(
-      RouteNames.tripWrapUp,
-      pathParameters: {'tripId': _tripId},
+    if (_openingFilm) return;
+    _openingFilm = true;
+    try {
+      if (!state.trip.isKeptForever && await _filmNeedsDirector()) {
+        if (!mounted || !await askForDirector(context, ref)) return;
+      }
+    } finally {
+      _openingFilm = false;
+    }
+    if (!mounted) return;
+    unawaited(
+      context.pushNamed(
+        RouteNames.tripWrapUp,
+        pathParameters: {'tripId': _tripId},
+      ),
     );
+  }
+
+  /// The Storyni Director is off and this memory has no film yet. A film
+  /// already made plays whatever the setting. What can't be read (offline)
+  /// is left to the player: the server refuses, and it asks then.
+  Future<bool> _filmNeedsDirector() async {
+    final isOn = await ref
+        .read(storyniDirectorControllerProvider.notifier)
+        .isOn();
+    if (isOn ?? true) return false;
+    final hasFilm = await ref.read(wrapUpRepositoryProvider).hasFilm(_tripId);
+    return !hasFilm.getOrElse((_) => true);
   }
 
   void _addPhoto(DateTime day) => AddPhotoSheet.show(

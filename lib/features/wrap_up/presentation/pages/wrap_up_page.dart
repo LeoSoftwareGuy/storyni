@@ -25,6 +25,8 @@ import '../../../subscription/presentation/providers/subscription_providers.dart
 import '../../../subscription/domain/entities/film_purchase_result.dart';
 import '../../../subscription/presentation/controllers/film_credit_watch.dart';
 import '../../../subscription/presentation/widgets/film_options_sheet.dart';
+import '../../../storyni_director/presentation/ask_for_director.dart';
+import '../../../storyni_director/presentation/controllers/storyni_director_controller.dart';
 import '../../../settings/presentation/controllers/reduce_flashing_controller.dart';
 import '../../../trip/presentation/providers/cover_image_url_provider.dart';
 import '../../../trip/presentation/widgets/cover_options.dart';
@@ -144,6 +146,9 @@ class _WrapUpPageState extends ConsumerState<WrapUpPage> {
 
   /// The options sheet is up: the end card hides under it (§4).
   bool _optionsOpen = false;
+
+  /// The Turn on sheet is up over the building screen (#672).
+  bool _askingDirector = false;
   Timer? _unlockedTimer;
 
   /// A purchase the server hadn't credited when the sheet closed (#603):
@@ -318,11 +323,45 @@ class _WrapUpPageState extends ConsumerState<WrapUpPage> {
     );
   }
 
+  /// The server wouldn't make the film: the Storyni Director is off
+  /// (#672), whatever the journal last read. Turned on, the build starts
+  /// again; else back to the journal.
+  Future<void> _askDirectorForBuild() async {
+    if (_askingDirector) return;
+    setState(() => _askingDirector = true);
+    // What the app had read was out of date.
+    ref.invalidate(storyniDirectorControllerProvider);
+    final turnedOn = await askForDirector(context, ref);
+    if (!mounted) return;
+    setState(() => _askingDirector = false);
+    turnedOn ? _retryBuild() : _closeFilm();
+  }
+
+  /// A preview unlocks only with the Storyni Director on (Leo, #672): off,
+  /// the Turn on sheet comes first, over the frozen frame. An answer that
+  /// can't be read doesn't stand in the way.
+  Future<bool> _directorOnToUnlock() async {
+    final isOn = await ref
+        .read(storyniDirectorControllerProvider.notifier)
+        .isOn();
+    if (!mounted) return false;
+    if (isOn ?? true) return true;
+    setState(() => _optionsOpen = true);
+    final turnedOn = await askForDirector(context, ref);
+    if (!mounted) return false;
+    setState(() => _optionsOpen = false);
+    return turnedOn;
+  }
+
   /// "Use 1 Film pass" (FILM_PASSES.md §4): spends a pass at once, no
   /// confirmation; the film plays on from the end of chapter 1.
   Future<void> _usePass() async {
     if (_spendingPass) return;
     setState(() => _spendingPass = true);
+    if (!await _directorOnToUnlock()) {
+      if (mounted) setState(() => _spendingPass = false);
+      return;
+    }
     final result = await ref
         .read(filmAccessRepositoryProvider)
         .unlockFilm(widget.tripId);
@@ -399,6 +438,8 @@ class _WrapUpPageState extends ConsumerState<WrapUpPage> {
   Future<void> _openOptions(WrapUpState state) async {
     final gate = _gate;
     if (gate == null || _optionsOpen) return;
+    if (!await _directorOnToUnlock()) return;
+    if (!mounted || _optionsOpen) return;
     setState(() => _optionsOpen = true);
     final outcome = await FilmOptionsSheet.show(
       context,
@@ -496,6 +537,11 @@ class _WrapUpPageState extends ConsumerState<WrapUpPage> {
   Widget build(BuildContext context) {
     final tripId = widget.tripId;
     final wrapUpAsync = ref.watch(wrapUpControllerProvider(tripId));
+    ref.listen(wrapUpControllerProvider(tripId), (_, next) {
+      if (!next.isLoading && _isDirectorOff(next.error)) {
+        unawaited(_askDirectorForBuild());
+      }
+    });
     final buildState = ref.watch(filmBuildControllerProvider(tripId));
     if (buildState.startedAt case final startedAt?) {
       _buildStartedAt = startedAt;
@@ -506,7 +552,9 @@ class _WrapUpPageState extends ConsumerState<WrapUpPage> {
     // photos then failed to load).
     final failed = wrapUpAsync.hasError && !wrapUpAsync.isLoading;
     final showBuilding = _building || (failed && state == null);
-    final failure = !failed
+    // Refused for the Storyni Director: the balloon floats on under the
+    // Turn on sheet.
+    final failure = !failed || _isDirectorOff(wrapUpAsync.error)
         ? null
         : switch (wrapUpAsync.error) {
             PresentationFailureException(failure: NetworkFailure()) =>
@@ -540,6 +588,10 @@ class _WrapUpPageState extends ConsumerState<WrapUpPage> {
       ),
     );
   }
+
+  static bool _isDirectorOff(Object? error) =>
+      error is PresentationFailureException &&
+      error.failure is StoryniDirectorOffFailure;
 
   /// The film behind the building screen has its first frame: a
   /// template's gate saw its clock start; the classic film its photos.

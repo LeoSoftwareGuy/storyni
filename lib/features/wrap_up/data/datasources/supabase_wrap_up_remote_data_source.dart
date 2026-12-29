@@ -4,15 +4,20 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../../core/constants/supabase_constants.dart';
 import '../../../../core/errors/exceptions.dart';
+import '../../../photo/data/services/small_photo_copies.dart';
 import '../../domain/film_moment_picks.dart';
 import '../models/wrap_up_model.dart';
 import 'wrap_up_remote_data_source.dart';
 
 class SupabaseWrapUpRemoteDataSource implements WrapUpRemoteDataSource {
-  SupabaseWrapUpRemoteDataSource({required SupabaseClient client})
-    : _client = client;
+  SupabaseWrapUpRemoteDataSource({
+    required SupabaseClient client,
+    required SmallPhotoCopies smallCopies,
+  }) : _client = client,
+       _smallCopies = smallCopies;
 
   final SupabaseClient _client;
+  final SmallPhotoCopies _smallCopies;
 
   void _guardAuthenticated() {
     if (_client.auth.currentUser == null) {
@@ -41,6 +46,10 @@ class SupabaseWrapUpRemoteDataSource implements WrapUpRemoteDataSource {
         return WrapUpModel.fromRow(existing);
       }
 
+      // The Storyni Director only looks at small copies (#672): make those
+      // that are missing (photos from before them, or a failed upload).
+      await _smallCopies.makeMissing(tripId);
+
       final response = await _client.functions.invoke(
         EdgeFunctions.generateWrapUp,
         body: generateWrapUpBody(tripId, language),
@@ -63,7 +72,27 @@ class SupabaseWrapUpRemoteDataSource implements WrapUpRemoteDataSource {
     } on PostgrestException catch (e) {
       throw _mapPostgrestException(e);
     } on FunctionException catch (e) {
-      throw _mapFunctionException(e);
+      throw mapFunctionException(e);
+    } on SocketException {
+      throw const NetworkException();
+    } catch (e) {
+      throw UnknownException(message: e.toString());
+    }
+  }
+
+  @override
+  Future<bool> hasFilm(String tripId) async {
+    _guardAuthenticated();
+    try {
+      final row = await _client
+          .from(Tables.wrapUps)
+          .select('trip_id')
+          .eq('trip_id', tripId)
+          .not('content', 'is', null)
+          .maybeSingle();
+      return row != null;
+    } on PostgrestException catch (e) {
+      throw _mapPostgrestException(e);
     } on SocketException {
       throw const NetworkException();
     } catch (e) {
@@ -106,7 +135,7 @@ class SupabaseWrapUpRemoteDataSource implements WrapUpRemoteDataSource {
       }
       return template;
     } on FunctionException catch (e) {
-      throw _mapFunctionException(e);
+      throw mapFunctionException(e);
     } on SocketException {
       throw const NetworkException();
     } on AppException {
@@ -125,7 +154,7 @@ class SupabaseWrapUpRemoteDataSource implements WrapUpRemoteDataSource {
         body: generateWrapUpBody(tripId, language, rebuild: true),
       );
     } on FunctionException catch (e) {
-      throw _mapFunctionException(e);
+      throw mapFunctionException(e);
     } on SocketException {
       throw const NetworkException();
     } catch (e) {
@@ -183,7 +212,7 @@ AppException _mapPostgrestException(PostgrestException e) {
   return DatabaseException(message: e.message);
 }
 
-AppException _mapFunctionException(FunctionException e) {
+AppException mapFunctionException(FunctionException e) {
   final details = e.details;
   final message = details is Map && details['error'] is String
       ? details['error'] as String
@@ -191,6 +220,10 @@ AppException _mapFunctionException(FunctionException e) {
   switch (e.status) {
     case 401:
       return AuthenticationException(message: message);
+    case 403
+        when details is Map &&
+            details['code'] == EdgeFunctions.storyniDirectorOff:
+      return StoryniDirectorOffException(message: message);
     case 403:
       return PermissionException(message: message);
     case 404:

@@ -1,17 +1,20 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
+import 'package:traviato/features/storyni_director/presentation/controllers/storyni_director_controller.dart';
 import 'package:traviato/core/errors/failures.dart';
 import 'package:traviato/core/events/global_event.dart';
 import 'package:traviato/core/events/global_event_bus.dart';
 import 'package:traviato/features/wrap_up/presentation/controllers/film_build_controller.dart';
 import 'package:traviato/features/wrap_up/presentation/providers/wrap_up_providers.dart';
 
+import '../../../storyni_director/fakes/fake_storyni_director_controller.dart';
 import '../../fakes/fake_wrap_up_repository.dart';
 
 void main() {
   late FakeWrapUpRepository repo;
   late GlobalEventBus bus;
+  late FakeStoryniDirectorController director;
   late ProviderContainer container;
   var clock = DateTime(2026, 12, 24, 12);
 
@@ -20,8 +23,10 @@ void main() {
     FilmBuildController.now = () => clock;
     repo = FakeWrapUpRepository()..delay = const Duration(seconds: 2);
     bus = GlobalEventBus();
+    director = FakeStoryniDirectorController();
     container = ProviderContainer(
       overrides: [
+        storyniDirectorControllerProvider.overrideWith(() => director),
         wrapUpRepositoryProvider.overrideWithValue(repo),
         globalEventBusProvider.overrideWithValue(bus),
       ],
@@ -33,6 +38,20 @@ void main() {
   FilmBuildController build() =>
       container.read(filmBuildControllerProvider('t1').notifier);
   FilmBuildState state() => container.read(filmBuildControllerProvider('t1'));
+
+  test('the newest Storyni Director answer reaches the server before a film '
+      'is asked for (#672)', () async {
+    director.syncResult = const Left(NetworkFailure());
+    final result = await build().wait(language: 'en');
+    expect(result, const Left<Failure, Object>(NetworkFailure()));
+    expect(repo.getOrGenerateCallCount, 0);
+    expect(state().phase, FilmBuildPhase.idle);
+
+    director.syncResult = const Right(null);
+    await build().wait(language: 'en');
+    expect(director.syncCalls, 2);
+    expect(repo.getOrGenerateCallCount, 1);
+  });
 
   test('a second open while building waits on the same build', () async {
     final first = build().wait(language: 'en');

@@ -8,6 +8,7 @@ import 'package:fpdart/fpdart.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:traviato/features/storyni_director/presentation/controllers/storyni_director_controller.dart';
 import 'package:traviato/core/config/router/route_constants.dart';
 import 'package:traviato/core/errors/failures.dart';
 import 'package:traviato/core/theme/app_theme.dart';
@@ -36,6 +37,7 @@ import 'package:traviato/features/wrap_up/presentation/providers/wrap_up_provide
 
 import 'package:traviato/features/expense/presentation/providers/expense_providers.dart';
 
+import '../../../storyni_director/fakes/fake_storyni_director_controller.dart';
 import '../../../../helpers/glass_top_bar.dart';
 import '../../../expense/fakes/fake_expense_repository.dart';
 import '../../../wrap_up/fakes/fake_wrap_up_repository.dart';
@@ -68,6 +70,7 @@ Future<void> _pump(
   bool showsSecondMemoryNote = false,
   FakeWhoosh? whoosh,
   FakeWrapUpRepository? wrapUpRepo,
+  FakeStoryniDirectorController? director,
 }) async {
   // A tall phone, so a whole day's timeline is laid out (#401).
   tester.view
@@ -95,6 +98,9 @@ Future<void> _pump(
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
+        storyniDirectorControllerProvider.overrideWith(
+          () => director ?? FakeStoryniDirectorController(),
+        ),
         tripRepositoryProvider.overrideWithValue(tripRepo),
         photoRepositoryProvider.overrideWithValue(photoRepo),
         journalNoteRepositoryProvider.overrideWithValue(noteRepo),
@@ -162,6 +168,7 @@ void main() {
       bool showsSecondMemoryNote = false,
       FakeWhoosh? whoosh,
       FakeWrapUpRepository? wrapUpRepo,
+      FakeStoryniDirectorController? director,
     }) async {
       final trip = buildTripCard(
         id: 't1',
@@ -186,6 +193,7 @@ void main() {
           ..notesForTripResult = Right([
             buildJournalNoteEntity(id: 'n1', dayDate: _today),
           ]),
+        director: director,
         filmAccessRepo: filmAccessRepo,
         showsSecondMemoryNote: showsSecondMemoryNote,
         whoosh: whoosh,
@@ -322,6 +330,73 @@ void main() {
         await tester.pump(const Duration(seconds: 3));
         expect(find.text('Making…'), findsNothing);
         expect(find.text('Film'), findsOneWidget);
+      });
+    });
+
+    group('with the Storyni Director off (#672)', () {
+      final sheet = find.text('Your film needs the Storyni Director');
+      FakeWrapUpRepository noFilm() =>
+          FakeWrapUpRepository()..hasFilmResult = const Right(false);
+
+      Future<void> tapFilm(WidgetTester tester) async {
+        await tester.tap(find.byKey(const Key('capture-film')));
+        for (var i = 0; i < 10; i++) {
+          await tester.pump(const Duration(milliseconds: 100));
+        }
+      }
+
+      testWidgets('a first film asks; Turn on then makes it', (tester) async {
+        final director = FakeStoryniDirectorController(enabled: null);
+        await pumpWith(
+          tester,
+          end: _today,
+          wrapUpRepo: noFilm(),
+          director: director,
+        );
+        await tester.pumpAndSettle();
+        // The button itself never changes.
+        expect(find.text('Film'), findsOneWidget);
+        await tapFilm(tester);
+        expect(sheet, findsOneWidget);
+        expect(find.text('Wrap-up'), findsNothing);
+
+        await tester.tap(find.byKey(const Key('director-turn-on')));
+        await tester.pumpAndSettle();
+        expect(director.answers, [true]);
+        expect(find.text('Wrap-up'), findsOneWidget);
+      });
+
+      testWidgets('Cancel goes back to the journal, nothing answered', (
+        tester,
+      ) async {
+        final director = FakeStoryniDirectorController(enabled: false);
+        await pumpWith(
+          tester,
+          end: _today,
+          wrapUpRepo: noFilm(),
+          director: director,
+        );
+        await tester.pumpAndSettle();
+        await tapFilm(tester);
+        await tester.tap(find.byKey(const Key('director-cancel')));
+        await tester.pumpAndSettle();
+        expect(director.answers, isEmpty);
+        expect(sheet, findsNothing);
+        expect(find.byType(JournalPage), findsOneWidget);
+        expect(find.text('Wrap-up'), findsNothing);
+      });
+
+      testWidgets('a film already made plays with no sheet', (tester) async {
+        await pumpWith(
+          tester,
+          end: _today,
+          director: FakeStoryniDirectorController(enabled: false),
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('capture-film')));
+        await tester.pumpAndSettle();
+        expect(sheet, findsNothing);
+        expect(find.text('Wrap-up'), findsOneWidget);
       });
     });
 

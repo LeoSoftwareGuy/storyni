@@ -3755,4 +3755,79 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get deleteAccount_failed =>
       'Couldn\'t finish deleting your account. Try again.';
+
+  @override
+  String get director_titleFilm => 'Your film needs the Storyni Director';
+
+  @override
+  String get director_sentence =>
+      'It reads your notes and picks your best photos, so your film tells your story.';
+
+  @override
+  String get director_factSent =>
+      'Only small copies of a memory’s photos and its notes are sent, and only to make your film.';
+
+  @override
+  String get director_factProvider =>
+      'Powered by Claude, an AI by Anthropic. Turn it off anytime in Profile.';
+
+  @override
+  String get director_sentLink => 'What exactly is sent';
+
+  @override
+  String get director_turnOn => 'Turn on';
+
+  @override
+  String get director_cancel => 'Cancel';
+
+  @override
+  String get director_close => 'Close';
+
+  @override
+  String get director_sentLead =>
+      'Each time a film is made, from that memory only:';
+
+  @override
+  String get director_sentLabel => 'Sent';
+
+  @override
+  String get director_sentPhotos => 'Small copies of its photos';
+
+  @override
+  String get director_sentNotes => 'Its notes and captions';
+
+  @override
+  String get director_sentMemory => 'Its name, places, dates and times';
+
+  @override
+  String get director_sentVibes => 'Its vibes and day titles';
+
+  @override
+  String get director_notSentLabel => 'Not sent';
+
+  @override
+  String get director_notSentName => 'Your name and email';
+
+  @override
+  String get director_notSentContacts => 'Your contacts';
+
+  @override
+  String get director_notSentMemories => 'Your other memories';
+
+  @override
+  String get director_gotIt => 'Got it';
+
+  @override
+  String get director_sampleNote =>
+      'Up before sunrise, and the whole sky was balloons.';
+
+  @override
+  String get director_sampleTitle => '“The whole sky was balloons.”';
+
+  @override
+  String get director_sampleKicker => 'Day 1 · sample';
+
+  @override
+  String get director_a11yStage =>
+      'Example: loose photos and a handwritten note come together into a film page, with the note as its title over the best photo.';
 }

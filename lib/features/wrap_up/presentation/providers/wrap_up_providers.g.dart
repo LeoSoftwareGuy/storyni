@@ -55,7 +55,7 @@ final class WrapUpRemoteDataSourceProvider
 }
 
 String _$wrapUpRemoteDataSourceHash() =>
-    r'8e78b096a04fe0d4e629e2d370e5d8c94c1db95a';
+    r'b9ff7acd2b293fba4f0f499b7c61826ad4989400';
 
 @ProviderFor(wrapUpRepository)
 final wrapUpRepositoryProvider = WrapUpRepositoryProvider._();

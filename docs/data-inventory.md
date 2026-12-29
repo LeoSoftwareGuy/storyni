@@ -41,7 +41,7 @@ All in Supabase. "Account" means it's kept until the user deletes the item, its 
 | **Account**: email, password (handled by Supabase Auth), sign-in provider; for Google also name and picture link | `auth.users` | Sign-in | Account |
 | **Profile**: username (typed, or the Google name), bio, avatar, app and dictation language | `profiles`, bucket `avatars` | Profile; films may sign notes with the first name | Account |
 | **Memories**: name, destination, dates, vibes, cover, city, country, the place's coordinates, time zone | `trips`, bucket `trip-photos` | The journal and films | Account |
-| **Photos**: a resized JPEG (at most about 2048 px, embedded metadata removed) | bucket `trip-photos` | The journal and films | Account |
+| **Photos**: a resized JPEG (shorter side at most about 2048 px, embedded metadata removed), and a 512 px copy of it for the Storyni Director (#672) | bucket `trip-photos` | The journal and films | Account |
 | **Photo details**: caption, typed place, time taken, time offset, country, in-film choice, and **exact GPS coordinates** only if the user allows location | `photos` | Timeline, country, film | Account |
 | **Photo descriptions made by AI**: up to 12 words, setting, number of people, energy, quality, score. The prompt forbids names, identity, age, ethnicity and relationships | `photo_analysis` | Film planning, reused between builds | Goes with the photo |
 | **Notes**: text, time, whether dictated, linked photo | `journal_notes` | The journal and films | Account |
@@ -50,6 +50,7 @@ All in Supabase. "Account" means it's kept until the user deletes the item, its 
 | **Expenses**: name, amount, category, day | `expenses` | Trip budget (typed by the user; no bank data) | Account |
 | **Stars, bonus tasks, achievements** | `points_ledger`, `bonus_task_assignments`, `user_achievements` | Rewards | Account |
 | **Films**: the film's content, plus the AI run's record. Both can hold **copies of notes, captions and places** | `wrap_ups` | Playing the film | Goes with the memory |
+| **Storyni Director answer**: on or off, which wording was shown, when | `storyni_director` | Proof of permission for the AI (#672) | Account |
 | **AI refresh counters** | `director_refreshes`, `director_locks` | Daily limits | Goes with the memory |
 | **Purchases**: product, store, transaction id, pass balance, unlocked films, Pro status and expiry | `film_pass_ledger`, `film_unlocks`, `entitlements` | Giving what was bought | Account (the ledger and first-film id outlast a deleted memory) |
 | **Purchase webhook events**: event id, type, user id, time | `revenuecat_events` | Not crediting twice | No limit; the user id is removed on Delete account |
@@ -67,16 +68,18 @@ All in Supabase. "Account" means it's kept until the user deletes the item, its 
 
 Sent by the `generate_wrap_up` server function, never by the phone. Model `claude-sonnet-5`.
 
+**Permission (#672):** only for an account that turned the Storyni Director on; the server checks before every call, and sends nothing if the check fails.
+
 **When:** a film is built and the AI is due to look (`film-refresh-rules.md`: at most 3 counted runs a memory and 12 a person a day). A locked preview gets one run. Memories with no film built send nothing.
 
 | Call | Sent |
 |---|---|
-| Photo description | The photos themselves, as signed links valid for 5 minutes that Anthropic opens. At most 120 a memory, only those set to show in the film, and only new or changed ones |
+| Photo description | The 512 px copies of the photos, as signed links valid for 5 minutes that Anthropic opens. At most 120 a memory, only those set to show in the film, and only new or changed ones |
 | Word picking | Memory name, destination, dates, vibes; **the full text of every note** with its time; captions, typed places, times and AI descriptions of photos in the film; and the candidate lines made from them |
 
 Neither request includes the email, username, GPS coordinates, plans, checklists or expenses. The signed photo link does contain the user id in its path, and notes contain whatever the user wrote. Photos can show other people.
 
-**Photo size:** about 512 px copies if the Supabase plan includes image transformations; otherwise the stored photo, up to about 2048 px. Which one applies is **Unsure**: it depends on the plan, not the code.
+**Photo size:** only the 512 px JPEG copies the app stores next to each photo (#672). A photo without a copy isn't sent; the photo itself never is.
 
 Anthropic's terms, read 2026-12-29 (contract terms, not code; re-check before release):
 
@@ -185,7 +188,7 @@ No `PrivacyInfo.xcprivacy` for the app itself was found in `ios/`. Check in Xcod
 
 Not fixed here; each needs a decision or its own issue.
 
-1. **The app never says photos and notes go to an AI company.** The English strings contain no user-facing mention of AI or Anthropic, and there's no permission step. App Store Guideline 5.1.2(i) asks for clear disclosure and explicit permission before sharing personal data with third-party AI (as reported by [TechCrunch](https://techcrunch.com/2025/11/13/apples-new-app-review-guidelines-clamp-down-on-apps-sharing-personal-data-with-third-party-ai); Apple's exact wording still needs a check on its page). A **release blocker**, being fixed as the Storyni Director permission (#672).
+1. **Fixed by #672: the app now asks before anything goes to Anthropic**, and names it. Left: the sign-up screen and the Profile switch. App Store Guideline 5.1.2(i)'s exact wording still needs a check on Apple's page before release.
 2. **A deleted account's id can come back.** If Apple renews Pro after Delete account, RevenueCat's webhook stores the user id in `revenuecat_events` again: `apply_pro_event` finds no row but doesn't fail, and the event is then recorded with the id.
 3. **Deleted notes can survive in films.** `wrap_ups` keeps copies of note text. A draft is rebuilt on its next open; a kept film is frozen.
 4. **Reminders may outlive the account.** No code was found that cancels scheduled reminders on Log out or Delete account, and some show the memory's name.

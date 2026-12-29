@@ -16,7 +16,13 @@ class _FakeWrapUpRemoteDataSource implements WrapUpRemoteDataSource {
     String tripId, {
     required String language,
   }) async {
-    throw UnimplementedError();
+    throw exception ?? UnimplementedError();
+  }
+
+  @override
+  Future<bool> hasFilm(String tripId) async {
+    if (exception != null) throw exception!;
+    return true;
   }
 
   @override
@@ -43,6 +49,31 @@ class _FakeWrapUpRemoteDataSource implements WrapUpRemoteDataSource {
 }
 
 void main() {
+  test(
+    'a film refused for the Storyni Director is its own failure (#672)',
+    () async {
+      final repo = WrapUpRepositoryImpl(
+        remote: _FakeWrapUpRemoteDataSource()
+          ..exception = const StoryniDirectorOffException(message: 'off'),
+      );
+      expect(
+        await repo.getOrGenerate('t1', language: 'en'),
+        const Left<Failure, Object>(StoryniDirectorOffFailure()),
+      );
+    },
+  );
+
+  test('hasFilm: the answer, or no connection (#672)', () async {
+    final remote = _FakeWrapUpRemoteDataSource();
+    final repo = WrapUpRepositoryImpl(remote: remote);
+    expect(await repo.hasFilm('t1'), const Right<Failure, bool>(true));
+    remote.exception = const NetworkException();
+    expect(
+      await repo.hasFilm('t1'),
+      const Left<Failure, bool>(NetworkFailure()),
+    );
+  });
+
   group('publish', () {
     // "Keep forever" is a plain UPDATE published_at = now() (#95's plan
     // comment / issue #95 AC): calling it again for an already-published

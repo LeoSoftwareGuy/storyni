@@ -71,6 +71,12 @@ class FakeWrapUpRepository implements WrapUpRepository {
     return getOrGenerateResult ?? Right(buildWrapUpEntity());
   }
 
+  /// Whether the memory has a film already (#672).
+  Either<Failure, bool> hasFilmResult = const Right(true);
+
+  @override
+  Future<Either<Failure, bool>> hasFilm(String tripId) async => hasFilmResult;
+
   @override
   Future<Either<Failure, void>> publish(String tripId) async {
     publishCallCount++;

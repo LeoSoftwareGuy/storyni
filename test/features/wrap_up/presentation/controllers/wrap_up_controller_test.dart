@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
+import 'package:traviato/features/storyni_director/presentation/controllers/storyni_director_controller.dart';
 import 'package:traviato/core/errors/failures.dart';
 import 'package:traviato/core/events/global_event.dart';
 import 'package:traviato/core/events/global_event_bus.dart';
@@ -17,6 +18,7 @@ import 'package:traviato/features/wrap_up/domain/entities/wrap_up_invitation.dar
 import 'package:traviato/features/wrap_up/presentation/controllers/wrap_up_controller.dart';
 import 'package:traviato/features/wrap_up/presentation/providers/wrap_up_providers.dart';
 
+import '../../../storyni_director/fakes/fake_storyni_director_controller.dart';
 import '../../../photo/fakes/fake_photo_repository.dart';
 import '../../../trip/fakes/fake_trip_repository.dart';
 import '../../fakes/fake_wrap_up_repository.dart';
@@ -49,6 +51,9 @@ void main() {
     final c = ProviderContainer(
       retry: (_, _) => null,
       overrides: [
+        storyniDirectorControllerProvider.overrideWith(
+          FakeStoryniDirectorController.new,
+        ),
         initialAppLanguageProvider.overrideWithValue(language),
         wrapUpRepositoryProvider.overrideWithValue(
           (wrapUpRepo ?? FakeWrapUpRepository())

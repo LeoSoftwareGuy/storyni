@@ -16,12 +16,14 @@ import 'package:traviato/features/wrap_up/domain/entities/wrap_up_golden_vows.da
 import 'package:traviato/features/wrap_up/domain/entities/wrap_up_neon_night.dart';
 import 'package:traviato/features/wrap_up/domain/entities/wrap_up_sky.dart';
 import 'package:traviato/features/wrap_up/domain/entities/wrap_up_sunkissed.dart';
+import 'package:traviato/features/storyni_director/presentation/controllers/storyni_director_controller.dart';
 import 'package:traviato/features/trip/presentation/providers/trip_providers.dart';
 import 'package:traviato/features/wrap_up/presentation/pages/film_plan_inspector_page.dart';
 import 'package:traviato/features/wrap_up/presentation/providers/film_director_providers.dart';
 import 'package:traviato/features/wrap_up/presentation/providers/wrap_up_providers.dart';
 
 import '../../../photo/fakes/fake_photo_repository.dart';
+import '../../../storyni_director/fakes/fake_storyni_director_controller.dart';
 import '../../../trip/fakes/fake_trip_repository.dart';
 import '../../fakes/fake_film_director_repository.dart';
 import '../../fakes/fake_wrap_up_repository.dart';
@@ -59,6 +61,9 @@ Future<void> _pump(
       retry: (_, _) => null,
       overrides: [
         filmDirectorRepositoryProvider.overrideWithValue(repo),
+        storyniDirectorControllerProvider.overrideWith(
+          FakeStoryniDirectorController.new,
+        ),
         wrapUpRepositoryProvider.overrideWithValue(
           FakeWrapUpRepository()
             ..getOrGenerateResult = Right(
