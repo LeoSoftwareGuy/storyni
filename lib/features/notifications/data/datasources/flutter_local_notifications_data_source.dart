@@ -183,6 +183,9 @@ class FlutterLocalNotificationsDataSource
   Future<void> cancelArrival(String tripId) =>
       _plugin.cancel(id: _arrivalId(tripId));
 
+  @override
+  Future<void> cancelAll() => _plugin.cancelAll();
+
   Future<void> _schedule({
     required int id,
     required DateTime fireAt,
