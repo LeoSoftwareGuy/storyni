@@ -30,6 +30,8 @@ const _debugOnlyFiles = {
   // The video export spike's Export test (#617), debug and PLAN_INSPECTOR
   // builds only.
   'lib/features/wrap_up/presentation/pages/film_export_spike_page.dart',
+  // The crash test buttons (#670), ANALYTICS_DEV builds only.
+  'lib/features/analytics/presentation/widgets/crash_test_row.dart',
 };
 
 Iterable<String> _copyLiterals(String source) => _textLiteral

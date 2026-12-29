@@ -18,4 +18,7 @@ abstract interface class FilmAccessRemoteDataSource {
 
   /// The account's passes, Pro and first free film (`film_plan()`).
   Future<FilmPlanModel> filmPlan();
+
+  /// Whether [tripId] holds the account's first free film.
+  Future<bool> holdsFirstFilm(String tripId);
 }

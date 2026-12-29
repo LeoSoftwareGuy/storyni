@@ -14,6 +14,7 @@
 		7884E8682EC3CC0700C636F2 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7884E8672EC3CC0400C636F2 /* SceneDelegate.swift */; };
 		F17A0E0F2F00617A00C0FFEE /* FilmVideoEncoder.swift in Sources */ = {isa = PBXBuildFile; fileRef = F17A0E0E2F00617A00C0FFEE /* FilmVideoEncoder.swift */; };
 		F17A0E112F00663A00C0FFEE /* GlassSupportStream.swift in Sources */ = {isa = PBXBuildFile; fileRef = F17A0E102F00663A00C0FFEE /* GlassSupportStream.swift */; };
+		F17A0E112F00670A00C0FFEE /* CrashReportFilter.swift in Sources */ = {isa = PBXBuildFile; fileRef = F17A0E102F00670A00C0FFEE /* CrashReportFilter.swift */; };
 		78A318202AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage in Frameworks */ = {isa = PBXBuildFile; productRef = 78A3181F2AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage */; };
 		97C146FC1CF9000F007C117D /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FA1CF9000F007C117D /* Main.storyboard */; };
 		97C146FE1CF9000F007C117D /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FD1CF9000F007C117D /* Assets.xcassets */; };
@@ -55,6 +56,7 @@
 		7884E8672EC3CC0400C636F2 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
 		F17A0E0E2F00617A00C0FFEE /* FilmVideoEncoder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FilmVideoEncoder.swift; sourceTree = "<group>"; };
 		F17A0E102F00663A00C0FFEE /* GlassSupportStream.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlassSupportStream.swift; sourceTree = "<group>"; };
+		F17A0E102F00670A00C0FFEE /* CrashReportFilter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CrashReportFilter.swift; sourceTree = "<group>"; };
 		78E0A7A72DC9AD7400C4905E /* FlutterGeneratedPluginSwiftPackage */ = {isa = PBXFileReference; lastKnownFileType = wrapper; name = FlutterGeneratedPluginSwiftPackage; path = Flutter/ephemeral/Packages/FlutterGeneratedPluginSwiftPackage; sourceTree = "<group>"; };
 		7AFA3C8E1D35360C0083082E /* Release.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = Release.xcconfig; path = Flutter/Release.xcconfig; sourceTree = "<group>"; };
 		9740EEB21CF90195004384FC /* Debug.xcconfig */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.xcconfig; name = Debug.xcconfig; path = Flutter/Debug.xcconfig; sourceTree = "<group>"; };
@@ -134,6 +136,7 @@
 				7884E8672EC3CC0400C636F2 /* SceneDelegate.swift */,
 				F17A0E0E2F00617A00C0FFEE /* FilmVideoEncoder.swift */,
 				F17A0E102F00663A00C0FFEE /* GlassSupportStream.swift */,
+				F17A0E102F00670A00C0FFEE /* CrashReportFilter.swift */,
 				74858FAD1ED2DC5600515810 /* Runner-Bridging-Header.h */,
 			);
 			path = Runner;
@@ -170,6 +173,7 @@
 				97C146EC1CF9000F007C117D /* Resources */,
 				9705A1C41CF9048500538489 /* Embed Frameworks */,
 				3B06AD1E1E4923F5004D2608 /* Thin Binary */,
+				F17A0E122F00670A00C0FFEE /* Upload Crash Symbols */,
 			);
 			buildRules = (
 			);
@@ -264,6 +268,21 @@
 			shellPath = /bin/sh;
 			shellScript = "/bin/sh \"$SRCROOT/scripts/check_release_flags.sh\"\n";
 		};
+		F17A0E122F00670A00C0FFEE /* Upload Crash Symbols */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputPaths = (
+			);
+			name = "Upload Crash Symbols";
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "/bin/sh \"$SRCROOT/scripts/upload_crash_symbols.sh\"\n";
+		};
 		3B06AD1E1E4923F5004D2608 /* Thin Binary */ = {
 			isa = PBXShellScriptBuildPhase;
 			alwaysOutOfDate = 1;
@@ -315,6 +334,7 @@
 				7884E8682EC3CC0700C636F2 /* SceneDelegate.swift in Sources */,
 				F17A0E0F2F00617A00C0FFEE /* FilmVideoEncoder.swift in Sources */,
 				F17A0E112F00663A00C0FFEE /* GlassSupportStream.swift in Sources */,
+				F17A0E112F00670A00C0FFEE /* CrashReportFilter.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

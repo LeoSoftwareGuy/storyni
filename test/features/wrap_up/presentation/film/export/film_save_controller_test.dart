@@ -136,10 +136,12 @@ void main() {
   late Directory root;
   late _Encoder encoder;
   late FilmSaveController save;
+  late List<String> tracked;
 
   setUp(() {
     root = Directory.systemTemp.createTempSync('film_save_test');
     encoder = _Encoder();
+    tracked = [];
   });
 
   tearDown(() {
@@ -151,6 +153,8 @@ void main() {
     files: FilmSaveFiles(Directory('${root.path}/film_save')),
     makeExport: (source) => FilmExportSpike(source, encoder: encoder),
     keepAwake: ({required awake}) async {},
+    onSaved: () => tracked.add('saved'),
+    onShared: () => tracked.add('shared'),
   );
 
   bool leftovers() {
@@ -210,14 +214,19 @@ void main() {
       expect(save.phase, FilmSavePhase.saved);
       expect(File(path).existsSync(), isTrue);
 
+      expect(tracked, ['saved']);
       encoder.shareSheet!.complete(true);
       await sharing;
       expect(save.isSharing, isFalse);
       expect(encoder.shared, [path]);
+      expect(tracked, ['saved', 'shared']);
       // Still Saved: share again, or Done.
       expect(save.phase, FilmSavePhase.saved);
+      // A share sheet closed without sending isn't a share.
+      encoder.shareSheet = Completer<bool>()..complete(false);
       await save.share();
       expect(encoder.shared, [path, path]);
+      expect(tracked, ['saved', 'shared']);
 
       await save.close();
       expect(save.phase, FilmSavePhase.idle);

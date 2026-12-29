@@ -29,6 +29,9 @@ class PostHogAnalyticsClient implements AnalyticsClient {
   var _language = '';
 
   @override
+  String? plan;
+
+  @override
   Future<void> start({required String userId, required String language}) =>
       _run('start', () async {
         _language = language;
@@ -49,6 +52,8 @@ class PostHogAnalyticsClient implements AnalyticsClient {
           return;
         }
         await _prefs.rememberId(userId, id);
+        // A native crash's report is built from these, not by our filter.
+        await _posthog.register('environment', _config.environment);
         _isOn = true;
       });
 
@@ -59,11 +64,21 @@ class PostHogAnalyticsClient implements AnalyticsClient {
   });
 
   @override
-  Future<void> capture(AnalyticsEvent event) => _run('capture', () async {
-    if (_isOn) await _posthog.capture(eventName: event.wireName);
+  Future<void> capture(
+    AnalyticsEvent event, [
+    Map<AnalyticsProperty, Object> properties = const {},
+  ]) => _run('capture', () async {
+    if (!_isOn) return;
+    await _posthog.capture(
+      eventName: event.wireName,
+      properties: {
+        for (final MapEntry(:key, :value) in properties.entries)
+          key.wireName: value,
+      },
+    );
   });
 
-  /// Everything the SDK would collect by itself is off.
+  /// Everything the SDK would collect by itself is off, except crashes.
   @visibleForTesting
   PostHogConfig sdkConfig() {
     final config = PostHogConfig(
@@ -72,9 +87,17 @@ class PostHogAnalyticsClient implements AnalyticsClient {
         AnalyticsFilter(
           environment: _config.environment,
           language: () => _language,
+          plan: () => plan,
         ).call,
       ],
     );
+    // Crash reports, on the same switch (#670). Dart's pass AnalyticsFilter,
+    // iOS's own CrashReportFilter.swift; Android has no such filter yet.
+    config.errorTrackingConfig
+      ..captureFlutterErrors = true
+      ..capturePlatformDispatcherErrors = true
+      ..captureNativeExceptions = defaultTargetPlatform == TargetPlatform.iOS
+      ..exceptionSteps.enabled = false;
     return config
       ..host = AnalyticsConfig.host
       // A person must exist for Delete account to delete the events.

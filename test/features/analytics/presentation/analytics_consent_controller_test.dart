@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:traviato/features/analytics/data/analytics_prefs.dart';
+import 'package:traviato/features/analytics/domain/analytics_event.dart';
 import 'package:traviato/features/analytics/presentation/controllers/analytics_consent_controller.dart';
 import 'package:traviato/features/analytics/presentation/providers/analytics_providers.dart';
 import 'package:traviato/features/auth/domain/entities/user_entity.dart';
@@ -19,6 +20,7 @@ void main() {
   Future<ProviderContainer> signedIn({
     bool? answered,
     bool hasAnalytics = true,
+    UserEntity as = user,
   }) async {
     SharedPreferences.setMockInitialValues({
       AnalyticsPrefs.consentKey('u1'): ?answered,
@@ -34,7 +36,7 @@ void main() {
     addTearDown(container.dispose);
     addTearDown(auth.dispose);
     container.listen(analyticsConsentControllerProvider, (_, _) {});
-    auth.emit(user);
+    auth.emit(as);
     await pumpEventQueue();
     client.calls.removeWhere((c) => c == 'stop');
     return container;
@@ -105,5 +107,76 @@ void main() {
       container.read(analyticsConsentControllerProvider),
       AnalyticsConsent.unavailable,
     );
+  });
+
+  group('events', () {
+    AnalyticsConsentController of(ProviderContainer container) =>
+        container.read(analyticsConsentControllerProvider.notifier);
+
+    test('before the question they wait, and Allow sends them', () async {
+      final container = await signedIn();
+      of(container).track(AnalyticsEvent.directorOnboardingShown);
+      await pumpEventQueue();
+      expect(client.calls, isEmpty);
+
+      of(container)
+        ..answer(allowed: true)
+        ..track(AnalyticsEvent.memoryCreated, {
+          AnalyticsProperty.memoryIndex: 1,
+        });
+      await pumpEventQueue();
+      expect(client.calls, [
+        'start u1 en',
+        'app_opened',
+        'director_onboarding_shown',
+        'memory_created memory_index=1',
+      ]);
+    });
+
+    test('Not now forgets them for good', () async {
+      final container = await signedIn();
+      of(container)
+        ..track(AnalyticsEvent.directorOnboardingShown)
+        ..answer(allowed: false)
+        ..track(AnalyticsEvent.expenseAdded)
+        ..answer(allowed: true);
+      await pumpEventQueue();
+      expect(client.calls, ['stop', 'start u1 en', 'app_opened']);
+    });
+
+    test('another account never sends what waited', () async {
+      final container = await signedIn();
+      of(container).track(AnalyticsEvent.directorOnboardingShown);
+      auth.emit(const UserEntity(id: 'u2', email: 'b@example.com'));
+      await pumpEventQueue();
+      of(container).answer(allowed: true);
+      await pumpEventQueue();
+      expect(client.calls, ['stop', 'start u2 en', 'app_opened']);
+    });
+
+    test('Allow on a new account is a sign-up, on an old one not', () async {
+      Future<List<String>> allowAt(Duration age) async {
+        final container = await signedIn(
+          as: UserEntity(
+            id: 'u1',
+            email: 'a@example.com',
+            createdAt: DateTime.now().subtract(age),
+            provider: 'apple',
+          ),
+        );
+        of(container).answer(allowed: true);
+        await pumpEventQueue();
+        return client.calls;
+      }
+
+      expect(
+        await allowAt(const Duration(minutes: 1)),
+        contains('signup_finished method=apple'),
+      );
+      expect(await allowAt(const Duration(days: 30)), [
+        'start u1 en',
+        'app_opened',
+      ]);
+    });
   });
 }

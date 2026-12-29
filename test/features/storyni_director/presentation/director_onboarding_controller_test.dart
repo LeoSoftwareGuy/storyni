@@ -4,12 +4,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:traviato/core/errors/failures.dart';
+import 'package:traviato/features/analytics/presentation/controllers/analytics_consent_controller.dart';
 import 'package:traviato/features/auth/domain/entities/user_entity.dart';
 import 'package:traviato/features/auth/presentation/providers/auth_providers.dart';
 import 'package:traviato/features/storyni_director/domain/entities/storyni_director_answer.dart';
 import 'package:traviato/features/storyni_director/presentation/controllers/director_onboarding_controller.dart';
 import 'package:traviato/features/storyni_director/presentation/controllers/storyni_director_controller.dart';
 
+import '../../analytics/fakes/fake_analytics_client.dart';
 import '../../auth/fakes/fake_auth_repository.dart';
 import '../fakes/fake_storyni_director_controller.dart';
 
@@ -30,6 +32,7 @@ class _NeverController extends FakeStoryniDirectorController {
 void main() {
   late FakeAuthRepository auth;
   late FakeStoryniDirectorController director;
+  late RecordingAnalytics analytics;
 
   setUp(() {
     SharedPreferences.setMockInitialValues({});
@@ -39,10 +42,12 @@ void main() {
 
   ProviderContainer start(FakeStoryniDirectorController fake) {
     director = fake;
+    analytics = RecordingAnalytics();
     final container = ProviderContainer(
       retry: (_, _) => null,
       overrides: [
         authRepositoryProvider.overrideWithValue(auth),
+        analyticsConsentControllerProvider.overrideWith(() => analytics),
         storyniDirectorControllerProvider.overrideWith(() => fake),
       ],
     );
@@ -73,6 +78,10 @@ void main() {
     );
     await pumpEventQueue();
     expect(director.answers, [false]);
+    expect(analytics.tracked, [
+      'director_onboarding_shown',
+      'director_not_now',
+    ]);
     final prefs = await SharedPreferences.getInstance();
     expect(
       prefs.getBool(DirectorOnboardingController.keyFor('u1')),
@@ -85,6 +94,7 @@ void main() {
       SharedPreferences.setMockInitialValues({});
       final container = start(FakeStoryniDirectorController(enabled: enabled));
       expect(await signIn(container), DirectorOnboarding.done);
+      expect(analytics.tracked, isEmpty);
     }
   });
 

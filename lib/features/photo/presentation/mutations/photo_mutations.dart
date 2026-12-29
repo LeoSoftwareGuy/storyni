@@ -9,6 +9,8 @@ import '../../../../core/events/global_event.dart';
 import '../../../../core/events/global_event_bus.dart';
 import '../../../../core/places/place_index_provider.dart';
 import '../../../journal/presentation/controllers/journal_controller.dart';
+import '../../../analytics/domain/analytics_event.dart';
+import '../../../analytics/presentation/controllers/analytics_consent_controller.dart';
 import '../../domain/entities/photo_entity.dart';
 import '../../domain/photo_capture_time.dart';
 import '../providers/photo_providers.dart';
@@ -74,6 +76,9 @@ Future<PhotoEntity> runAddPhoto({
         photo,
       ) {
         controller.applyPhotoAdded(photo);
+        tsx
+            .get(analyticsConsentControllerProvider.notifier)
+            .track(AnalyticsEvent.photoAdded);
         tsx.get(globalEventBusProvider).add(const StarsAwardedDispatched());
         return photo;
       },

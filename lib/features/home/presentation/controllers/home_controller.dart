@@ -3,6 +3,8 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../../../../core/errors/presentation_failure_exception.dart';
 import '../../../../core/events/global_event.dart';
 import '../../../../core/events/global_event_bus.dart';
+import '../../../analytics/domain/analytics_event.dart';
+import '../../../analytics/presentation/controllers/analytics_consent_controller.dart';
 import '../../../trip/presentation/providers/trip_providers.dart';
 import 'home_state.dart';
 
@@ -23,13 +25,25 @@ class HomeController extends _$HomeController {
     );
   }
 
+  void _trackMemory([int? index]) => ref
+      .read(analyticsConsentControllerProvider.notifier)
+      .track(AnalyticsEvent.memoryCreated, {
+        AnalyticsProperty.memoryIndex: ?index,
+      });
+
   void _onEvent(GlobalEvent event) {
     final current = state.value;
-    if (current == null) return;
+    if (current == null) {
+      // Home hasn't loaded: which memory it is isn't known.
+      if (event is TripCreatedDispatched) _trackMemory();
+      return;
+    }
     switch (event) {
       case TripCreatedDispatched(:final trip):
         if (current.trips.any((t) => t.id == trip.id)) return;
-        state = AsyncData(current.copyWith(trips: [trip, ...current.trips]));
+        final trips = [trip, ...current.trips];
+        state = AsyncData(current.copyWith(trips: trips));
+        _trackMemory(trips.length);
       case TripDeletedDispatched(:final tripId):
         state = AsyncData(
           current.copyWith(

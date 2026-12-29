@@ -12,7 +12,7 @@ class AnalyticsConfig {
   /// Turns analytics on in a debug or PLAN_INSPECTOR build, tagged
   /// `environment=dev`. An App Store archive built with it is refused
   /// (`ios/scripts/check_release_flags.sh`).
-  static const _devAnalytics = bool.fromEnvironment('ANALYTICS_DEV');
+  static const isDevAnalytics = bool.fromEnvironment('ANALYTICS_DEV');
 
   /// The project's public, write-only token.
   final String projectToken;
@@ -23,7 +23,7 @@ class AnalyticsConfig {
   static AnalyticsConfig? fromEnv(
     Map<String, String> env, {
     bool isDevBuild = hasPlanInspector || kProfileMode,
-    bool devAnalytics = _devAnalytics,
+    bool devAnalytics = isDevAnalytics,
   }) {
     final token = env[envKey]?.trim() ?? '';
     if (token.isEmpty) return null;

@@ -17,7 +17,9 @@ import '../../../../core/widgets/glass/glass_pinned_top_bar.dart';
 import '../../../../core/widgets/glass/glass_text_button.dart';
 import '../../../../core/widgets/glass/glass_top_bar.dart';
 import '../../../../core/widgets/show_error_snackbar.dart';
+import '../../../analytics/data/analytics_config.dart';
 import '../../../analytics/presentation/widgets/analytics_settings_row.dart';
+import '../../../analytics/presentation/widgets/crash_test_row.dart';
 import '../../../auth/presentation/mutations/auth_mutations.dart';
 import '../../../notifications/presentation/widgets/memory_reminders_settings_row.dart';
 import '../../../settings/presentation/widgets/language_settings_row.dart';
@@ -140,6 +142,7 @@ class _ProfileContent extends ConsumerWidget {
         const SizedBox(height: AppSpacing.sm),
         const ReduceFlashingSettingsRow(),
         const AnalyticsSettingsRow(),
+        if (AnalyticsConfig.isDevAnalytics) const CrashTestRow(),
         const SizedBox(height: AppSpacing.xl),
         SizedBox(
           width: double.infinity,

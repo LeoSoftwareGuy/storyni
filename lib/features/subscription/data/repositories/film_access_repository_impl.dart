@@ -28,6 +28,14 @@ class FilmAccessRepositoryImpl implements FilmAccessRepository {
   @override
   Future<Either<Failure, FilmPlanEntity>> filmPlan() => _run(_remote.filmPlan);
 
+  // The plan first: a film starting in between then still counts.
+  @override
+  Future<Either<Failure, bool>> isFirstFilm(String tripId) => _run(
+    () async =>
+        !(await _remote.filmPlan()).firstFilmUsed ||
+        await _remote.holdsFirstFilm(tripId),
+  );
+
   Future<Either<Failure, T>> _run<T>(Future<T> Function() call) async {
     try {
       return Right(await call());

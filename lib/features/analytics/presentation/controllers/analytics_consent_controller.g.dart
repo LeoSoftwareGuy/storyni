@@ -52,7 +52,7 @@ final class AnalyticsConsentControllerProvider
 }
 
 String _$analyticsConsentControllerHash() =>
-    r'40a0af8df6bfe90754c4edc46e51e2eeb6fe1476';
+    r'438424b17cff82d0405ac07972382a9d2dffe9d7';
 
 /// The one switch for analytics and crash reports (#670): asked once per
 /// account on each phone, right after the Storyni Director's screen, and

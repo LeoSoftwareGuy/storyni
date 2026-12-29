@@ -33,7 +33,7 @@ final class HomeControllerProvider
   HomeController create() => HomeController();
 }
 
-String _$homeControllerHash() => r'2a55eba9c9185511c2036bfa2e18a8e2ad2b32cc';
+String _$homeControllerHash() => r'a8066a65f278f2587cf3b8cc1e5dd903e8ac085e';
 
 abstract class _$HomeController extends $AsyncNotifier<HomeState> {
   FutureOr<HomeState> build();
