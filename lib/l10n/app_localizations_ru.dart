@@ -3883,10 +3883,11 @@ class AppLocalizationsRu extends AppLocalizations {
   String get director_sentNotes => 'Его заметки и подписи';
 
   @override
-  String get director_sentMemory => 'Его название, места, даты и время';
+  String get director_sentMemory =>
+      'Его название, настроение, места, даты и время';
 
   @override
-  String get director_sentVibes => 'Его настроение и названия дней';
+  String get director_sentDayTitles => 'Названия дней';
 
   @override
   String get director_notSentLabel => 'Не отправляется';

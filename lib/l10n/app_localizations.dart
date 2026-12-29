@@ -5716,14 +5716,14 @@ abstract class AppLocalizations {
   /// Sent: the memory's name, and the places, dates and times in it.
   ///
   /// In en, this message translates to:
-  /// **'Its name, places, dates and times'**
+  /// **'Its name, vibes, places, dates and times'**
   String get director_sentMemory;
 
   /// Sent.
   ///
   /// In en, this message translates to:
-  /// **'Its vibes and day titles'**
-  String get director_sentVibes;
+  /// **'Its day titles'**
+  String get director_sentDayTitles;
 
   /// Group label, shown in capitals.
   ///

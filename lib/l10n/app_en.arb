@@ -3624,12 +3624,12 @@
   "@director_sentNotes": {
     "description": "Sent."
   },
-  "director_sentMemory": "Its name, places, dates and times",
+  "director_sentMemory": "Its name, vibes, places, dates and times",
   "@director_sentMemory": {
     "description": "Sent: the memory's name, and the places, dates and times in it."
   },
-  "director_sentVibes": "Its vibes and day titles",
-  "@director_sentVibes": {
+  "director_sentDayTitles": "Its day titles",
+  "@director_sentDayTitles": {
     "description": "Sent."
   },
   "director_notSentLabel": "Not sent",

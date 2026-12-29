@@ -3893,12 +3893,12 @@
   "@director_sentNotes": {
     "x-review": "pending"
   },
-  "director_sentMemory": "Его название, места, даты и время",
+  "director_sentMemory": "Его название, настроение, места, даты и время",
   "@director_sentMemory": {
     "x-review": "pending"
   },
-  "director_sentVibes": "Его настроение и названия дней",
-  "@director_sentVibes": {
+  "director_sentDayTitles": "Названия дней",
+  "@director_sentDayTitles": {
     "x-review": "pending"
   },
   "director_notSentLabel": "Не отправляется",

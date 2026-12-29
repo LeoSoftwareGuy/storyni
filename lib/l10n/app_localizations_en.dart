@@ -3797,10 +3797,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get director_sentNotes => 'Its notes and captions';
 
   @override
-  String get director_sentMemory => 'Its name, places, dates and times';
+  String get director_sentMemory => 'Its name, vibes, places, dates and times';
 
   @override
-  String get director_sentVibes => 'Its vibes and day titles';
+  String get director_sentDayTitles => 'Its day titles';
 
   @override
   String get director_notSentLabel => 'Not sent';
