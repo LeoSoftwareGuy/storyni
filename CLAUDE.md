@@ -68,6 +68,7 @@ Read on demand (not auto-loaded, to keep startup context small; each has a table
 - `docs/film-passes-setup.md` and `docs/film-passes-sandbox-testing.md`: the store setup (App Store Connect, RevenueCat, the webhook secret) and how to test Film passes on a phone (#600).
 - `docs/monetization-plan.md`: the old subscription plan, superseded by `docs/pricing-model.md`. History only.
 - `docs/film-refresh-rules.md`: when the AI (director) refreshes a draft film, its daily limits and lock, and the film minimum (#596). Read before touching `generate_wrap_up`'s director runs.
+- `docs/storyni-director.md`: the Storyni Director (the AI that makes films) and the user's permission for it (#672). Read before touching anything that calls Anthropic, or the screens that ask.
 - `docs/guidelines.md`: architecture and folder structure; its table links `docs/00-…` to `docs/10-…` (Riverpod, errors, data layer, routing, naming). Read the relevant one before adding a layer, provider or route.
 
 ## Designs (and the legacy Figma file)

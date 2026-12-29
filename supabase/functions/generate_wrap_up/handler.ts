@@ -38,6 +38,11 @@
 // Field Notes (#495): a Field Notes memory gets `content.field_notes`, cut
 // by code with the director's stored picks.
 //
+// Storyni Director (#672, docs/storyni-director.md): the AI runs only for
+// an account that turned it on. Off with no film yet: refused with
+// `storyni_director_off`. Off with a film already made: it's rebuilt by
+// code, with the words the AI picked before.
+//
 // Which film a draft plays is routed from its facts (#507,
 // film_template.ts) when it's first built, stored as `content.film_route`
 // and kept after that; kept films never change.
@@ -99,6 +104,10 @@ import { sunkissedFilm } from "./sk_film.ts";
 import { withMemoryName } from "./kept_name.ts";
 import { chapterDaysOf, filmPreviewOf, memoryLastDay } from "./film_preview.ts";
 import { type FilmAccess, type FilmAccessCheck } from "./film_access.ts";
+import type {
+  DirectorConsent,
+  DirectorConsentCheck,
+} from "./director_consent.ts";
 
 // deno-lint-ignore no-explicit-any
 type SupabaseClient = any;
@@ -109,6 +118,9 @@ export interface Deps {
   // Defaults to `console.error` — see anthropic.ts's `[generate_wrap_up]`
   // log lines (#166).
   log?: LogLike;
+  // Whether the account turned the Storyni Director on (#672). Required,
+  // so no caller can forget it: without a "yes" nothing goes to Anthropic.
+  directorConsent: DirectorConsentCheck;
   // The film's minimum photos and notes (#432). Defaults to the shared
   // WRAP_UP_LIMITS; tests of the film-building paths pass NO_MINIMUMS.
   minimums?: { photos: number; notes: number };
@@ -250,6 +262,10 @@ export async function handleRequest(
     );
   }
 
+  // The account's permission for the AI (#672), dev reruns included.
+  const consent = await directorConsentOf(deps, userId);
+  if (directorRerun && consent !== "on") return directorRefused(consent);
+
   // Kept forever → frozen: never regenerated (#187), only rebuilt on the
   // user's explicit request (#294).
   if (existing?.published_at && existing.content) {
@@ -313,6 +329,10 @@ export async function handleRequest(
     }, 422);
   }
 
+  // No film without the Storyni Director (#672): a memory's first one waits
+  // for the user to turn it on. One already made keeps playing.
+  if (consent !== "on" && !existing?.content) return directorRefused(consent);
+
   // The classic film's lines, from the notes (#463).
   const aiFields = codeAiFields(tripData);
 
@@ -338,8 +358,9 @@ export async function handleRequest(
   // failed check fails closed: no AI, the film plays by code (#596's
   // rule). Dev reruns are never gated.
   const access = await filmAccessOf(deps, userId, tripId);
-  const aiAllowed = access === "full" ||
-    (access === "preview" && !isDirectorRecord(director));
+  const aiAllowed = consent === "on" &&
+    (access === "full" ||
+      (access === "preview" && !isDirectorRecord(director)));
   if (
     directorOn &&
     (directorRerun ||
@@ -493,6 +514,37 @@ export async function handleRequest(
     ...(directorRan ? { director } : {}),
     ...(refreshCapped ? { refresh_capped: true } : {}),
   }, 200);
+}
+
+// The account's Storyni Director answer (#672), or 'unavailable' when it
+// couldn't be read (logged; treated as off, so nothing is sent).
+async function directorConsentOf(
+  deps: Deps,
+  userId: string,
+): Promise<DirectorConsent | "unavailable"> {
+  try {
+    return await deps.directorConsent(userId);
+  } catch (e) {
+    logEvent(deps.log ?? console.error, "director_consent_unavailable", {
+      user_id: userId,
+      error: String(e),
+    });
+    return "unavailable";
+  }
+}
+
+// The app shows the Turn on sheet for `storyni_director_off`, and its
+// usual Try again when the answer couldn't be read.
+function directorRefused(consent: "off" | "unavailable"): Response {
+  return consent === "off"
+    ? json({
+      error: "the Storyni Director is off for this account",
+      code: "storyni_director_off",
+    }, 403)
+    : json({
+      error: "the Storyni Director check failed",
+      code: "director_consent_unavailable",
+    }, 503);
 }
 
 // The memory's film access (#600): 'full' (unlocked or Pro), 'preview',

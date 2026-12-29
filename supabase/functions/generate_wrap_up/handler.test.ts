@@ -72,6 +72,8 @@ function baseDeps(overrides: Partial<Deps> = {}): Deps {
     minimums: NO_MINIMUMS,
     // The owner may ask for dev reruns; #647's tests take it away.
     isDevAccount: (userId) => userId === OWNER_ID,
+    // The Storyni Director is on (#672); its own tests turn it off.
+    directorConsent: () => Promise.resolve("on"),
     ...overrides,
   };
 }
@@ -1030,6 +1032,82 @@ Deno.test("film passes: a dev rerun is never gated (#600)", async () => {
     filmAccess: () => Promise.resolve("preview"),
   });
   assertEquals(runs, [TRIP_ID]);
+});
+
+Deno.test("Storyni Director off: a memory's first film is refused, nothing runs or is saved (#672)", async () => {
+  for (const access of ["full", "preview"] as const) {
+    const client = directorClient([]);
+    const { runs, claims, deps } = budgetDeps(client, "ok");
+    const res = await handleRequest(request({ trip_id: TRIP_ID }), {
+      ...deps,
+      filmAccess: () => Promise.resolve(access),
+      directorConsent: () => Promise.resolve("off"),
+    });
+
+    assertEquals(res.status, 403);
+    assertEquals((await res.json()).code, "storyni_director_off");
+    assertEquals(runs, []);
+    assertEquals(claims, []);
+    assertEquals(client.writes, []);
+  }
+});
+
+Deno.test("Storyni Director off: a film already made is rebuilt by code and keeps its picked words (#672)", async () => {
+  const { runs, claims, deps } = budgetDeps(staleDraftClient(), "ok");
+  const res = await handleRequest(request({ trip_id: TRIP_ID }), {
+    ...deps,
+    directorConsent: () => Promise.resolve("off"),
+  });
+  const json = await res.json();
+
+  assertEquals(res.status, 200);
+  assertEquals(runs, []);
+  assertEquals(claims, []);
+  assertEquals(json.content.sky.source, "director");
+  assertEquals("refresh_capped" in json, false);
+});
+
+Deno.test("Storyni Director off: a kept film plays, and a dev rerun is refused (#672)", async () => {
+  const client = keptClient();
+  const off = {
+    ...directorDeps(client).deps,
+    directorConsent: () => Promise.resolve("off" as const),
+  };
+  const played = await handleRequest(request({ trip_id: TRIP_ID }), off);
+  assertEquals(played.status, 200);
+
+  for (const c of [client, directorClient([])]) {
+    const { runs, deps } = directorDeps(c);
+    const res = await handleRequest(
+      request({ trip_id: TRIP_ID, director: "rerun" }),
+      { ...deps, directorConsent: () => Promise.resolve("off") },
+    );
+    assertEquals(res.status, 403);
+    assertEquals((await res.json()).code, "storyni_director_off");
+    assertEquals(runs, []);
+    assertEquals(c.writes, []);
+  }
+});
+
+Deno.test("Storyni Director: a failed check sends nothing: a made film plays, a first one says try again (#672)", async () => {
+  const down = () => Promise.reject(new Error("db down"));
+  const made = budgetDeps(staleDraftClient(), "ok");
+  const res = await handleRequest(request({ trip_id: TRIP_ID }), {
+    ...made.deps,
+    directorConsent: down,
+  });
+  assertEquals(res.status, 200);
+  assertEquals(made.runs, []);
+  assert(made.logs.some((l) => l.includes("director_consent_unavailable")));
+
+  const first = budgetDeps(directorClient([]), "ok");
+  const refused = await handleRequest(request({ trip_id: TRIP_ID }), {
+    ...first.deps,
+    directorConsent: down,
+  });
+  assertEquals(refused.status, 503);
+  assertEquals((await refused.json()).code, "director_consent_unavailable");
+  assertEquals(first.runs, []);
 });
 
 Deno.test("film passes: the content says where chapter 2 starts (#600)", async () => {

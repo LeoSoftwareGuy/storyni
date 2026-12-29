@@ -10,6 +10,8 @@ soon as something is known to block release.
 - [x] **Delete account** in Profile: deletes the auth user and everything linked, including Storage files and `client_events` (#656; Apple Guideline 5.1.1(v)).
 - [ ] **Sign in with Apple revocation secrets** set on the Supabase project: `APPLE_TEAM_ID`, `APPLE_SIGN_IN_KEY_ID`, `APPLE_SIGN_IN_PRIVATE_KEY` (#656). Until then an Apple account can't be deleted (nothing is deleted, the sheet shows Try again). Then delete a test Apple account on the phone.
 - [ ] **Crash reporting:** Sentry with EU storage is Leo's preference; decide together with the privacy policy (#650).
+- [ ] **Storyni Director** (#672, `docs/storyni-director.md`; App Review Guideline 5.1.2(i)): the permission screens are in the app; "small copies" and "What exactly is sent" match what the code sends; the Russian wording is reviewed; Anthropic's terms are re-checked for "Never used to train AI".
+- [ ] **App Review note** in App Store Connect for the Storyni Director, with a screenshot of its screen: it uses Claude by Anthropic, it's the film engine, it asks right after sign-up and when Film is tapped while off, and the free journal works without it (#672).
 - [ ] **Privacy policy** (`PRIVACY_URL` in `.env`): film-playback error reports are linked to the account, used only to fix bugs, kept at most 90 days and deleted with the account (#632, #651); crash reporting (#650); how to delete an account (#656). Update the App Store privacy label to match.
 - [ ] **Russian copy:** review every string marked `x-review: pending` in `lib/l10n/app_ru.arb`.
 
