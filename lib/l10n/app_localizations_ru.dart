@@ -3841,4 +3841,79 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get deleteAccount_failed =>
       'Не удалось удалить аккаунт до конца. Попробуйте ещё раз.';
+
+  @override
+  String get director_titleFilm => 'Для фильма нужен режиссёр Storyni';
+
+  @override
+  String get director_sentence =>
+      'Он читает ваши заметки и выбирает лучшие фото, чтобы фильм рассказал именно вашу историю.';
+
+  @override
+  String get director_factSent =>
+      'Отправляются только уменьшенные копии фото и заметки воспоминания, и только для вашего фильма.';
+
+  @override
+  String get director_factProvider =>
+      'Использует Claude (ИИ от Anthropic). Можно выключить в любой момент в профиле.';
+
+  @override
+  String get director_sentLink => 'Что именно отправляется';
+
+  @override
+  String get director_turnOn => 'Включить';
+
+  @override
+  String get director_cancel => 'Отмена';
+
+  @override
+  String get director_close => 'Закрыть';
+
+  @override
+  String get director_sentLead =>
+      'Для каждого создания фильма из воспоминания:';
+
+  @override
+  String get director_sentLabel => 'Отправляется';
+
+  @override
+  String get director_sentPhotos => 'Уменьшенные копии его фото';
+
+  @override
+  String get director_sentNotes => 'Его заметки и подписи';
+
+  @override
+  String get director_sentMemory => 'Его название, места, даты и время';
+
+  @override
+  String get director_sentVibes => 'Его настроение и названия дней';
+
+  @override
+  String get director_notSentLabel => 'Не отправляется';
+
+  @override
+  String get director_notSentName => 'Ваше имя и почта';
+
+  @override
+  String get director_notSentContacts => 'Ваши контакты';
+
+  @override
+  String get director_notSentMemories => 'Другие ваши воспоминания';
+
+  @override
+  String get director_gotIt => 'Понятно';
+
+  @override
+  String get director_sampleNote =>
+      'Встали до рассвета, а всё небо было в шарах.';
+
+  @override
+  String get director_sampleTitle => '«Всё небо было в шарах.»';
+
+  @override
+  String get director_sampleKicker => 'День 1 · пример';
+
+  @override
+  String get director_a11yStage =>
+      'Пример: разрозненные фото и заметка от руки собираются в страницу фильма — заметка становится заголовком над лучшим фото.';
 }

@@ -180,6 +180,25 @@ abstract class AppColors {
   /// The polaroids' soft shadow: black at 25 %.
   static const Color buildCardShadow = Color(0x40000000);
 
+  // The Storyni Director (#672, docs/design/storyni-director/).
+  /// The sentence, and the facts under it.
+  static const Color directorSentence = Color(0xFFC9C7D4);
+  static const Color directorFact = Color(0xFFD6D4E0);
+
+  /// The sheet's top edge, grab handle and list lines.
+  static const Color directorSheetEdge = Color(0x29AEACB7);
+  static const Color directorGrabber = Color(0x59AEACB7);
+
+  /// The sample memory's polaroids, note ink, film title and corners.
+  static const Color directorCard = Color(0xFFFBF7EE);
+  static const Color directorInk = Color(0xFF2A2640);
+  static const Color directorTitle = Color(0xFFFBF3E4);
+
+  /// The finished page's grade, top to bottom.
+  static const Color directorGradeTop = Color(0xFF140E28);
+  static const Color directorGradeMid = Color(0xFF0C0A1E);
+  static const Color directorGradeBottom = Color(0xFF0A081A);
+
   /// The veil behind the status bar over a photo hero (#663).
   static const Color heroVeil = Color(0xFF07091A);
 

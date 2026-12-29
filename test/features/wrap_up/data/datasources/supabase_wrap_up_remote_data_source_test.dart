@@ -1,7 +1,27 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' show FunctionException;
+import 'package:traviato/core/errors/exceptions.dart';
 import 'package:traviato/features/wrap_up/data/datasources/supabase_wrap_up_remote_data_source.dart';
 
 void main() {
+  test('only a refusal for the Storyni Director asks for it (#672)', () {
+    expect(
+      mapFunctionException(
+        const FunctionException(
+          status: 403,
+          details: {'error': 'off', 'code': 'storyni_director_off'},
+        ),
+      ),
+      isA<StoryniDirectorOffException>(),
+    );
+    expect(
+      mapFunctionException(
+        const FunctionException(status: 403, details: {'error': 'not yours'}),
+      ),
+      isA<PermissionException>(),
+    );
+  });
+
   group('isFrozenWrapUpRow (#187)', () {
     test('a published wrap-up is read as stored', () {
       expect(

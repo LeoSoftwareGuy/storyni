@@ -514,6 +514,17 @@ row's ⋯, and the Home / Expenses nav bar.
   AI doesn't run (the film plays by code). A lock keeps two opens from
   both calling the AI; dev Plan inspector re-runs are never counted. Kept
   films are frozen and never use the AI.
+- **The Turn on sheet (#672, `docs/design/storyni-director/` §5):** the Film
+  button never changes. With the Director off, tapping it on a memory that
+  has no film yet opens *"Your film needs the Storyni Director"*: the
+  Director at work on a sample memory (`DirectorPose`, a 5 s loop that is a
+  pure function of time; Reduce Motion shows the finished page), what is
+  sent, Claude and Anthropic by name, the link to *"What exactly is sent"*,
+  **Turn on** and **Cancel** pinned below. Turn on saves the answer and
+  starts the building screen; Cancel, × or a tap outside change nothing. A
+  film already made plays with no sheet. Unlocking a preview asks the same
+  way first. If the server refuses while the app thought it was on (turned
+  off on another phone), the sheet opens over the building screen.
 - **Storyni Director permission (#672, `docs/storyni-director.md`):** the AI
   runs only for an account that turned the Director on. Until then a
   memory's first film isn't made (the server refuses it); a film already

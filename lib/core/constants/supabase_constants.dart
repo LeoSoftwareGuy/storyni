@@ -25,6 +25,9 @@ abstract class Tables {
   static const userAchievements = 'user_achievements';
   static const entitlements = 'entitlements';
   static const clientEvents = 'client_events';
+
+  /// Whether the account lets the AI make its films (#672).
+  static const storyniDirector = 'storyni_director';
 }
 
 abstract class Views {
@@ -56,6 +59,9 @@ abstract class DBFunctions {
 
   /// The account's passes, Pro and first free film (#600).
   static const filmPlan = 'film_plan';
+
+  /// Saves the account's Storyni Director answer (#672).
+  static const setStoryniDirector = 'set_storyni_director';
 }
 
 /// Deno edge functions, invoked via `SupabaseClient.functions.invoke` rather
@@ -64,6 +70,10 @@ abstract class EdgeFunctions {
   static const generateWrapUp = 'generate_wrap_up';
   static const syncEntitlement = 'sync_entitlement';
   static const deleteAccount = 'delete_account';
+
+  /// `generate_wrap_up`'s 403 code: the Storyni Director is off and the
+  /// memory has no film yet (#672).
+  static const storyniDirectorOff = 'storyni_director_off';
 }
 
 /// Postgres / PostgREST error codes surfaced via `PostgrestException.code`.
