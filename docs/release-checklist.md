@@ -14,6 +14,7 @@ soon as something is known to block release.
 - [ ] **App Review note** in App Store Connect for the Storyni Director, with a screenshot of its screen: it uses Claude by Anthropic, it's the film engine, it asks right after sign-up and when Film is tapped while off, and the free journal works without it (#672).
 - [ ] **Privacy policy** (`PRIVACY_URL` in `.env`): film-playback error reports are linked to the account, used only to fix bugs, kept at most 90 days and deleted with the account (#632, #651); crash reporting (#650); how to delete an account (#656). Update the App Store privacy label to match.
 - [ ] **Russian copy:** review every string marked `x-review: pending` in `lib/l10n/app_ru.arb`.
+- [ ] **PostHog setup** (#670, `docs/analytics.md`): the `POSTHOG_PERSONAL_API_KEY` function secret (without it an account that allowed analytics can't be deleted), discarding client IP data switched on, `POSTHOG_API_KEY` in the release Mac's `.env`. Then delete a test account that allowed analytics and check its person is gone.
 
 ## Build
 
