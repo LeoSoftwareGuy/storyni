@@ -4,15 +4,20 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../../core/constants/supabase_constants.dart';
 import '../../../../core/errors/exceptions.dart';
+import '../../../photo/data/services/small_photo_copies.dart';
 import '../../domain/film_moment_picks.dart';
 import '../models/wrap_up_model.dart';
 import 'wrap_up_remote_data_source.dart';
 
 class SupabaseWrapUpRemoteDataSource implements WrapUpRemoteDataSource {
-  SupabaseWrapUpRemoteDataSource({required SupabaseClient client})
-    : _client = client;
+  SupabaseWrapUpRemoteDataSource({
+    required SupabaseClient client,
+    required SmallPhotoCopies smallCopies,
+  }) : _client = client,
+       _smallCopies = smallCopies;
 
   final SupabaseClient _client;
+  final SmallPhotoCopies _smallCopies;
 
   void _guardAuthenticated() {
     if (_client.auth.currentUser == null) {
@@ -40,6 +45,10 @@ class SupabaseWrapUpRemoteDataSource implements WrapUpRemoteDataSource {
       if (existing != null && isFrozenWrapUpRow(existing)) {
         return WrapUpModel.fromRow(existing);
       }
+
+      // The Storyni Director only looks at small copies (#672): make those
+      // that are missing (photos from before them, or a failed upload).
+      await _smallCopies.makeMissing(tripId);
 
       final response = await _client.functions.invoke(
         EdgeFunctions.generateWrapUp,

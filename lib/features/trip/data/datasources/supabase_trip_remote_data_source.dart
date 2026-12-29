@@ -5,6 +5,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../../core/constants/supabase_constants.dart';
 import '../../../../core/errors/exceptions.dart';
+import '../../../photo/data/small_photo_path.dart';
 import '../models/trip_card_model.dart';
 import '../models/trip_dates_change_model.dart';
 import '../../domain/entities/trip_place.dart';
@@ -366,11 +367,14 @@ class SupabaseTripRemoteDataSource implements TripRemoteDataSource {
     if (storagePaths.isEmpty) return;
     try {
       final bucket = _client.storage.from(Storage.tripPhotos);
-      for (var i = 0; i < storagePaths.length; i += _removeBatchSize) {
-        final end = i + _removeBatchSize < storagePaths.length
+      final files = [
+        for (final path in storagePaths) ...[path, smallPhotoPath(path)],
+      ];
+      for (var i = 0; i < files.length; i += _removeBatchSize) {
+        final end = i + _removeBatchSize < files.length
             ? i + _removeBatchSize
-            : storagePaths.length;
-        await bucket.remove(storagePaths.sublist(i, end));
+            : files.length;
+        await bucket.remove(files.sublist(i, end));
       }
     } on StorageException catch (e) {
       throw StorageServerException(message: e.message);

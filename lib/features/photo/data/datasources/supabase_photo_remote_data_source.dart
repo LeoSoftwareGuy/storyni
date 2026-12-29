@@ -6,6 +6,8 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../../core/constants/supabase_constants.dart';
 import '../../../../core/errors/exceptions.dart';
 import '../models/photo_model.dart';
+import '../services/small_photo_copies.dart';
+import '../small_photo_path.dart';
 import 'photo_remote_data_source.dart';
 
 /// Signed URLs are valid for an hour — long enough for a single Journal
@@ -13,10 +15,14 @@ import 'photo_remote_data_source.dart';
 const _signedUrlTtlSeconds = 3600;
 
 class SupabasePhotoRemoteDataSource implements PhotoRemoteDataSource {
-  SupabasePhotoRemoteDataSource({required SupabaseClient client})
-    : _client = client;
+  SupabasePhotoRemoteDataSource({
+    required SupabaseClient client,
+    required SmallPhotoCopies smallCopies,
+  }) : _client = client,
+       _smallCopies = smallCopies;
 
   final SupabaseClient _client;
+  final SmallPhotoCopies _smallCopies;
 
   void _guardAuthenticated() {
     if (_client.auth.currentUser == null) {
@@ -80,6 +86,7 @@ class SupabasePhotoRemoteDataSource implements PhotoRemoteDataSource {
       await _client.storage
           .from(Storage.tripPhotos)
           .uploadBinary(storagePath, bytes);
+      await _smallCopies.make(storagePath, bytes);
 
       final row = await _client
           .from(Tables.photos)
@@ -135,7 +142,10 @@ class SupabasePhotoRemoteDataSource implements PhotoRemoteDataSource {
   Future<void> removePhotoFile(String storagePath) async {
     _guardAuthenticated();
     try {
-      await _client.storage.from(Storage.tripPhotos).remove([storagePath]);
+      await _client.storage.from(Storage.tripPhotos).remove([
+        storagePath,
+        smallPhotoPath(storagePath),
+      ]);
     } on StorageException catch (e) {
       throw StorageServerException(message: e.message);
     } on SocketException {
