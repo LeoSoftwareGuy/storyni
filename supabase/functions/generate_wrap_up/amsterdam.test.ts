@@ -170,6 +170,7 @@ function director(answer: (slots: InputSlot[]) => unknown) {
     serviceClient: client,
     authClient: fakeAuthClient({ id: OWNER_ID }),
     log: () => {},
+    directorConsent: () => Promise.resolve("on"),
     director: {
       isEnabledFor: () => true,
       run: (tripId: string, tripData: TripData, language: WrapUpLanguage) =>
