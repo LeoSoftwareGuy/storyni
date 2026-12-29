@@ -249,7 +249,108 @@ Deno.test("rebuild on a kept wrap-up re-assembles the film with its stored lines
   assertEquals(write.filters, [
     ["eq", "trip_id", TRIP_ID],
     ["not", "published_at", null],
+    ["is", "words_deleted_at", null],
   ]);
+});
+
+// --- Deleted words leave the film (#684) ---
+
+const DELETED_AT = "2026-12-29T10:00:00.123456+00:00";
+
+function markedTables(overrides: Record<string, unknown> = {}) {
+  const data = directorTripData();
+  return {
+    trips: [{ id: TRIP_ID, user_id: OWNER_ID, ...data.trip }],
+    wrap_ups: [{
+      content: { ...validWrapUpContent, sky: { sky_version: 1, pages: [] } },
+      generated_at: "2026-09-05T00:00:00Z",
+      published_at: "2026-09-06T00:00:00Z",
+      ai_fields: validAiFields,
+      director: plannedRecord(),
+      words_deleted_at: DELETED_AT,
+      ...overrides,
+    }],
+    journal_notes: data.notes,
+    photos: data.photos,
+    bonus_task_assignments: [],
+    points_ledger: [],
+    user_achievements: [],
+  };
+}
+
+Deno.test("a kept film that lost a note is built again without its words, no AI (#684)", async () => {
+  const client = fakeSupabaseClient(markedTables());
+  const { runs, deps } = directorDeps(client);
+
+  const res = await handleRequest(request({ trip_id: TRIP_ID }), deps);
+  const json = await res.json();
+
+  assertEquals(res.status, 200);
+  assertEquals(runs, []);
+  // The AI's picks still hold, by id.
+  assertEquals(json.content.sky.source, "director");
+  // The stored lines may be the deleted note's: the notes left give new ones.
+  assertEquals(
+    JSON.stringify(json.content).includes(validAiFields.bridges[0]),
+    false,
+  );
+  assertEquals(client.writes.length, 1);
+  const { values, filters } = client.writes[0];
+  assertEquals(values.words_deleted_at, null);
+  assertEquals(values.content, json.content);
+  assert(!("director" in values) && !("published_at" in values));
+  assert(values.ai_fields.bridges[0] !== validAiFields.bridges[0]);
+  assertEquals(filters.at(-1), ["eq", "words_deleted_at", DELETED_AT]);
+});
+
+Deno.test("a delete while the kept film is built builds it again (#684)", async () => {
+  const tables = markedTables();
+  const notes = tables.journal_notes;
+  let reads = 0;
+  Object.defineProperty(tables, "journal_notes", {
+    get() {
+      // Another note goes just after the first read.
+      if (++reads === 1) {
+        tables.wrap_ups[0] = {
+          ...tables.wrap_ups[0],
+          words_deleted_at: "2026-12-29T10:00:01+00:00",
+        };
+        return notes;
+      }
+      return notes.slice(1);
+    },
+  });
+  const client = fakeSupabaseClient(tables);
+
+  const res = await handleRequest(
+    request({ trip_id: TRIP_ID }),
+    directorDeps(client).deps,
+  );
+
+  assertEquals(res.status, 200);
+  assertEquals(reads, 2);
+  assertEquals(client.writes.map((w) => w.filters.at(-1)?.[2]), [
+    DELETED_AT,
+    "2026-12-29T10:00:01+00:00",
+  ]);
+});
+
+Deno.test("a draft's mark is cleared before its data is read (#684)", async () => {
+  const client = fakeSupabaseClient(markedTables({ published_at: null }));
+
+  const res = await handleRequest(
+    request({ trip_id: TRIP_ID }),
+    directorDeps(client).deps,
+  );
+
+  assertEquals(res.status, 200);
+  assertEquals(client.writes[0].values, { words_deleted_at: null });
+  assertEquals(client.writes[0].filters, [
+    ["eq", "trip_id", TRIP_ID],
+    ["is", "published_at", null],
+    ["eq", "words_deleted_at", DELETED_AT],
+  ]);
+  assert("content" in client.writes[1].values);
 });
 
 Deno.test("a kept wrap-up without rebuild stays frozen even when picks changed", async () => {
