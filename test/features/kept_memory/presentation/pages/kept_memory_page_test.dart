@@ -16,6 +16,7 @@ import 'package:traviato/features/photo/domain/entities/photo_entity.dart';
 import 'package:traviato/features/photo/presentation/providers/photo_providers.dart';
 import 'package:traviato/features/quest/domain/entities/quest_entity.dart';
 import 'package:traviato/features/quest/presentation/providers/quest_providers.dart';
+import 'package:traviato/features/storyni_director/presentation/controllers/storyni_director_controller.dart';
 import 'package:traviato/features/trip/domain/entities/trip_card_entity.dart';
 import 'package:traviato/features/trip/presentation/providers/trip_providers.dart';
 import 'package:traviato/features/wrap_up/domain/entities/wrap_up_moment.dart';
@@ -27,6 +28,7 @@ import '../../../bonus/fakes/fake_bonus_task_repository.dart';
 import '../../../journal/fakes/fake_journal_note_repository.dart';
 import '../../../photo/fakes/fake_photo_repository.dart';
 import '../../../quest/fakes/fake_quest_repository.dart';
+import '../../../storyni_director/fakes/fake_storyni_director_controller.dart';
 import '../../../trip/fakes/fake_trip_repository.dart';
 import '../../../wrap_up/fakes/fake_wrap_up_repository.dart';
 
@@ -149,6 +151,9 @@ Future<void> _pump(
         ),
         bonusTaskRepositoryProvider.overrideWithValue(
           FakeBonusTaskRepository(),
+        ),
+        storyniDirectorControllerProvider.overrideWith(
+          FakeStoryniDirectorController.new,
         ),
         wrapUpRepositoryProvider.overrideWithValue(
           wrapUpRepo ?? FakeWrapUpRepository(),
