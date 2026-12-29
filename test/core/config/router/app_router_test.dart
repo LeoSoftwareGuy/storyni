@@ -151,13 +151,20 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(AnalyticsConsentPage), findsOneWidget);
     expect(find.text('Hello, ada'), findsNothing);
-    expect(analytics.calls, isNot(contains('app_opened')));
+    // Nothing is started or sent before Allow.
+    expect(analytics.calls.toSet().difference({'stop'}), isEmpty);
+    analytics.calls.clear();
 
     await tester.tap(find.byKey(const Key('analytics-allow')));
     await tester.pumpAndSettle();
     expect(find.byType(AnalyticsConsentPage), findsNothing);
     expect(find.text('Hello, ada'), findsOneWidget);
-    expect(analytics.calls.last, 'app_opened');
+    expect(analytics.calls, [
+      'start u1 en',
+      'app_opened',
+      'director_onboarding_shown',
+      'director_not_now',
+    ]);
   });
 
   testWidgets('deleting the account from Profile lands on the guest landing '
