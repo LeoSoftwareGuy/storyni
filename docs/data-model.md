@@ -929,7 +929,8 @@ ceiling (TRV03) stays.
 - **`revenuecat_events`**: `id PK (RevenueCat event id), type,
   app_user_id, received_at`: deliveries already handled. Service role only
   (select, insert, and update of `app_user_id`: Delete account sets it to
-  null and keeps the row, #656). It has no foreign key to the user, so it
+  null and keeps the row, #656; an event for a deleted account is recorded
+  without its id, #683). It has no foreign key to the user, so it
   is the one user table that doesn't cascade.
 
 RPCs (app, `authenticated`; each checks the memory is the caller's, else

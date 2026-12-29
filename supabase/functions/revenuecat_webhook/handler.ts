@@ -28,6 +28,9 @@
 //   expiry: acknowledged and logged; sync_entitlement repairs Pro from
 //   RevenueCat's API when the app next asks. Passes never move: they live
 //   on our server, on the account.
+// - Any event for an account that no longer exists (Apple can renew Pro
+//   after Delete account, #683): acknowledged, no change, and its id is
+//   recorded without the user's.
 // - Anything else (TEST, experiments, aliases…): acknowledged, no change.
 
 import { timingSafeEqual } from "https://deno.land/std@0.224.0/crypto/timing_safe_equal.ts";
@@ -44,6 +47,7 @@ export type ProKind = "access" | "expired" | "info";
 // (the SQL functions of migration 20261220120000) and in memory in tests.
 export interface WebhookStore {
   seen(eventId: string): Promise<boolean>;
+  userExists(userId: string): Promise<boolean>;
   record(
     eventId: string,
     type: string,
@@ -145,6 +149,10 @@ export async function handleRequest(
   try {
     if (await deps.store.seen(eventId)) {
       return json({ ok: true, duplicate: true }, 200);
+    }
+    if (isUserId(appUserId) && !(await deps.store.userExists(appUserId))) {
+      await deps.store.record(eventId, type, null);
+      return json({ ok: true, skipped: "no such account" }, 200);
     }
     const result = await handle(event, type, appUserId, deps.store, log);
     await deps.store.record(eventId, type, appUserId);

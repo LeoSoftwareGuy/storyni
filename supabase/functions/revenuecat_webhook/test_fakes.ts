@@ -7,6 +7,10 @@ import type { PassWrite, ProKind, WebhookStore } from "./handler.ts";
 
 export interface FakeStore extends WebhookStore {
   events: Set<string>;
+  // The user id stored with each event.
+  recordedUsers: (string | null)[];
+  deletedUsers: Set<string>;
+  authDown?: boolean;
   ledger: { key: string; userId: string; delta: number }[];
   pro: Map<
     string,
@@ -24,6 +28,8 @@ export interface FakeStore extends WebhookStore {
 export function fakeStore(): FakeStore {
   const s: FakeStore = {
     events: new Set(),
+    recordedUsers: [],
+    deletedUsers: new Set(),
     ledger: [],
     pro: new Map(),
     balance(userId) {
@@ -33,8 +39,14 @@ export function fakeStore(): FakeStore {
     seen(eventId) {
       return Promise.resolve(s.events.has(eventId));
     },
-    record(eventId) {
+    userExists(userId) {
+      return s.authDown
+        ? Promise.reject(new Error("auth down"))
+        : Promise.resolve(!s.deletedUsers.has(userId));
+    },
+    record(eventId, _type, appUserId) {
       s.events.add(eventId);
+      s.recordedUsers.push(appUserId);
       return Promise.resolve();
     },
     creditPasses(p: PassWrite) {
