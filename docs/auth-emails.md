@@ -31,13 +31,13 @@ There is no password form on the website. The link's secret stays in the fragmen
 ## Changing an email
 
 1. Edit the file in `supabase/templates/`. For a subject, edit both `supabase/config.toml` and `supabase/hosted/config.toml` (a test compares them).
-2. See and send the change (it shows exactly what changes, and asks):
+2. **Until #691 is fixed, don't run the script.** It doesn't wait for an answer, and it overwrites every setting the file leaves out with the CLI's defaults. Paste the file into Supabase → Authentication → Emails by hand instead. Once #691 is fixed: see and send the change:
 
    ```bash
    tool/push_auth_emails.sh <project-ref>
    ```
 
-It writes only what `supabase/hosted/config.toml` declares: the emails, the Site URL and the redirect URLs. **Never push `supabase/config.toml`**: it would set local values on the live project.
+It is meant to write only what `supabase/hosted/config.toml` declares (the emails, the Site URL and the redirect URLs), but today it doesn't (#691). **Never push `supabase/config.toml`**: it would set local values on the live project.
 
 ## The website
 
