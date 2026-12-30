@@ -10,7 +10,12 @@
 // Rebuild (#294): `rebuild: true` on a kept wrap-up re-assembles its film
 // from the current photos and picks, keeping its stored lines (no AI
 // call) and its published_at. It's the user's explicit "Photos changed ·
-// Rebuild film"; nothing else ever rewrites a kept film.
+// Rebuild film".
+//
+// Deleted words (#684): a film whose memory lost a note or a photo is
+// marked (`words_deleted_at`, set by the database). A marked kept film is
+// re-assembled the same way on any call, with lines from the notes that
+// are left, and the mark cleared. Nothing else ever rewrites a kept film.
 //
 // Director (#328): when WRAP_UP_DIRECTOR_USER_IDS enables it for the caller,
 // a draft's first build also runs the director (director.ts) and stores the
@@ -70,7 +75,6 @@ import {
   parseMomentSlots,
 } from "./assemble.ts";
 import {
-  type AiGeneratedFields,
   validateAiGeneratedFields,
 } from "./classic_lines.ts";
 import { codeAiFields } from "./code_lines.ts";
@@ -242,7 +246,7 @@ export async function handleRequest(
   const { data: existing, error: existingError } = await deps.serviceClient
     .from("wrap_ups")
     .select(
-      "content, generated_at, published_at, ai_fields, director",
+      KEPT_COLUMNS,
     )
     .eq("trip_id", tripId)
     .maybeSingle();
@@ -279,13 +283,10 @@ export async function handleRequest(
         existing,
       );
     }
-    if (rebuild) {
+    if (rebuild || existing.words_deleted_at) {
       return await rebuildKept(
         deps,
         tripId,
-        validateAiGeneratedFields(existing.ai_fields)
-          ? existing.ai_fields
-          : null,
         slots,
         existing,
         language,
@@ -301,7 +302,20 @@ export async function handleRequest(
   }
 
   // Everything below is a draft (or a first generation): the film is always
-  // rebuilt from current data, so photo edits never leave it stale.
+  // rebuilt from current data, so photo edits never leave it stale. So a
+  // mark (#684) is cleared before the data is read: a delete from here on
+  // sets it again.
+  if (existing?.words_deleted_at) {
+    const { error } = await deps.serviceClient
+      .from("wrap_ups")
+      .update({ words_deleted_at: null })
+      .eq("trip_id", tripId)
+      .is("published_at", null)
+      .eq("words_deleted_at", existing.words_deleted_at);
+    if (error) {
+      return json({ error: `failed to save wrap-up: ${error.message}` }, 500);
+    }
+  }
   let tripData: TripData;
   try {
     tripData = await gatherLocal(deps, tripId, utcOffset);
@@ -714,12 +728,69 @@ async function rerunKeptDirector(
 async function rebuildKept(
   deps: Deps,
   tripId: string,
-  storedFields: AiGeneratedFields | null,
   slots: MomentSlots,
-  existing: { content: unknown; director?: unknown },
+  existing: KeptRow,
   language: WrapUpLanguage,
   utcOffset: number | undefined,
 ): Promise<Response> {
+  let row = existing;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const built = await rebuildKeptOnce(
+      deps,
+      tripId,
+      slots,
+      row,
+      language,
+      utcOffset,
+    );
+    if (built) return built;
+    // A note or photo was deleted while it was built (#684), so it wasn't
+    // saved: build it again, unless another request already has.
+    const { data, error } = await deps.serviceClient
+      .from("wrap_ups")
+      .select(KEPT_COLUMNS)
+      .eq("trip_id", tripId)
+      .maybeSingle();
+    if (error || !data?.content) {
+      return json({
+        error: `wrap-up lookup failed: ${error?.message ?? "not found"}`,
+      }, 500);
+    }
+    row = data;
+    if (!row.words_deleted_at) {
+      return json(
+        { content: row.content, generated_at: row.generated_at },
+        200,
+      );
+    }
+  }
+  return json({
+    error: "the memory kept changing while its film was rebuilt",
+    code: "memory_changed",
+  }, 409);
+}
+
+const KEPT_COLUMNS =
+  "content, generated_at, published_at, ai_fields, director, words_deleted_at";
+
+interface KeptRow {
+  content: unknown;
+  generated_at?: string | null;
+  ai_fields?: unknown;
+  director?: unknown;
+  words_deleted_at?: string | null;
+}
+
+// One rebuild, saved only if nothing was deleted since [existing] was read;
+// null when something was.
+async function rebuildKeptOnce(
+  deps: Deps,
+  tripId: string,
+  slots: MomentSlots,
+  existing: KeptRow,
+  language: WrapUpLanguage,
+  utcOffset: number | undefined,
+): Promise<Response | null> {
   let tripData: TripData;
   try {
     tripData = await gatherLocal(deps, tripId, utcOffset);
@@ -728,7 +799,11 @@ async function rebuildKept(
       error: `failed to gather trip data: ${(err as Error).message}`,
     }, 500);
   }
-  const aiFields = storedFields ?? codeAiFields(tripData);
+  // The lines it was kept with, unless one may come from a deleted note.
+  const mark = existing.words_deleted_at ?? null;
+  const aiFields = !mark && validateAiGeneratedFields(existing.ai_fields)
+    ? existing.ai_fields
+    : codeAiFields(tripData);
   const template = assembleWrapUpContent(tripData, aiFields, slots);
   const heroScores = isDirectorRecord(existing.director)
     ? existing.director.hero_scores ?? {}
@@ -768,7 +843,7 @@ async function rebuildKept(
     ...template,
     ...("film_style" in kept ? { film_style: kept.film_style } : {}),
     ...("film_route" in kept ? { film_route: kept.film_route } : {}),
-    // Rebuilt on the user's tap: its length follows its photos now (#434).
+    // Its length follows its photos now (#434).
     film_seconds: filmSecondsOf(film),
     // And its times follow each photo's place (#461).
     local_times: localTimesOf(tripData),
@@ -777,14 +852,23 @@ async function rebuildKept(
     ...(section.report ? { film_report: section.report } : {}),
   };
   const generatedAt = new Date().toISOString();
-  const { error } = await deps.serviceClient
+  const save = deps.serviceClient
     .from("wrap_ups")
-    .update({ content, generated_at: generatedAt })
+    .update({
+      content,
+      generated_at: generatedAt,
+      ...(mark ? { ai_fields: aiFields, words_deleted_at: null } : {}),
+    })
     .eq("trip_id", tripId)
     .not("published_at", "is", null);
+  const { data: saved, error } =
+    await (mark
+      ? save.eq("words_deleted_at", mark)
+      : save.is("words_deleted_at", null)).select("trip_id");
   if (error) {
     return json({ error: `failed to save wrap-up: ${error.message}` }, 500);
   }
+  if (!saved?.length) return null;
   return json({ content, generated_at: generatedAt }, 200);
 }
 

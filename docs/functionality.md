@@ -306,7 +306,11 @@ row's ⋯, and the Home / Expenses nav bar.
   moves through the day's photos. Below it: the time row (opens the sky time
   picker; the re-sorted day keeps the same photo open), the film choice and
   the notes. Delete asks "Keep it / Delete", then shows the next photo
-  (previous if last, closes if it was the only one);
+  (previous if last, closes if it was the only one). A deleted photo takes
+  its notes with it. Deleting a note or photo of a kept memory also takes it
+  out of the kept film (#684): the sheet says so, and the film is rebuilt by
+  code in the background, or on its next open. Editing a note never changes
+  a kept film;
   "To Do · N left" → Plan; the film opens from the capture bar's **Film**
   action (#577; the old "View wrap-up ▸" button is gone) — it unlocks at
   **15 photos and 1 note** for the whole memory (#432, no per-day rules;

@@ -7,6 +7,7 @@ import '../../../../core/events/global_event.dart';
 import '../../../../core/events/global_event_bus.dart';
 import '../../../analytics/domain/analytics_event.dart';
 import '../../../analytics/presentation/controllers/analytics_consent_controller.dart';
+import '../../../wrap_up/presentation/mutations/wrap_up_mutations.dart';
 import '../../domain/entities/journal_note_entity.dart';
 import '../controllers/journal_controller.dart';
 import '../providers/journal_note_providers.dart';
@@ -123,13 +124,20 @@ Future<Unit> runDeleteNote({
   return deleteNoteMutation.run(ref, (tsx) async {
     final repo = tsx.get(journalNoteRepositoryProvider);
     final controller = tsx.get(journalControllerProvider(tripId).notifier);
+    final isKept = controller.isFilmKept;
     final deleting = repo.deleteNote(noteId);
     if (foldFor > Duration.zero) await Future<void>.delayed(foldFor);
     final removed = controller.applyNoteDeleted(noteId);
     final result = await deleting;
-    return result.fold((failure) {
-      if (removed != null) controller.applyNoteSaved(removed);
-      throw PresentationFailureException(failure);
-    }, (_) => unit);
+    return result.fold(
+      (failure) {
+        if (removed != null) controller.applyNoteSaved(removed);
+        throw PresentationFailureException(failure);
+      },
+      (_) {
+        refreshFilmAfterDelete(tsx, tripId: tripId, isKept: isKept);
+        return unit;
+      },
+    );
   });
 }

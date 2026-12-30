@@ -31,9 +31,12 @@ export function fakeSupabaseClient(
       let rows = tables[table] ?? [];
       const error = errors[table] ?? null;
       let write: RecordedWrite | null = null;
+      let returning = false;
       // deno-lint-ignore no-explicit-any
       const builder: any = {
         select() {
+          // An update that returns its rows: those its filters match.
+          if (write) returning = true;
           return builder;
         },
         eq(column: string, value: unknown) {
@@ -94,6 +97,18 @@ export function fakeSupabaseClient(
         },
         then(resolve: (v: { data: Row[] | null; error: unknown }) => void) {
           if (error) return resolve({ data: null, error });
+          if (write && returning) {
+            const { filters } = write;
+            return resolve({
+              data: rows.filter((r) =>
+                filters.every(([op, column, value]) =>
+                  op === "not" || column === "trip_id" ||
+                  (r[column] ?? null) === value
+                )
+              ),
+              error: null,
+            });
+          }
           resolve({ data: write ? null : rows, error: null });
         },
       };

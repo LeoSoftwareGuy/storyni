@@ -155,7 +155,8 @@ since #400, not notes.
 
 ### `wrap_ups` — draft vs frozen (#187)
 `trip_id PK/FK cascade, content jsonb (assembled film), generated_at,
-published_at?, ai_fields jsonb? (the classic film's 4 lines)`.
+published_at?, ai_fields jsonb? (the classic film's 4 lines),
+words_deleted_at?`.
 - `published_at IS NULL` = **draft**: `generate_wrap_up` rebuilds `content`
   from current photos/notes on every open. The classic film's lines are
   built from the notes (`code_lines.ts`, #463) and stored in `ai_fields`,
@@ -166,7 +167,8 @@ published_at?, ai_fields jsonb? (the classic film's 4 lines)`.
   memory** — from `start_date` to the end of `end_date` (#395); a badge
   from a later memory never shows, and no badge triggers a rebuild or a
   director run.
-- `published_at` set = **frozen**: returned as stored, never rebuilt. The
+- `published_at` set = **frozen**: returned as stored, rebuilt only on
+  "Rebuild film" (#294) or after a delete (#684, below). The
   client prunes references to since-deleted photos at playback. Clients can
   only set `published_at` (column grant), and never back to NULL. One
   exception on the way out (#484): the memory's current name replaces the
@@ -174,6 +176,18 @@ published_at?, ai_fields jsonb? (the classic film's 4 lines)`.
   `neon_night.title`, `golden_vows.names`; `kept_name.ts`) — not stored, no
   AI call, so renaming a kept memory renames its film. A kept memory's
   vibes and dates can't change in the app.
+- **Deleted words** (#684, migration `20261229150000`): deleting rows of
+  `journal_notes` or `photos` sets `words_deleted_at` on the memory's film
+  and cuts `director` down to `wrap_up_director_without_words` (statement
+  triggers): the picks stay by id, every copied text goes, so do titles the
+  AI wrote. While marked, a `director` written by a late AI run is cut the
+  same way. `generate_wrap_up` rebuilds a marked kept film on any call, by
+  code, with new `ai_fields`, and clears the mark only if nothing was
+  deleted meanwhile (else it builds again, 3 times at most, then `409
+  memory_changed`). A draft's mark is cleared before its data is read. The
+  app asks for the rebuild right after the delete, and again when it opens a
+  marked film. A new text field in `director` is dropped unless it's added
+  to the function's list. `delete_photo` also deletes the photo's notes.
 Post-MVP: `video_path`, `video_status`.
 - `director jsonb?` (#328, Wrap-Up Film v2): the last director run — the
   `plan_version: 2` film plan or why it fell back, token usage + estimated

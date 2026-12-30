@@ -332,9 +332,38 @@ void main() {
         journalControllerProvider('t1').notifier,
       );
 
-      expect(controller.applyPhotoDeleted('p2'), 1);
+      expect(controller.applyPhotoDeleted('p2')?.index, 1);
       expect(ids(container), ['p1', 'p3']);
-      expect(controller.applyPhotoDeleted('missing'), -1);
+      expect(controller.applyPhotoDeleted('missing'), isNull);
+    });
+
+    test('a deleted photo takes the notes on it, and gives them back '
+        '(#684)', () async {
+      final container = _buildContainer(
+        tripRepo: FakeTripRepository(),
+        photoRepo: FakePhotoRepository()
+          ..photosResult = Right([buildPhotoEntity(id: 'p1')]),
+        noteRepo: FakeJournalNoteRepository()
+          ..notesForTripResult = Right([
+            buildJournalNoteEntity(id: 'on', photoId: 'p1'),
+            buildJournalNoteEntity(id: 'off'),
+          ]),
+      );
+      addTearDown(container.dispose);
+      await container.read(journalControllerProvider('t1').future);
+      final controller = container.read(
+        journalControllerProvider('t1').notifier,
+      );
+      List<String> noteIds() => [
+        for (final n
+            in container.read(journalControllerProvider('t1')).value!.notes)
+          n.id,
+      ];
+
+      final deleted = controller.applyPhotoDeleted('p1')!;
+      expect(noteIds(), ['off']);
+      controller.applyPhotoRestored(buildPhotoEntity(id: 'p1'), deleted);
+      expect(noteIds(), unorderedEquals(['on', 'off']));
     });
 
     test('applyPhotoRestored puts it back where it was', () async {
@@ -344,8 +373,8 @@ void main() {
         journalControllerProvider('t1').notifier,
       );
 
-      final index = controller.applyPhotoDeleted('p2');
-      controller.applyPhotoRestored(buildPhotoEntity(id: 'p2'), index);
+      final deleted = controller.applyPhotoDeleted('p2')!;
+      controller.applyPhotoRestored(buildPhotoEntity(id: 'p2'), deleted);
 
       expect(ids(container), ['p1', 'p2', 'p3']);
     });

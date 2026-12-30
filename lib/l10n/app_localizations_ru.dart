@@ -2946,6 +2946,10 @@ class AppLocalizationsRu extends AppLocalizations {
       'Она исчезнет из этого дня и не попадёт в фильм. Фото останутся. Это нельзя отменить.';
 
   @override
+  String get timeline_deleteUpdatesFilm =>
+      'Если это есть в вашем фильме, он обновится уже без этого.';
+
+  @override
   String get timeline_keep => 'Оставить';
 
   @override

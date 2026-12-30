@@ -239,6 +239,7 @@ class _PhotoViewScreenState extends ConsumerState<PhotoViewScreen> {
       photo: photo,
       dayNumber: dayNumber,
       hasNote: _notesOf(state, photo).isNotEmpty,
+      inKeptFilm: state.trip.isKeptForever,
     );
     if (!confirmed || !mounted) return;
     final index = _dayPhotos.indexWhere((p) => p.id == photo.id);
