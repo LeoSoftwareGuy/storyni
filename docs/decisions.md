@@ -5,6 +5,7 @@ If an issue, spec or design disagrees with a line here, **this file wins**: ask 
 
 ## 2026-12
 
+- 2026-12-30 · account · The sign-up email says "memory journal" / «дневник воспоминаний», not "travel journal" (Leo, #612). Until #691 is fixed, email changes are pasted into the Supabase dashboard by hand; `tool/push_auth_emails.sh` is not run (Leo).
 - 2026-12-30 · account · The reset password email opens `storyni.app/reset` (#612): on a phone it goes on to the app, on a computer it says to open the link on the phone; no password form on the website (Leo). Opening Supabase's link uses it up, so the page carries it in the address's fragment and only a phone goes on to it: a link opened on a computer first still works on the phone (proposed by Claude). The website's tests run in CI (Leo).
 - 2026-12-30 · account · Sign-in emails (#612) come from Storyni <hello@storyni.app> through Resend, in English or Russian, no longer both in one (replaces #485's). The language is the auth user's `language` metadata: the app's at sign-up, then the one picked in Profile; English without one. The confirmation link opens `storyni.app/confirmed`, which hands a phone on to the app and tells a computer to sign in on the phone (Leo).
 - 2026-12-30 · process · The hosted sign-in emails, Site URL and redirect URLs are in `supabase/hosted/config.toml` and sent with `tool/push_auth_emails.sh`; SMTP, limits and providers stay in the dashboard. storyni.app is `website/`, plain files on Cloudflare Pages, deployed from `main` (proposed by Claude, #612).
