@@ -4279,6 +4279,12 @@ abstract class AppLocalizations {
   /// **'It\'s removed from this day and won\'t appear in your film. Photos stay. This can\'t be undone.'**
   String get timeline_deleteBody;
 
+  /// Delete-note and delete-photo sheets, when the memory's film is kept (#684).
+  ///
+  /// In en, this message translates to:
+  /// **'If it\'s in your film, the film will be updated without it.'**
+  String get timeline_deleteUpdatesFilm;
+
   /// Delete-note confirm sheet (#401): keeps the note.
   ///
   /// In en, this message translates to:

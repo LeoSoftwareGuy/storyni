@@ -4,7 +4,7 @@ Decided by Leo on 2026-12-19, from issue #596. If code or another doc disagrees,
 
 ## In one paragraph
 
-A **draft** film is rebuilt **by code on every open**. That's free, and new photos, deletions, time changes and "Don't show" appear straight away. The **AI (the director)** looks again only when the words it can choose from, or the days, have changed, and at most **3 times per memory** and **12 times per person** per day. Past that, the film still updates by code, and the AI catches up the next day. **Kept films are frozen** and never use the AI.
+A **draft** film is rebuilt **by code on every open**. That's free, and new photos, deletions, time changes and "Don't show" appear straight away. The **AI (the director)** looks again only when the words it can choose from, or the days, have changed, and at most **3 times per memory** and **12 times per person** per day. Past that, the film still updates by code, and the AI catches up the next day. **Kept films are frozen** and never use the AI; deleting a note or photo rebuilds one by code (#684).
 
 ## Daily limits
 

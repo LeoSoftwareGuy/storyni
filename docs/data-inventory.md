@@ -2,7 +2,7 @@
 
 What personal data Storyni collects or creates, where it goes, how long it stays and how it is deleted. The source for the privacy policy and the App Store privacy label (#656, #670).
 
-Facts come from the code as of 2026-12-29 (`main` at `a60eb410`), plus what Leo confirmed about vendor settings. Anything the code can't show is marked **Unsure** and listed in [§8](#8-to-confirm-before-the-policy-is-published). Not legal advice.
+Facts come from the code as of 2026-12-30 (`main` at `c6e893bd`), plus what Leo confirmed about vendor settings and what the vendors' own pages say (read 2026-12-30 unless dated otherwise). Anything the code can't show is marked **Unsure** and listed in [§8](#8-to-confirm-before-the-policy-is-published). Not legal advice.
 
 **Update this file in any PR that adds a table, a column with user data, an SDK or an outside service.**
 
@@ -21,14 +21,27 @@ Facts come from the code as of 2026-12-29 (`main` at `a60eb410`), plus what Leo 
 
 ## 1. Who receives data
 
+**Data controller:** a private individual in Estonia, not a company. The name and postal address go in the published policy; they're left out here because this repo is public. **Privacy contact:** privacy@storyni.app, forwarded by Cloudflare. **Minimum age:** 16 (the app doesn't ask for age). All from Leo, 2026-12-30.
+
 | Who | What they get | Why | Where |
 |---|---|---|---|
-| **Supabase** (database, file storage, sign-in, server functions) | Everything in §2 | Runs the app | **Unsure**: the region isn't in the repo |
+| **Supabase** (database, file storage, sign-in, server functions) | Everything in §2 | Runs the app | North EU (Stockholm), `eu-north-1`; Pro plan since 2026-12-30 |
 | **Anthropic** (Claude API) | Photos in the film, all of the memory's notes, captions, places (§3) | Describes photos and picks the film's words | **Unsure**: the code sets no region |
 | **RevenueCat** | Supabase user id, purchases and subscription state; whatever its SDK sends by default | Film passes and Pro | **Unsure** |
 | **Apple** | Payment (we never see card details); Sign in with Apple; possibly dictation audio (§4) | Purchases, sign-in, dictation | Apple |
 | **Google** | Google sign-in, if chosen; the phone's IP address when the app shows a Google profile picture. Fonts are bundled, so nothing is fetched for them (#682) | Sign-in, avatar | Google |
 | **PostHog** | Usage events and crash reports under a random id, only after the user allows it (§6) | Improving the app, fixing crashes | EU Cloud, Frankfurt |
+
+| **Cloudflare**, and the mailbox it forwards to | Emails people send to privacy@storyni.app | Answering privacy requests | **Unsure** |
+
+### Data processing agreements
+
+| Vendor | How it applies | Contracting company |
+|---|---|---|
+| **Supabase** | Part of its [Terms](https://supabase.com/terms) (§7(b)), no separate signature. Accepting them counts as signing the EU standard contractual clauses ([DPA](https://supabase.com/legal/dpa) §12.2) | Supabase Pte. Ltd., Singapore |
+| **Anthropic** | Part of its [Commercial Terms](https://www.anthropic.com/legal/commercial-terms) (section C). The [DPA](https://www.anthropic.com/legal/data-processing-addendum) includes the standard contractual clauses | Anthropic Ireland, Limited, for customers in the EEA |
+| **RevenueCat** | Part of its [Terms](https://www.revenuecat.com/terms) (§4.2). Its [DPA](https://www.revenuecat.com/dpa) says no separate signature is needed | **Unsure** |
+| **PostHog** | Signed through its dashboard (Leo, 2026-12-30). Keep the signed copy: its public pages don't show the terms | **Unsure** |
 
 No ads, no ad SDKs, no data sold, no tracking across other apps. Places are looked up in a list bundled with the app, so no map or geocoding service gets a location.
 
@@ -106,8 +119,9 @@ Anthropic's terms, read 2026-12-29 (contract terms, not code; re-check before re
 ## 5. Logs and error reports
 
 - **`client_events`**: written when a film crashes and another takes over. Holds user id, memory id, both film names, error text (1,000 characters at most), stack trace, app version, phone model. The app can only insert. A nightly job (03:17 UTC) deletes rows older than 90 days, and rows go with the account.
-- **Server function logs** (Supabase): user and memory ids, error text, AI token counts. On a failed AI call they can hold up to 4,000 characters of Anthropic's reply, which may quote the user's words. `delete_account` logs the user id after a deletion. Kept for **Unsure** (set by the Supabase plan).
-- **Supabase's own request and sign-in logs** probably include IP addresses. **Unsure**: platform behaviour, not in our code.
+- **Server function logs** (Supabase): user and memory ids, error text, AI token counts. On a failed AI call they can hold up to 4,000 characters of Anthropic's reply, which may quote the user's words. `delete_account` logs the user id after a deletion. Kept about 7 days on the Pro plan. Supabase's [logs page](https://supabase.com/docs/guides/telemetry/logs) states 7 days for API and database logs and doesn't name function logs.
+- **Supabase's own request and sign-in logs** are kept 7 days for the API and database (Pro). They probably include IP addresses. **Unsure**: platform behaviour, not in our code; how long sign-in logs are kept isn't stated.
+- **Database backups** (Supabase): daily, the last 7 days on the Pro plan ([backups page](https://supabase.com/docs/guides/platform/backups)). So deleted rows stay in a backup for up to about 7 days. Photos and avatars aren't in them, only the files' names and details.
 - **Phone logs**: some errors are written to the device's own log. They aren't sent to us.
 
 ## 6. PostHog
@@ -128,7 +142,7 @@ Details, with every event: `docs/analytics.md`.
 
 - **Never sent:** email, name, note text, captions, photos, places, memory names, our user or memory ids. A filter on the phone drops anything not on the list.
 - **Off:** session replay, screen recording, automatic capture of taps and screens, location from the IP address, surveys, ads.
-- **IP address:** PostHog receives it with each request, as any server does, and the project is set to **discard it** (Leo, 2026-12-29).
+- **IP address:** PostHog receives it with each request, as any server does, and the project is set to **discard it** (Leo checked it in PostHog, 2026-12-30).
 - **Kept:** PostHog's pricing page says 1 year for events on the free plan (read 2026-12-29). Crash report retention isn't stated: **Unsure**.
 - **Deleted:** with Delete account (§7). Turning the switch off stops sending; what was sent stays until Delete account or PostHog's own limit.
 
@@ -136,37 +150,39 @@ Details, with every event: `docs/analytics.md`.
 
 | Action | What goes |
 |---|---|
-| Delete a note, plan, expense or checklist item | The row, at once. Its text may remain in a film built earlier (§10) |
-| Delete a photo | The row and its AI description; then the file |
+| Delete a note, plan, expense or checklist item | The row, at once. A deleted note also leaves the memory's film (below) |
+| Delete a photo | The row, its AI description and the notes written on it; then the file. It also leaves the memory's film (below) |
 | Delete a memory | Everything under it, including the film; then its files. Purchase history stays, and an error report loses its memory id |
 | **Delete account** (Profile, #656) | See below |
 | 90-day purge | `client_events` only |
+
+**Films after a delete (#684):** the AI's record loses every copied text in the same step as the delete. The film itself is built again without the deleted note or photo: a kept film right after the delete, or on its next open if that fails; a draft on its next open. Until then the stored film still holds the old copy, but it never plays. Films from before #684 that held deleted words are cleaned the same way, on their next open. Videos already saved or shared can't be changed.
 
 Files are removed after the row, best effort: if that step fails, the file stays, unreachable in the app, until Delete account.
 
 **Delete account**, in this order; if a step fails, it stops and can be retried:
 
 1. Sign in with Apple users: the Apple token is revoked. If that fails, nothing is deleted.
-2. PostHog: the phone sends the account's random ids, and the server deletes those persons and queues their events for deletion, with a service-account key that can only write persons. If that fails, nothing of ours is deleted.
+2. PostHog: the phone sends the account's random ids, and the server deletes those persons and queues their events for deletion, with a service-account key that can only write persons (Leo checked it in PostHog, 2026-12-30). If that fails, nothing of ours is deleted.
 3. All files under the user's folder in both buckets.
 4. The RevenueCat customer record.
 5. The user id in `revenuecat_events` is blanked; event id, type and time stay.
 6. The sign-in user. Every table above goes with it (a CI test checks this).
 7. On the phone: session, per-account flags, photo cache and reminders.
 
-**Not removed by us:** Apple's purchase records (and an active Pro subscription, which the user must cancel with Apple), videos saved to Photos, anything Anthropic still holds, server logs until they expire, and Supabase backups if the plan has them (**Unsure**). **PostHog data from an earlier install or another phone** isn't deleted either: its random id isn't known to us, and it holds nothing that names the user. PostHog deletes events some time after the request, not at once.
+**Not removed by us:** Apple's purchase records (and an active Pro subscription, which the user must cancel with Apple), videos saved to Photos, anything Anthropic still holds, server logs until they expire (about 7 days, §5), and Supabase's database backups (7 days, §5). **PostHog data from an earlier install or another phone** isn't deleted either: its random id isn't known to us, and it holds nothing that names the user. PostHog deletes events some time after the request, not at once.
 
 ## 8. To confirm before the policy is published
 
-1. Supabase: project region, log retention, backups and how long they're kept, and that IP addresses are logged.
-2. Anthropic: processing location, the data processing terms, whether our model is a "Covered Model" (§3), and that the account has no setting that allows training.
+1. Supabase: that IP addresses are logged, and how long function and sign-in logs are kept.
+2. Anthropic: processing location, whether our model is a "Covered Model" (§3), and that the account has no setting that allows training.
 3. RevenueCat: storage location, what the SDK sends by default, retention.
 4. PostHog: crash report retention, and what its SDK keeps on the phone after the switch is turned off.
-5. Data processing agreements in place with all four, and the transfer basis for any US processing.
-6. Which company or person is the data controller, and a contact email.
-7. Legal basis per purpose. Likely contract for the app itself, consent for analytics, legitimate interest for `client_events`.
-8. Minimum age. The app doesn't ask for age.
-9. Who sends the sign-in emails (#612), as another processor.
+5. Transfers outside the EU: the agreements are in place (§1), but the policy must name the basis for each. Read for Supabase and Anthropic (standard contractual clauses); not yet for RevenueCat and PostHog.
+6. Legal basis per purpose. Likely contract for the app itself, consent for analytics, legitimate interest for `client_events`.
+7. Who sends the sign-in emails (#612), as another processor.
+
+Answered by Leo on 2026-12-30: Supabase's region and plan, the controller, the contact, the minimum age and the four agreements (§1).
 
 ## 9. App Store privacy label
 
@@ -197,9 +213,8 @@ No `PrivacyInfo.xcprivacy` for the app itself was found in `ios/`. Check in Xcod
 
 **Open**
 
-1. **Deleted notes and captions can survive in films (#684).** `wrap_ups` keeps copies in the film and in the AI run's record. A draft's film is rebuilt on its next open, its AI record only on the next AI run; a kept film keeps both. Decided by Leo, not built yet: deleting will also remove the text from kept films. Until it ships, the policy can't say deleted text is gone everywhere.
-2. **Webhook rows from before #683** may still hold the id of an account deleted earlier.
-3. App Store Guideline 5.1.2(i)'s exact wording still needs a check on Apple's page before release.
+1. **Webhook rows from before #683** may still hold the id of an account deleted earlier.
+2. App Store Guideline 5.1.2(i)'s exact wording still needs a check on Apple's page before release.
 
 **Closed**
 
@@ -207,3 +222,4 @@ No `PrivacyInfo.xcprivacy` for the app itself was found in `ios/`. Check in Xcod
 - A deleted account's id no longer comes back through RevenueCat (#683).
 - Signing out cancels reminders, and Log out clears cached photos (#681).
 - Fonts are bundled, not fetched from Google (#682).
+- Deleted notes and photos leave the films, kept ones too (#684; §7 says when).

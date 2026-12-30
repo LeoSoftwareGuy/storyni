@@ -13,6 +13,9 @@ import 'journal_state.dart';
 
 part 'journal_controller.g.dart';
 
+/// A dropped photo's place in the Journal and the notes that went with it.
+typedef DeletedPhoto = ({int index, List<JournalNoteEntity> notes});
+
 @riverpod
 class JournalController extends _$JournalController {
   @override
@@ -117,18 +120,29 @@ class JournalController extends _$JournalController {
     state = AsyncData(current.copyWith(photos: [...current.photos, photo]));
   }
 
-  /// Optimistically drops a photo (#165) and returns its position so a
-  /// failed delete can put it back exactly where it was; `-1` when it
-  /// wasn't there (or the journal isn't loaded).
-  int applyPhotoDeleted(String photoId) {
+  /// The memory's film is kept, so deleting something rebuilds it (#684).
+  bool get isFilmKept => state.value?.trip.isKeptForever ?? false;
+
+  /// Optimistically drops a photo (#165) with the notes written on it
+  /// (#684), and returns them so a failed delete can put everything back
+  /// where it was; `null` when it wasn't there (or the journal isn't
+  /// loaded).
+  DeletedPhoto? applyPhotoDeleted(String photoId) {
     final current = state.value;
-    if (current == null) return -1;
+    if (current == null) return null;
     final index = current.photos.indexWhere((p) => p.id == photoId);
-    if (index == -1) return -1;
+    if (index == -1) return null;
+    bool isOnPhoto(JournalNoteEntity n) => n.photoId == photoId;
     state = AsyncData(
-      current.copyWith(photos: [...current.photos]..removeAt(index)),
+      current.copyWith(
+        photos: [...current.photos]..removeAt(index),
+        notes: [
+          for (final n in current.notes)
+            if (!isOnPhoto(n)) n,
+        ],
+      ),
     );
-    return index;
+    return (index: index, notes: current.notes.where(isOnPhoto).toList());
   }
 
   /// Optimistically sets whether a photo is shown in the film (#294, #577) and returns the
@@ -186,13 +200,18 @@ class JournalController extends _$JournalController {
   }
 
   /// Rolls back [applyPhotoDeleted] after a failed delete.
-  void applyPhotoRestored(PhotoEntity photo, int index) {
+  void applyPhotoRestored(PhotoEntity photo, DeletedPhoto deleted) {
     final current = state.value;
     if (current == null || current.photos.any((p) => p.id == photo.id)) {
       return;
     }
     final photos = [...current.photos]
-      ..insert(index.clamp(0, current.photos.length), photo);
-    state = AsyncData(current.copyWith(photos: photos));
+      ..insert(deleted.index.clamp(0, current.photos.length), photo);
+    state = AsyncData(
+      current.copyWith(
+        photos: photos,
+        notes: [...current.notes, ...deleted.notes],
+      ),
+    );
   }
 }

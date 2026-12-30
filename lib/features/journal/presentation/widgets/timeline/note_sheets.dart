@@ -110,13 +110,19 @@ abstract final class NoteActionsSheet {
 
 /// "Delete the 21:16 note?" (#401, spec §5): Keep / Delete. True to delete.
 abstract final class DeleteNoteSheet {
-  static Future<bool> confirm(BuildContext context, {required String time}) {
+  /// [inKeptFilm] adds that the film goes on without it (#684).
+  static Future<bool> confirm(
+    BuildContext context, {
+    required String time,
+    required bool inKeptFilm,
+  }) {
     final l10n = context.l10n;
     return _confirmDelete(
       context,
       keyPrefix: 'note-delete',
       title: l10n.timeline_deleteTitle(time),
       body: l10n.timeline_deleteBody,
+      filmLine: inKeptFilm ? l10n.timeline_deleteUpdatesFilm : null,
     );
   }
 }
@@ -217,6 +223,7 @@ Future<bool> _confirmDelete(
   required String keyPrefix,
   required String title,
   required String body,
+  String? filmLine,
 }) {
   return _showSheet<bool>(context, (context) {
     final l10n = context.l10n;
@@ -241,6 +248,16 @@ Future<bool> _confirmDelete(
                 fontWeight: FontWeight.w400,
               ),
             ),
+            if (filmLine != null) ...[
+              const SizedBox(height: AppSpacing.sm),
+              Text(
+                filmLine,
+                key: Key('$keyPrefix-film'),
+                style: AppTypography.bodyEmphasis.copyWith(
+                  fontWeight: FontWeight.w400,
+                ),
+              ),
+            ],
             const SizedBox(height: AppSpacing.lg),
             Row(
               children: [

@@ -67,8 +67,8 @@ final class WrapUpPublishedDispatched extends GlobalEvent {
   List<Object?> get props => [tripId, publishedAt];
 }
 
-/// Fired after a photo's Wrap-Up Film pick changes or a photo is deleted
-/// (#294), so an open film reloads: a draft rebuilds with the new picks, a
+/// Fired after a photo's Wrap-Up Film pick changes, or a photo (#294) or a
+/// note (#684) is deleted, so an open film reloads: a draft rebuilds with the new picks, a
 /// kept one rechecks "Photos changed · Rebuild film".
 final class FilmPhotosChangedDispatched extends GlobalEvent {
   const FilmPhotosChangedDispatched({required this.tripId});

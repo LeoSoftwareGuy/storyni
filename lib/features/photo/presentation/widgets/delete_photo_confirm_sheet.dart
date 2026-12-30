@@ -8,13 +8,15 @@ import 'storage_photo_image.dart';
 
 /// "Delete this photo?" (#577, spec §1): a bottom sheet over a dark scrim,
 /// 12 px from the sides, with the photo's thumbnail. True to delete; focus
-/// starts on Keep it.
+/// starts on Keep it. With [inKeptFilm] it adds that the film goes on
+/// without it (#684).
 abstract final class DeletePhotoConfirmSheet {
   static Future<bool> confirm(
     BuildContext context, {
     required PhotoEntity photo,
     required int dayNumber,
     required bool hasNote,
+    required bool inKeptFilm,
   }) async {
     final deleted = await showModalBottomSheet<bool>(
       context: context,
@@ -25,6 +27,7 @@ abstract final class DeletePhotoConfirmSheet {
         photo: photo,
         dayNumber: dayNumber,
         hasNote: hasNote,
+        inKeptFilm: inKeptFilm,
       ),
     );
     return deleted ?? false;
@@ -36,11 +39,13 @@ class _Sheet extends StatelessWidget {
     required this.photo,
     required this.dayNumber,
     required this.hasNote,
+    required this.inKeptFilm,
   });
 
   final PhotoEntity photo;
   final int dayNumber;
   final bool hasNote;
+  final bool inKeptFilm;
 
   @override
   Widget build(BuildContext context) {
@@ -107,6 +112,19 @@ class _Sheet extends StatelessWidget {
                       color: AppColors.textMuted,
                     ),
                   ),
+                  if (inKeptFilm) ...[
+                    const SizedBox(height: 8),
+                    Text(
+                      l10n.timeline_deleteUpdatesFilm,
+                      key: const Key('photo-delete-film'),
+                      style: AppTypography.chipLabel.copyWith(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w400,
+                        height: 1.4,
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
+                  ],
                   const SizedBox(height: 18),
                   SizedBox(
                     height: 50,

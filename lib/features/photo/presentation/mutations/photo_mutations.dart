@@ -11,6 +11,7 @@ import '../../../../core/places/place_index_provider.dart';
 import '../../../journal/presentation/controllers/journal_controller.dart';
 import '../../../analytics/domain/analytics_event.dart';
 import '../../../analytics/presentation/controllers/analytics_consent_controller.dart';
+import '../../../wrap_up/presentation/mutations/wrap_up_mutations.dart';
 import '../../domain/entities/photo_entity.dart';
 import '../../domain/photo_capture_time.dart';
 import '../providers/photo_providers.dart';
@@ -123,20 +124,20 @@ Future<void> runDeletePhoto({
     final repo = tsx.get(photoRepositoryProvider);
     final controller = tsx.get(journalControllerProvider(tripId).notifier);
 
+    final isKept = controller.isFilmKept;
     final deleting = repo.deletePhoto(photo);
     if (foldFor > Duration.zero) await Future<void>.delayed(foldFor);
-    final index = controller.applyPhotoDeleted(photo.id);
+    final deleted = controller.applyPhotoDeleted(photo.id);
     final result = await deleting;
     result.fold(
       (failure) {
-        if (index != -1) controller.applyPhotoRestored(photo, index);
+        if (deleted != null) controller.applyPhotoRestored(photo, deleted);
         throw PresentationFailureException(failure);
       },
-      (_) => tsx.get(globalEventBusProvider)
-        ..add(const StarsAwardedDispatched())
-        // A deleted photo drops its pick, and may leave a kept film out of
-        // date (#294).
-        ..add(FilmPhotosChangedDispatched(tripId: tripId)),
+      (_) {
+        tsx.get(globalEventBusProvider).add(const StarsAwardedDispatched());
+        refreshFilmAfterDelete(tsx, tripId: tripId, isKept: isKept);
+      },
     );
   });
 }

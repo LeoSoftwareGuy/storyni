@@ -9,10 +9,14 @@ import 'package:traviato/features/journal/presentation/controllers/journal_contr
 import 'package:traviato/features/journal/presentation/mutations/journal_mutations.dart';
 import 'package:traviato/features/journal/presentation/providers/journal_note_providers.dart';
 import 'package:traviato/features/photo/presentation/providers/photo_providers.dart';
+import 'package:traviato/features/quest/presentation/providers/quest_providers.dart';
 import 'package:traviato/features/trip/presentation/providers/trip_providers.dart';
+import 'package:traviato/features/wrap_up/presentation/providers/wrap_up_providers.dart';
 
 import '../../../photo/fakes/fake_photo_repository.dart';
+import '../../../quest/fakes/fake_quest_repository.dart';
 import '../../../trip/fakes/fake_trip_repository.dart';
+import '../../../wrap_up/fakes/fake_wrap_up_repository.dart';
 import '../../fakes/fake_journal_note_repository.dart';
 
 const _tripId = 't1';
@@ -106,8 +110,10 @@ void main() {
   Future<List<GlobalEvent>> pumpAndTap(
     WidgetTester tester,
     String button,
-    FakeJournalNoteRepository noteRepo,
-  ) async {
+    FakeJournalNoteRepository noteRepo, {
+    FakeWrapUpRepository? wrapUpRepo,
+    bool isKept = false,
+  }) async {
     final bus = GlobalEventBus();
     addTearDown(bus.dispose);
     final events = <GlobalEvent>[];
@@ -116,14 +122,27 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
-          tripRepositoryProvider.overrideWithValue(FakeTripRepository()),
+          tripRepositoryProvider.overrideWithValue(
+            FakeTripRepository()
+              ..tripCardResult = Right(
+                buildTripCard(
+                  id: _tripId,
+                  wrapUpPublishedAt: isKept ? DateTime(2026, 9) : null,
+                ),
+              ),
+          ),
           photoRepositoryProvider.overrideWithValue(FakePhotoRepository()),
           journalNoteRepositoryProvider.overrideWithValue(noteRepo),
+          questRepositoryProvider.overrideWithValue(FakeQuestRepository()),
+          wrapUpRepositoryProvider.overrideWithValue(
+            wrapUpRepo ?? FakeWrapUpRepository(),
+          ),
           globalEventBusProvider.overrideWithValue(bus),
         ],
         child: const _Harness(),
       ),
     );
+    await tester.pumpAndSettle();
     await tester.tap(find.text(button));
     await tester.pumpAndSettle();
     return events;
@@ -162,7 +181,52 @@ void main() {
     final events = await pumpAndTap(tester, 'Delete', noteRepo);
 
     expect(noteRepo.lastDeletedNoteId, 'n1');
-    expect(events, isEmpty);
+    // Only the film hears of it (#684).
+    expect(events, const [FilmPhotosChangedDispatched(tripId: _tripId)]);
+  });
+
+  group('a kept film (#684)', () {
+    testWidgets('is rebuilt when a note is deleted, even if that fails '
+        'the note stays deleted', (tester) async {
+      final wrapUpRepo = FakeWrapUpRepository()
+        ..rebuildKeptResult = const Left(NetworkFailure());
+      final events = await pumpAndTap(
+        tester,
+        'Delete',
+        FakeJournalNoteRepository(),
+        wrapUpRepo: wrapUpRepo,
+        isKept: true,
+      );
+
+      expect(wrapUpRepo.rebuildKeptCallCount, 1);
+      expect(events, const [FilmPhotosChangedDispatched(tripId: _tripId)]);
+    });
+
+    testWidgets('is not rebuilt when a note is edited', (tester) async {
+      final wrapUpRepo = FakeWrapUpRepository();
+      final events = await pumpAndTap(
+        tester,
+        'Edit',
+        FakeJournalNoteRepository(),
+        wrapUpRepo: wrapUpRepo,
+        isKept: true,
+      );
+
+      expect(wrapUpRepo.rebuildKeptCallCount, 0);
+      expect(events, isEmpty);
+    });
+
+    testWidgets('a draft waits for its next open', (tester) async {
+      final wrapUpRepo = FakeWrapUpRepository();
+      await pumpAndTap(
+        tester,
+        'Delete',
+        FakeJournalNoteRepository(),
+        wrapUpRepo: wrapUpRepo,
+      );
+
+      expect(wrapUpRepo.rebuildKeptCallCount, 0);
+    });
   });
 
   testWidgets('a failed delete fires nothing', (tester) async {

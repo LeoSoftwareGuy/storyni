@@ -12,9 +12,10 @@ soon as something is known to block release.
 - [ ] **Crash reporting** (PostHog, #670, `docs/analytics.md`): exception autocapture on in PostHog, a Dart error and a native crash from a phone both arrive.
 - [ ] **Storyni Director** (#672, `docs/storyni-director.md`; App Review Guideline 5.1.2(i)): the permission screens are in the app; "small copies" and "What exactly is sent" match what the code sends; the Russian wording is reviewed; Anthropic's terms are re-checked for "Never used to train AI".
 - [ ] **App Review note** in App Store Connect for the Storyni Director, with a screenshot of its screen: it uses Claude by Anthropic, it's the film engine, it asks right after sign-up and when Film is tapped while off, and the free journal works without it (#672).
-- [ ] **Privacy policy** (`PRIVACY_URL` in `.env`): film-playback error reports are linked to the account, used only to fix bugs, kept at most 90 days and deleted with the account (#632, #651); analytics and crash reporting (#670); how to delete an account (#656). Write it, and the App Store privacy label, from `docs/data-inventory.md`, after confirming its §8.
+- [ ] **Privacy policy** (`PRIVACY_URL` in `.env`): film-playback error reports are linked to the account, used only to fix bugs, kept at most 90 days and deleted with the account (#632, #651); analytics and crash reporting (#670); how to delete an account (#656). Write it, and the App Store privacy label, from `docs/data-inventory.md`, after confirming its §8. The controller's name and postal address go in the published policy only, not in this public repo.
+- [ ] **Age:** the App Store age rating matches the policy's minimum age, 16 (#670).
 - [ ] **Russian copy:** review every string marked `x-review: pending` in `lib/l10n/app_ru.arb`.
-- [ ] **PostHog setup** (#670, `docs/analytics.md`): the `POSTHOG_PERSONAL_API_KEY` function secret (without it an account that allowed analytics can't be deleted), discarding client IP data switched on, `POSTHOG_API_KEY` in the release Mac's `.env`. Then delete a test account that allowed analytics and check its person is gone.
+- [ ] **PostHog setup** (#670, `docs/analytics.md`): the `POSTHOG_PERSONAL_API_KEY` function secret (without it an account that allowed analytics can't be deleted), discarding client IP data switched on (Leo checked this and the service-account key in PostHog, 2026-12-30), `POSTHOG_API_KEY` in the release Mac's `.env`. Then delete a test account that allowed analytics and check its person is gone.
 
 ## Before TestFlight
 
