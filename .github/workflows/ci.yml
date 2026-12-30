@@ -101,6 +101,13 @@ jobs:
         working-directory: supabase/functions/delete_account
         run: deno test
 
+      - name: Lint and test (storyni.app, #612)
+        working-directory: website
+        run: |
+          deno fmt --check public/*.js public/confirmed/*.js public/reset/*.js *.ts
+          deno lint
+          deno test
+
   # Database tests (#600): every migration on a fresh local Postgres, then
   # the pgTAP tests in supabase/tests/database/ (`supabase test db`).
   verify-database:

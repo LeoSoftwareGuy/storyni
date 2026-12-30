@@ -38,9 +38,13 @@ void main() {
       );
       final body = parts.firstMatch(html.replaceAll('</tr>', '<tr>'))!;
       final cyrillic = RegExp('[а-яА-Я]');
-      final action = email == 'reauthentication'
-          ? '{{ .Token }}'
-          : 'href="{{ .ConfirmationURL }}"';
+      final action = switch (email) {
+        'reauthentication' => '{{ .Token }}',
+        'recovery' =>
+          'href="${AppConstants.passwordResetRedirectUrl}'
+              '#link={{ .ConfirmationURL }}"',
+        _ => 'href="{{ .ConfirmationURL }}"',
+      };
       expect(body.group(1), allOf(contains(cyrillic), contains(action)));
       expect(body.group(2), allOf(isNot(contains(cyrillic)), contains(action)));
       expect(html.toLowerCase(), isNot(contains('supabase')));
@@ -57,15 +61,20 @@ void main() {
     }
   });
 
-  test('the confirmation page opens the app where the app listens', () {
-    final page = File(
-      'website/public/confirmed/confirmed.js',
-    ).readAsStringSync();
-    expect(page, contains('"${AppConstants.authCallbackUrl}"'));
+  test('the pages open the app where the app listens', () {
     final manifest = File(
       'android/app/src/main/AndroidManifest.xml',
     ).readAsStringSync();
-    final host = Uri.parse(AppConstants.authCallbackUrl).host;
-    expect(manifest, contains('android:host="$host"'));
+    for (final (page, callback) in [
+      ('confirmed', AppConstants.authCallbackUrl),
+      ('reset', AppConstants.passwordResetCallbackUrl),
+    ]) {
+      final script = File(
+        'website/public/$page/$page.js',
+      ).readAsStringSync();
+      expect(script, contains('"$callback"'));
+      final host = Uri.parse(callback).host;
+      expect(manifest, contains('android:host="$host"'));
+    }
   });
 }

@@ -21,9 +21,14 @@ abstract class AppConstants {
   /// and the Android intent filter in sync.
   static const authCallbackUrl = '$authRedirectScheme://login-callback';
 
-  /// Where the password reset email sends the user back to (#485). Its own
-  /// host, so a failed reset link can offer "Send a new link". Allow-listed
-  /// like [authRedirectUrl], and in the Android intent filter.
-  static const passwordResetRedirectUrl =
+  /// Where Supabase sends the user from a password reset link (#485, #612):
+  /// a page that opens [passwordResetCallbackUrl] on a phone. Allow-listed
+  /// like [authRedirectUrl].
+  static const passwordResetRedirectUrl = 'https://storyni.app/reset';
+
+  /// The link that page opens the app with. Its own host, so a failed reset
+  /// link can offer "Send a new link". Keep `website/`'s reset.js and the
+  /// Android intent filter in sync.
+  static const passwordResetCallbackUrl =
       '$authRedirectScheme://reset-callback';
 }

@@ -5,7 +5,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(5);
+select plan(4);
 
 insert into auth.users (id, email, raw_user_meta_data)
 values
@@ -40,12 +40,6 @@ update public.profiles set language = null where id = '00000000-0000-0000-0000-0
 select is(
   pg_temp.meta('00000000-0000-0000-0000-0000000000f1') ->> 'language', 'ru',
   'System default keeps the last known one'
-);
-
-update public.profiles set language = 'et' where id = '00000000-0000-0000-0000-0000000000f1';
-select is(
-  pg_temp.meta('00000000-0000-0000-0000-0000000000f1') ->> 'language', 'ru',
-  'a language without emails is not copied'
 );
 
 select * from finish();

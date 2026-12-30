@@ -107,7 +107,8 @@ row's ⋯, and the Home / Expenses nav bar.
 - **Forgot password (#485):** "Forgot password?" under Log in's password →
   email (prefilled from Log in) → Supabase reset email → "Check your email",
   worded "if there's an account" and shown for every address (no account
-  enumeration). The email's link opens the app (`com.leo.storyni://reset-callback`)
+  enumeration). The email's link opens `storyni.app/reset`
+  (#612): a computer says to open it on the phone, a phone goes on to the app
   on **Set new password**; the link has signed the user
   in, the router holds them there until it's saved, then Home. An expired or
   used link: a message with "Send a new link". Reset email: English

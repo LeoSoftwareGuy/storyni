@@ -26,22 +26,36 @@ Facts come from the code as of 2026-12-30 (`main` at `c6e893bd`), plus what Leo 
 | Who | What they get | Why | Where |
 |---|---|---|---|
 | **Supabase** (database, file storage, sign-in, server functions) | Everything in §2 | Runs the app | North EU (Stockholm), `eu-north-1`; Pro plan since 2026-12-30 |
-| **Anthropic** (Claude API) | Photos in the film, all of the memory's notes, captions, places (§3) | Describes photos and picks the film's words | **Unsure**: the code sets no region |
-| **RevenueCat** | Supabase user id, purchases and subscription state; whatever its SDK sends by default | Film passes and Pro | **Unsure** |
+| **Anthropic** (Claude API) | Photos in the film, all of the memory's notes, captions, places (§3) | Describes photos and picks the film's words | Stored in the US. Processed there or in other countries in Europe, Asia and Australia: we set no region, and no EU-only option exists ([servers](https://privacy.claude.com/en/articles/7996890-where-are-your-servers-located-do-you-host-your-models-on-eu-servers), [data residency](https://platform.claude.com/docs/en/manage-claude/data-residency)) |
+| **RevenueCat** | Supabase user id, purchases and subscription state; whatever its SDK sends by default | Film passes and Pro | US, on Amazon Web Services ([privacy policy](https://www.revenuecat.com/privacy)) |
 | **Apple** | Payment (we never see card details); Sign in with Apple; possibly dictation audio (§4) | Purchases, sign-in, dictation | Apple |
 | **Google** | Google sign-in, if chosen; the phone's IP address when the app shows a Google profile picture. Fonts are bundled, so nothing is fetched for them (#682) | Sign-in, avatar | Google |
 | **PostHog** | Usage events and crash reports under a random id, only after the user allows it (§6) | Improving the app, fixing crashes | EU Cloud, Frankfurt |
 
-| **Cloudflare**, and the mailbox it forwards to | Emails people send to privacy@storyni.app | Answering privacy requests | **Unsure** |
+| **Resend** | The email address, and the full text of each sign-in email, its link included (confirm sign-up, reset password and so on); delivery logs. Open and click tracking are off (Leo checked, 2026-12-30) | Sending those emails, through Supabase, from hello@storyni.app | **Sent** from the EU (Ireland), but **stored in the US**: content, logs and account data, whatever the sending region ([regions](https://resend.com/docs/dashboard/domains/regions), [GDPR page](https://resend.com/security/gdpr)). Kept 30 days |
+| **Cloudflare** | Emails people send to privacy@storyni.app, which it forwards to our mailbox. It also serves the storyni.app website (#612), so it gets a visitor's IP address, browser and the address opened. The site has no cookies or analytics, and a password reset link's secret never reaches it | Answering privacy requests; the website | **Unsure** |
 
-### Data processing agreements
+### Data processing agreements and transfers outside the EU
 
-| Vendor | How it applies | Contracting company |
-|---|---|---|
-| **Supabase** | Part of its [Terms](https://supabase.com/terms) (§7(b)), no separate signature. Accepting them counts as signing the EU standard contractual clauses ([DPA](https://supabase.com/legal/dpa) §12.2) | Supabase Pte. Ltd., Singapore |
-| **Anthropic** | Part of its [Commercial Terms](https://www.anthropic.com/legal/commercial-terms) (section C). The [DPA](https://www.anthropic.com/legal/data-processing-addendum) includes the standard contractual clauses | Anthropic Ireland, Limited, for customers in the EEA |
-| **RevenueCat** | Part of its [Terms](https://www.revenuecat.com/terms) (§4.2). Its [DPA](https://www.revenuecat.com/dpa) says no separate signature is needed | **Unsure** |
-| **PostHog** | Signed through its dashboard (Leo, 2026-12-30). Keep the signed copy: its public pages don't show the terms | **Unsure** |
+"SCCs" are the EU's standard contractual clauses. "DPF" is the EU-US Data Privacy Framework; the status is what the [official list](https://www.dataprivacyframework.gov/list) showed on 2026-12-30.
+
+| Vendor | How the agreement applies | Contracting company | On the DPF list | Basis for transfers |
+|---|---|---|---|---|
+| **Supabase** | Part of its [Terms](https://supabase.com/terms) (§7(b)), no separate signature; accepting them counts as signing the SCCs ([DPA](https://supabase.com/legal/dpa) §12.2) | Supabase Pte. Ltd., Singapore | No | SCCs. The project's data is stored in Sweden |
+| **Anthropic** | Part of its [Commercial Terms](https://www.anthropic.com/legal/commercial-terms) (section C) | Anthropic Ireland, Limited, for customers in the EEA | No | SCCs (modules 2 and 3, [DPA](https://www.anthropic.com/legal/data-processing-addendum)). The DPA doesn't name the Irish company or say how it passes data on to the US: **for the lawyer** |
+| **RevenueCat** | Part of its [Terms](https://www.revenuecat.com/terms) (§4.2), no separate signature | RevenueCat, Inc., US (Delaware) | No | SCCs (modules 2 and 3, [DPA](https://www.revenuecat.com/dpa) §11) |
+| **PostHog** | Generated in its dashboard, signed by PostHog, in force once we sign it ([DPA](https://posthog.com/dpa)). Signed (Leo, 2026-12-30): keep the copy | PostHog, Inc., US | **Yes**, active | DPF (§10.3 of the DPA), and SCCs. Data is stored in Germany; Cloudflare may carry it anywhere on its way ([subprocessors](https://posthog.com/subprocessors)) |
+| **Resend** | Pre-signed, in force on sign-up ([GDPR page](https://resend.com/security/gdpr)) | Plus Five Five, Inc., US | **Yes**, "Active - Re-certification under Review" | DPF, and SCCs that hold without it ([DPA](https://resend.com/legal/dpa)) |
+
+### Legal basis
+
+From Leo, 2026-12-30; a lawyer reviews the final policy.
+
+| Use | Basis |
+|---|---|
+| The app itself, sign-in emails, purchases, and films including the Storyni Director | Contract. The app also asks before anything goes to Anthropic (§3); Apple requires that |
+| Analytics and crash reports (PostHog) | Consent |
+| Film error reports (`client_events`) | Legitimate interest: fixing bugs |
 
 No ads, no ad SDKs, no data sold, no tracking across other apps. Places are looked up in a list bundled with the app, so no map or geocoding service gets a location.
 
@@ -143,7 +157,7 @@ Details, with every event: `docs/analytics.md`.
 - **Never sent:** email, name, note text, captions, photos, places, memory names, our user or memory ids. A filter on the phone drops anything not on the list.
 - **Off:** session replay, screen recording, automatic capture of taps and screens, location from the IP address, surveys, ads.
 - **IP address:** PostHog receives it with each request, as any server does, and the project is set to **discard it** (Leo checked it in PostHog, 2026-12-30).
-- **Kept:** PostHog's pricing page says 1 year for events on the free plan (read 2026-12-29). Crash report retention isn't stated: **Unsure**.
+- **Kept:** PostHog's pricing page says 1 year for events on the free plan (read 2026-12-29). Crash reports follow the same limit, expired events go in monthly batches ([retention](https://posthog.com/docs/data/events-retention)), and backups hold events for about two weeks more.
 - **Deleted:** with Delete account (§7). Turning the switch off stops sending; what was sent stays until Delete account or PostHog's own limit.
 
 ## 7. Deletion
@@ -170,19 +184,17 @@ Files are removed after the row, best effort: if that step fails, the file stays
 6. The sign-in user. Every table above goes with it (a CI test checks this).
 7. On the phone: session, per-account flags, photo cache and reminders.
 
-**Not removed by us:** Apple's purchase records (and an active Pro subscription, which the user must cancel with Apple), videos saved to Photos, anything Anthropic still holds, server logs until they expire (about 7 days, §5), and Supabase's database backups (7 days, §5). **PostHog data from an earlier install or another phone** isn't deleted either: its random id isn't known to us, and it holds nothing that names the user. PostHog deletes events some time after the request, not at once.
+**Not removed by us:** Apple's purchase records (and an active Pro subscription, which the user must cancel with Apple), videos saved to Photos, anything Anthropic still holds, sign-in emails and their logs at Resend until they expire (30 days), server logs until they expire (about 7 days, §5), and Supabase's database backups (7 days, §5). **PostHog data from an earlier install or another phone** isn't deleted either: its random id isn't known to us, and it holds nothing that names the user. PostHog deletes events some time after the request, not at once.
 
 ## 8. To confirm before the policy is published
 
 1. Supabase: that IP addresses are logged, and how long function and sign-in logs are kept.
-2. Anthropic: processing location, whether our model is a "Covered Model" (§3), and that the account has no setting that allows training.
-3. RevenueCat: storage location, what the SDK sends by default, retention.
-4. PostHog: crash report retention, and what its SDK keeps on the phone after the switch is turned off.
-5. Transfers outside the EU: the agreements are in place (§1), but the policy must name the basis for each. Read for Supabase and Anthropic (standard contractual clauses); not yet for RevenueCat and PostHog.
-6. Legal basis per purpose. Likely contract for the app itself, consent for analytics, legitimate interest for `client_events`.
-7. Who sends the sign-in emails (#612), as another processor.
+2. Anthropic: whether our model is a "Covered Model" (§3), and that the account has no setting that allows training.
+3. RevenueCat: what the SDK sends by default, and retention while the account is open.
+4. PostHog: what its SDK keeps on the phone after the switch is turned off.
+5. For the lawyer: how Anthropic Ireland passes data on to the US (§1), and the legal bases (§1).
 
-Answered by Leo on 2026-12-30: Supabase's region and plan, the controller, the contact, the minimum age and the four agreements (§1).
+Answered by Leo on 2026-12-30: Supabase's region and plan, the controller, the contact, the minimum age, the agreements, the legal bases, and who sends the sign-in emails.
 
 ## 9. App Store privacy label
 

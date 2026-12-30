@@ -9,7 +9,7 @@ project_id = "storyni-hosted"
 [auth]
 # Where a link goes when the app names no address.
 site_url = "https://storyni.app/confirmed"
-additional_redirect_urls = ["https://storyni.app/confirmed", "com.leo.storyni://login-callback", "com.leo.storyni://reset-callback"]
+additional_redirect_urls = ["https://storyni.app/confirmed", "https://storyni.app/reset", "com.leo.storyni://login-callback", "com.leo.storyni://reset-callback"]
 
 [auth.email.template.confirmation]
 subject = '{{ if eq .Data.language "ru" }}Подтвердите почту для Storyni{{ else }}Confirm your email for Storyni{{ end }}'

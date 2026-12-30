@@ -1,10 +1,6 @@
 import { assertEquals } from "jsr:@std/assert@1";
-import {
-  isPhone,
-  pickLanguage,
-  readLink,
-  STRINGS,
-} from "./public/confirmed/confirmed.js";
+import { isPhone, pickLanguage } from "./public/links.js";
+import { readLink, STRINGS } from "./public/confirmed/confirmed.js";
 
 const APP = "com.leo.storyni://login-callback";
 

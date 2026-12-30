@@ -32,7 +32,7 @@
             </intent-filter>
             <!-- Email confirmation (#157) and password reset (#485) deep
                  links; keep in sync with AppConstants.authCallbackUrl and
-                 passwordResetRedirectUrl. -->
+                 passwordResetCallbackUrl. -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW"/>
                 <category android:name="android.intent.category.DEFAULT"/>

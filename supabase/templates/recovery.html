@@ -1,5 +1,6 @@
 <!--
-  Password reset email (#485).
+  Password reset email (#485). Links to storyni.app/reset with Supabase's
+  link in the fragment, so opening it on a computer doesn't use it up.
   English or Russian by the account's `language` metadata, English without
   one. Subject and setup: supabase/hosted/, docs/auth-emails.md (#612).
 -->
@@ -33,7 +34,7 @@
             </tr>
             <tr>
               <td align="center" style="padding:0 28px 12px;">
-                <a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#F29520;color:#0C0F27;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;font-weight:600;text-decoration:none;padding:14px 28px;border-radius:12px;">Задать новый пароль</a>
+                <a href="https://storyni.app/reset#link={{ .ConfirmationURL }}" style="display:inline-block;background:#F29520;color:#0C0F27;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;font-weight:600;text-decoration:none;padding:14px 28px;border-radius:12px;">Задать новый пароль</a>
               </td>
             </tr>
             <tr>
@@ -50,7 +51,7 @@
             </tr>
             <tr>
               <td align="center" style="padding:0 28px 12px;">
-                <a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#F29520;color:#0C0F27;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;font-weight:600;text-decoration:none;padding:14px 28px;border-radius:12px;">Choose a new password</a>
+                <a href="https://storyni.app/reset#link={{ .ConfirmationURL }}" style="display:inline-block;background:#F29520;color:#0C0F27;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;font-weight:600;text-decoration:none;padding:14px 28px;border-radius:12px;">Choose a new password</a>
               </td>
             </tr>
             <tr>

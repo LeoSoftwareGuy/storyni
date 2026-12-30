@@ -17,7 +17,16 @@ The emails Supabase sends for accounts, and the page their links open.
 
 **Another device than the one that signed up:** the email is confirmed, but only the phone that signed up holds the key (PKCE) that turns the link into a session. On any other phone the app says the link didn't work and to log in; logging in works.
 
-**Reset password doesn't use the page:** its link opens the app directly (`com.leo.storyni://reset-callback`), and the email says to open it on the phone. On a computer it still shows a blank page.
+### Reset password: `https://storyni.app/reset`
+
+The email links to `/reset#link=<Supabase's link>`. Opening Supabase's link uses it up, on any device, so the page doesn't open it on a computer:
+
+| | On a phone | On a computer |
+|---|---|---|
+| From the email | Goes on to Supabase, back to `/reset` with a code, then the app's Set new password | "Open this link on your phone to set a new password." The link still works there |
+| Expired, used or failed | Says so and opens the app, which offers a new link | Says so. An expired link from the email shows only once a phone has tried it |
+
+There is no password form on the website. The link's secret stays in the fragment, so it's never in Cloudflare's logs, and the page goes on only to our own Supabase project (`website/public/reset/reset.js`).
 
 ## Changing an email
 
@@ -32,14 +41,14 @@ It writes only what `supabase/hosted/config.toml` declares: the emails, the Site
 
 ## The website
 
-`website/public/` is storyni.app, plain files with no build step. Test the page's logic with `deno test website/`; look at it with `cd website/public && python3 -m http.server`, then `/confirmed/?code=x`.
+`website/public/` is storyni.app, plain files with no build step. Test the page's logic with `deno test website/`; look at it with `cd website/public && python3 -m http.server`, then `/confirmed/?code=x` or `/reset/`.
 
 **One-time setup on Cloudflare (Leo):**
 
 1. **Workers & Pages → Create → Pages → Connect to Git:** the `storyni` repo, for that repo only.
 2. Production branch `main`, no framework, no build command, root directory `website`, output directory `public`.
 3. After the first deploy: the project → **Custom domains** → add `storyni.app`. The email records (MX, SPF, DKIM) stay as they are.
-4. Open `https://storyni.app/confirmed`: "Nothing to confirm here".
-5. Run `tool/push_auth_emails.sh <project-ref>`: the Site URL is the one change left.
+4. Open `https://storyni.app/confirmed` ("Nothing to confirm here") and `https://storyni.app/reset` ("Nothing to reset here").
+5. **Only then** run `tool/push_auth_emails.sh <project-ref>`: it sends the Site URL, the `/reset` address and the reset email that links to it. Before the page is live, that email would lead nowhere.
 
 From then on every merge to `main` updates the site. The share pages (#310, PR #326) must go into this folder too: one domain, one Pages project.
