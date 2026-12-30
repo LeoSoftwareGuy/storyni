@@ -17,9 +17,12 @@ Issue #670. PostHog Cloud EU (`https://eu.i.posthog.com`, project 423842). Every
 | `environment` | `production` or `dev` |
 | `$app_version`, `$device_model`, `$lib`, `$lib_version` | App version, phone model, SDK |
 | `$session_id` | Random, for session length |
-| `$process_person_profile`, `$geoip_disable` | Switches for PostHog, not data about the user |
+| `$geoip_disable` | A switch for PostHog, not data about the user |
+| `$sent_at` | When the SDK sent the batch (added after the filter) |
 
-Person properties: `app_language`, `app_version`, `device_model`, and `plan` (`free`, `pass` with passes left, `pro`) once the app has read it.
+There is no `$process_person_profile`: the app makes a person for every id (`PostHogPersonProfiles.always`, so Delete account can find its events), and the SDK sends that switch only when profiles are off. The filters still let it through in case an SDK update starts sending it.
+
+Person properties: `app_language`, `app_version`, `device_model`, and `plan` (`free`, `pass` with passes left, `pro`) once the app has read it. They travel as `$set`. PostHog also adds `$set_once.$initial_app_version` on its own.
 
 ## Events
 

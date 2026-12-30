@@ -16,6 +16,7 @@ soon as something is known to block release.
 - [ ] **Age:** the App Store age rating matches the policy's minimum age, 16 (#670).
 - [ ] **Russian copy:** review every string marked `x-review: pending` in `lib/l10n/app_ru.arb`.
 - [ ] **PostHog setup** (#670, `docs/analytics.md`): the `POSTHOG_PERSONAL_API_KEY` function secret (without it an account that allowed analytics can't be deleted), discarding client IP data switched on (Leo checked this and the service-account key in PostHog, 2026-12-30), `POSTHOG_API_KEY` in the release Mac's `.env`. Then delete a test account that allowed analytics and check its person is gone.
+- [ ] PostHog dashboard Storyni · core: switch the dashboard filter from environment = dev to production at launch (#670, https://eu.posthog.com/project/423842/dashboard/1262482).
 
 ## Before TestFlight
 
