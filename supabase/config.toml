@@ -161,9 +161,11 @@ site_url = "http://127.0.0.1:3000"
 # The public URL that Auth serves on. Defaults to the API external URL with `/auth/v1` appended.
 # external_url = ""
 # A list of *exact* URLs that auth providers are permitted to redirect to post authentication.
-# `com.leo.storyni://login-callback` is the app's email confirmation deep link (#157),
-# `com.leo.storyni://reset-callback` its password reset link (#485).
-additional_redirect_urls = ["https://127.0.0.1:3000", "com.leo.storyni://login-callback", "com.leo.storyni://reset-callback"]
+# `https://storyni.app/confirmed` is the email confirmation page (#612); on a phone it opens
+# `com.leo.storyni://login-callback`, the app's email confirmation deep link (#157),
+# `https://storyni.app/reset` and `com.leo.storyni://reset-callback` are the same for a password
+# reset (#485).
+additional_redirect_urls = ["https://127.0.0.1:3000", "https://storyni.app/confirmed", "https://storyni.app/reset", "com.leo.storyni://login-callback", "com.leo.storyni://reset-callback"]
 # How long tokens are valid for, in seconds. Defaults to 3600 (1 hour), maximum 604,800 (1 week).
 jwt_expiry = 3600
 # JWT issuer URL. If not set, defaults to auth.external_url.
@@ -246,11 +248,28 @@ otp_expiry = 3600
 # admin_email = "admin@email.com"
 # sender_name = "Admin"
 
-# Password reset email (#485), branded, English + Russian in one email. The hosted
-# project's template is set in the dashboard (Auth → Emails) — keep it in sync.
+# The sign-in emails (#612), English or Russian by the account's `language`
+# metadata. The hosted project gets them from supabase/hosted/, whose subjects
+# must match these (docs/auth-emails.md).
+[auth.email.template.confirmation]
+subject = '{{ if eq .Data.language "ru" }}Подтвердите почту для Storyni{{ else }}Confirm your email for Storyni{{ end }}'
+content_path = "./supabase/templates/confirmation.html"
+
 [auth.email.template.recovery]
-subject = "Reset your Storyni password · Сброс пароля Storyni"
+subject = '{{ if eq .Data.language "ru" }}Сброс пароля Storyni{{ else }}Reset your Storyni password{{ end }}'
 content_path = "./supabase/templates/recovery.html"
+
+[auth.email.template.email_change]
+subject = '{{ if eq .Data.language "ru" }}Подтвердите новую почту для Storyni{{ else }}Confirm your new email for Storyni{{ end }}'
+content_path = "./supabase/templates/email_change.html"
+
+[auth.email.template.magic_link]
+subject = '{{ if eq .Data.language "ru" }}Ссылка для входа в Storyni{{ else }}Your sign-in link for Storyni{{ end }}'
+content_path = "./supabase/templates/magic_link.html"
+
+[auth.email.template.reauthentication]
+subject = '{{ if eq .Data.language "ru" }}Ваш код Storyni: {{ .Token }}{{ else }}Your Storyni code: {{ .Token }}{{ end }}'
+content_path = "./supabase/templates/reauthentication.html"
 
 # Uncomment to customize email template
 # [auth.email.template.invite]

@@ -13,10 +13,12 @@ abstract interface class AuthRemoteDataSource {
 
   Future<UserModel> login({required String email, required String password});
 
+  /// [language] (`en` / `ru`) is the language of the account's emails.
   Future<SignupResult> signup({
     required String email,
     required String password,
     required String username,
+    required String language,
   });
 
   /// Re-sends the signup confirmation email to [email] (#162).

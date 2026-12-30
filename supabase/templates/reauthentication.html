@@ -1,0 +1,63 @@
+<!--
+  Reauthentication code email. The app doesn't send it today.
+  English or Russian by the account's `language` metadata, English without
+  one. Subject and setup: supabase/hosted/, docs/auth-emails.md (#612).
+-->
+<!doctype html>
+<html lang="{{ if eq .Data.language "ru" }}ru{{ else }}en{{ end }}">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Storyni</title>
+  </head>
+  <body style="margin:0;padding:0;background:#0C0F27;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#0C0F27;">
+      <tr>
+        <td align="center" style="padding:40px 16px;">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;background:#131736;border:1px solid #1D2248;border-radius:16px;">
+            <tr>
+              <td align="center" style="padding:36px 28px 8px;">
+                <!-- Hot-air balloon: envelope, ropes, basket. -->
+                <div style="width:44px;height:52px;margin:0 auto;background:#F29520;background-image:linear-gradient(160deg,#F2A65A 0%,#F29520 55%,#D9821A 100%);border-radius:50% 50% 46% 46% / 58% 58% 42% 42%;"></div>
+                <div style="width:18px;height:8px;margin:0 auto;border-left:1px solid #AEACB7;border-right:1px solid #AEACB7;"></div>
+                <div style="width:16px;height:9px;margin:0 auto;background:#8A5A2B;border-radius:2px 2px 4px 4px;"></div>
+                <div style="font-family:Georgia,'Times New Roman',serif;font-size:28px;line-height:1.2;color:#FBFAF6;padding-top:14px;">Storyni</div>
+              </td>
+            </tr>
+            {{ if eq .Data.language "ru" }}
+            <tr>
+              <td style="padding:20px 28px 4px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#AEACB7;font-size:15px;line-height:1.55;">
+                <p style="margin:0 0 6px;font-family:Georgia,'Times New Roman',serif;font-size:21px;color:#FBFAF6;">Это точно вы?</p>
+                <p style="margin:0 0 20px;">Вы меняете что-то важное в аккаунте Storyni. Введите этот код в приложении, чтобы продолжить:</p>
+              </td>
+            </tr>
+            <tr>
+              <td align="center" style="padding:0 28px 12px;font-family:'SF Mono',Menlo,Consolas,monospace;font-size:30px;letter-spacing:6px;color:#F29520;">{{ .Token }}</td>
+            </tr>
+            <tr>
+              <td style="padding:0 28px 32px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#92909E;font-size:13px;line-height:1.5;">
+                <p style="margin:18px 0 0;padding-top:18px;border-top:1px solid #1D2248;">Код одноразовый и действует час. Если это были не вы, никому его не сообщайте и смените пароль.</p>
+              </td>
+            </tr>
+            {{ else }}
+            <tr>
+              <td style="padding:20px 28px 4px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#AEACB7;font-size:15px;line-height:1.55;">
+                <p style="margin:0 0 6px;font-family:Georgia,'Times New Roman',serif;font-size:21px;color:#FBFAF6;">Is it really you?</p>
+                <p style="margin:0 0 20px;">You're changing something important in your Storyni account. Enter this code in the app to go on:</p>
+              </td>
+            </tr>
+            <tr>
+              <td align="center" style="padding:0 28px 12px;font-family:'SF Mono',Menlo,Consolas,monospace;font-size:30px;letter-spacing:6px;color:#F29520;">{{ .Token }}</td>
+            </tr>
+            <tr>
+              <td style="padding:0 28px 32px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#92909E;font-size:13px;line-height:1.5;">
+                <p style="margin:18px 0 0;padding-top:18px;border-top:1px solid #1D2248;">The code works once and expires in an hour. If this wasn't you, don't share the code with anyone, and change your password.</p>
+              </td>
+            </tr>
+            {{ end }}
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>

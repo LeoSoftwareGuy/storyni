@@ -39,18 +39,15 @@ class SupabaseAuthRemoteDataSource implements AuthRemoteDataSource {
   Stream<UserModel?> get onAuthStateChanged => _client.auth.onAuthStateChange
       .map((data) => data.session?.user)
       .map((user) => user == null ? null : UserModel.fromSupabaseUser(user))
-      .handleError(
-        (Object error, StackTrace st) {
-          Error.throwWithStackTrace(
-            AuthLinkException(
-              message: (error as AuthException).message,
-              isPasswordReset: AuthDeepLinks.lastWasPasswordReset,
-            ),
-            st,
-          );
-        },
-        test: (Object? error) => error != null && isAuthLinkError(error),
-      );
+      .handleError((Object error, StackTrace st) {
+        Error.throwWithStackTrace(
+          AuthLinkException(
+            message: (error as AuthException).message,
+            isPasswordReset: AuthDeepLinks.lastWasPasswordReset,
+          ),
+          st,
+        );
+      }, test: (Object? error) => error != null && isAuthLinkError(error));
 
   // The client's auth stream replays every event to a new listener, so this
   // folds them: the last decisive event wins. Token refreshes and MFA steps
@@ -118,14 +115,16 @@ class SupabaseAuthRemoteDataSource implements AuthRemoteDataSource {
     required String email,
     required String password,
     required String username,
+    required String language,
   }) async {
     try {
       final res = await _client.auth.signUp(
         email: email,
         password: password,
-        data: {'username': username},
-        // The confirmation email links back into the app, not a browser
-        // (#157); supabase_flutter exchanges the PKCE code on arrival.
+        // `language` picks the emails' language (supabase/templates, #612).
+        data: {'username': username, 'language': language},
+        // The confirmation email's page hands a phone back to the app
+        // (#157, #612); supabase_flutter exchanges the PKCE code on arrival.
         emailRedirectTo: AppConstants.authRedirectUrl,
       );
       final user = res.user;
@@ -304,9 +303,7 @@ class SupabaseAuthRemoteDataSource implements AuthRemoteDataSource {
   @override
   Future<void> logout() async {
     if (_client.auth.currentUser == null) {
-      throw const AuthenticationException(
-        message: 'User is not authenticated',
-      );
+      throw const AuthenticationException(message: 'User is not authenticated');
     }
     try {
       await _client.auth.signOut();
@@ -328,9 +325,7 @@ class SupabaseAuthRemoteDataSource implements AuthRemoteDataSource {
   Future<void> deleteAccount() async {
     final user = _client.auth.currentUser;
     if (user == null) {
-      throw const AuthenticationException(
-        message: 'User is not authenticated',
-      );
+      throw const AuthenticationException(message: 'User is not authenticated');
     }
     try {
       // Apple needs its token revoked (App Store 5.1.1(v)): a fresh code

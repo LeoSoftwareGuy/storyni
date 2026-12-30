@@ -9,7 +9,7 @@ import '../../../../core/constants/app_constants.dart';
 /// `FlutterAuthClientOptions.detectSessionInUriPredicate` in `main.dart`.
 abstract final class AuthDeepLinks {
   static final _passwordResetHost = Uri.parse(
-    AppConstants.passwordResetRedirectUrl,
+    AppConstants.passwordResetCallbackUrl,
   ).host;
 
   static var _lastWasPasswordReset = false;

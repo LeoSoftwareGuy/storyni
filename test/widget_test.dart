@@ -42,6 +42,7 @@ class _FakeAuthRepository implements AuthRepository {
     required String email,
     required String password,
     required String username,
+    required String language,
   }) => throw UnimplementedError();
 
   @override
@@ -66,9 +67,7 @@ class _FakeAuthRepository implements AuthRepository {
 void main() {
   testWidgets(
     'TraviatoApp shows the splash page while auth status is unknown',
-    (
-      tester,
-    ) async {
+    (tester) async {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
@@ -83,27 +82,26 @@ void main() {
     },
   );
 
-  testWidgets(
-    'TraviatoApp holds text at the largest regular size (#479)',
-    (tester) async {
-      // An accessibility size: about 3.1× on iOS.
-      tester.platformDispatcher.textScaleFactorTestValue = 3.1;
-      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            authRepositoryProvider.overrideWithValue(_FakeAuthRepository()),
-          ],
-          child: const TraviatoApp(),
-        ),
-      );
-      await tester.pump();
+  testWidgets('TraviatoApp holds text at the largest regular size (#479)', (
+    tester,
+  ) async {
+    // An accessibility size: about 3.1× on iOS.
+    tester.platformDispatcher.textScaleFactorTestValue = 3.1;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          authRepositoryProvider.overrideWithValue(_FakeAuthRepository()),
+        ],
+        child: const TraviatoApp(),
+      ),
+    );
+    await tester.pump();
 
-      final context = tester.element(find.byType(CircularProgressIndicator));
-      expect(
-        MediaQuery.textScalerOf(context).scale(10),
-        closeTo(10 * AppTypography.maxTextScale, 1e-9),
-      );
-    },
-  );
+    final context = tester.element(find.byType(CircularProgressIndicator));
+    expect(
+      MediaQuery.textScalerOf(context).scale(10),
+      closeTo(10 * AppTypography.maxTextScale, 1e-9),
+    );
+  });
 }

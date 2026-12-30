@@ -5,6 +5,8 @@ import 'package:fpdart/fpdart.dart';
 import 'package:traviato/core/errors/failures.dart';
 import 'package:traviato/core/theme/app_colors.dart';
 import 'package:traviato/core/theme/app_theme.dart';
+import 'package:traviato/features/settings/domain/app_language.dart';
+import 'package:traviato/features/settings/presentation/providers/settings_providers.dart';
 import 'package:traviato/features/auth/domain/entities/signup_result.dart';
 import 'package:traviato/features/auth/domain/entities/user_entity.dart';
 import 'package:traviato/features/auth/presentation/pages/auth_page.dart';
@@ -186,11 +188,45 @@ void main() {
 
         expect(find.byType(CircularProgressIndicator), findsOneWidget);
         expect(repo.signupCalls, ['ada@example.com']);
+        // The language of the account's emails (#612).
+        expect(repo.signupLanguages, ['en']);
 
         await tester.pump(const Duration(milliseconds: 60));
         expect(find.byType(CircularProgressIndicator), findsNothing);
       },
     );
+  });
+
+  testWidgets('sign-up sends the app language, for the emails (#612)', (
+    tester,
+  ) async {
+    final repo = FakeAuthRepository();
+    addTearDown(repo.dispose);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          authRepositoryProvider.overrideWithValue(repo),
+          initialAppLanguageProvider.overrideWithValue(AppLanguage.ru),
+        ],
+        child: MaterialApp(
+          theme: AppTheme.dark,
+          home: const AuthPage(initialMode: AuthMode.signup),
+        ),
+      ),
+    );
+    final fields = find.byType(TextFormField);
+    for (final (i, text) in [
+      'Ada Wong',
+      'ada@example.com',
+      'secret1',
+      'secret1',
+    ].indexed) {
+      await tester.enterText(fields.at(i), text);
+    }
+    await tester.tap(find.text('Create my account'));
+    await tester.pump();
+
+    expect(repo.signupLanguages, ['ru']);
   });
 
   group('failed submit (#155)', () {

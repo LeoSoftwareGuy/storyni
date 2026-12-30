@@ -272,6 +272,9 @@ RLS: select-own; update-own grant is **column-scoped to `published_at` only**
 - **`handle_new_user()`** — trigger (`after insert on auth.users`), SECURITY
   DEFINER. Creates the `profiles` row; sources username/avatar from
   email/password, Google, or Apple OAuth metadata shapes.
+- **`copy_language_to_auth_user()`** — trigger (`after update of language on
+  profiles`), SECURITY DEFINER. Copies `en` / `ru` to the auth user's metadata,
+  which Supabase's email templates read (#612).
 - **`set_updated_at()`** — generic trigger, sets `updated_at = now()` (used by
   `trips`).
 - **`award_points(p_source, p_source_id, p_trip_id) → int`** — SECURITY

@@ -32,8 +32,8 @@ Facts come from the code as of 2026-12-30 (`main` at `c6e893bd`), plus what Leo 
 | **Google** | Google sign-in, if chosen; the phone's IP address when the app shows a Google profile picture. Fonts are bundled, so nothing is fetched for them (#682) | Sign-in, avatar | Google |
 | **PostHog** | Usage events and crash reports under a random id, only after the user allows it (§6) | Improving the app, fixing crashes | EU Cloud, Frankfurt |
 
-| **Resend** | The email address, and the full text of each sign-in email, its link included (confirm sign-up, reset password and so on); delivery logs | Sending those emails, through Supabase, from hello@storyni.app | **Sent** from the EU (Ireland), but **stored in the US**: content, logs and account data, whatever the sending region ([regions](https://resend.com/docs/dashboard/domains/regions), [GDPR page](https://resend.com/security/gdpr)). Kept 30 days |
-| **Cloudflare**, and the mailbox it forwards to | Emails people send to privacy@storyni.app | Answering privacy requests | **Unsure** |
+| **Resend** | The email address, and the full text of each sign-in email, its link included (confirm sign-up, reset password and so on); delivery logs. Open and click tracking are off (Leo checked, 2026-12-30) | Sending those emails, through Supabase, from hello@storyni.app | **Sent** from the EU (Ireland), but **stored in the US**: content, logs and account data, whatever the sending region ([regions](https://resend.com/docs/dashboard/domains/regions), [GDPR page](https://resend.com/security/gdpr)). Kept 30 days |
+| **Cloudflare** | Emails people send to privacy@storyni.app, which it forwards to our mailbox. It also serves the storyni.app website (#612), so it gets a visitor's IP address, browser and the address opened. The site has no cookies or analytics, and a password reset link's secret never reaches it | Answering privacy requests; the website | **Unsure** |
 
 ### Data processing agreements and transfers outside the EU
 
@@ -65,7 +65,7 @@ All in Supabase. "Account" means it's kept until the user deletes the item, its 
 
 | Data | Where (table or bucket) | Why | Kept |
 |---|---|---|---|
-| **Account**: email, password (handled by Supabase Auth), sign-in provider; for Google also name and picture link | `auth.users` | Sign-in | Account |
+| **Account**: email, password (handled by Supabase Auth), sign-in provider, language of its emails (#612); for Google also name and picture link | `auth.users` | Sign-in | Account |
 | **Profile**: username (typed, or the Google name), bio, avatar, app and dictation language | `profiles`, bucket `avatars` | Profile; films may sign notes with the first name | Account |
 | **Memories**: name, destination, dates, vibes, cover, city, country, the place's coordinates, time zone | `trips`, bucket `trip-photos` | The journal and films | Account |
 | **Photos**: a resized JPEG (shorter side at most about 2048 px, embedded metadata removed), and a 512 px copy of it for the Storyni Director (#672) | bucket `trip-photos` | The journal and films | Account |
@@ -192,8 +192,7 @@ Files are removed after the row, best effort: if that step fails, the file stays
 2. Anthropic: whether our model is a "Covered Model" (§3), and that the account has no setting that allows training.
 3. RevenueCat: what the SDK sends by default, and retention while the account is open.
 4. PostHog: what its SDK keeps on the phone after the switch is turned off.
-5. Resend: open and click tracking are off for storyni.app (a setting per domain; its default isn't documented).
-6. For the lawyer: how Anthropic Ireland passes data on to the US (§1), and the legal bases (§1).
+5. For the lawyer: how Anthropic Ireland passes data on to the US (§1), and the legal bases (§1).
 
 Answered by Leo on 2026-12-30: Supabase's region and plan, the controller, the contact, the minimum age, the agreements, the legal bases, and who sends the sign-in emails.
 

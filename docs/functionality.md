@@ -107,12 +107,17 @@ row's ⋯, and the Home / Expenses nav bar.
 - **Forgot password (#485):** "Forgot password?" under Log in's password →
   email (prefilled from Log in) → Supabase reset email → "Check your email",
   worded "if there's an account" and shown for every address (no account
-  enumeration). The email's link opens the app (`com.leo.storyni://reset-callback`
-  — a custom scheme like the confirmation link; universal links wait for the
-  storyni.app domain) on **Set new password**; the link has signed the user
+  enumeration). The email's link opens `storyni.app/reset`
+  (#612): a computer says to open it on the phone, a phone goes on to the app
+  on **Set new password**; the link has signed the user
   in, the router holds them there until it's saved, then Home. An expired or
-  used link: a message with "Send a new link". Reset email: branded, English
-  and Russian in one (`supabase/templates/recovery.html`).
+  used link: a message with "Send a new link". Reset email: English
+  or Russian (#612).
+- **Sign-in emails (#612, `docs/auth-emails.md`):** from Storyni
+  <hello@storyni.app>, in the language the app had at sign-up or the one
+  picked in Profile. The confirmation link opens `storyni.app/confirmed`: on
+  a phone it goes on to the app, which signs in; on a computer it says the
+  email is confirmed and to sign in on the phone.
 - Sign-in providers: email/password, Google, and Sign in with Apple (iOS) —
   Apple's rule for apps with third-party sign-in is met.
 

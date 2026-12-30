@@ -1,0 +1,28 @@
+<!doctype html>
+<!-- Where the reset password email's link lands (#612). See reset.js. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Storyni</title>
+    <link rel="icon" href="/balloon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/style.css" />
+    <script type="module" src="/reset/page.js"></script>
+  </head>
+  <body>
+    <main>
+      <img src="/balloon.svg" alt="" />
+      <div aria-live="polite">
+        <h1 id="title">Storyni</h1>
+        <p id="text"></p>
+      </div>
+      <a id="open" class="button" hidden></a>
+      <noscript>
+        <p>Open this link on your phone to set a new password.</p>
+        <p lang="ru">Откройте эту ссылку на телефоне, чтобы задать новый пароль.</p>
+      </noscript>
+      <div><button id="language" type="button" hidden></button></div>
+    </main>
+  </body>
+</html>
