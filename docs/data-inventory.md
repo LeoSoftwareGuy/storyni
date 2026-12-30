@@ -51,7 +51,7 @@ All in Supabase. "Account" means it's kept until the user deletes the item, its 
 
 | Data | Where (table or bucket) | Why | Kept |
 |---|---|---|---|
-| **Account**: email, password (handled by Supabase Auth), sign-in provider; for Google also name and picture link | `auth.users` | Sign-in | Account |
+| **Account**: email, password (handled by Supabase Auth), sign-in provider, language of its emails (#612); for Google also name and picture link | `auth.users` | Sign-in | Account |
 | **Profile**: username (typed, or the Google name), bio, avatar, app and dictation language | `profiles`, bucket `avatars` | Profile; films may sign notes with the first name | Account |
 | **Memories**: name, destination, dates, vibes, cover, city, country, the place's coordinates, time zone | `trips`, bucket `trip-photos` | The journal and films | Account |
 | **Photos**: a resized JPEG (shorter side at most about 2048 px, embedded metadata removed), and a 512 px copy of it for the Storyni Director (#672) | bucket `trip-photos` | The journal and films | Account |

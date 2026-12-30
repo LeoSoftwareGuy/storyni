@@ -80,6 +80,7 @@ class _FakeAuthRemoteDataSource implements AuthRemoteDataSource {
     required String email,
     required String password,
     required String username,
+    required String language,
   }) async {
     if (signupException != null) throw signupException!;
     return SignupResult(
@@ -248,9 +249,7 @@ void main() {
     test('maps AuthenticationException to AuthenticationFailure', () async {
       final repo = AuthRepositoryImpl(
         remote: _FakeAuthRemoteDataSource(
-          loginException: const AuthenticationException(
-            message: 'bad creds',
-          ),
+          loginException: const AuthenticationException(message: 'bad creds'),
         ),
       );
       final result = await repo.login(
@@ -326,6 +325,7 @@ void main() {
           email: 'ada@example.com',
           password: 'secret1',
           username: 'ada',
+          language: 'en',
         );
         result.fold(
           (failure) => fail('expected Right, got Left($failure)'),
@@ -340,6 +340,7 @@ void main() {
         email: 'ada@example.com',
         password: 'secret1',
         username: 'ada',
+        language: 'en',
       );
       expect(result.isRight(), isTrue);
     });
@@ -356,6 +357,7 @@ void main() {
         email: 'ada@example.com',
         password: 'secret1',
         username: 'ada',
+        language: 'en',
       );
       result.fold(
         (failure) => expect(
@@ -376,6 +378,7 @@ void main() {
         email: 'ada@example.com',
         password: 'secret1',
         username: 'ada',
+        language: 'en',
       );
       result.fold(
         (failure) => expect(
@@ -399,6 +402,7 @@ void main() {
           email: 'ada@example.com',
           password: 'secret1',
           username: 'ada',
+          language: 'en',
         );
         result.fold(
           (failure) =>
@@ -510,9 +514,7 @@ void main() {
     test('maps AuthenticationException to AuthenticationFailure', () async {
       final repo = AuthRepositoryImpl(
         remote: _FakeAuthRemoteDataSource(
-          logoutException: const AuthenticationException(
-            message: 'no session',
-          ),
+          logoutException: const AuthenticationException(message: 'no session'),
         ),
       );
       final result = await repo.logout();

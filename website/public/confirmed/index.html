@@ -1,0 +1,28 @@
+<!doctype html>
+<!-- Where the links in Storyni's sign-in emails land (#612). See confirmed.js. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Storyni</title>
+    <link rel="icon" href="/balloon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/style.css" />
+    <script type="module" src="/confirmed/page.js"></script>
+  </head>
+  <body>
+    <main>
+      <img src="/balloon.svg" alt="" />
+      <div aria-live="polite">
+        <h1 id="title">Storyni</h1>
+        <p id="text"></p>
+      </div>
+      <a id="open" class="button" hidden></a>
+      <noscript>
+        <p>Open Storyni on your phone and sign in.</p>
+        <p lang="ru">Откройте Storyni на телефоне и войдите.</p>
+      </noscript>
+      <div><button id="language" type="button" hidden></button></div>
+    </main>
+  </body>
+</html>

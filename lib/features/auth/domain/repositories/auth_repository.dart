@@ -25,10 +25,13 @@ abstract interface class AuthRepository {
     required String password,
   });
 
+  /// [language] (`en` / `ru`) is the language of the account's emails
+  /// (#612).
   Future<Either<Failure, SignupResult>> signup({
     required String email,
     required String password,
     required String username,
+    required String language,
   });
 
   /// Re-sends the signup confirmation email (#162). Rate limits surface as

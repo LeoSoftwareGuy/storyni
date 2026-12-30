@@ -21,6 +21,7 @@ class FakeAuthRepository implements AuthRepository {
   Either<Failure, void>? updatePasswordResult;
   final loginCalls = <String>[];
   final signupCalls = <String>[];
+  final signupLanguages = <String>[];
   final resendCalls = <String>[];
   var signInWithAppleCallCount = 0;
   var signInWithGoogleCallCount = 0;
@@ -102,8 +103,10 @@ class FakeAuthRepository implements AuthRepository {
     required String email,
     required String password,
     required String username,
+    required String language,
   }) async {
     signupCalls.add(email);
+    signupLanguages.add(language);
     if (delay > Duration.zero) await Future<void>.delayed(delay);
     return signupResult ??
         Right(

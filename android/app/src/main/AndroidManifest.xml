@@ -31,7 +31,7 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
             <!-- Email confirmation (#157) and password reset (#485) deep
-                 links; keep in sync with AppConstants.authRedirectUrl and
+                 links; keep in sync with AppConstants.authCallbackUrl and
                  passwordResetRedirectUrl. -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW"/>

@@ -98,6 +98,7 @@ class AuthRepositoryImpl implements AuthRepository {
     required String email,
     required String password,
     required String username,
+    required String language,
   }) async {
     try {
       return Right(
@@ -105,6 +106,7 @@ class AuthRepositoryImpl implements AuthRepository {
           email: email,
           password: password,
           username: username,
+          language: language,
         ),
       );
     } on RateLimitedException catch (e) {

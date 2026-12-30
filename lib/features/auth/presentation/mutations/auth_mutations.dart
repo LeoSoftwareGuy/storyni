@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/errors/presentation_failure_exception.dart';
 import '../../../analytics/presentation/controllers/analytics_consent_controller.dart';
+import '../../../settings/presentation/controllers/app_language_controller.dart';
 import '../../domain/entities/signup_result.dart';
 import '../providers/auth_providers.dart';
 
@@ -23,10 +24,10 @@ Future<void> runLogin({
 }) {
   return loginMutation.run(ref, (tsx) async {
     final repo = tsx.get(authRepositoryProvider);
-    (await repo.login(email: email, password: password)).fold(
-      (failure) => throw PresentationFailureException(failure),
-      (_) {},
-    );
+    (await repo.login(
+      email: email,
+      password: password,
+    )).fold((failure) => throw PresentationFailureException(failure), (_) {});
   });
 }
 
@@ -42,6 +43,7 @@ Future<SignupResult> runSignup({
       email: email,
       password: password,
       username: username,
+      language: tsx.get(resolvedAppLanguageProvider).code!,
     )).fold(
       (failure) => throw PresentationFailureException(failure),
       (result) => result,
@@ -55,10 +57,9 @@ Future<void> runResendConfirmation({
 }) {
   return resendConfirmationMutation.run(ref, (tsx) async {
     final repo = tsx.get(authRepositoryProvider);
-    (await repo.resendSignupConfirmation(email: email)).fold(
-      (failure) => throw PresentationFailureException(failure),
-      (_) {},
-    );
+    (await repo.resendSignupConfirmation(
+      email: email,
+    )).fold((failure) => throw PresentationFailureException(failure), (_) {});
   });
 }
 
@@ -98,10 +99,9 @@ Future<void> runSendPasswordReset({
 }) {
   return sendPasswordResetMutation.run(ref, (tsx) async {
     final repo = tsx.get(authRepositoryProvider);
-    (await repo.sendPasswordReset(email: email)).fold(
-      (failure) => throw PresentationFailureException(failure),
-      (_) {},
-    );
+    (await repo.sendPasswordReset(
+      email: email,
+    )).fold((failure) => throw PresentationFailureException(failure), (_) {});
   });
 }
 
@@ -111,10 +111,9 @@ Future<void> runUpdatePassword({
 }) {
   return updatePasswordMutation.run(ref, (tsx) async {
     final repo = tsx.get(authRepositoryProvider);
-    (await repo.updatePassword(password: password)).fold(
-      (failure) => throw PresentationFailureException(failure),
-      (_) {},
-    );
+    (await repo.updatePassword(
+      password: password,
+    )).fold((failure) => throw PresentationFailureException(failure), (_) {});
   });
 }
 

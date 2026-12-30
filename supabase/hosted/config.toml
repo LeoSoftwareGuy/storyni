@@ -1,0 +1,32 @@
+# The hosted project's sign-in email settings (#612), and nothing else.
+#
+# Pushed with tool/push_auth_emails.sh. A push writes only what this file
+# declares, so SMTP, rate limits and providers stay as set in the dashboard.
+# Never push supabase/config.toml itself: it holds local values.
+# How to: docs/auth-emails.md.
+project_id = "storyni-hosted"
+
+[auth]
+# Where a link goes when the app names no address.
+site_url = "https://storyni.app/confirmed"
+additional_redirect_urls = ["https://storyni.app/confirmed", "com.leo.storyni://login-callback", "com.leo.storyni://reset-callback"]
+
+[auth.email.template.confirmation]
+subject = '{{ if eq .Data.language "ru" }}Подтвердите почту для Storyni{{ else }}Confirm your email for Storyni{{ end }}'
+content_path = "./supabase/templates/confirmation.html"
+
+[auth.email.template.recovery]
+subject = '{{ if eq .Data.language "ru" }}Сброс пароля Storyni{{ else }}Reset your Storyni password{{ end }}'
+content_path = "./supabase/templates/recovery.html"
+
+[auth.email.template.email_change]
+subject = '{{ if eq .Data.language "ru" }}Подтвердите новую почту для Storyni{{ else }}Confirm your new email for Storyni{{ end }}'
+content_path = "./supabase/templates/email_change.html"
+
+[auth.email.template.magic_link]
+subject = '{{ if eq .Data.language "ru" }}Ссылка для входа в Storyni{{ else }}Your sign-in link for Storyni{{ end }}'
+content_path = "./supabase/templates/magic_link.html"
+
+[auth.email.template.reauthentication]
+subject = '{{ if eq .Data.language "ru" }}Ваш код Storyni: {{ .Token }}{{ else }}Your Storyni code: {{ .Token }}{{ end }}'
+content_path = "./supabase/templates/reauthentication.html"
