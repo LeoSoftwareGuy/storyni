@@ -90,7 +90,7 @@ xcodebuild test -workspace ios/Runner.xcworkspace -scheme Runner -only-testing:R
 ## Setup (Leo)
 
 1. **PostHog → Project settings:** turn on discarding client IP data.
-2. **Deletion key:** in PostHog, create a personal API key with only the `person:write` scope, for this project. Then store it (typed, never pasted into chat, an issue or a commit):
+2. **Deletion key:** a PostHog service account's key with only the `person:write` scope, for this project (not a person's own key). The secret keeps its first name, `POSTHOG_PERSONAL_API_KEY`. Store it (typed, never pasted into chat, an issue or a commit):
 
    ```bash
    read -s PH_KEY && supabase secrets set POSTHOG_PERSONAL_API_KEY="$PH_KEY" --project-ref <project-ref>; unset PH_KEY
@@ -99,7 +99,7 @@ xcodebuild test -workspace ios/Runner.xcworkspace -scheme Runner -only-testing:R
    Until it's set, an account that allowed analytics can't be deleted: nothing is removed and the sheet shows Try again.
 3. **`.env` on every machine that builds the app:** `POSTHOG_API_KEY=<the project token>`.
 4. **Exception autocapture:** turn it on in PostHog's error tracking settings.
-5. **Symbols, on the Mac that archives:** `brew install posthog/tap/hog`, then `hog auth login` (project 423842, EU).
+5. **Symbols, on the Mac that archives** (before TestFlight, `docs/release-checklist.md`): `brew install posthog/tap/hog`, then `hog auth login` (project 423842, EU).
 
 ## Deletion
 
