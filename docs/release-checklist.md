@@ -22,7 +22,7 @@ soon as something is known to block release.
 ## Before TestFlight
 
 - [x] **Native crash symbols** (#670, `docs/analytics.md`): on the Mac that archives, `brew install posthog/tap/hog` and `hog auth login` (project 423842, EU). Then build with `POSTHOG_UPLOAD_SYMBOLS=1`, crash it with the test button and check the native trace is readable in PostHog. Until then native crashes arrive, but unreadable.
-- [ ] **App Store signing:** on the Mac that archives, sign in to the Apple Developer account in Xcode → Settings → Accounts. Without it `flutter build ipa` archives but can't export the IPA ("No Accounts", no "iOS Distribution" certificate; found in #699).
+- [x] **App Store signing:** on the Mac that archives, sign in to the Apple Developer account in Xcode → Settings → Accounts. Without it `flutter build ipa` archives but can't export the IPA ("No Accounts", no "iOS Distribution" certificate; found in #699).
 
 ## Build
 
