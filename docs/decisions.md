@@ -3,6 +3,10 @@
 One line per decision, newest first. Format: `YYYY-MM-DD · area · decision (issue/PR)`.
 If an issue, spec or design disagrees with a line here, **this file wins**: ask before changing a decision.
 
+## 2027-01
+
+- 2027-01-02 · films · The Storyni Director runs for every account at launch: the live `WRAP_UP_DIRECTOR_USER_IDS` secret, which held one account's id (so nobody else got an AI-made film), is deleted. `WRAP_UP_DEV_USER_IDS` stays unset for launch too, so nobody can do uncounted director reruns; Leo sets it only when "Re-run director" is needed for debugging (Leo, #694).
+
 ## 2026-12
 
 - 2026-12-30 · analytics · PostHog dashboard **Storyni · core** (activation funnel, the Director, films by template, monetization funnel, content per week), filtered to `environment = dev` until launch; `$process_person_profile` isn't sent (person profiles are always on, for Delete account), so `docs/analytics.md` no longer lists it (Leo, #670).
