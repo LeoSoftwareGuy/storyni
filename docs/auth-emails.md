@@ -31,13 +31,18 @@ There is no password form on the website. The link's secret stays in the fragmen
 ## Changing an email
 
 1. Edit the file in `supabase/templates/`. For a subject, edit both `supabase/config.toml` and `supabase/hosted/config.toml` (a test compares them).
-2. **Until #691 is fixed, don't run the script.** It doesn't wait for an answer, and it overwrites every setting the file leaves out with the CLI's defaults. Paste the file into Supabase → Authentication → Emails by hand instead. Once #691 is fixed: see and send the change:
+2. See what would change on the live project. This sends nothing:
 
    ```bash
    tool/push_auth_emails.sh <project-ref>
    ```
 
-It is meant to write only what `supabase/hosted/config.toml` declares (the emails, the Site URL and the redirect URLs), but today it doesn't (#691). **Never push `supabase/config.toml`**: it would set local values on the live project.
+   It asks for a Supabase access token without showing it (or reads `SUPABASE_ACCESS_TOKEN`). The token needs **Auth config** and **Project settings**, both Read and write, on this project.
+3. Send it with `tool/push_auth_emails.sh <project-ref> --apply`, then `y`. The answer has to be typed in a terminal; piped input is refused.
+
+It sends only what differs among the settings `supabase/hosted/config.toml` declares: the emails, the Site URL and the redirect URLs. Then it reads the settings back and names any other auth setting that changed. Redirect URLs added only in the dashboard are removed, and shown first.
+
+**Never run `supabase config push`**, with either config file: it also writes the CLI's local default for every auth and storage setting the file leaves out (#691).
 
 ## The website
 
@@ -49,6 +54,6 @@ It is meant to write only what `supabase/hosted/config.toml` declares (the email
 2. Production branch `main`, no framework, no build command, root directory `website`, output directory `public`.
 3. After the first deploy: the project → **Custom domains** → add `storyni.app`. The email records (MX, SPF, DKIM) stay as they are.
 4. Open `https://storyni.app/confirmed` ("Nothing to confirm here") and `https://storyni.app/reset` ("Nothing to reset here").
-5. **Only then** run `tool/push_auth_emails.sh <project-ref>`: it sends the Site URL, the `/reset` address and the reset email that links to it. Before the page is live, that email would lead nowhere.
+5. **Only then** run `tool/push_auth_emails.sh <project-ref> --apply`: it sends the Site URL, the `/reset` address and the reset email that links to it. Before the page is live, that email would lead nowhere.
 
 From then on every merge to `main` updates the site. The share pages (#310, PR #326) must go into this folder too: one domain, one Pages project.
