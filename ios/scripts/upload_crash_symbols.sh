@@ -13,7 +13,18 @@ for packages in \
   "${BUILD_DIR%/Build/*}/SourcePackages"; do
   script="$packages/checkouts/posthog-ios/build-tools/upload-symbols.sh"
   [ -f "$script" ] || continue
-  /bin/bash "$script" ||
+  # Xcode counts a line with "error:" as an error even when this phase exits
+  # 0, and Flutter then fails the build (#706), so PostHog's become warnings.
+  # The status comes back on fd 3, as a pipe would return sed's.
+  {
+    status=$({
+      {
+        /bin/bash "$script" 2>&1
+        echo $? >&3
+      } | sed -E 's/(^|[[:space:]])[Ee]rror:/\1warning:/g' >&4
+    } 3>&1)
+  } 4>&1
+  [ "$status" = "0" ] ||
     echo "warning: crash symbols were not uploaded to PostHog, so this build's native crashes won't be readable. See docs/analytics.md."
   exit 0
 done
