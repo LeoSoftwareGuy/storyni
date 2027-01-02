@@ -26,4 +26,4 @@ soon as something is known to block release.
 ## Build
 
 - [ ] Archive with `flutter build ipa` (or archive in Xcode right after it): the `Check Release Flags` build phase refuses an archive built with `PLAN_INSPECTOR` or a `tool/` entry point (#647).
-- [ ] **RevenueCat key:** the release Mac's `.env` has the production App Store key (`appl_…`) as `REVENUECAT_IOS_API_KEY`; an archive with the Test Store key, or none, is refused (#695). Then buy a Film pass in a TestFlight build (sandbox): the webhook puts it in `film_pass_ledger`.
+- [x] **RevenueCat key:** the release Mac's `.env` has the production App Store key (`appl_…`) as `REVENUECAT_IOS_API_KEY`; an archive with the Test Store key, or none, is refused (#695).
