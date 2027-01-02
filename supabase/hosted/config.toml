@@ -1,8 +1,9 @@
 # The hosted project's sign-in email settings (#612), and nothing else.
 #
-# Pushed with tool/push_auth_emails.sh. A push writes only what this file
+# Sent with tool/push_auth_emails.sh, which writes only what this file
 # declares, so SMTP, rate limits and providers stay as set in the dashboard.
-# Never push supabase/config.toml itself: it holds local values.
+# Never use `supabase config push`, with this file or supabase/config.toml: it
+# also writes the CLI's local default for every setting left out (#691).
 # How to: docs/auth-emails.md.
 project_id = "storyni-hosted"
 
