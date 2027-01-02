@@ -5,6 +5,7 @@ If an issue, spec or design disagrees with a line here, **this file wins**: ask 
 
 ## 2027-01
 
+- 2027-01-02 · process · Storage vector buckets stay on in the live project (switched on by accident on 2026-12-30, #691): no buckets exist and nothing is billed, and switching them off would need a token that can write storage settings on the live project (Leo).
 - 2027-01-02 · process · `tool/push_auth_emails.sh` can be used again: it sends only the emails, Site URL and redirect URLs that differ, through the Management API; a dry run unless `--apply` and a typed `y`. `supabase config push` is never run on the live project, as it resets every setting a file leaves out (Leo asked for the fix; the way proposed by Claude, #691; replaces the 2026-12-30 line's "not run until #691 is fixed").
 - 2027-01-02 · privacy · Exception autocapture is on in the PostHog project (Leo, #699), for production builds too: native crashes are sent only from phones that allowed sharing. Until then PostHog had received no crash reports.
 - 2027-01-02 · payments · An App Store archive needs RevenueCat's App Store key: `Check Release Flags` refuses a Release archive whose `.env` has the Test Store key (Leo, #695), and also one with no key, a placeholder or any other key, as nothing could be bought (proposed by Claude). Phone test builds aren't archives and can keep the Test Store key.
