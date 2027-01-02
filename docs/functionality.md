@@ -1622,8 +1622,9 @@ ipa`) builds with the entry point and `--dart-define` values of the last
 `flutter build` / `flutter run` (`ios/Flutter/Generated.xcconfig`). The
 Runner target's first build phase, `Check Release Flags`
 (`ios/scripts/check_release_flags.sh`), fails a Release archive built
-with `PLAN_INSPECTOR` or with an entry point other than `lib/main.dart`:
-run `flutter build ipa`, then archive. Phone test builds (`flutter build
+with `PLAN_INSPECTOR` or with an entry point other than `lib/main.dart`,
+or whose `.env` has no RevenueCat App Store key (`appl_…`; the Test Store's
+`test_…` is refused, #695): fix it, run `flutter build ipa`, then archive. Phone test builds (`flutter build
 ios`) aren't archives and are unaffected.
 
 ## Out of scope for MVP
