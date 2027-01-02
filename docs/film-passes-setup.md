@@ -70,7 +70,7 @@ For local testing, the same two names go into `supabase/functions/.env` (gitigno
 REVENUECAT_IOS_API_KEY=appl_…
 ```
 
-The public key only. Android stays empty for now (the app then doesn't configure RevenueCat on Android).
+The public App Store key only. RevenueCat's Test Store key (`test_…`) works in phone test builds, but App Review rejects it, so an archive with it, or with no key, fails in the `Check Release Flags` build phase (#695). Apple's sandbox and TestFlight work with the `appl_…` key. Android stays empty for now (the app then doesn't configure RevenueCat on Android).
 
 ```
 PRIVACY_URL=https://…
