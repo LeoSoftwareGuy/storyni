@@ -70,7 +70,7 @@ Sent as PostHog's `$exception`, on the same switch as the events.
 
 **Switch in PostHog:** exception autocapture has to be on in the project's error tracking settings, or native crashes are thrown away on the phone. On since 2027-01-02 (#699). The phone reads the setting when the app starts, so after changing it open the app once before testing.
 
-**Symbols.** Dart traces are readable as they are. Native ones need each build's symbols: the Runner target's last build phase, `Upload Crash Symbols`, uploads them when archiving. A failed upload should only warn, but without `hog` it makes `flutter build ipa` fail after the archive (#706); the symbols stay in the archive. With the symbols `hog` also sends PostHog the version and the git branch, commit and repo address.
+**Symbols.** Dart traces are readable as they are. Native ones need each build's symbols: the Runner target's last build phase, `Upload Crash Symbols`, uploads them when archiving. A failed upload, or no `hog`, only warns (#706); the symbols stay in the archive. With the symbols `hog` also sends PostHog the version and the git branch, commit and repo address.
 
 **Check on a phone** (done on an iPhone 17 Pro Max, 2027-01-02, #699):
 
