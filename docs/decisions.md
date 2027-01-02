@@ -5,6 +5,7 @@ If an issue, spec or design disagrees with a line here, **this file wins**: ask 
 
 ## 2027-01
 
+- 2027-01-02 · privacy · Exception autocapture is on in the PostHog project (Leo, #699), for production builds too: native crashes are sent only from phones that allowed sharing. Until then PostHog had received no crash reports.
 - 2027-01-02 · payments · An App Store archive needs RevenueCat's App Store key: `Check Release Flags` refuses a Release archive whose `.env` has the Test Store key (Leo, #695), and also one with no key, a placeholder or any other key, as nothing could be bought (proposed by Claude). Phone test builds aren't archives and can keep the Test Store key.
 - 2027-01-02 · films · The Storyni Director runs for every account at launch: the live `WRAP_UP_DIRECTOR_USER_IDS` secret, which held one account's id (so nobody else got an AI-made film), is deleted. `WRAP_UP_DEV_USER_IDS` stays unset for launch too, so nobody can do uncounted director reruns; Leo sets it only when "Re-run director" is needed for debugging (Leo, #694).
 

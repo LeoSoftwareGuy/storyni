@@ -64,15 +64,29 @@ Sent as PostHog's `$exception`, on the same switch as the events.
 | Native iOS crashes | Kept on the phone, sent at the next start. PostHog's iOS SDK calls this experimental |
 | Android's native crashes | Not captured: the filter for them isn't written (iOS only for now) |
 
-**Sent:** the error's type, its stack trace (functions, files, lines, addresses), whether it was fatal, the ids of the libraries in the trace, and "Sent with every event". The message always reads "message not sent".
+**Sent:** the error's type, its stack trace (functions, files, lines, addresses), whether it was fatal, the ids of the libraries in the trace, and "Sent with every event". The message always reads "message not sent". A native crash in PostHog also shows the app's build number, its bundle id (`$app_build`, `$app_namespace`) and the release its symbols were uploaded for.
 
 **Not covered:** a crash before the user allows sharing or before PostHog has started, and errors the app catches. Film hand-overs keep going to `client_events` (#632).
 
-**Switch in PostHog:** exception autocapture has to be on in the project's error tracking settings, or native crashes are thrown away on the phone.
+**Switch in PostHog:** exception autocapture has to be on in the project's error tracking settings, or native crashes are thrown away on the phone. On since 2027-01-02 (#699). The phone reads the setting when the app starts, so after changing it open the app once before testing.
 
-**Symbols.** Dart traces are readable as they are. Native ones need each build's symbols: the Runner target's last build phase, `Upload Crash Symbols`, uploads them when archiving. A failed upload only warns; the symbols stay in the archive.
+**Symbols.** Dart traces are readable as they are. Native ones need each build's symbols: the Runner target's last build phase, `Upload Crash Symbols`, uploads them when archiving. A failed upload should only warn, but without `hog` it makes `flutter build ipa` fail after the archive (#706); the symbols stay in the archive. With the symbols `hog` also sends PostHog the version and the git branch, commit and repo address.
 
-**Check on a phone:** build with `POSTHOG_UPLOAD_SYMBOLS=1 flutter build ios --release --dart-define=ANALYTICS_DEV=true`. Profile then shows two test buttons under the switch: a Dart error, and a native crash (open the app again to send it).
+**Check on a phone** (done on an iPhone 17 Pro Max, 2027-01-02, #699):
+
+1. `hog auth status` shows project 423842 on `https://eu.posthog.com`.
+2. Build, which also uploads the symbols ("Uploaded 4 symbol sets" with `-v`), and install:
+
+   ```bash
+   POSTHOG_UPLOAD_SYMBOLS=1 flutter build ios --release --dart-define=ANALYTICS_DEV=true
+   xcrun devicectl device install app --device <UDID> build/ios/iphoneos/Runner.app
+   ```
+
+3. In Profile, with "Help improve Storyni" on, two test buttons show under the switch. Tap "Test: Dart error", wait a few seconds, then tap "Test: native crash": the app closes.
+4. Open the app again for at least 30 seconds: a native crash is sent at the next start. Events go in batches and can take a few minutes to show.
+5. In PostHog's error tracking there's a `StateError` and a `SIGABRT`, with `environment=dev`. The frames in `Runner`, `App` (Dart) and `Flutter` have function names and files. Apple's own (`UIKitCore`, `CoreFoundation`) stay as addresses: their symbols aren't ours to upload.
+
+The buttons are never in a TestFlight build, as an archive with `ANALYTICS_DEV` is refused. There, check that the archive's symbols were uploaded.
 
 **Swift tests** (not in CI):
 
