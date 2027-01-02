@@ -9,7 +9,7 @@ soon as something is known to block release.
 - [ ] **Music:** replace the Content ID registered tracks (Golden Vows' "Wedding - Wedding Music", Sunkissed's "Afrobeat") and confirm Sky Story's track source and licence for Instagram, TikTok and YouTube (#630). Shared videos (#617 PR 4) may otherwise be claimed or muted.
 - [x] **Delete account** in Profile: deletes the auth user and everything linked, including Storage files and `client_events` (#656; Apple Guideline 5.1.1(v)).
 - [ ] **Sign in with Apple revocation secrets** set on the Supabase project: `APPLE_TEAM_ID`, `APPLE_SIGN_IN_KEY_ID`, `APPLE_SIGN_IN_PRIVATE_KEY` (#656). Until then an Apple account can't be deleted (nothing is deleted, the sheet shows Try again). Then delete a test Apple account on the phone.
-- [ ] **Crash reporting** (PostHog, #670, `docs/analytics.md`): exception autocapture on in PostHog, a Dart error and a native crash from a phone both arrive.
+- [x] **Crash reporting** (PostHog, #670, `docs/analytics.md`): exception autocapture on in PostHog, a Dart error and a native crash from a phone both arrive.
 - [ ] **Storyni Director** (#672, `docs/storyni-director.md`; App Review Guideline 5.1.2(i)): the permission screens are in the app; "small copies" and "What exactly is sent" match what the code sends; the Russian wording is reviewed; Anthropic's terms are re-checked for "Never used to train AI".
 - [x] **Director secrets:** `WRAP_UP_DIRECTOR_USER_IDS` and `WRAP_UP_DEV_USER_IDS` must both be unset on the live Supabase project at launch (`supabase secrets list` shows neither; both unset since 2027-01-02). A list of ids in the first gives AI films to those accounts only; any id in the second allows uncounted director reruns (#694, #647). Then a brand-new account with the Director on gets an AI-made film (`wrap_ups.director` filled).
 - [ ] **App Review note** in App Store Connect for the Storyni Director, with a screenshot of its screen: it uses Claude by Anthropic, it's the film engine, it asks right after sign-up and when Film is tapped while off, and the free journal works without it (#672).
@@ -21,7 +21,8 @@ soon as something is known to block release.
 
 ## Before TestFlight
 
-- [ ] **Native crash symbols** (#670, `docs/analytics.md`): on the Mac that archives, `brew install posthog/tap/hog` and `hog auth login` (project 423842, EU). Then build with `POSTHOG_UPLOAD_SYMBOLS=1`, crash it with the test button and check the native trace is readable in PostHog. Until then native crashes arrive, but unreadable.
+- [x] **Native crash symbols** (#670, `docs/analytics.md`): on the Mac that archives, `brew install posthog/tap/hog` and `hog auth login` (project 423842, EU). Then build with `POSTHOG_UPLOAD_SYMBOLS=1`, crash it with the test button and check the native trace is readable in PostHog. Until then native crashes arrive, but unreadable.
+- [ ] **App Store signing:** on the Mac that archives, sign in to the Apple Developer account in Xcode → Settings → Accounts. Without it `flutter build ipa` archives but can't export the IPA ("No Accounts", no "iOS Distribution" certificate; found in #699).
 
 ## Build
 
